@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.38";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.39";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -36,6 +36,13 @@ final class World {
     }
 
     private final Host host;
+    /**
+     * The hour the town is lit for, as Daylight counts it: past the sunset, the sky gone violet
+     * over a last glow of pink, the first stars out, the lamps, the windows and the neon lit.
+     */
+    static final float DUSK = 80f;
+    /** The hour the street is lit for now (the desktop stand may set another). */
+    float hour = DUSK;
     /** The sandbox this world is played in, for testing; null when it is the real game. */
     final Trial trial;
     /** The trials' screen, while it is open over the frame. */
@@ -7478,7 +7485,7 @@ final class World {
         d.fogScale = 150f;
         // the sun's depth map laid round the ground she is heading into
         float fx = (float) Math.sin(r.heading), fz = (float) Math.cos(r.heading);
-        Daylight.light(d, 1f);
+        Daylight.light(d, hour);
         // the town is open on every side: the sun higher than over the old street, from the left
         // and behind, so a street running away from it is lit down its length
         double e = Math.toRadians(40), t = Math.toRadians(-140);

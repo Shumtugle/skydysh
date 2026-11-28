@@ -1,6 +1,6 @@
 # Skydysh
 
-A game for Android: races through an open town, a southern seaside town on a summer evening
+A game for Android: races through an open town, a southern seaside town at dusk on a summer evening
 seen as town games were drawn early in the century,
 its streets grown from a seed as they are come to, along the shore from x = -512 to 640, and
 past its ends, west and east, woods of firs and broad trees down to a wild shore (the world goes
@@ -265,6 +265,14 @@ little off the street's way finds it; the rest is the driver's. The way out up o
 She gets in where she comes up to a pickup, any side or end, the nose as well as the doors:
 walked against it, at once; stood by it, in a moment; its sign touched, she goes to the nearest of
 it.
+
+In the north-east the stacks, a quarter of towers: each block a podium of two storeys, shops
+under neon along its streets, its roof a terrace with a ladder up to it; on it towers of nine to
+twenty-six storeys, set back as they rise, crowned with masts and red lights, billboards, water
+tanks or lines of neon; air-conditioners and lit windows up their walls, blade signs of stacked
+neon over the pavements, glass bridges between the towers of a block (walked on), wires slung
+over the streets with lanterns on them. In its middle the spire, thirty-six storeys and a mast.
+Its skyline stands over the town from anywhere, drawn plain past the cells in reach.
 
 The town ends at the sea, which lies well under it: along its southmost street a promenade with
 palms and a parapet high over the sand, a long flight of steps down to a beach with sunshades, people lying on the loungers and strolling the sand, and the

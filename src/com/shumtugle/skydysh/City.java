@@ -517,7 +517,9 @@ final class City implements Ground {
                 if (dist < CELL * 1.6f) d.append(c.detail);
                 if (dist < CELL * 1.2f) d.append(c.parked);
             }
-        // the mountain, seen from anywhere; the spit and the island out to sea
+        // the stacks' skyline past the cells in reach; the mountain, seen from anywhere; the spit
+        // and the island out to sea
+        Stacks.skyline(d, x, z, REACH);
         Mountain.draw(d, x, z);
         Island.draw(d);
         // the sea, one sheet out to the haze from the edge of the beach
@@ -732,7 +734,7 @@ final class City implements Ground {
 
     /** What a cell's block is: houses, mostly; now and then a square. The one the runner starts by is houses. */
     boolean square(int i, int j) {
-        if (sea(j) || oldTown(i, j) || i == Canal.COLUMN) return false;
+        if (sea(j) || oldTown(i, j) || i == Canal.COLUMN || Stacks.in(i, j)) return false;
         // the park with the water tower, a landmark seen from far off
         if (i == TOWER_I && j == TOWER_J) return true;
         // across the street from the old house, a square with a fountain; the old house's own block, houses
@@ -1822,6 +1824,10 @@ final class City implements Ground {
 
     /** A block of houses round its four sides, their fronts on the streets, a yard hidden in the middle. */
     private void block(Cell c, Random rnd, float x0, float z0, int i, int j) {
+        if (Stacks.in(i, j)) {
+            Stacks.block(c, i, j);
+            return;
+        }
         float a = FRONT, b = CELL - FRONT;
         // the south and north rows run the whole way; the west and east rows fit between them
         // the yard: open, an arch through a house of the south or the north row, or shut in
@@ -2884,7 +2890,7 @@ final class City implements Ground {
      * another on the yard (a lift's or a hall's). How many; none for a cell that is no block.
      */
     int yardWays(int i, int j, float[] out, int max) {
-        if (!block(i, j) || oldTown(i, j) || square(i, j) || i == PORT_I && j == PORT_J) return 0;
+        if (!block(i, j) || oldTown(i, j) || square(i, j) || i == PORT_I && j == PORT_J || Stacks.in(i, j)) return 0;
         int n = 0;
         float x0 = i * CELL, z0 = j * CELL, mid = CELL * 0.5f, a = FRONT, b = CELL - FRONT;
         // the arch, as block makes it: through the north row, or the south one
@@ -3092,7 +3098,7 @@ final class City implements Ground {
      * over its top, and its place kept for climbing (see ladderNear); a fire escape has landings
      * with railings every two storeys.
      */
-    private static void ladder(Cell c, float x, float z, float bottom, float top, float nx, float nz, boolean escape) {
+    static void ladder(Cell c, float x, float z, float bottom, float top, float nx, float nz, boolean escape) {
         DrawList d = c.detail;
         float h = top - bottom, my = (top + bottom) * 0.5f;
         float ax = -nz, az = nx;                          // across the ladder

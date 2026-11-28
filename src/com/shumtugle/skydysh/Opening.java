@@ -201,7 +201,7 @@ final class Opening {
      */
     void portrait(DrawList d, float mt, float[] eye) {
         d.time = 0f;
-        Daylight.light(d, 1f);
+        Daylight.light(d, World.DUSK);
         d.fogStart = 60f;
         d.fogScale = 400f;
         double el = Math.toRadians(38), tu = Math.toRadians(-155);
@@ -357,7 +357,7 @@ final class Opening {
         float dx = l[0] - e[0], dy = l[1] - e[1], dz = l[2] - e[2];
         float yaw = (float) Math.atan2(dx, dz), pitch = (float) Math.atan2(dy, Math.sqrt(dx * dx + dz * dz));
         d.time = t;
-        Daylight.light(d, 1f);
+        Daylight.light(d, World.DUSK);
         // the haze thinner than in the street, so the town shows from high up
         d.fogStart = 30f;
         d.fogScale = 320f;

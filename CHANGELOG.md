@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.39
+
+- The town at dusk: the sun is down, the sky violet over a last glow of pink, the first stars out;
+  the lamps, the windows and the neon lit.
+- The stacks, a new quarter of towers in the north-east (twelve blocks). Each block a podium of
+  two storeys, shops along its streets under neon fascias, its roof a terrace with a ladder up to
+  it; out of it towers of nine to twenty-six storeys, set back as they rise, crowned with masts
+  and red lights, billboards, water tanks or lines of neon. Air-conditioners on their walls,
+  windows lit here and there; blade signs of stacked neon standing out over the pavements; glass
+  bridges between the towers of a block, walked on; wires slung over the streets, lanterns on
+  them. In its middle the spire, thirty-six storeys and a mast; the quarter's skyline stands over
+  the town from anywhere.
+
 ## 1.4.38
 
 - The navigator's trial is two and a half minutes along the line, not five; the job's screen and

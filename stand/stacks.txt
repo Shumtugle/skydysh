@@ -1,0 +1,35 @@
+# The stacks, the quarter of towers in the north-east: up the avenue into it on foot, the blade
+# signs and the shops under the neon, the wires over the street; from a podium's terrace up the
+# towers; over the quarter from the air; from the north over its roofs; its skyline from the beach
+# and over the town from the west. At dusk, as the town now is. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep where 0
+restart
+free
+at 452 300 0
+wait 0.6
+shot s0
+at 452 400 0
+wait 0.6
+shot s1
+at 384 470 1.5708
+wait 0.6
+shot s2
+eye 440 9.5 342 0.6 0.35
+wait 0.2
+shot s3
+eye 300 110 220 0.75 -0.3
+wait 0.2
+shot s4
+eye 470 30 640 3.1 -0.1
+wait 0.2
+shot s5
+eye 380 3.5 -12 0.12 0.18
+wait 0.2
+shot s6
+eye 150 45 120 0.95 -0.04
+wait 0.2
+shot s7

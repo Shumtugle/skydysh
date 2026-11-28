@@ -394,6 +394,10 @@ public final class Stand implements World.Host {
             for (int i = 1; i < p.length && i <= 11; i++) q[i - 1] = f(p[i]);
             world.standPortrait = p[1].equals("off") ? null : q;
             step();
+        } else if (c.equals("hour")) {
+            // hour H: the street lit as at that point of the evening (see Daylight)
+            world.hour = f(p[1]);
+            step();
         } else if (c.equals("eye")) {
             // eye X Y Z YAW PITCH: the eye put there for the shots that follow; eye off: hers again
             world.standEye = p[1].equals("off") ? null : new float[]{f(p[1]), f(p[2]), f(p[3]), f(p[4]), f(p[5])};
