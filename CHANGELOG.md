@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.40
+
+- The hour goes with the story: the first day's jobs at dusk, up to the concert; from the
+  morning after it, the next day's in the morning, the sun up in the east over a fresh blue sky;
+  after the chassis, the night. The hour changes only where the street is not seen, indoors or
+  in the dark. Dawn and morning added to the day's light.
+- The hunt's five plates in the corner are five stars: empty, a pale outline; lit gold as each
+  plate lands, swelling a moment.
+- The book: the first story's day begins in the evening.
+
 ## 1.4.39
 
 - The town at dusk: the sun is down, the sky violet over a last glow of pink, the first stars out;

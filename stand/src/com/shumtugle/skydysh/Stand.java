@@ -397,6 +397,7 @@ public final class Stand implements World.Host {
         } else if (c.equals("hour")) {
             // hour H: the street lit as at that point of the evening (see Daylight)
             world.hour = f(p[1]);
+            world.hourHeld = true;
             step();
         } else if (c.equals("eye")) {
             // eye X Y Z YAW PITCH: the eye put there for the shots that follow; eye off: hers again

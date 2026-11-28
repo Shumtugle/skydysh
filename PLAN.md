@@ -150,6 +150,7 @@ release, each seen on the stand before the phone.
 - 1.4.37 The sea three metres lower, the canal's quays high; stone bridges on every street but one; the yacht's mast laid down in the town; the mouths far out between piers.
 - 1.4.38 The navigator's trial halved, two and a half minutes.
 - 1.4.39 The town at dusk; the stacks, a quarter of towers and neon in the north-east, its skyline seen from anywhere.
+- 1.4.40 The hour with the story: dusk, the morning after the concert, the night after the chassis; the hunt's stars.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

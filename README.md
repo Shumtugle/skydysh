@@ -1,6 +1,7 @@
 # Skydysh
 
-A game for Android: races through an open town, a southern seaside town at dusk on a summer evening
+A game for Android: races through an open town, a southern seaside town in summer, its hour going
+with the story (the first day at dusk, the next from the morning, then the night)
 seen as town games were drawn early in the century,
 its streets grown from a seed as they are come to, along the shore from x = -512 to 640, and
 past its ends, west and east, woods of firs and broad trees down to a wild shore (the world goes
@@ -318,8 +319,8 @@ For now, to try: a hunt. Five brums on fire that should not be are loose in the 
 waiting somewhere far off on a pavement of its own; come near one and it runs. Run it down
 close enough and she stops and throws her mallet by itself (a tap throws sooner, or, within
 reach, strikes); it knocks the plate off its brow, and the brum goes out and falls apart.
-At the top, how far off the nearest still loose is, in meters; in the corners, the five plates
-as they are won, and the time left; at the edge of the frame, a burning mark
+At the top, how far off the nearest still loose is, in meters; in the corners, five stars, lit
+gold as each plate flies into its place, and the time left; at the edge of the frame, a burning mark
 the way each one out of sight is. A hunt has five minutes: when the last is caught in time, five
 more are let loose; when the time runs out first, five again.
 

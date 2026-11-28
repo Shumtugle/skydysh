@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.39";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.40";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -41,8 +41,23 @@ final class World {
      * over a last glow of pink, the first stars out, the lamps, the windows and the neon lit.
      */
     static final float DUSK = 80f;
-    /** The hour the street is lit for now (the desktop stand may set another). */
+    /** The morning: the sun up in the east, a fresh blue sky, the lamps out. */
+    static final float MORNING = 128f;
+    /** The night: the moon up, the stars, the town lit. */
+    static final float NIGHT = 92f;
+    /** The hour the street is lit for now (the desktop stand may set another, and hold it). */
     float hour = DUSK;
+    boolean hourHeld;
+
+    /**
+     * The hour of the story as far as it has gone: the first day's jobs at dusk, up to the
+     * concert; the next day's from the morning after it, up to the chassis; then the night.
+     */
+    float storyHour() {
+        if (!passed(7)) return DUSK;
+        if (!passed(9)) return MORNING;
+        return NIGHT;
+    }
     /** The sandbox this world is played in, for testing; null when it is the real game. */
     final Trial trial;
     /** The trials' screen, while it is open over the frame. */
@@ -201,6 +216,7 @@ final class World {
             resume();
         }
         opening = new Opening(host, city);
+        opening.hour = hour = storyHour();
         // a trial of any job but the first: straight onto home's sofa, its screen to come on with
         // that job next, as if every one before had just been done
         if (trial != null && passed(1)) {
@@ -1011,6 +1027,7 @@ final class World {
     /** The opening from its start (the desktop stand). */
     void startOpening() {
         opening = new Opening(host, city);
+        opening.hour = hour = storyHour();
     }
 
     void resize(int screenW, int screenH) {
@@ -2157,6 +2174,8 @@ final class World {
             trials.update(dt);
             return;
         }
+        // the hour moves on with the story, only where the street is not seen: indoors, or in the dark
+        if (!hourHeld && (indoors != null || dawn > 0f)) hour = storyHour();
         hearts.update(dt, W, h);
         if (opening == null && (whereKeptAgo += dt) > WHERE_KEPT_EVERY) keepWhere();
         if (likesDirty && (likesKeptAgo += dt) > LIKES_KEPT_EVERY) saveLikes();
@@ -5864,7 +5883,14 @@ final class World {
         }
         for (int k = 0; k < Mission.FIVE; k++) {
             boolean lit = (slots & (1 << k)) != 0;
-            plate(f, 13 + k * 13, 18, 5f, 1f, lit ? 0xFF5FE0C4 : 0xFF3A4660, lit ? 0xFF1E3A40 : 0xFF2A3350, ink);
+            // one just lit swells a moment as the plate lands in it
+            float pop = 1f;
+            for (Chase g : mission.brums)
+                if (g.slot == k) {
+                    float since = g.sinceTaken() - PLATE_POP - PLATE_FLY;
+                    if (since >= 0f && since < STAR_POP) pop = 1f + 0.35f * (float) Math.sin(Math.PI * since / STAR_POP);
+                }
+            star(f, STAR_X + k * STAR_STEP, 18, STAR_R * pop, STAR_TILT[k], lit, ink);
         }
         // a plate just knocked off: up off the brow, then across the frame into its slot
         for (Chase g : mission.brums) {
@@ -5878,7 +5904,7 @@ final class World {
             }
             float u = Math.max(0f, (t - PLATE_POP) / PLATE_FLY);
             float e = u * u * (3f - 2f * u);
-            float tx = 13 + g.slot * 13, ty = 18;
+            float tx = STAR_X + g.slot * STAR_STEP, ty = 18;
             float px = sx + (tx - sx) * e, py = sy + (ty - sy) * e - (float) Math.sin(Math.PI * e) * 30f;
             // big as it leaves her, small as it lands; turning over as it flies
             float size = (t < PLATE_POP ? 4f + 14f * t / PLATE_POP : 18f) * (1f - e) + 5f * e;
@@ -7217,6 +7243,57 @@ final class World {
     private final float[] at3 = new float[3];
 
     /** A plate over the frame: so wide either side of (x, y), squeezed to flip across, its sign down the middle. */
+    // the hunt's five stars in the corner: where the first stands, how far apart, how big; how long
+    // one swells as its plate lands; how each leans, a little, as if drawn by hand
+    static final int STAR_X = 14, STAR_STEP = 15;
+    static final float STAR_R = 6.6f, STAR_POP = 0.35f;
+    static final float[] STAR_TILT = {-0.08f, 0.05f, -0.03f, 0.09f, -0.06f};
+    // a lit star: its gold, the light on its upper side, the shade on its lower, its rim; an empty one's rim
+    static final int STAR_GOLD = 0xFFF2C23C, STAR_LIGHT = 0xFFFFE586, STAR_SHADE = 0xFFC98B1A, STAR_RIM = 0xFF7A5210,
+            STAR_EMPTY = 0xFFF1DFA6;
+
+    /**
+     * A five-pointed star at (x, y), so far to its points, leaning so: lit, gold, lighter at the top
+     * and darker below, a dark rim; or empty, a pale rim only. A shadow under it in ink.
+     */
+    private static void star(Px f, float x, float y, float r, float tilt, boolean lit, int ink) {
+        int x0 = (int) Math.floor(x - r - 2), x1 = (int) Math.ceil(x + r + 2), y0 = (int) Math.floor(y - r - 2), y1 = (int) Math.ceil(y + r + 2);
+        int w = x1 - x0 + 1, hh = y1 - y0 + 1;
+        boolean[] in = new boolean[w * hh], edge = new boolean[w * hh];
+        for (int py = 0; py < hh; py++)
+            for (int px = 0; px < w; px++) in[py * w + px] = inStar(x0 + px + 0.5f - x, y0 + py + 0.5f - y, r, tilt);
+        for (int py = 0; py < hh; py++)
+            for (int px = 0; px < w; px++)
+                edge[py * w + px] = in[py * w + px] && (px == 0 || py == 0 || px == w - 1 || py == hh - 1 || !in[py * w + px - 1]
+                        || !in[py * w + px + 1] || !in[(py - 1) * w + px] || !in[(py + 1) * w + px]);
+        // the shadow first, a pixel down and to the right: of all of a lit one, of an empty one's rim
+        for (int k = 0; k < w * hh; k++)
+            if (lit ? in[k] : edge[k]) f.set(x0 + k % w + 1, y0 + k / w + 1, ink);
+        for (int k = 0; k < w * hh; k++) {
+            if (!in[k]) continue;
+            int sx = x0 + k % w, sy = y0 + k / w;
+            if (lit) {
+                float v = (sy - (y - r)) / (2f * r);
+                f.set(sx, sy, edge[k] ? STAR_RIM : v < 0.38f ? STAR_LIGHT : v > 0.72f ? STAR_SHADE : STAR_GOLD);
+            } else if (edge[k]) f.set(sx, sy, STAR_EMPTY);
+        }
+    }
+
+    /** Whether (dx, dy) from a star's middle is within it: ten corners, out to r and in to under half of it. */
+    private static boolean inStar(float dx, float dy, float r, float tilt) {
+        boolean inside = false;
+        float px = 0, py = 0;
+        for (int k = 0; k <= 10; k++) {
+            double a = -Math.PI / 2 + tilt + k * Math.PI / 5;
+            float rr = k % 2 == 0 ? r : r * 0.46f;
+            float cx = (float) Math.cos(a) * rr, cy = (float) Math.sin(a) * rr;
+            if (k > 0 && ((py > dy) != (cy > dy)) && dx < (cx - px) * (dy - py) / (cy - py) + px) inside = !inside;
+            px = cx;
+            py = cy;
+        }
+        return inside;
+    }
+
     private static void plate(Px f, float x, float y, float half, float flip, int face, int sign, int ink) {
         float hw = half * flip, hh = half * 0.62f;
         int x0 = Math.round(x - hw), x1 = Math.round(x + hw), y0 = Math.round(y - hh), y1 = Math.round(y + hh);

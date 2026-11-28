@@ -24,6 +24,9 @@ import java.util.Random;
  * A touch at any moment skips to the white.
  */
 final class Opening {
+    /** The hour the town is shown at as she comes in over it: the story's (see World.storyHour). */
+    float hour = World.DUSK;
+
     // when things happen: the eye lands before her, her eyes light, the dark; the name typed; the
     // pedestal rising, risen; the mallet back, down, on the button; the white, the end. Nothing
     // waits for the count down: it is laid over the last three seconds before the blow
@@ -201,7 +204,7 @@ final class Opening {
      */
     void portrait(DrawList d, float mt, float[] eye) {
         d.time = 0f;
-        Daylight.light(d, World.DUSK);
+        Daylight.light(d, hour);
         d.fogStart = 60f;
         d.fogScale = 400f;
         double el = Math.toRadians(38), tu = Math.toRadians(-155);
@@ -357,7 +360,7 @@ final class Opening {
         float dx = l[0] - e[0], dy = l[1] - e[1], dz = l[2] - e[2];
         float yaw = (float) Math.atan2(dx, dz), pitch = (float) Math.atan2(dy, Math.sqrt(dx * dx + dz * dz));
         d.time = t;
-        Daylight.light(d, World.DUSK);
+        Daylight.light(d, hour);
         // the haze thinner than in the street, so the town shows from high up
         d.fogStart = 30f;
         d.fogScale = 320f;
