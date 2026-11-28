@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.38
+
+- The navigator's trial is two and a half minutes along the line, not five; the job's screen and
+  the book say so.
+
 ## 1.4.37
 
 - The sea lies three metres lower under the town, the canal with it: its quays stand high over

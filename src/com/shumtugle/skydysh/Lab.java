@@ -21,7 +21,7 @@ final class Lab {
     // the wheel by then (it comes on), done; how near the pickup she is to be
     static final float SET_END = 0.8f, OPEN_END = 1.6f, IN_END = 3.2f, UNPACK_TIME = 4.2f, CAR_NEAR = 3.6f;
     // the trial counted; how near a place
-    static final float TRIAL_TIME = 300f, PLACE_NEAR = 13f;
+    static final float TRIAL_TIME = 150f, PLACE_NEAR = 13f;
     // the way counts only while she comes nearer along it, so much a second at least, and for so
     // long after she last did (a stop at a crossing does not stop it at once)
     static final float GAIN = 0.8f, HOLD = 1.2f;

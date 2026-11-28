@@ -137,7 +137,7 @@ handed it, the eye on the two of them. She carries it out to her pickup (or to o
 laboratory's in a free space, if she left hers far off); by the pickup she sets it in the bed and
 opens it, and the navigator goes up out of it and over into the cab by the wheel, and comes on,
 the eye on her and the pickup; from then on it is hers, and stands by the wheel of any pickup she
-drives. Then the trial: five minutes at the wheel along its line, place after place (the quarry, the vet clinic,
+drives. Then the trial: two and a half minutes at the wheel along its line, place after place (the quarry, the vet clinic,
 the concert hall, the old town, the archive, the town hall, the workshop, the factory, and round
 again), each told at the top as the last is reached. The board in the corner shows the time
 still to go: it runs, green, only while she drives nearer the place along the line, and a moment
