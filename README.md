@@ -38,6 +38,12 @@ searched for the shortest way round what stands; run from corner to corner, cutt
 she can see past; what moves steered round as she goes; planned again, twice at most, if she
 gets no nearer a while.
 
+Her own scooter (see Pickup, scooter): at two million likes all told it stands in home's
+forecourt by the wall, west of the door. Ridden with the pickup's wheel; narrow (between the old
+town's posts, up the footbridges' stairs), quick to turn, leaning; it leaves the ground off a
+slope's or a stair's top, keeping a share of its climb, and a long enough flight is paid. Not a
+pickup to the jobs: no bed, no load; it fells no lamps and shoves no parked cars.
+
 The town is lived in by humans and brums. A brum is a shell of brick and stone made to stand
 and walk; she is one, and so are the ones she hunts.
 

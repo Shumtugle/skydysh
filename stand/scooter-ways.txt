@@ -1,0 +1,49 @@
+# Her scooter where a pickup cannot go: between the posts into the old town's market square; up the stair along the quay to the footbridge, flying off its landing.
+screen 1096 2560
+wait 0.4
+lang en
+keep kinds 2046
+keep mission 4
+keep likes 2000000
+keep where 0
+restart
+free
+hour 40
+at 290 262 -0.9
+wait 1
+tapsign wheel
+errand 5 0 x
+drivein -96.8 112 0
+pedal 3 0 0 0.25 l
+where
+drivein -301 228 3.1416
+pedal 1 0 0 0.1 u
+where
+pedal 1 0 0 0.1 u
+where
+pedal 1 0 0 0.1 u
+where
+pedal 1 0 0 0.1 u
+where
+pedal 1 0 0 0.1 u
+where
+pedal 1 0 0 0.1 v
+where
+wait 1
+where
+pedal 0.25 0 60 0 x
+where
+pedal 0.25 0 60 0 x
+where
+pedal 0.25 0 60 0 x
+where
+pedal 0.25 0 60 0 x
+where
+pedal 0.25 0 60 0 x
+where
+pedal 0.25 0 60 0 x
+where
+pedal 0.25 0 60 0 x
+where
+pedal 0.25 0 60 0 x
+where

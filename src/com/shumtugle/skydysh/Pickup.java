@@ -16,6 +16,11 @@ package com.shumtugle.skydysh;
  *
  * A boat is the island's yacht, got into and driven as a pickup is, the same wheel in the hand;
  * but it goes on the water (see sail), slower to answer, and slides a little through a turn.
+ *
+ * A scooter is her own, once the town has liked her enough: small, light, cream with a coral
+ * stripe and her sign on its sides. It goes where a pickup cannot (between the posts at the old
+ * town's lanes, up the stairs to a footbridge), turns tighter, leans into its turns, and leaves
+ * the ground off the top of a slope or a stair, flying a little before it comes down.
  */
 final class Pickup {
     static final float VMAX = 36f;                     // top speed, meters a second
@@ -56,6 +61,18 @@ final class Pickup {
 
     /** The island's yacht, not a pickup: on the water, not the road. */
     final boolean boat;
+    /** Her own scooter, not a pickup: no bed, no load; narrow, quick to turn, it can fly a little. */
+    final boolean scooter;
+    // a scooter: its top speed, how hard it pulls; its tightest turn, how fast it may turn; its body;
+    // how far over it leans; how hard it falls when off the ground, how much of its climb it keeps
+    static final float S_TOP = 22f, S_ACCEL = 8f, S_TIGHTEST = 2.2f, S_YAW_MID = 3.4f, S_YAW_TOP = 1.5f;
+    static final float S_HALF_LONG = 0.92f, S_HALF_WIDE = 0.36f, S_ENDS = 0.5f, S_END_R = 0.4f, S_LEAN = 0.45f;
+    static final float S_FALL = 13f, S_CLIMB_KEPT = 0.12f, S_AIR_FROM = 0.12f, S_STEP = 0.35f;
+    private float vy, climb, lean;
+    private boolean air;
+    private float airFor;
+    /** A scooter: how long it was last off the ground, when it has just come down (read and cleared by the one riding). */
+    float landed;
     // a boat: the way it goes (the bow swings first, the way follows), and the swell under it
     private float course, swell;
     /** A boat: run aground or into the pier hard, this frame. */
@@ -66,6 +83,11 @@ final class Pickup {
     }
 
     Pickup(float x, float z, float heading, long home, boolean boat) {
+        this(x, z, heading, home, boat, false);
+    }
+
+    Pickup(float x, float z, float heading, long home, boolean boat, boolean scooter) {
+        this.scooter = scooter;
         this.x = x;
         this.z = z;
         this.heading = heading;
@@ -91,19 +113,29 @@ final class Pickup {
 
     /** Half its length, half its width; how far along its two round ends are, and how round. */
     float halfLong() {
-        return boat ? Island.HULL_HALF : HALF_LONG;
+        return boat ? Island.HULL_HALF : scooter ? S_HALF_LONG : HALF_LONG;
     }
 
     float halfWide() {
-        return boat ? Island.BEAM : HALF_WIDE;
+        return boat ? Island.BEAM : scooter ? S_HALF_WIDE : HALF_WIDE;
     }
 
     float ends() {
-        return boat ? B_ENDS : ENDS;
+        return boat ? B_ENDS : scooter ? S_ENDS : ENDS;
     }
 
     float endR() {
-        return boat ? B_END_R : END_R;
+        return boat ? B_END_R : scooter ? S_END_R : END_R;
+    }
+
+    /** A duty pickup proper: what the jobs want (a bed, a load), not the yacht, not her scooter. */
+    boolean truck() {
+        return !boat && !scooter;
+    }
+
+    /** Its top speed on land. */
+    float top() {
+        return scooter ? S_TOP : VMAX;
     }
 
     /** So near its sides or ends she stands to get in: from a pier, a boat is a step further off. */
@@ -292,15 +324,19 @@ final class Pickup {
         } else {
             still = 0f;
             if (speed < 0f) speed = Math.min(0f, speed + HARD_BRAKE * dt);
-            else accelerate(dt, flat ? VMAX : cap >= 0f ? Math.min(cap, target(fx, fz, city, cars)) : target(fx, fz, city, cars));
+            else accelerate(dt, flat ? top() : cap >= 0f ? Math.min(cap, target(fx, fz, city, cars)) : target(fx, fz, city, cars));
         }
         // the wheel: it turns the car as sharply as it says, as tight as the tightest turn when slow,
         // less and less toward the top; only as it goes, backing the other way round. It goes where
         // its nose points: no sliding
         float v = speed;
-        float cap = YAW_MID + (YAW_TOP - YAW_MID) * Math.min(1f, Math.abs(speed) / VMAX);
-        float yaw = steer * Math.min(Math.abs(v) / TIGHTEST, cap) * Math.signum(v);
+        float mid = scooter ? S_YAW_MID : YAW_MID, hi = scooter ? S_YAW_TOP : YAW_TOP;
+        float cap = mid + (hi - mid) * Math.min(1f, Math.abs(speed) / top());
+        float yaw = steer * Math.min(Math.abs(v) / (scooter ? S_TIGHTEST : TIGHTEST), cap) * Math.signum(v);
+        // in the air a scooter does not turn
+        if (air) yaw = 0f;
         heading += yaw * dt;
+        if (scooter) lean += (Math.max(-S_LEAN, Math.min(S_LEAN, -yaw * Math.abs(v) * 0.05f)) - lean) * Math.min(1f, dt * 6f);
         fx = (float) Math.sin(heading);
         fz = (float) Math.cos(heading);
         x += fx * speed * dt;
@@ -308,12 +344,14 @@ final class Pickup {
         // what it runs into: two round ends along it, against the town, the traffic, the people
         float mx = 0f, mz = 0f;
         boolean hit = false;
+        float ends = ends(), endR = endR();
         for (int e = -1; e <= 1; e += 2) {
-            float[] p = {x + fx * e * ENDS, z + fz * e * ENDS};
+            float[] p = {x + fx * e * ends, z + fz * e * ends};
             float ox = p[0], oz = p[1];
-            boolean h = city.push(p, END_R, y);
-            h |= cars.push(p, END_R, 0f, this);
-            h |= walkers.push(p, END_R);
+            // a scooter's wheels take a stair: what rises no more than a step or two before it is not in its way
+            boolean h = city.push(p, endR, scooter ? y + S_STEP : y);
+            h |= cars.push(p, endR, 0f, this);
+            h |= walkers.push(p, endR);
             if (h) {
                 mx += p[0] - ox;
                 mz += p[1] - oz;
@@ -379,15 +417,56 @@ final class Pickup {
             z -= fz * speed * dt;
             speed = 0f;
         }
+        if (scooter) {
+            ride(dt, city.ground(x, z, y, 0.6f));
+            return;
+        }
         y += (city.ground(x, z) - y) * Math.min(1f, dt * 12f);
+    }
+
+    /**
+     * A scooter over the ground at g: on it, it follows it, keeping a share of how fast it climbs;
+     * where the ground falls away faster than it would fall, off it goes, on with what it climbed,
+     * and down as a thing thrown; down again, how long it flew is told.
+     */
+    void ride(float dt, float g) {   // (not private: the stand tries it on a made slope)
+        if (dt <= 0f) return;
+        if (!air) {
+            float rate = (g - y) / dt;
+            climb += (Math.max(0f, Math.min(8f, rate)) - climb) * S_CLIMB_KEPT;
+            // the ground gone from under it: off, rising as it was climbing
+            if (g < y - S_AIR_FROM && Math.abs(speed) > 4f) {
+                air = true;
+                airFor = 0f;
+                vy = climb;
+            } else {
+                y = g;
+                return;
+            }
+        }
+        airFor += dt;
+        vy -= S_FALL * dt;
+        y += vy * dt;
+        if (y <= g) {
+            y = g;
+            vy = 0f;
+            climb = 0f;
+            air = false;
+            landed = airFor;
+        }
+    }
+
+    /** A scooter: whether it is off the ground. */
+    boolean flying() {
+        return air;
     }
 
     /** The engine: hard all the way up, a little less near the top. */
     private void accelerate(float dt, float target) {
-        float sp = speed / VMAX;
+        float sp = speed / top();
         gear = 1 + Math.min(4, (int) (sp * 5f));
         if (speed < target) {
-            float acc = ACCEL * (1.15f - 0.55f * sp);
+            float acc = (scooter ? S_ACCEL : ACCEL) * (1.15f - 0.55f * sp);
             speed = Math.min(target, speed + acc * dt);
         } else {
             // slowing for what the one driving wants, as a driver slows, not as one stamps on the brake
@@ -401,7 +480,7 @@ final class Pickup {
      * standing in its way (a wall, not a car: a car is rammed).
      */
     private float target(float fx, float fz, City city, Cars cars) {
-        float t = VMAX * (1f - TURN_SLOWS * Math.abs(steer));
+        float t = top() * (1f - TURN_SLOWS * Math.abs(steer));
         // a car ahead does not hold it back: it is rammed out of the way (see Cars.push)
         // something standing ahead: looked for a few steps on, along the way it goes (the town's
         // own walls, not what lies loose in the way: that is shoved off)
@@ -411,7 +490,7 @@ final class Pickup {
         for (float d = 4f; d <= 16f; d += 3f) {
             p[0] = x + fx * d;
             p[1] = z + fz * d;
-            if (city.push(p, 0.9f, y)) {
+            if (city.push(p, scooter ? S_END_R : 0.9f, y)) {
                 t = Math.min(t, (float) Math.sqrt(2f * BRAKE * Math.max(0f, d - 3.5f)));
                 break;
             }
@@ -438,14 +517,14 @@ final class Pickup {
     }
 
     // where the driver sits, in its frame: across, over the road, along
-    static final float SEAT_X = -0.32f, SEAT_Y = 0.98f, SEAT_Z = 0.2f;
+    static final float SEAT_X = -0.32f, SEAT_Y = 0.98f, SEAT_Z = 0.2f, S_SEAT_Y = 0.82f, S_SEAT_Z = -0.3f;
 
     /** Where the seat is in the world, into out (x, y, z). */
     void seat(float[] out) {
         float c = (float) Math.cos(heading), s = (float) Math.sin(heading);
-        float sx = boat ? 0f : SEAT_X, sz = boat ? HELM_Z : SEAT_Z;
+        float sx = boat || scooter ? 0f : SEAT_X, sz = boat ? HELM_Z : scooter ? S_SEAT_Z : SEAT_Z;
         out[0] = x + c * sx + s * sz;
-        out[1] = y + (boat ? HELM_Y : SEAT_Y);
+        out[1] = y + (boat ? HELM_Y : scooter ? S_SEAT_Y : SEAT_Y);
         out[2] = z - s * sx + c * sz;
     }
 
@@ -484,7 +563,7 @@ final class Pickup {
     /** Where she gets in and out: beside the driver's door, so far off it (x, z into out). */
     void door(float off, float[] out) {
         float c = (float) Math.cos(heading), s = (float) Math.sin(heading);
-        float ax = -(halfWide() + off), az = boat ? HELM_Z : SEAT_Z;
+        float ax = -(halfWide() + off), az = boat ? HELM_Z : scooter ? S_SEAT_Z : SEAT_Z;
         out[0] = x + c * ax + s * az;
         out[1] = z - s * ax + c * az;
     }
@@ -499,6 +578,10 @@ final class Pickup {
     void draw(DrawList d, float time) {
         if (boat) {
             sea(d, time);
+            return;
+        }
+        if (scooter) {
+            scooter(d);
             return;
         }
         float cy = (float) Math.cos(heading), sy = (float) Math.sin(heading);
@@ -562,6 +645,50 @@ final class Pickup {
         }
         part(d, 0f, 0.44f, 2.55f, 1f, 0.08f, 0.06f, 0f, 0xD2CEC6, plain);
         part(d, 0f, 0.44f, -2.55f, 1f, 0.08f, 0.06f, 0f, 0xD2CEC6, plain);
+    }
+
+    /**
+     * Her scooter: a round-backed body of cream over a floorboard, a leg shield in front with a
+     * coral stripe, a dark seat and a little rack behind it, the steering column up to the
+     * handlebar with the lamp in its head, two round mirrors; small wheels; her sign glowing on
+     * its sides. Leaning into its turn.
+     */
+    private void scooter(DrawList d) {
+        float cy = (float) Math.cos(heading), sy = (float) Math.sin(heading), cl = (float) Math.cos(lean), sl = (float) Math.sin(lean);
+        px = x;
+        py = y;
+        pz = z;
+        // turned by its heading, leaned about its length
+        frame[0] = cy * cl; frame[1] = -cy * sl; frame[2] = sy;
+        frame[3] = sl; frame[4] = cl; frame[5] = 0f;
+        frame[6] = -sy * cl; frame[7] = sy * sl; frame[8] = cy;
+        float plain = DrawList.PLAIN;
+        Cars.wheel(d, px, py, pz, frame, 0f, 0.24f, 0.64f, 0.07f, 0.24f);
+        Cars.wheel(d, px, py, pz, frame, 0f, 0.24f, -0.6f, 0.08f, 0.24f);
+        // the floorboard, the body behind it with its round flanks, the seat, the rack
+        bare(d, 0f, 0.3f, 0.12f, 0.19f, 0.035f, 0.3f, 0f, 0x3A3B40, plain);
+        bare(d, 0f, 0.5f, -0.45f, 0.2f, 0.2f, 0.36f, 0f, CREAM, plain);
+        for (int e = -1; e <= 1; e += 2) {
+            bare(d, e * 0.2f, 0.46f, -0.5f, 0.07f, 0.16f, 0.3f, 0f, CREAM, plain);
+            bare(d, e * 0.272f, 0.5f, -0.5f, 0.004f, 0.07f, 0.11f, 0f, Frida.SHEM, DrawList.GLOW);
+            bare(d, e * 0.27f, 0.36f, -0.5f, 0.006f, 0.02f, 0.3f, 0f, CORAL, plain);
+        }
+        bare(d, 0f, 0.74f, -0.34f, 0.16f, 0.05f, 0.34f, 0f, 0x4A3A32, plain);
+        bare(d, 0f, 0.8f, -0.8f, 0.15f, 0.015f, 0.12f, 0f, 0x3A3B40, plain);
+        bare(d, 0f, 0.6f, -0.83f, 0.07f, 0.035f, 0.01f, 0f, 0xD43A2E, DrawList.GLOW);
+        // the leg shield and its stripe; the front mudguard
+        bare(d, 0f, 0.64f, 0.44f, 0.22f, 0.32f, 0.035f, -0.18f, CREAM, plain);
+        bare(d, 0f, 0.6f, 0.47f, 0.225f, 0.03f, 0.01f, -0.18f, CORAL, plain);
+        bare(d, 0f, 0.5f, 0.64f, 0.08f, 0.04f, 0.17f, 0f, CREAM, plain);
+        // the column, the handlebar and its head with the lamp; the mirrors on their stalks
+        bare(d, 0f, 0.95f, 0.5f, 0.04f, 0.3f, 0.04f, -0.25f, 0x3A3B40, plain);
+        bare(d, 0f, 1.24f, 0.42f, 0.33f, 0.022f, 0.022f, 0f, 0x2A2A2C, plain);
+        bare(d, 0f, 1.24f, 0.47f, 0.1f, 0.06f, 0.08f, 0f, CREAM, plain);
+        bare(d, 0f, 1.24f, 0.552f, 0.055f, 0.04f, 0.01f, 0f, 0xFFF0C2, DrawList.GLOW);
+        for (int e = -1; e <= 1; e += 2) {
+            bare(d, e * 0.3f, 1.33f, 0.4f, 0.01f, 0.09f, 0.01f, 0f, 0x2A2A2C, plain);
+            bare(d, e * 0.3f, 1.44f, 0.4f, 0.05f, 0.035f, 0.008f, 0f, 0x9FB0BC, DrawList.GLASS);
+        }
     }
 
     /** A crate of pale planks, banded, in its own frame (no skin on it: it is not the pickup's). */
@@ -632,5 +759,19 @@ final class Pickup {
         d.box(px + f[0] * lx + f[1] * ly + f[2] * lz, py + f[3] * lx + f[4] * ly + f[5] * lz,
                 pz + f[6] * lx + f[7] * ly + f[8] * lz, hx, hy, hz, t, color, material);
         if (Cars.skinned(tilt, material)) d.skin(Cars.PICKUP_SKIN, lx, ly, lz, color);
+    }
+
+    /** The same, with no skin on it: her scooter wears its own paint. */
+    private static void bare(DrawList d, float lx, float ly, float lz, float hx, float hy, float hz, float tilt,
+                             int color, float material) {
+        float ct = (float) Math.cos(tilt), st = (float) Math.sin(tilt);
+        float[] f = frame;
+        for (int r = 0; r < 3; r++) {
+            t[r * 3] = f[r * 3];
+            t[r * 3 + 1] = f[r * 3 + 1] * ct + f[r * 3 + 2] * st;
+            t[r * 3 + 2] = -f[r * 3 + 1] * st + f[r * 3 + 2] * ct;
+        }
+        d.box(px + f[0] * lx + f[1] * ly + f[2] * lz, py + f[3] * lx + f[4] * ly + f[5] * lz,
+                pz + f[6] * lx + f[7] * ly + f[8] * lz, hx, hy, hz, t, color, material);
     }
 }

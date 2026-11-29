@@ -1,0 +1,30 @@
+# Her scooter: at two million likes it stands in home's forecourt by the wall, west of the door; the wheel's sign over it tapped, she gets on; off west across the forecourt and down the street, leaning into a turn. Then the home pickup driven out past it.
+screen 1096 2560
+wait 0.4
+lang en
+keep kinds 2046
+keep mission 4
+keep likes 2000000
+keep where 0
+restart
+free
+hour 40
+at 290 262 -0.9
+wait 1
+lookat 283 0.6 270 5 2 0.35
+wait 0.2
+shot s0
+lookat 288 1 268 14 7 0
+wait 0.2
+shot s1
+eye off
+tapsign wheel
+errand 5 0 x
+where
+pedal 2 0 0 0.5 s1
+pedal 2 60 0 0.4 s2
+where
+lookat 0 0 0 0 0 0
+eye off
+pedal 3 0 0 0.6 s3
+where

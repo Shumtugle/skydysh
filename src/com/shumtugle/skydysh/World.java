@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.65";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.66";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -2770,7 +2770,7 @@ final class World {
         if (indoors != null && indoors.concert) indoors.dark = concert != null && !concert.lit();
         // home's own pickup at its curb, once the delivery is won
         city.homePickup = passed(3);
-        if (dutyOut()) duty.update(runner.x, runner.z, city, driving, herd == null);
+        if (dutyOut()) duty.update(runner.x, runner.z, city, driving, herd == null, likes >= SCOOTER_LIKES);
         else duty.clear();
         if (driving != null && roadT < 0f) roadCue();
         if (roadT >= 0f) roadStep(dt);
@@ -2887,7 +2887,7 @@ final class World {
         } else if (port != null) {
             port.update(dt, craning, quay.solved);
         } else if (tow != null) {
-            tow.update(dt, duty, driving, runner, city, host);
+            tow.update(dt, duty, truck(), runner, city, host);
         } else if (puppy != null) {
             boolean had = puppy.held(), was = puppy.entering();
             puppy.update(dt, driving, runner, host);
@@ -3491,6 +3491,11 @@ final class World {
         return passed(3) || !free && folder == null;
     }
 
+    /** The pickup she drives, if it is a duty pickup (what the jobs go by): not the yacht, not her scooter. */
+    private Pickup truck() {
+        return driving != null && driving.truck() ? driving : null;
+    }
+
     private Pickup pickupAt(float x, float z) {
         Pickup best = null;
         float bd = 4f;
@@ -3599,6 +3604,7 @@ final class World {
         // in the town no faster than its streets take; out on the road, all it has
         boolean town = p.z < City.EDGE_J * City.CELL + City.CURB;
         float top = p.boat ? Pickup.SEA_TOP : town ? TOWN_TOP : Pickup.VMAX;
+        if (p.scooter) top = Math.min(top, Pickup.S_TOP);
         p.cap = go ? top * (CAR_CRAWL + (1f - CAR_CRAWL) * pull) : top;
         wheelIn = wheel;
         runner.aboard = false;
@@ -3606,8 +3612,8 @@ final class World {
             sail(dt, p, go, wheel);
             return;
         }
-        // a street lamp in the way, going fast enough: down it goes, the pickup hardly slowed
-        if (Math.abs(p.speed) > Cars.RAM_FROM) {
+        // a street lamp in the way, going fast enough: down it goes, the pickup hardly slowed (not by a scooter)
+        if (p.truck() && Math.abs(p.speed) > Cars.RAM_FROM) {
             float fx = (float) Math.sin(p.heading), fz = (float) Math.cos(p.heading), sg = Math.signum(p.speed);
             float reach = Pickup.ENDS + Pickup.END_R * 0.6f + Math.abs(p.speed) * dt;
             if (city.fell(p.x + fx * sg * reach, p.z + fz * sg * reach, Pickup.END_R + 0.25f, fellAt)) {
@@ -3630,8 +3636,8 @@ final class World {
                 pets.alarm(postHit[2], postHit[3], 8f);
             }
         }
-        // a car parked at the curb in the way: off it goes, as one in the traffic does
-        if (Math.abs(p.speed) > Cars.RAM_FROM) {
+        // a car parked at the curb in the way: off it goes, as one in the traffic does (not for a scooter)
+        if (p.truck() && Math.abs(p.speed) > Cars.RAM_FROM) {
             float fx = (float) Math.sin(p.heading), fz = (float) Math.cos(p.heading), sg = Math.signum(p.speed);
             float reach = Pickup.ENDS + Pickup.END_R * 0.6f + Math.abs(p.speed) * dt;
             float hx = p.x + fx * sg * reach, hz = p.z + fz * sg * reach;
@@ -3648,6 +3654,14 @@ final class World {
         boolean kept = mend != null && mend.holdsVan();
         if (kept) p.speed = 0f;
         p.drive(dt, go && !kept, kept ? 0f : wheel, kept ? 1f : brakeIn, false, city, cars, walkers);
+        // a scooter down again after flying: the jolt, and for a long enough flight, likes
+        if (p.landed > 0f) {
+            float t = p.landed;
+            p.landed = 0f;
+            host.sound(Synth.GROUND, Math.min(1f, 0.3f + t * 0.5f), 0.8f);
+            host.buzz(20 + Math.round(Math.min(60f, t * 60f)));
+            if (t >= SCOOTER_AIR) like(Math.min(STUNT_MOST, Math.round(SCOOTER_STUNT_LIKES * t * t)), Math.min(STUNT_HEARTS_MOST, 3 + Math.round(5f * t)));
+        }
         if (cars.rams != ramsWere) {
             // a car rammed: a jolt in the hand, the people off; the pickup, not a scratch
             p.speed *= 0.9f;
@@ -3689,7 +3703,7 @@ final class World {
 
     /** The eye is in her head at the wheel now: a pickup, not the yacht, and no dispatch's screen over it. */
     boolean fromSeat() {
-        return Cockpit.ON && dispatch == null && driving != null && !driving.boat && standEye == null && roadT < 0f;
+        return Cockpit.ON && dispatch == null && driving != null && driving.truck() && standEye == null && roadT < 0f;
     }
 
     // ---- the mountain road by car, shown as a scene: the road so long, seconds; the pickup rolls
@@ -5630,8 +5644,8 @@ final class World {
         Mend m = mend;
         String clock = clock(m.over() ? m.doneAt : m.clock);
         shadowed(f, clock, W - PixelFont.width(clock, 2) - 8, 14, 2, cream, ink);
-        String w = m.goalWord(driving);
-        if (w == null || !m.goal(duty, driving, runner, goal)) return;
+        String w = m.goalWord(truck());
+        if (w == null || !m.goal(duty, truck(), runner, goal)) return;
         wordAtTop(f, w, mission.round, green, ink);
         placeMark(d, f, goal[0], goal[1], goal[2], m.mark(driving), Marks.OPEN);
     }
@@ -6040,6 +6054,9 @@ final class World {
      * likes, more the longer, up to so many; hearts with them. Nothing for what she knocks down.
      */
     static final float STUNT_AIR = 1.8f, STUNT_LIKES = 150f;
+    /** So many likes, all told, and her own scooter stands by home's door; a flight on it so long or more is paid, so much by its square. */
+    static final int SCOOTER_LIKES = 2000000;
+    static final float SCOOTER_AIR = 0.6f, SCOOTER_STUNT_LIKES = 400f;
     static final int STUNT_MOST = 5000, STUNT_HEARTS_MOST = 30;
     /** Likes come in a little at a time are kept at most so often, seconds. */
     static final float LIKES_KEPT_EVERY = 5f;
@@ -6589,9 +6606,9 @@ final class World {
             cratesStep(dt);
             return;
         }
-        int got = delivery.update(dt, duty, driving, runner, host);
+        int got = delivery.update(dt, duty, truck(), runner, host);
         // the pickup in the factory's bay, she out of it at the gate: in
-        if (delivery.wantsIn(driving) && indoors == null && swapT < 0f && crates == null && atGate(dt, true)) {
+        if (delivery.wantsIn(truck()) && indoors == null && swapT < 0f && crates == null && atGate(dt, true)) {
             host.sound(Synth.DOOR, 0.45f, 0.7f);
             go(TO_STOCK);
         }
@@ -6926,10 +6943,10 @@ final class World {
                 placeMark(d, f, in.wx(in.consoleU, in.consoleV), Indoors.FLOOR + 2.6f, in.wz(in.consoleU, in.consoleV), Marks.PANEL, Marks.OPEN);
             return;
         }
-        if (!dv.goal(duty, driving, runner, goal)) return;
+        if (!dv.goal(duty, truck(), runner, goal)) return;
         float gx = goal[0] - runner.x, gz = goal[2] - runner.z;
         // where the way goes, in a word: no meters, the mark shows the way
-        wordAtTop(f, dv.goalWord(driving), mission.round, green, ink);
+        wordAtTop(f, dv.goalWord(truck()), mission.round, green, ink);
         boolean bay = dv.docked == null && (dv.step == Delivery.FACTORY || dv.step == Delivery.STORE && (dv.carrying == null || dv.carrying == driving));
         if (bay && d.project(goal[0], City.WALK_TOP + 2.6f, goal[2], at) && at[0] > 0 && at[0] < W && at[1] > 30 && at[1] < h) {
             // the bay's sign: what is done there
@@ -7870,6 +7887,7 @@ final class World {
         Pickup best = null;
         float bd = 90f * 90f;
         for (Pickup p : duty.all) {
+            if (!p.truck()) continue;
             float dx = p.x - ox, dz = p.z - oz, dd = dx * dx + dz * dz;
             if (dd < bd) {
                 bd = dd;
@@ -8217,8 +8235,8 @@ final class World {
         Tow tw = tow;
         String clock = clock(tw.over() ? tw.doneAt : tw.clock);
         shadowed(f, clock, W - PixelFont.width(clock, 2) - 8, 14, 2, cream, ink);
-        if (tw.over() || !tw.goal(duty, driving, runner, goal)) return;
-        wordAtTop(f, tw.goalWord(driving, runner, kit.held == Kit.ROPE), mission.round, green, ink);
+        if (tw.over() || !tw.goal(duty, truck(), runner, goal)) return;
+        wordAtTop(f, tw.goalWord(truck(), runner, kit.held == Kit.ROPE), mission.round, green, ink);
         placeMark(d, f, goal[0], goal[1], goal[2], tw.mark(driving), Marks.OPEN);
     }
 
@@ -8226,7 +8244,7 @@ final class World {
 
     /** The call out a step on: the heap, and the mallet in hand at what lies in the pass. */
     private void rescueStep(float dt) {
-        int got = rescue.update(dt, duty, driving, runner, city, host);
+        int got = rescue.update(dt, duty, truck(), runner, city, host);
         if (got == Rescue.AT_HEAP) {
             letGo();
             dispatch = new Dispatch(host, Lang.lines("rescue.heap", mission.round, null));
@@ -8297,7 +8315,7 @@ final class World {
                 return;
             }
         }
-        if (!rs.goal(duty, driving, runner, goal)) return;
+        if (!rs.goal(duty, truck(), runner, goal)) return;
         wordAtTop(f, rs.goalWord(), mission.round, green, ink);
         placeMark(d, f, goal[0], goal[1], goal[2], rs.step == Rescue.PICKUP ? Marks.TRUCK : Marks.PASS, Marks.OPEN);
     }
@@ -8307,7 +8325,7 @@ final class World {
         Pickup best = null;
         float bd = 1e18f;
         for (Pickup p : duty.all) {
-            if (p.boat) continue;
+            if (!p.truck()) continue;
             float dd = (p.x - x) * (p.x - x) + (p.z - z) * (p.z - z);
             if (dd < bd) {
                 bd = dd;
@@ -8796,7 +8814,7 @@ final class World {
         }
         // at the wheel, from her own eyes
         boolean seat = fromSeat();
-        boolean cab = seat || Cockpit.ON && driving != null && !driving.boat && roadInCab();
+        boolean cab = seat || Cockpit.ON && driving != null && driving.truck() && roadInCab();
         if (seat) {
             cockpit.place(driving);
             eyeX = cockpit.eye[0];
@@ -8834,7 +8852,7 @@ final class World {
         float focal = craning && dispatch == null ? W * CRANE_LENS : seat ? W * Cockpit.LENS : W * 1.6f;
         if (standLens > 0f) focal = W * standLens;
         // the drive's scene: her lens in the cab, the wider one out of it, eased between
-        if (Cockpit.ON && roadT >= 0f && driving != null && !driving.boat) focal = W * (Cockpit.LENS + (1.6f - Cockpit.LENS) * roadW);
+        if (Cockpit.ON && roadT >= 0f && driving != null && driving.truck()) focal = W * (Cockpit.LENS + (1.6f - Cockpit.LENS) * roadW);
         // far enough for the mountain over the town
         eyeShot[0] = eyeX; eyeShot[1] = eyeY; eyeShot[2] = eyeZ; eyeShot[3] = eyeYaw; eyeShot[4] = eyePitch;
         // far enough to see the volcano in the island's north from the town's shore
@@ -8876,7 +8894,7 @@ final class World {
         // what the beds of the pickups near her hold
         if (duty != null) for (Pickup p : duty.all) {
             float dx = p.x - runner.x, dz = p.z - runner.z;
-            if (!p.boat && dx * dx + dz * dz < 45f * 45f) kit.inBed(d, p, tow != null, rescue != null && rescue.wanting());
+            if (p.truck() && dx * dx + dz * dz < 45f * 45f) kit.inBed(d, p, tow != null, rescue != null && rescue.wanting());
         }
         shore.draw(d, city, eyeX, eyeZ, time);
         if (archive != null) archive.draw(d, r);

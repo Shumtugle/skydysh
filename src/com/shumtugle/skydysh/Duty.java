@@ -21,6 +21,12 @@ final class Duty {
         return null;
     }
 
+    /** Her own scooter, if she has it. */
+    Pickup scooter() {
+        for (int k = 0; k < all.size(); k++) if (all.get(k).scooter) return all.get(k);
+        return null;
+    }
+
     /** All taken in, the yacht as well (it is back at its pier when they are put out again). */
     void clear() {
         all.clear();
@@ -31,7 +37,22 @@ final class Duty {
      * The ones within reach of (x, z) put out, the ones left far behind taken in; the yacht too,
      * if it may be out now (not in the job that ends at its pier).
      */
-    void update(float x, float z, City city, Pickup driving, boolean yacht) {
+    void update(float x, float z, City city, Pickup driving, boolean yacht, boolean scooter) {
+        // her scooter: at home's door once she has it; left far off, back there when she is far from it
+        Pickup sc = scooter();
+        if (scooter && sc == null) {
+            City.scooterPlace(at);
+            sc = new Pickup(at[0], at[1], at[2], SCOOTER, false, true);
+            sc.y = city.ground(sc.x, sc.z);
+            all.add(sc);
+        } else if (sc != null && sc != driving) {
+            float dx = sc.x - x, dz = sc.z - z;
+            if (dx * dx + dz * dz > FAR * FAR) {
+                City.scooterPlace(at);
+                sc.putAt(at[0], at[1], at[2]);
+                sc.y = city.ground(sc.x, sc.z);
+            }
+        }
         // the yacht: at its pier while the yachts are whole, wherever she left it; gone with them
         Pickup b = boat();
         if (Island.wrecked || !yacht) {
@@ -44,7 +65,7 @@ final class Duty {
         for (int k = all.size() - 1; k >= 0; k--) {
             Pickup p = all.get(k);
             // the one she drives, and one with a load on it, wherever it was left, stay out; the yacht too
-            if (p == driving || p.load > 0 || p.kept || p.boat) continue;
+            if (p == driving || p.load > 0 || p.kept || p.boat || p.scooter) continue;
             float dx = p.x - x, dz = p.z - z;
             if (dx * dx + dz * dz > FAR * FAR) {
                 all.remove(k);
@@ -76,6 +97,8 @@ final class Duty {
     static final float CLOSE = 20f;
     /** The yacht's own place: none at a curb. */
     static final long BOAT = 0xB0A7L;
+    /** Her scooter's own place: by home's door, none at a curb. */
+    static final long SCOOTER = 0x5C007E4L;
 
     /**
      * She has got out of p here: one standing at its own curb close by (home's, as a rule) is
@@ -83,10 +106,10 @@ final class Duty {
      * gets its pickup back when she comes to it again.
      */
     void settle(Pickup p) {
-        if (p.kept || p.load > 0 || p.boat) return;
+        if (p.kept || p.load > 0 || !p.truck()) return;
         for (int k = all.size() - 1; k >= 0; k--) {
             Pickup q = all.get(k);
-            if (q == p || q.kept || q.load > 0 || q.boat || moved.contains(q.home)) continue;
+            if (q == p || q.kept || q.load > 0 || !q.truck() || moved.contains(q.home)) continue;
             float dx = q.x - p.x, dz = q.z - p.z;
             if (dx * dx + dz * dz > CLOSE * CLOSE) continue;
             all.remove(k);
@@ -98,6 +121,7 @@ final class Duty {
 
     /** It has been driven off its place at the curb: the place stays empty while it is out. */
     void driven(Pickup p) {
+        if (p.scooter) return;
         moved.add(p.home);
     }
 

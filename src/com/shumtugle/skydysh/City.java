@@ -817,6 +817,18 @@ final class City implements Ground {
         out[2] = 0f;
     }
 
+    /**
+     * Her scooter's place: in home's forecourt on the other side of the door from the pickup, close
+     * by the house's wall (the pickup going out passes it), facing west as the pickup does, the way out.
+     */
+    static void scooterPlace(float[] out) {
+        out[0] = HOME_DOOR_X - SCOOTER_FROM_DOOR;
+        out[1] = HOME_J * CELL + FRONT + HOME_SET_BACK - SCOOTER_FROM_WALL;
+        out[2] = (float) (-Math.PI / 2);
+    }
+
+    static final float SCOOTER_FROM_DOOR = 5f, SCOOTER_FROM_WALL = 0.9f;
+
     /** A bench, drawn among the small things and kept, for those who sit on it. */
     private static void bench(Cell c, float x, float y, float z, float yaw) {
         Garden.bench(c.detail, x, y, z, yaw);

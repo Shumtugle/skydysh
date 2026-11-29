@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.66
+
+- Her own scooter. Once the town has liked her two million times all told, it stands one
+  morning in home's forecourt by the wall, west of the door; nothing is said. Cream with a coral
+  stripe, her sign glowing on its sides, a dark seat, round mirrors. Got on by its wheel's sign
+  as a pickup is, it rides with the same wheel in the hand: quicker off the mark, a little lower
+  top speed, a much tighter turn, leaning into it. It goes where a pickup cannot: between the
+  posts into the old town's lanes and its market square, up the stairs to the canal's footbridge.
+  Off the top of a slope or a stair it leaves the ground, flies on with what it climbed and comes
+  down; a flight long enough is paid in likes. It knocks down no lamps and shoves no parked cars;
+  the jobs never count it as their pickup (no bed, no load), and left far off it is back by the
+  door when she comes home.
+
 ## 1.4.65
 
 - Led by a sign (the wheel over a pickup, a ladder, a door, a box), she now plans her way: a
