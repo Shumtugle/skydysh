@@ -1,0 +1,15 @@
+# The mine's metal (sound.wav): on foot from the village side toward the mine's yard, by day: the town's beat, then the metal coming in, then the yard.
+screen 1096 2560
+wait 0.4
+lang en
+keep kinds 2046
+keep where 0
+restart
+free
+hour 40
+at 160 1320 1.57
+wait 8
+at 280 1320 1.57
+wait 8
+at 420 1330 1.57
+wait 16

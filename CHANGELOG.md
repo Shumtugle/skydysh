@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.62
+
+- The sound by genres, the third: metal, as the early nineties' sound cards played it (see
+  Iron), about a hundred and fifty beats a minute. A guitar of fed-back frequency modulation
+  driven into a soft clip: palm-muted sixteenths on the low root, power chords hit and held; a
+  bass doubling it; a short kick, a dry snare, a ride, a crash at each section's head. Its riffs
+  are made as it goes from a pedal and a line of the minor with the flat fifth, closed by a
+  chromatic run; sections turn the close, go a key up, fall to half time, or carry a bending
+  lead. It plays on every chase, and about the mine's yard (fading out over the ground round it).
+
 ## 1.4.61
 
 - The sound by genres, the second: the night's neon. At night, at the wheel, in the air or
