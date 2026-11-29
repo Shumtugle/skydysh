@@ -44,6 +44,12 @@ town's posts, up the footbridges' stairs), quick to turn, leaning; it leaves the
 slope's or a stair's top, keeping a share of its climb, and a long enough flight is paid. Not a
 pickup to the jobs: no bed, no load; it fells no lamps and shoves no parked cars.
 
+The night drive test (see Course and World's test steps): told of the scooter at home once the
+likes reach two million, home's list offers it. Night is set for it; boards on trestles are ground
+while it is on (City.ground asks Course): up onto home's roof, a long board over the street to the
+high roof behind, off its top over the courtyard onto the roof across. Checkpoints in order; a
+fall puts her back on home's roof; the landing ends it at home's door with the dispatcher's word.
+
 The town is lived in by humans and brums. A brum is a shell of brick and stone made to stand
 and walk; she is one, and so are the ones she hunts.
 

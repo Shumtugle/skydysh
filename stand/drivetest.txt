@@ -1,0 +1,14 @@
+# The night drive test: begun at once, a rider of the stand's own at full throttle: up the board onto home's roof, across it, up the long board to the high roof, the kicker, over the courtyard onto the roof across.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep likes 2100000
+keep where 0
+restart
+free
+drivetest auto 1
+testwhere 9 0.6 t
+wait 1
+shot e0

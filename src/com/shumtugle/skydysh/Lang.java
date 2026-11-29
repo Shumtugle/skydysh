@@ -142,6 +142,12 @@ final class Lang {
         EN.put("stories.head", "Dispatch \u2014 home||Stories done:");
         EN.put("kind.panel", "Panel");
         EN.put("kind.crates", "Crates in the stock");
+        EN.put("kind.drivetest", "Night drive test");
+        EN.put("scooter.reward", "Dispatch \u2014 home||The town has noticed you.|Something of yours waits by the door:|light, quick,|your sign on its sides.|Shall we try it tonight?|The boards are up.");
+        EN.put("drivetest.go", "UP THE BOARDS");
+        EN.put("drivetest.leap", "JUMP");
+        EN.put("drivetest.back", "TO THE SCOOTER");
+        EN.put("drivetest.done", "Dispatch||Drive test done: {time}.|A fine jump.|The town was awake to see it.");
         EN.put("report.crates", "The factory's stock||The way to the door is clear.||Moves: {n}. It could be done in {time}.||Touch to go on");
         EN.put("report.crates.clean", "The factory's stock||The way to the door is clear.||Moves: {n}. None could do it in fewer.||Touch to go on");
         EN.put("kind.8", "Documents to the archive");

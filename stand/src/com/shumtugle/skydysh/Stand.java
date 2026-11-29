@@ -1287,6 +1287,28 @@ public final class Stand implements World.Host {
                     Runner.standNoPlan ? " (no plan)" : "", got, tries, got > 0 ? spent / got : 0f, Runner.standPlanNanos / 1e6, Runner.standPlanWorst / 1e6));
             Runner.standPlanNanos = Runner.standPlanWorst = 0;
             Runner.standNoPlan = false;
+        } else if (c.equals("drivetest")) {
+            // drivetest [auto PULL]: the night drive test begun at once; with auto, a rider of the stand's own
+            world.standTest();
+            world.standAuto = p.length > 1 && p[1].equals("auto");
+            if (world.standAuto && p.length > 2) world.standAutoPull = f(p[2]);
+            step();
+            System.out.println(String.format("%7.2fs  drive test on: %s", time, world.testing ? "on the scooter at the first board" : "not begun"));
+        } else if (c.equals("testwhere")) {
+            // testwhere SECONDS EVERY PREFIX: the test let run, her place and the checkpoint told so often, shot so often
+            float secs = f(p[1]), every = f(p[2]), next = 0f;
+            int n = Math.round(secs / DT), k = 0;
+            for (int i = 0; i < n && world.testing; i++) {
+                step();
+                if (every > 0f && i * DT >= next) {
+                    Pickup q = world.driving;
+                    System.out.println(String.format("%7.2fs  gate %d, %s", time, world.testGate,
+                            q == null ? "on foot" : String.format("at %.1f %.1f %.1f, %.1f m/s%s", q.x, q.y, q.z, q.speed, q.flying() ? ", flying" : "")));
+                    if (p.length > 3) shot(p[3] + (k++));
+                    next += every;
+                }
+            }
+            System.out.println(String.format("%7.2fs  test %s", time, world.testing ? "still on" : "over"));
         } else if (c.equals("navline")) {
             // navline: whether the navigator has a way drawn to a place now
             System.out.println(String.format("%7.2fs  navigator %s", time, world.nav.led() ? "leads (a line to the place)" : "has no line"));

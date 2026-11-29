@@ -649,6 +649,8 @@ final class City implements Ground {
                     if (x >= c.walls[o] && x <= c.walls[o + 2] && z >= c.walls[o + 1] && z <= c.walls[o + 3]) g = top;
                 }
             }
+        // the drive test's boards, while they stand
+        if (Course.up) g = Course.ground(x, z, feet, reach, g);
         return g;
     }
 

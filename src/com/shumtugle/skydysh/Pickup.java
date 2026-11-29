@@ -108,6 +108,8 @@ final class Pickup {
         z = pz;
         heading = course = h;
         speed = 0f;
+        air = false;
+        vy = climb = lean = 0f;
         if (boat) y = City.WATER;
     }
 
@@ -481,6 +483,9 @@ final class Pickup {
      */
     private float target(float fx, float fz, City city, Cars cars) {
         float t = top() * (1f - TURN_SLOWS * Math.abs(steer));
+        // a scooter's rider takes her own chances: no slowing for what stands ahead (up a board, a wall
+        // ahead is often the roof she is coming up onto)
+        if (scooter) return Math.max(t, CREEP);
         // a car ahead does not hold it back: it is rammed out of the way (see Cars.push)
         // something standing ahead: looked for a few steps on, along the way it goes (the town's
         // own walls, not what lies loose in the way: that is shoved off)

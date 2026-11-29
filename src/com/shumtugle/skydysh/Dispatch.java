@@ -222,6 +222,8 @@ final class Dispatch {
 
     /** A pick that opens the stories done, each to be played again. */
     static final int STORIES = 96;
+    /** Home's list: the night drive test on her scooter, once she has it. */
+    static final int DRIVETEST = 95;
     /** A pick that goes back from the stories done to the list. */
     static final int TO_LIST = 94;
 

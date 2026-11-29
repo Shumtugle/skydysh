@@ -1,0 +1,26 @@
+# The scooter's reward: two million likes and home's screen: the dispatcher tells of it, the list under it with the night drive test; the test picked, the walls drawn back, on the scooter at the first board in the dark.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep likes 2100000
+keep where 0
+restart
+free
+home
+wait 2
+shot w0
+tap 548 2000
+wait 1
+tap 548 2000
+wait 1
+tap 548 2000
+wait 1
+tap 548 2000
+wait 1.5
+shot w1
+pick 95
+wait 3
+shot w2
+where

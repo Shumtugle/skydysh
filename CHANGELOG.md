@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.68
+
+- The scooter is now the town's thanks, told: once she has two million likes all told, the next
+  time she is home the dispatcher tells her that something of hers waits by the door, and from
+  then it stands there. Home's list has a new line, the night drive test.
+- The night drive test (see Course): deep night whatever the story's hour, on the scooter at the
+  foot of a board laid from the street up over home's door onto its roof; across the roof (off
+  the cornice she flies a little); a long board up over the street behind to the high roof in the
+  next block's row; off its top, over the courtyard far below, onto the lower roof on its other
+  side. The boards are pale planks on dark trestles, a line of amber lights along each edge. The
+  word at the top and the marks lead from checkpoint to checkpoint; the clock runs. Fallen into
+  the courtyard or the street, she is put back on home's roof to run at it again. Done, the
+  dispatcher's word and her time, and she is at home's door, the scooter by the wall. The leap is
+  paid as a flight; the test itself in hearts. Next: the moon behind the leap.
+
 ## 1.4.67
 
 - The hot brums' job: while the knots are still to be gathered (the orange balls over them), the
