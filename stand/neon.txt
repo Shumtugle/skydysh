@@ -1,0 +1,15 @@
+# The night's music (sound.wav): on foot in the dark the town's beat; at the wheel the neon; out again, the beat.
+screen 1096 2560
+wait 0.4
+lang en
+keep kinds 2046
+keep where 0
+restart
+free
+hour 92
+at 200 140 0
+wait 8
+drivein 200 160 0
+wait 40
+getout
+wait 8

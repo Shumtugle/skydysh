@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.60";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.61";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -139,6 +139,8 @@ final class World {
      */
     /** How dark it is when the café shuts (see nightness). */
     private static final float CAFE_NIGHT = 0.6f;
+    /** How dark it is when the night's music takes the wheel from the town's beat. */
+    private static final float NEON_NIGHT = 0.5f;
 
     private void listen(float dt) {
         steps(dt);
@@ -238,7 +240,10 @@ final class World {
                 && (free || driving != null || piloting() || aboard() || chaseOn);
         // near the café its lounge has the air, and the beat gives way to it
         heard[Ambience.LOUNGE] = lounge;
-        heard[Ambience.GROOVE] = beat ? Math.max(0f, 1f - lounge * 1.6f) : 0f;
+        float beatLevel = beat ? Math.max(0f, 1f - lounge * 1.6f) : 0f;
+        // at night, at the wheel, in the air or aboard (not on a chase), the neon has it instead
+        boolean neon = n > NEON_NIGHT && !chaseOn && (driving != null || piloting() || aboard());
+        heard[neon ? Ambience.NEON : Ambience.GROOVE] = beatLevel;
         float fast = driving != null ? Math.min(1f, Math.abs(driving.speed) / Pickup.VMAX) : piloting() || aboard() ? 0.7f : 0f;
         heard[Ambience.DRIVE] = Math.max(chaseOn ? 0.9f : 0f, fast);
         // with the beat on, no busker or bar music to clash with it

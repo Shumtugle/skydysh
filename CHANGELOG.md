@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.61
+
+- The sound by genres, the second: the night's neon. At night, at the wheel, in the air or
+  aboard, the town's beat gives way to music of the eighties' seaside cities, made as it plays
+  (see Neon): about a hundred and six beats a minute; a saw bass in eighths through a closing
+  filter, a wide pad of detuned saws, a kick falling in pitch, a snare with a big room cut off
+  short by its gate, hats; now and then a gliding pulse lead with an echo behind it, its phrase
+  made new each time from the minor pentatonic, or in the breaks an arpeggio up the chord. On a
+  chase, and by day, the town's beat as before.
+
 ## 1.4.60
 
 - The sound by genres, the first of them: lounge. A café on the old town's market square, on its
