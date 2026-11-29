@@ -575,15 +575,60 @@ final class Island {
     // here, so far apart round, so far out
     static final float KEPT_FROM = 0.75f, KEPT_STEP = 0.045f, KEPT_R = 104.5f;
 
-    /** The brums left on the island once it is shut: standing about on the sand by the pier, ticking, near the eye. */
-    static void kept(DrawList d, float time, float ex, float ez) {
-        if (!shut) return;
-        Frida.hot = true;
+    // where each of them stands (or runs) now, and its heading; how far along its stride
+    private static final float[] keptX = new float[Herd.ALL], keptZ = new float[Herd.ALL], keptH = new float[Herd.ALL], keptStride = new float[Herd.ALL];
+    private static boolean keptSet;
+    /** The brums left on the island awake: after her, she being on its ground again. */
+    static boolean awake;
+    /** How fast they run after her; so near, she is caught. */
+    static final float KEPT_RUN = 7.5f, KEPT_CATCH = 1.3f;
+
+    /** Each back at its own place on the sand, standing, asleep. */
+    static void keptHome() {
         for (int k = 0; k < Herd.ALL; k++) {
             float a = KEPT_FROM + k * KEPT_STEP, r = (KEPT_R + (k % 3) * 1.6f) * wob(a);
-            float x = IX + (float) Math.sin(a) * r, z = IZ + (float) Math.cos(a) * r;
+            keptX[k] = IX + (float) Math.sin(a) * r;
+            keptZ[k] = IZ + (float) Math.cos(a) * r;
+            keptH[k] = a + (float) Math.PI;
+        }
+        keptSet = true;
+        awake = false;
+    }
+
+    /**
+     * The brums left on the island after her, while she is on its ground (hx, hy, hz): each straight
+     * at her over the sand and the grass, as fast as it can. True if one has come up to her.
+     */
+    static boolean keptChase(float dt, float hx, float hy, float hz) {
+        if (!keptSet) keptHome();
+        boolean caught = false;
+        for (int k = 0; k < Herd.ALL; k++) {
+            float dx = hx - keptX[k], dz = hz - keptZ[k], d = (float) Math.sqrt(dx * dx + dz * dz);
+            // a little apart from each other, so they come as a crowd, not a column
+            float aside = ((k % 5) - 2) * 0.6f;
+            if (d > 1e-3f) {
+                float s = Math.min(d, KEPT_RUN * (0.85f + 0.03f * (k % 6)) * dt);
+                keptX[k] += (dx / d * s) + (-dz / d) * aside * dt;
+                keptZ[k] += (dz / d * s) + (dx / d) * aside * dt;
+                keptH[k] = (float) Math.atan2(dx, dz) + (float) Math.PI;
+                keptStride[k] += dt * KEPT_RUN / 7f;
+            }
+            float gy = height(keptX[k], keptZ[k]);
+            if (d < KEPT_CATCH && Math.abs(hy - gy) < 2.5f) caught = true;
+        }
+        return caught;
+    }
+
+    /** The brums left on the island once it is shut: standing about on the sand by the pier, ticking; awake, running. Near the eye. */
+    static void kept(DrawList d, float time, float ex, float ez) {
+        if (!shut) return;
+        if (!keptSet) keptHome();
+        Frida.hot = true;
+        for (int k = 0; k < Herd.ALL; k++) {
+            float x = keptX[k], z = keptZ[k];
             if ((x - ex) * (x - ex) + (z - ez) * (z - ez) > 160f * 160f) continue;
-            Frida.draw(d, x, height(x, z), z, a + (float) Math.PI + 0.6f * (float) Math.sin(time * 0.3f + k), Chase.SIZE, "idle", time + k, false);
+            if (awake) Frida.draw(d, x, height(x, z), z, keptH[k], Chase.SIZE, "sprint", keptStride[k] * 0.6667f, true);
+            else Frida.draw(d, x, height(x, z), z, keptH[k] + 0.6f * (float) Math.sin(time * 0.3f + k), Chase.SIZE, "idle", time + k, false);
         }
         Frida.hot = false;
     }

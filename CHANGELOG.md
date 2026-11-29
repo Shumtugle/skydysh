@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.71
+
+- The hot brums no longer stand at the edge where her way left the ground. In sight of her and
+  out of reach, they keep as near her as feet go: in the sea, along the shore abreast of her, a
+  step into the water and no further; under her helicopter, in the street below it, gathering
+  where she would come down; under the roof she is on, at the house's foot, round its walls
+  rather than through them. Land the helicopter among them, come out of the water by them: caught.
+- The island after the hot heads: its brums, left standing on the sand, are asleep only while she
+  keeps off its ground. Set foot on it again and they wake and run at her; off it (into the sea,
+  up in the air) they stop where they are, and far off they go back to their places. Caught: the
+  blast, and the hot heads from the start, from home ("The island has not forgotten you").
+
 ## 1.4.70
 
 - Home's screen says it plainly now: under the jobs, after a gap, "A walk" (the town hers, nothing

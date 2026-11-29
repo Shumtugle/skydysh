@@ -1,0 +1,19 @@
+# The island after the hot heads: its brums asleep on the sand; she sets foot on it, they wake and come; caught: the blast, the hot heads from the start at home.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 6142
+keep mission 13
+keep where 0
+restart
+free
+at 62 -292 1.9
+wait 2
+where
+shot i0
+wait 1
+shot i1
+wait 1.5
+shot i2
+wait 9.5
+where

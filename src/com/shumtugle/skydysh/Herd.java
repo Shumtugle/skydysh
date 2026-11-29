@@ -358,6 +358,7 @@ final class Herd {
         }
         // where she went by water, up a ladder, over the roofs, through the air or indoors they do
         // not go: they wait at its edge, or go on to where her way is on foot again if that is near
+        boolean shadowed = false;
         if (!foot) {
             long j = at[k] + 1;
             boolean found = false;
@@ -383,24 +384,39 @@ final class Herd {
                         break;
                     }
                 if (far < 0L) {
-                    speed[k] = Math.max(0f, speed[k] - 20f * dt);
+                    // in sight and out of reach (in the water, in the air, up on a roof): not standing
+                    // at the edge but keeping as near her as feet go: along the shore abreast of her,
+                    // under her in the street; ankle-deep into the sea and out again, hissing
+                    if (!out || !shadow(k, hx, hz, city)) {
+                        speed[k] = Math.max(0f, speed[k] - 20f * dt);
+                        return false;
+                    }
+                    gx = shadowAt[0];
+                    gy = shadowAt[1];
+                    gz = shadowAt[2];
+                    dx = gx - x[k];
+                    dz = gz - z[k];
+                    d = (float) Math.sqrt(dx * dx + dz * dz);
+                    shadowed = true;
+                } else {
+                    int n = (int) (far % TRAIL);
+                    at[k] = far;
+                    x[k] = tx[n] + ((k % 3) - 1) * 1.2f;
+                    y[k] = ty[n];
+                    z[k] = tz[n] + ((k * 7 % 3) - 1) * 1.2f;
                     return false;
                 }
-                int n = (int) (far % TRAIL);
-                at[k] = far;
-                x[k] = tx[n] + ((k % 3) - 1) * 1.2f;
-                y[k] = ty[n];
-                z[k] = tz[n] + ((k * 7 % 3) - 1) * 1.2f;
-                return false;
             }
-            at[k] = j;
-            int n = (int) (j % TRAIL);
-            gx = tx[n];
-            gy = ty[n];
-            gz = tz[n];
-            dx = gx - x[k];
-            dz = gz - z[k];
-            d = (float) Math.sqrt(dx * dx + dz * dz);
+            if (!shadowed) {
+                at[k] = j;
+                int n = (int) (j % TRAIL);
+                gx = tx[n];
+                gy = ty[n];
+                gz = tz[n];
+                dx = gx - x[k];
+                dz = gz - z[k];
+                d = (float) Math.sqrt(dx * dx + dz * dz);
+            }
         }
         // indoors she is out of reach: they wait at her door
         if (!out && at[k] >= trail - 1) {
@@ -419,10 +435,52 @@ final class Herd {
             while (turn < -Math.PI) turn += 6.2832f;
             heading[k] += turn * Math.min(1f, dt * 10f);
         }
+        // going their own way to her shadow, not along her way: round the walls, not through them
+        if (shadowed) {
+            pushed[0] = x[k];
+            pushed[1] = z[k];
+            if (city.push(pushed, 0.45f, y[k])) {
+                x[k] = pushed[0];
+                z[k] = pushed[1];
+            }
+        }
         y[k] += (gy - y[k]) * Math.min(1f, dt * 8f);
         stride[k] += dt * Math.max(0.3f, speed[k]) / (speed[k] > 6f ? 7f : 3.3f);
         float hx2 = hx - x[k], hz2 = hz - z[k];
         return out && hx2 * hx2 + hz2 * hz2 < CATCH * CATCH && Math.abs(hy - y[k]) < 2.5f;
+    }
+
+    private final float[] shadowAt = new float[3], pushed = new float[2];
+    /** How far out of her sight they give up keeping abreast (meters); how far into the sea they go after her. */
+    static final float SHADOW_FAR = 90f, WADE = 0.7f;
+
+    /**
+     * The nearest place to her on foot for brum k (into shadowAt: x, y, z): the ground under her, if
+     * it is ground (the street under her helicopter, under the roof she is on); in the sea, the
+     * shore on the line from it to her, a step or so into the water; false if none near enough.
+     */
+    private boolean shadow(int k, float hx, float hz, City city) {
+        float g = city.ground(hx, hz);
+        if (g > City.WATER + 0.25f) {
+            shadowAt[0] = hx;
+            shadowAt[1] = g;
+            shadowAt[2] = hz;
+            return true;
+        }
+        float dx = x[k] - hx, dz = z[k] - hz, d = (float) Math.sqrt(dx * dx + dz * dz);
+        if (d < 1e-3f) return false;
+        for (float t = 1f; t < Math.min(d, SHADOW_FAR); t += 1f) {
+            float px = hx + dx / d * t, pz = hz + dz / d * t, pg = city.ground(px, pz);
+            if (pg > City.WATER + 0.25f) {
+                // a step into the water from there
+                float back = Math.min(t, WADE);
+                shadowAt[0] = px - dx / d * back;
+                shadowAt[2] = pz - dz / d * back;
+                shadowAt[1] = Math.max(City.WATER - 0.2f, city.ground(shadowAt[0], shadowAt[2]));
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

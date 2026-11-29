@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.70";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.71";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -2823,6 +2823,7 @@ final class World {
         if (roadT >= 0f) roadStep(dt);
         else if (driving != null) drive(dt);
         if (testing) testStep(dt);
+        if (Island.shut && free && herd == null && dispatch == null && !testing) islandBrums(dt);
         // the way out waiting: she gets out once the pickup stands
         if (exitWaiting && (driving == null || Math.abs(driving.speed) <= STOPPED)) {
             if (driving != null) getOut(false);
@@ -3660,6 +3661,45 @@ final class World {
         if (!testing || testGate < Course.GATES.length || driving == null || !driving.scooter || !driving.flying()) return false;
         return driving.z > Course.LEAP_FROM && driving.z < Course.LEAP_TO;
     }
+
+    /**
+     * The brums left on the island after the hot heads: asleep on its sand till she sets foot on its
+     * ground again; then after her. Off it (into the sea, up in the air) they stop where they are;
+     * far off, they go back to their places. Caught: the blast, and the hot heads from the start.
+     */
+    private void islandBrums(float dt) {
+        Runner r = runner;
+        float x = driving != null ? driving.x : r.x, z = driving != null ? driving.z : r.z;
+        float ix = x - Island.IX, iz = z - Island.IZ, far = (float) Math.sqrt(ix * ix + iz * iz);
+        boolean onIt = far < ISLAND_WAKE && driving == null && !piloting() && !aboard() && !r.swimming() && indoors == null
+                && r.y > City.WATER + 0.3f;
+        if (far > ISLAND_FORGET) {
+            if (Island.awake) Island.keptHome();
+            return;
+        }
+        if (onIt && !Island.awake) {
+            Island.awake = true;
+            host.sound(Synth.ALARM, 0.5f, 0.7f);
+            host.buzz(60);
+        }
+        if (!Island.awake || !onIt) return;
+        if (Island.keptChase(dt, r.x, r.y, r.z)) {
+            // caught: the blast; the hot heads from the start, from home
+            shake = 1f;
+            whiteOut = WHITE_OUT;
+            host.sound(Synth.THUNDER, 1f, 0.6f);
+            host.buzz(300);
+            Island.keptHome();
+            runner.put(City.HOME_DOOR_X, City.WALK_TOP, City.HOME_DOOR_Z - START_BACK, 0f);
+            runner.recenter();
+            chooseMission(12);
+            dispatch = new Dispatch(host, Lang.lines("herd.again", 0, null)).then(briefing()).story(12).pictures(pages(12));
+            letGo();
+        }
+    }
+
+    /** She is on the island's ground so near its middle; so far off, its brums go back to their places. */
+    static final float ISLAND_WAKE = 135f, ISLAND_FORGET = 420f;
 
     /** For the stand: a rider of its own in the drive test, so hard on the throttle. */
     boolean standAuto;

@@ -1,0 +1,19 @@
+# The hot brums and the sea: all after her on the promenade; she goes into the sea and swims along the shore; they keep abreast along the sand, ankle-deep, never in.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep where 0
+restart
+free
+navon
+mission 12
+at 28 -9 3.14159
+wait 0.3
+herd 5 20
+wait 2
+at 30 -62 1.5708
+herdnear 4 1
+at 70 -62 1.5708
+herdnear 6 1
+where

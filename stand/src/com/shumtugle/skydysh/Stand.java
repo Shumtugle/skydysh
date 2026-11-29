@@ -1309,6 +1309,19 @@ public final class Stand implements World.Host {
                 }
             }
             System.out.println(String.format("%7.2fs  test %s", time, world.testing ? "still on" : "over"));
+        } else if (c.equals("herdnear")) {
+            // herdnear SECONDS EVERY: the game let run, her place and the nearest hot brum told so often
+            float secs = f(p[1]), every = f(p[2]), next = 0f;
+            int n = Math.round(secs / DT);
+            for (int i = 0; i < n; i++) {
+                step();
+                if (i * DT >= next && world.herd != null) {
+                    Runner r = world.runner;
+                    System.out.println(String.format("%7.2fs  her %.1f %.1f %.1f%s; nearest of them %.1f m, after her %d",
+                            time, r.x, r.y, r.z, r.swimming() ? " swimming" : "", world.herd.nearest(r.x, r.z), world.herd.coming()));
+                    next += every;
+                }
+            }
         } else if (c.equals("navline")) {
             // navline: whether the navigator has a way drawn to a place now
             System.out.println(String.format("%7.2fs  navigator %s", time, world.nav.led() ? "leads (a line to the place)" : "has no line"));
