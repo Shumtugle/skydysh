@@ -58,6 +58,12 @@ final class Walkers {
     private final float[] u = new float[MOST], v = new float[MOST], dir = new float[MOST], ph = new float[MOST],
             size = new float[MOST], aside = new float[MOST];
     final float[] x = new float[MOST], z = new float[MOST], yaw = new float[MOST];
+
+    /** Whether walker i is out in the town now. */
+    boolean live(int i) {
+        return live[i];
+    }
+
     // the way out from where each walks toward the road, level
     final float[] outX = new float[MOST], outZ = new float[MOST];
     private final boolean[] hat = new boolean[MOST], longHair = new boolean[MOST], bag = new boolean[MOST],

@@ -676,6 +676,71 @@ final class Island {
         return flights;
     }
 
+    private static float[][] rails;
+
+    /**
+     * The way from the tunnel's far mouth up flight f to the lighthouse's door, as points (x, z,
+     * x, z ...) about a tread apart: out of the mouth, across the gravel to the flight's foot, up it,
+     * across the top to the door. Run from the tunnel to the lighthouse, she keeps to it.
+     */
+    static float[] rail(int f) {
+        if (rails == null) {
+            rails = new float[2][];
+            Tunnel t = tunnel();
+            float[] q = new float[2], door = new float[3];
+            t.at(t.len - 1f, 0f, q);
+            door(door);
+            for (int k = 0; k < 2; k++) {
+                java.util.ArrayList<Float> pts = new java.util.ArrayList<Float>();
+                float[] fl = flights()[k];
+                line(pts, q[0], q[1], fl[0], fl[1]);
+                for (int i = 2; i < fl.length; i += 2) {
+                    pts.add(fl[i]);
+                    pts.add(fl[i + 1]);
+                }
+                line(pts, fl[fl.length - 2], fl[fl.length - 1], door[0], door[2]);
+                float[] out = new float[pts.size()];
+                for (int i = 0; i < out.length; i++) out[i] = pts.get(i);
+                rails[k] = out;
+            }
+        }
+        return rails[f];
+    }
+
+    /** Points from (x0, z0) on to (x1, z1), a tread apart, the first in, the last out. */
+    private static void line(java.util.ArrayList<Float> pts, float x0, float z0, float x1, float z1) {
+        int n = Math.max(1, (int) Math.ceil(Math.hypot(x1 - x0, z1 - z0) / TREAD));
+        for (int k = 0; k < n; k++) {
+            pts.add(x0 + (x1 - x0) * k / n);
+            pts.add(z0 + (z1 - z0) * k / n);
+        }
+    }
+
+    /**
+     * The nearest point of a way (see rail) to (x, z): into out its x, z, how far along the way it
+     * is, the way's direction there (x, z), how far off it (x, z) is.
+     */
+    static void nearest(float[] way, float x, float z, float[] out) {
+        float best = Float.MAX_VALUE, run = 0f;
+        for (int k = 0; k + 3 < way.length; k += 2) {
+            float ax = way[k], az = way[k + 1], bx = way[k + 2], bz = way[k + 3];
+            float dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, l = (float) Math.sqrt(l2);
+            if (l2 < 1e-6f) continue;
+            float u = Math.max(0f, Math.min(1f, ((x - ax) * dx + (z - az) * dz) / l2));
+            float px = ax + dx * u, pz = az + dz * u, d = (px - x) * (px - x) + (pz - z) * (pz - z);
+            if (d < best) {
+                best = d;
+                out[0] = px;
+                out[1] = pz;
+                out[2] = run + l * u;
+                out[3] = dx / l;
+                out[4] = dz / l;
+            }
+            run += l;
+        }
+        out[5] = (float) Math.sqrt(best);
+    }
+
     /** Whether (x, z) is within so far of either of the tunnel's mouths. */
     static boolean nearPortal(float x, float z, float within) {
         Tunnel t = tunnel();
@@ -799,14 +864,15 @@ final class Island {
                 d.box(wx, fm + h * 0.5f, wz, 0.2f, h * 0.5f + 0.3f, len, fr, 0x8C7F70, DrawList.STONE);
             }
         }
-        // the lamps: one in the roof, one on each wall between, warm
+        // the lamps: one in the roof, one on each wall between, all dead (the tunnel is dark: her torch
+        // comes on in it)
         for (float s = LAMP_EVERY * 0.5f; s < t.len; s += LAMP_EVERY) {
             float f = t.floor(s);
             t.at(s, 0f, p0);
-            d.box(p0[0], f + h - 0.06f, p0[1], 0.5f, 0.06f, 0.5f, null, 0xFFE2A0, DrawList.GLOW);
+            d.box(p0[0], f + h - 0.06f, p0[1], 0.5f, 0.06f, 0.5f, null, 0x3A3630, DrawList.GLASS);
             for (int e = -1; e <= 1; e += 2) {
                 t.at(s + LAMP_EVERY * 0.5f, e * (w - 0.05f), p0);
-                d.box(p0[0], t.floor(s + LAMP_EVERY * 0.5f) + 2.6f, p0[1], 0.12f, 0.2f, 0.12f, null, 0xFFC870, DrawList.GLOW);
+                d.box(p0[0], t.floor(s + LAMP_EVERY * 0.5f) + 2.6f, p0[1], 0.12f, 0.2f, 0.12f, null, 0x3A3028, DrawList.GLASS);
             }
         }
         portal(d, t, 0f, -1f, IN_FACE_TOP());

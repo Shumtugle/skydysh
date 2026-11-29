@@ -1,0 +1,20 @@
+# Out of the town hall's great door: she put out from under its balcony, the eye behind her with
+# the street in view; and standing by the taxis' shelter, the eye still. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep where 0
+restart
+free
+at 32 135.6 0
+wait 2.5
+where
+inroom 0 2.6
+face 3.1416
+stick 0 220
+wait 1.6
+stick off
+wait 2.5
+where
+shot e0

@@ -82,4 +82,9 @@ final class Trial implements World.Host {
     public void music(byte[] midi) {
         real.music(midi);
     }
+
+    @Override
+    public void ambience(float[] levels) {
+        real.ambience(levels);
+    }
 }

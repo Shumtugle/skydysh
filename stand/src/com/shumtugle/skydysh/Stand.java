@@ -93,6 +93,17 @@ public final class Stand implements World.Host {
     }
 
     @Override
+    public void ambience(float[] levels) {
+        float[] e = new float[levels.length + 1];
+        e[0] = time;
+        System.arraycopy(levels, 0, e, 1, levels.length);
+        heard.add(e);
+    }
+
+    /** The town's sounds as the world said them, each with its time first. */
+    private final java.util.ArrayList<float[]> heard = new java.util.ArrayList<float[]>();
+
+    @Override
     public void music(byte[] midi) {
         System.out.println(String.format("%7.2fs  music %s", time, midi == null ? "stopped" : midi.length + " bytes"));
     }
@@ -126,6 +137,9 @@ public final class Stand implements World.Host {
     /** All the sounds of the scene, mixed as the phone would, into sound.wav. */
     private void writeSound() throws IOException {
         Synth syn = new Synth();
+        if (!heard.isEmpty()) syn.ambience = Ambience.of(asset("seeds.bin"));
+        float[] lv = new float[Ambience.COUNT];
+        int hi = 0;
         int total = (int) ((time + 2.5f) * Synth.RATE);
         short[] pcm = new short[total];
         short[] chunk = new short[256];
@@ -135,6 +149,10 @@ public final class Stand implements World.Host {
             while (si < sounds.size() && sounds.get(si)[0] <= t) {
                 float[] e = sounds.get(si++);
                 syn.play((int) e[1], e[2], e[3]);
+            }
+            while (hi < heard.size() && heard.get(hi)[0] <= t) {
+                System.arraycopy(heard.get(hi++), 1, lv, 0, Ambience.COUNT);
+                syn.ambience.set(lv);
             }
             int n = Math.min(chunk.length, total - pos);
             syn.mix(chunk, n);
@@ -399,9 +417,79 @@ public final class Stand implements World.Host {
             world.hour = f(p[1]);
             world.hourHeld = true;
             step();
+        } else if (c.equals("lookat")) {
+            // lookat X Y Z DIST UP YAW: the eye so far off (X, Y, Z) and so high over it, looking at
+            // it along YAW (0: toward +z)
+            float tx = f(p[1]), ty = f(p[2]), tz = f(p[3]), dist = f(p[4]), up = f(p[5]), yaw = f(p[6]);
+            world.standEye = new float[]{tx - (float) Math.sin(yaw) * dist, ty + up, tz - (float) Math.cos(yaw) * dist, yaw,
+                    (float) -Math.atan2(up, dist)};
+            step();
+        } else if (c.equals("lookbrum")) {
+            // lookbrum K DIST UP TURN: the eye on hunt brum K from so far, so high, from ahead of
+            // it turned so much (0: face on), looking at it
+            Chase g = world.mission.brums[Integer.parseInt(p[1])];
+            float dist = f(p[2]), up = f(p[3]), yaw = g.heading + (float) Math.PI + f(p[4]);
+            world.standEye = new float[]{g.x - (float) Math.sin(yaw) * dist, g.y + 1.2f + up, g.z - (float) Math.cos(yaw) * dist, yaw,
+                    (float) -Math.atan2(up, dist)};
+            System.out.println(String.format("%7.2fs  brum %s at %.1f %.1f %.1f heading %.2f", time, p[1], g.x, g.y, g.z, g.heading));
+            step();
+        } else if (c.equals("lookthing")) {
+            // lookthing NAME DIST UP YAW: as lookat, at a thing of a job or a place: folder, puppy,
+            // heap, stuck, fault, concert, archive, factory, store, port, lab, townhall, old, island
+            String n = p[1];
+            float tx = 0f, ty = 0f, tz = 0f;
+            if (n.equals("folder")) { tx = world.folder.x; ty = world.folder.y; tz = world.folder.z; }
+            else if (n.equals("puppy")) { tx = world.puppy.x; ty = City.WATER; tz = world.puppy.z; }
+            else if (n.equals("heap")) { tx = City.routeX(City.PASS_Z); tz = City.PASS_Z; ty = world.city.ground(tx, tz) + 2f; }
+            else if (n.equals("stuck")) { tx = world.tow.stuck.x; ty = world.tow.stuck.y; tz = world.tow.stuck.z; }
+            else if (n.equals("fault")) { tx = world.fault.boxX(); tz = world.fault.boxZ(); ty = world.city.ground(tx, tz) + 2f; }
+            else if (n.equals("concert")) { tx = City.concertDoorX(); tz = City.concertDoorZ(); ty = 4f; }
+            else if (n.equals("archive")) { tx = City.archivePadX(); tz = City.archivePadZ(); ty = 2f; }
+            else if (n.equals("factory") || n.equals("store")) { tx = City.gateX(n.equals("factory")); tz = City.SHORE * City.CELL + City.FRONT; ty = 4f; }
+            else if (n.equals("port")) { tx = Quay.CX; tz = Quay.CZ; ty = 6f; }
+            else if (n.equals("lab")) { tx = Mountain.MX; tz = Mountain.DOOR_Z; ty = Mountain.TOP + 8f; }
+            else if (n.equals("townhall")) { tx = City.townPadX(); tz = City.townPadZ(); ty = 14f; }
+            else if (n.equals("old")) { tx = City.OLD_DOOR_X; tz = City.OLD_DOOR_Z; ty = 6f; }
+            else if (n.equals("island")) { tx = Island.IX; tz = Island.IZ; ty = 84f; }
+            else if (n.startsWith("knot")) {
+                int g = Integer.parseInt(n.substring(4));
+                for (int e = 0; e < Herd.EACH; e++) {
+                    tx += world.herd.x[g * Herd.EACH + e] / Herd.EACH;
+                    ty += world.herd.y[g * Herd.EACH + e] / Herd.EACH;
+                    tz += world.herd.z[g * Herd.EACH + e] / Herd.EACH;
+                }
+                ty += 1.2f;
+            }
+            float dist = f(p[2]), up = f(p[3]), yaw = f(p[4]);
+            world.standEye = new float[]{tx - (float) Math.sin(yaw) * dist, ty + up, tz - (float) Math.cos(yaw) * dist, yaw,
+                    (float) -Math.atan2(up, dist)};
+            System.out.println(String.format("%7.2fs  %s at %.1f %.1f %.1f", time, n, tx, ty, tz));
+            step();
+        } else if (c.equals("herdstep")) {
+            // herdstep N: the hot heads' job at step N (5: up to the lighthouse, 6: on its gallery)
+            world.herd.step = Integer.parseInt(p[1]);
+        } else if (c.equals("lens")) {
+            // lens F: the eye's focal length so many frame widths (0: its own)
+            world.standLens = f(p[1]);
+        } else if (c.equals("nopictures")) {
+            // nopictures: briefings without their pictures before them
+            world.standNoPictures = true;
         } else if (c.equals("eye")) {
             // eye X Y Z YAW PITCH: the eye put there for the shots that follow; eye off: hers again
             world.standEye = p[1].equals("off") ? null : new float[]{f(p[1]), f(p[2]), f(p[3]), f(p[4]), f(p[5])};
+            step();
+        } else if (c.equals("sign")) {
+            // sign KIND: the sign of that kind touched, if it is shown (see World.MARK_...)
+            boolean ok = world.standSign(Integer.parseInt(p[1]));
+            System.out.println(String.format("%7.2fs  sign %s %s", time, p[1], ok ? "touched" : "not shown"));
+            step();
+        } else if (c.equals("crates")) {
+            // crates [solve]: the stock from above, told; solved at once, with its fewest moves
+            System.out.println(String.format("%7.2fs  %s", time, world.standCrates(p.length > 1 && p[1].equals("solve"))));
+            step();
+        } else if (c.equals("getinload")) {
+            // getinload: her at the wheel of the delivery's loaded pickup
+            world.standGetInLoaded();
             step();
         } else if (c.equals("getout")) {
             // getout: out of the pickup, or of the helicopter set down
@@ -1349,9 +1437,6 @@ public final class Stand implements World.Host {
             String said = p.length < 2 ? world.standCherryState() : p[1].equals("in") ? world.standCherry(-1) : world.standCherry(Integer.parseInt(p[2]));
             System.out.println(String.format("%7.2fs  %s", time, said));
             step();
-        } else if (c.equals("hot")) {
-            // hot: how hot those after her are, the way left, the least it was
-            System.out.println(String.format("%7.2fs  %s", time, world.standHot()));
         } else if (c.equals("herd")) {
             // herd KNOTS [BACK]: the first so many knots of the hot brums after her, a little (or so far) behind her
             Herd hd = world.herd;

@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.40";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.53";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -33,6 +33,8 @@ final class World {
         void journal(String name, String text);
         /** A piece of music to play now, as a standard MIDI file, through the phone's own synthesizer; null stops it. */
         void music(byte[] midi);
+        /** How much of each of the town's sounds there is where she is now (see Ambience). */
+        void ambience(float[] levels);
     }
 
     private final Host host;
@@ -54,10 +56,218 @@ final class World {
      * concert; the next day's from the morning after it, up to the chassis; then the night.
      */
     float storyHour() {
-        if (!passed(7)) return DUSK;
-        if (!passed(9)) return MORNING;
-        return NIGHT;
+        int e = storyEpisode();
+        return e < EPISODES.length ? EPISODE_HOUR[e] : DUSK;
     }
+
+    /** The story being played: the first with a job not yet won or passed by (all done: past the last). */
+    int storyEpisode() {
+        for (int e = 0; e < EPISODES.length; e++)
+            for (int k : EPISODES[e])
+                if (!passed(k)) return e;
+        return EPISODES.length;
+    }
+
+    /**
+     * Where each story's time begins on the town's clocks, minutes of the day, as fits its light;
+     * the last, for the town once all are done. From there the clocks run on as it is played.
+     */
+    static final int[] EPISODE_CLOCK = {20 * 60 + 50, 8 * 60 + 10, 12 * 60 + 20, 15 * 60 + 30, 17 * 60 + 40, 23 * 60 + 40,
+            6 * 60 + 20, 19 * 60 + 25, 20 * 60 + 50};
+    /** The story the town's clocks were last set for (-1: not yet). */
+    private int clockEpisode = -1;
+
+    /** The town's clocks set to the story's beginning, if the story is another than they were set for. */
+    private void setClocks() {
+        int e = storyEpisode();
+        if (e == clockEpisode) return;
+        clockEpisode = e;
+        Clocks.town = EPISODE_CLOCK[e];
+    }
+
+    /** The town's clocks run on with the game; the real one read from the phone. */
+    private void runClocks(float dt) {
+        if (!paused) Clocks.town = (Clocks.town + dt / 60f) % 1440f;
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        Clocks.real = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
+        Clocks.colon = c.get(java.util.Calendar.SECOND) % 2 == 0;
+    }
+
+    // ---- the town heard: how much of each of its sounds there is where she is (see Ambience) ----
+
+    private final float[] heard = new float[Ambience.COUNT];
+    /** Since each car last went by close, seconds; how near is close, how fast it must go, how soon it may again. */
+    private final float[] passedAgo = new float[Cars.MOST];
+    static final float PASS_NEAR = 6.5f, PASS_SPEED = 4f, PASS_AGAIN = 3f;
+    private float heardLast = -1f, stepGone;
+    static final float HEAR_EVERY = 0.06f;
+
+    /** How dark it is by the hour, 0 (day) to 1 (night). */
+    static float nightness(float hour) {
+        if (hour < 75f) return 0f;
+        if (hour < 88f) return (hour - 75f) / 13f;
+        if (hour < 104f) return 1f;
+        if (hour < 118f) return 1f - (hour - 104f) / 14f;
+        return 0f;
+    }
+
+    // the score: which one accent and which one voice of life are heard now, how loud each would
+    // be, since when; the life's turn on or off and how long it lasts
+    private int accent = -1, life = -1;
+    private float accentSince, lifeSince, lifeTurn, lifeFor = 15f;
+    private boolean lifeOn;
+    /** How long an accent or a voice of life is kept before another may take its place, seconds. */
+    static final float HOLD = 6f;
+    /** How much stronger another must be to take the place. */
+    static final float OVER = 1.4f;
+
+    /**
+     * Every few hundredths of a second, what is heard where she is, as a score rather than a heap:
+     * a ground under everything, one accent over it, now and then one voice of life, never more.
+     *
+     * The ground is the sea or the traffic, whichever is nearer: the sea by how far the water's
+     * edge is, rougher at night; the traffic by the cars about, how near and how fast; the other of
+     * the two kept low under it. The accent is the strongest of what is in one place: the nearest
+     * square's fountain, a busker's guitar at the old town's market, a piano out of the bars in the
+     * stacks, the wind high up and out of town; held a while, and given up only to one clearly
+     * stronger. The voice of life comes and goes in turns, a quarter of a minute or so on, longer
+     * off, and only while no music plays: gulls by the sea by day, crickets at night, cicadas in the
+     * heat of the day away from the stacks, birds otherwise by day. Every change eases over seconds
+     * (see Ambience). Indoors all of it through the walls; under a screen over the frame, quieter.
+     * And her footsteps, as she walks or runs on the ground.
+     */
+    private void listen(float dt) {
+        steps(dt);
+        if (wall - heardLast < HEAR_EVERY) return;
+        float step = heardLast < 0f ? HEAR_EVERY : wall - heardLast;
+        heardLast = wall;
+        float x = runner.x, z = runner.z, y = runner.y;
+        float n = nightness(hour);
+        java.util.Arrays.fill(heard, 0f);
+        boolean town = z > City.WATERLINE - 60f && z < (City.EDGE_J + 1) * City.CELL;
+        int ci = City.index(x), cj = City.index(z);
+        boolean stacks = Stacks.in(ci, cj);
+        // the ground: the sea or the traffic, the other under it
+        float toWater = Math.max(0f, z - City.WATERLINE);
+        float sea = runner.swimming() ? 1f : 0.8f / (1f + (toWater / 45f) * (toWater / 45f));
+        float cars = 0f;
+        for (int c = 0; c < Cars.MOST; c++) {
+            if (!this.cars.live(c)) continue;
+            float dx = this.cars.x[c] - x, dz = this.cars.z[c] - z;
+            cars += (0.06f + Math.abs(this.cars.speed[c]) / 10f) / (1f + (dx * dx + dz * dz) / 300f);
+        }
+        float traffic = Math.min(0.6f, cars * 0.36f) + (town ? 0.04f : 0f);
+        // a car going by close: its own rush of air and tyres
+        for (int c = 0; c < Cars.MOST; c++) {
+            passedAgo[c] += step;
+            if (!this.cars.live(c) || passedAgo[c] < PASS_AGAIN || Math.abs(this.cars.speed[c]) < PASS_SPEED) continue;
+            float dx = this.cars.x[c] - x, dz = this.cars.z[c] - z;
+            if (dx * dx + dz * dz > PASS_NEAR * PASS_NEAR || indoors != null || driving != null) continue;
+            passedAgo[c] = 0f;
+            host.sound(Synth.WHOOSH, 0.16f + 0.012f * Math.abs(this.cars.speed[c]), 0.5f + (float) Math.random() * 0.15f);
+        }
+        if (sea >= traffic) traffic *= 0.3f;
+        else sea *= 0.3f;
+        heard[Ambience.SEA] = sea;
+        heard[Ambience.ROUGH] = 0.25f + 0.4f * n;
+        heard[Ambience.TRAFFIC] = traffic;
+        // the accents to choose from
+        float[] could = new float[Ambience.COUNT];
+        float square = 1e9f;
+        for (int j = cj - 1; j <= cj + 1; j++)
+            for (int i = ci - 1; i <= ci + 1; i++) {
+                if (!city.square(i, j)) continue;
+                float dx = (i + 0.5f) * City.CELL - x, dz = (j + 0.5f) * City.CELL - z;
+                square = Math.min(square, dx * dx + dz * dz);
+            }
+        could[Ambience.FOUNTAIN] = 0.55f / (1f + square / 81f);
+        float mx = (City.MARKET_I + 0.5f) * City.CELL - x, mz = (City.MARKET_J + 0.5f) * City.CELL - z;
+        float busker = 0.7f / (1f + (mx * mx + mz * mz) / 196f);
+        float bar = 0f;
+        for (int j = cj - 1; j <= cj + 1; j++)
+            for (int i = ci - 1; i <= ci + 1; i++) {
+                if (!Stacks.in(i, j)) continue;
+                float dx = (i + 0.5f) * City.CELL - x, dz = (j + 0.5f) * City.CELL - z;
+                bar = Math.max(bar, 0.45f / (1f + (dx * dx + dz * dz) / 600f));
+            }
+        could[Ambience.MUSIC] = Math.max(busker, bar);
+        could[Ambience.WIND] = Math.min(0.7f, Math.max(0f, (y - 18f) / 60f) + (town ? 0f : 0.15f) + (piloting() ? 0.2f : 0f));
+        accentSince += step;
+        int best = -1;
+        for (int k : new int[]{Ambience.FOUNTAIN, Ambience.MUSIC, Ambience.WIND})
+            if (could[k] > 0.08f && (best < 0 || could[k] > could[best])) best = k;
+        if (accent >= 0 && could[accent] < 0.05f) accent = -1;
+        if (best >= 0 && best != accent && (accent < 0 || accentSince > HOLD && could[best] > could[accent] * OVER)) {
+            accent = best;
+            accentSince = 0f;
+        }
+        if (accent >= 0) heard[accent] = could[accent];
+        heard[Ambience.MUSIC_KIND] = busker >= bar ? Ambience.GUITAR : Ambience.PIANO;
+        // the voice of life: which, by where and when; on and off in turns, never over music
+        int voice = n > 0.6f ? Ambience.CRICKETS : sea > 0.3f ? Ambience.GULLS
+                : (hour < 66f || hour > 134f) && !stacks ? Ambience.CICADAS : Ambience.BIRDS;
+        lifeSince += step;
+        if (voice != life && (life < 0 || lifeSince > HOLD)) {
+            life = voice;
+            lifeSince = 0f;
+        }
+        lifeTurn += step;
+        if (lifeTurn > lifeFor) {
+            lifeTurn = 0f;
+            lifeOn = !lifeOn;
+            lifeFor = lifeOn ? 12f + (float) Math.random() * 14f : 15f + (float) Math.random() * 30f;
+        }
+        if (lifeOn && accent != Ambience.MUSIC && !stacks) {
+            float morning = hour > 112f && hour < 136f ? 1.4f : 1f;
+            heard[life] = life == Ambience.CRICKETS ? 0.45f * n : life == Ambience.GULLS ? 0.8f * (1f - 0.8f * n)
+                    : life == Ambience.CICADAS ? 0.25f : 0.5f * (1f - n) * morning;
+        }
+        // the beat (see Groove): when she is free, at the wheel, in the air or on a chase, out of
+        // doors; never in a building, never under a puzzle or a screen; busier the faster she goes
+        boolean chaseOn = !free && mission != null && (kindOf(mission.round) == 1 || herd != null);
+        boolean beat = indoors == null && crates == null && solo == null && !craning && show == null && !paused
+                && dispatch == null && story == null && book == null && opening == null
+                && (free || driving != null || piloting() || aboard() || chaseOn);
+        heard[Ambience.GROOVE] = beat ? 1f : 0f;
+        float fast = driving != null ? Math.min(1f, Math.abs(driving.speed) / Pickup.VMAX) : piloting() || aboard() ? 0.7f : 0f;
+        heard[Ambience.DRIVE] = Math.max(chaseOn ? 0.9f : 0f, fast);
+        // with the beat on, no busker or bar music to clash with it
+        if (beat) heard[Ambience.MUSIC] = 0f;
+        // indoors: through the walls; in the hall, the music is the phone's own
+        heard[Ambience.MUFFLE] = indoors != null ? 0.9f : 0f;
+        boolean over = paused || dispatch != null || story != null || book != null || opening != null;
+        heard[Ambience.MASTER] = (indoors != null && indoors.concert ? 0.3f : 1f) * (over ? 0.5f : 1f);
+        host.ambience(heard);
+    }
+
+    /** Her footsteps: one each stride as she walks or runs on the ground, softer in the sand. */
+    private void steps(float dt) {
+        boolean afoot = driving == null && !aboard() && !piloting() && !craning && !seated() && !inChair()
+                && !runner.swimming() && !runner.gliding && Math.abs(runner.vy) < 0.5f && runner.speed > 0.4f;
+        if (!afoot || paused || dispatch != null) {
+            stepGone = 0f;
+            return;
+        }
+        float stride = runner.speed < 4f ? 0.75f : 0.9f + runner.speed * 0.07f;
+        stepGone += runner.speed * dt;
+        if (stepGone < stride) return;
+        stepGone -= stride;
+        boolean sand = indoors == null && runner.z < 0f && runner.z > City.WATERLINE;
+        // far under the town's sounds: heard only when nothing else is
+        float loud = 0.02f + 0.012f * Math.min(1f, runner.speed / 8f);
+        host.sound(Synth.STEP, sand ? loud * 0.7f : loud, (sand ? 0.7f : 0.92f) + (float) Math.random() * 0.16f);
+    }
+
+    /** Noon, the sun high in the south; the afternoon; the low gold before the sunset; early morning; the sunset. */
+    static final float NOON = 140f, AFTERNOON = 20f, GOLDEN = 45f, EARLY = 120f, SUNSET = 64f;
+    /** The stories, as the book tells them: the kinds of job in each, in the order they come (see ORDER). */
+    static final int[][] EPISODES = {{1}, {2}, {3, 10, 7}, {4, 6, 14}, {5, 8, 9}, {11}, {12}, {13}};
+    /**
+     * The hour of each story: the plates at dusk, the folder in the morning, the glass and the
+     * hall at noon, the pass in the afternoon, the puppy in the low gold, the navigator at night,
+     * the hotheads in the early morning, the black cherry at sunset; after them all, dusk again.
+     */
+    static final float[] EPISODE_HOUR = {DUSK, MORNING, NOON, AFTERNOON, GOLDEN, NIGHT, EARLY, SUNSET};
     /** The sandbox this world is played in, for testing; null when it is the real game. */
     final Trial trial;
     /** The trials' screen, while it is open over the frame. */
@@ -170,6 +380,8 @@ final class World {
 
     World(Host host) {
         this.host = host;
+        // the plans the town's blocks are drawn from, before any cell is built
+        Genes.load(host);
         trial = host instanceof Trial ? (Trial) host : null;
         cars.duty = duty;
         cars.city = city;
@@ -217,6 +429,7 @@ final class World {
         }
         opening = new Opening(host, city);
         opening.hour = hour = storyHour();
+        setClocks();
         // a trial of any job but the first: straight onto home's sofa, its screen to come on with
         // that job next, as if every one before had just been done
         if (trial != null && passed(1)) {
@@ -248,6 +461,9 @@ final class World {
         labCar = null;
         labSeen = -1;
         herd = null;
+        if (towerIn >= 0f) runner.hidden = false;
+        towerIn = -1f;
+        railOn = -1;
         cherry = null;
         dropFault();
         kit.putBack(city);
@@ -734,6 +950,32 @@ final class World {
     }
 
     /** The briefing for the mission now. */
+    /**
+     * The story told in pictures before a job's briefing, the first times (till it is won; not on
+     * a try again): a picture of what happened, and for the hot heads the night at LAB in three,
+     * the middle one the set's own scene of the hall. None for a kind without pictures.
+     */
+    private Dispatch.Page[] pages(int kind) {
+        if (again || standNoPictures || (kindsWon & (1 << kind)) != 0) return null;
+        if (kind == 12) return new Dispatch.Page[] {
+                page("lab-night", "pic.lab.night", false),
+                page(null, "pic.lab.blast", true),
+                page("lab-morning", "pic.lab.morning", false)};
+        String name = "story-" + kind;
+        if (Picture.of(host, name) == null) return null;
+        return new Dispatch.Page[] {page(name, "pic." + kind, false)};
+    }
+
+    /** For the desktop stand: the eye's focal length, as a part of the frame's width (0: its own). */
+    float standLens;
+
+    /** For the desktop stand: briefings without their pictures. */
+    boolean standNoPictures;
+
+    private Dispatch.Page page(String picture, String key, boolean live) {
+        return new Dispatch.Page(Lang.lines(key, mission.round, null), picture, live);
+    }
+
     private String[] briefing() {
         return again ? Dispatch.again(mission.round) : Dispatch.briefing(mission.round);
     }
@@ -879,7 +1121,7 @@ final class World {
         Frida.eyeHeat = 0f;
         runner.update(0f, city, cars, walkers);
         dispatch = new Dispatch(host, done ? report() : briefing());
-        if (!done) dispatch.story(kindOf(mission.round));
+        if (!done) dispatch.story(kindOf(mission.round)).pictures(pages(kindOf(mission.round)));
     }
 
     /** For the desktop stand: her put down in the room she is in, at (u, v) of its frame, facing in. */
@@ -1028,6 +1270,7 @@ final class World {
     void startOpening() {
         opening = new Opening(host, city);
         opening.hour = hour = storyHour();
+        setClocks();
     }
 
     void resize(int screenW, int screenH) {
@@ -1111,6 +1354,14 @@ final class World {
             }
             return;
         }
+        // the crates coming down or going up, seen from on high: nothing to touch till it is done
+        if (show != null && type != LEFT && type != BACK) return;
+        // the stock from above: the fingers are its; the way back leaves it
+        if (crates != null) {
+            if (type == BACK) crates.left = true;
+            else if (id == 0 && (type == DOWN || type == MOVE || type == UP)) crates.touch(type, x, y, host);
+            return;
+        }
         // walked in at the vets' door with the puppy: hers again once the job is done
         if (puppy != null && puppy.entering() && type != LEFT && type != BACK) return;
         // the torch seen close: a touch lets it go
@@ -1125,6 +1376,11 @@ final class World {
             navShut = !navShut;
             host.saveInt(SAVE_NAV, navShut ? 1 : 2);
             host.buzz(12);
+            return;
+        }
+        // the word at the top touched: what to do now, on a page over everything
+        if (type == DOWN && !paused && story == null && dispatch == null && onWord(x, y)) {
+            openNow();
             return;
         }
         // the compass touched: where she is shown in numbers, or not
@@ -1199,7 +1455,7 @@ final class World {
                     yardNext = true;
                 } else if (c > 0 && c < Dispatch.REST) {
                     chooseMission(c);
-                    dispatch.then(briefing()).story(kindOf(mission.round));
+                    dispatch.then(briefing()).story(kindOf(mission.round)).pictures(pages(kindOf(mission.round)));
                 } else if (c == 0 && free) {
                     // on to the next: a kind not yet won first, while there is one; then in turn.
                     // Lost, the same again, from where it began
@@ -1210,7 +1466,7 @@ final class World {
                     caughtSeen = 0;
                     nextSlot = 0;
                     struckSeen = 0;
-                    dispatch.then(briefing()).story(kindOf(mission.round));
+                    dispatch.then(briefing()).story(kindOf(mission.round)).pictures(pages(kindOf(mission.round)));
                     again = false;
                 }
             } else if (type == DOWN) dispatch.touch();
@@ -1788,9 +2044,41 @@ final class World {
         if (host.loadInt(SAVE_TORCH) == 0) torchShow();
     }
 
+    /** Whether she is in the tunnel through the island. */
+    private boolean inTunnel() {
+        return indoors == null && runner.room != null && runner.room == Island.tunnel();
+    }
+
+    /** In the tunnel through the island, dark as it is: the torch in her hand by itself, its light on. */
+    private void tunnelTorch() {
+        if (!inTunnel() || toss.tool == Toss.TORCH || kit.held != Kit.NONE || toss.state != Toss.HELD || driving != null) return;
+        toss.tool = Toss.TORCH;
+        host.sound(Synth.LATCH, 0.4f, 1.6f);
+        host.buzz(15);
+    }
+
+    // near so much to the tunnel, its dark is drawn (the dark is held to it: the day outside as it is)
+    static final float TUNNEL_DARK_NEAR = 60f;
+
+    /** The tunnel through the island dark within, if she is near it: lit only by her torch, or the glimmer round her. */
+    private void tunnelDark(DrawList d) {
+        Tunnel t = Island.tunnel();
+        float s = t.along(runner.x, runner.z), c = t.across(runner.x, runner.z);
+        if (s < -TUNNEL_DARK_NEAR || s > t.len + TUNNEL_DARK_NEAR || Math.abs(c) > TUNNEL_DARK_NEAR) return;
+        torchLight(d);
+        d.hold[0] = t.ex;
+        d.hold[1] = t.y0;
+        d.hold[2] = t.ez;
+        d.hold[3] = t.len;
+        d.hold[4] = t.ux;
+        d.hold[5] = t.uz;
+        d.hold[6] = Tunnel.HALF;
+        d.hold[7] = t.y1 - t.y0;
+    }
+
     /** Her own tools back to the mallet once nothing about her wants them: the screwdriver past the box, the torch out of the dark. */
     private void toolsBack() {
-        boolean dark = indoors != null && indoors.dark;
+        boolean dark = indoors != null && indoors.dark || inTunnel();
         Fault fl = fault != null ? fault : stray;
         boolean box = fl != null && (fl.step == Fault.GO || fl.step == Fault.OPEN);
         if (toss.tool == Toss.TORCH && !dark || toss.tool == Toss.SCREWDRIVER && !box) {
@@ -2175,7 +2463,12 @@ final class World {
             return;
         }
         // the hour moves on with the story, only where the street is not seen: indoors, or in the dark
-        if (!hourHeld && (indoors != null || dawn > 0f)) hour = storyHour();
+        if (!hourHeld && (indoors != null || dawn > 0f)) {
+            hour = storyHour();
+            setClocks();
+        }
+        runClocks(dt);
+        listen(dt);
         hearts.update(dt, W, h);
         if (opening == null && (whereKeptAgo += dt) > WHERE_KEPT_EVERY) keepWhere();
         if (likesDirty && (likesKeptAgo += dt) > LIKES_KEPT_EVERY) saveLikes();
@@ -2235,7 +2528,7 @@ final class World {
         Frida.eyeHeat = 0f;
                 whiteOut = WHITE_OUT;
                 runner.update(0f, city, cars, walkers);      // the eye put behind her
-                if (!free) dispatch = new Dispatch(host, briefing()).afterBlow().story(kindOf(mission.round));
+                if (!free) dispatch = new Dispatch(host, briefing()).afterBlow().story(kindOf(mission.round)).pictures(pages(kindOf(mission.round)));
                 letGo();
             }
             return;
@@ -2256,6 +2549,7 @@ final class World {
                 } else if (yardNext) {
                     yardNext = false;
                     startCrane(true);
+
                 } else if (resultsOpen) resultsOpen = false;
                 else if (standAfter) {
                     standAfter = false;
@@ -2340,7 +2634,7 @@ final class World {
                 waiting = null;
                 chooseMission(9);
                 chainPoint = true;
-                dispatch = new Dispatch(host, said).then(briefing()).story(9);
+                dispatch = new Dispatch(host, said).then(briefing()).story(9).pictures(pages(9));
                 return;
             }
             if (chained != 0) {
@@ -2349,21 +2643,21 @@ final class World {
                 waiting = null;
                 chooseMission(chained);
                 chainPoint = true;
-                dispatch = new Dispatch(host, said).then(briefing()).story(chained);
+                dispatch = new Dispatch(host, said).then(briefing()).story(chained).pictures(pages(chained));
                 return;
             }
             if (chainTow) {
                 waiting = null;
                 chooseMission(6);
                 city.extra = debris;
-                dispatch = new Dispatch(host, said).then(briefing()).story(6);
+                dispatch = new Dispatch(host, said).then(briefing()).story(6).pictures(pages(6));
                 return;
             }
             if (chainLight) {
                 waiting = null;
                 chooseMission(14);
                 chainPoint = true;
-                dispatch = new Dispatch(host, said).then(briefing()).story(14);
+                dispatch = new Dispatch(host, said).then(briefing()).story(14).pictures(pages(14));
                 return;
             }
             if (slept) {
@@ -2446,6 +2740,8 @@ final class World {
         // in the tunnel through the island: its floor, walls and roof hers
         if (indoors == null) runner.room = Island.tunnel().holds(runner.x, runner.y, runner.z) ? Island.tunnel() : null;
         if (swapT < 0f && driving == null && !seated() && !inChair() && !aboard() && !piloting() && !craning) runner.update(dt, city, cars, walkers);
+        if (swapT < 0f) rail(dt);
+        lighthouseIn(dt);
         // into deep water: a splash, and she swims
         boolean swims = runner.swimming();
         if (swims && !swimSeen) host.sound(Synth.SPLASH, 0.8f, 1f);
@@ -2558,6 +2854,7 @@ final class World {
             chase = mission.target(chase);
         }
         points();
+        tunnelTorch();
         toolsBack();
         torchStep(dt);
         debrisStep(dt);
@@ -2630,7 +2927,7 @@ final class World {
     // ---- doors: in from the street (or the yard), or down from a roof, a place indoors; out again ----
     static final float SWAP = 0.3f;          // the dark coming down at a door, and lifting again
     static final int TO_HALL = 1, TO_CABIN = 2, TO_ROOF = 3, TO_STREET = 4, TO_YARD = 5, TO_HOME = 6, TO_CONCERT = 7, TO_SECRET = 8, TO_LOBBY = 9, TO_TOWER = 10,
-            TO_COLLIDER = 11, TO_LOBBY_UP = 12, TO_OLD = 13, TO_ARCHIVE = 14;
+            TO_COLLIDER = 11, TO_LOBBY_UP = 12, TO_OLD = 13, TO_ARCHIVE = 14, TO_STOCK = 15, TO_SHOW = 16;
     /** The place indoors she is in; null out of doors. */
     Indoors indoors;
     private float swapT = -1f;
@@ -2640,7 +2937,27 @@ final class World {
     // near a door: so near; standing so long there, or coming at it, it takes her in;
     // running by faster than this, along the front, it does not
     static final float LIFT_NEAR = 1.7f, LIFT_STAND = 0.4f, LIFT_PAST = 5f;
-    static final float OUT_STEP = 1.9f;      // out of a door, she stands so far past the place before it
+    static final float OUT_STEP = 1.9f;
+    /** Out of a door: how far behind her the eye must have open sky over it, and how far farther out she may be put for it. */
+    static final float EXIT_EYE_BACK = 3f, EXIT_MOST = 6f;
+
+    /**
+     * How much farther out from a door than (x, z), the way (nx, nz), she is to stand so that nothing
+     * low hangs over her or over the eye behind her (a porch's roof, a balcony): none if nothing does.
+     */
+    private float clearOut(float x, float z, float nx, float nz) {
+        // as high as the eye may rise with a wall at her back (see Runner), and a little more
+        float low = City.WALK_TOP + Runner.HIGH + Runner.RISE * 0.5f + 0.3f;
+        for (float extra = 0f; extra <= EXIT_MOST; extra += 0.5f) {
+            boolean open = true;
+            for (float b = 0f; b <= EXIT_EYE_BACK && open; b += 0.5f) {
+                float qx = x + nx * (extra - b), qz = z + nz * (extra - b);
+                if (city.ceiling(qx, qz, City.WALK_TOP + 0.5f) < low) open = false;
+            }
+            if (open) return extra;
+        }
+        return EXIT_MOST;
+    }      // out of a door, she stands so far past the place before it
     private final float[] liftNow = new float[11], houseNow = new float[8];
     private final float[] liftOf = new float[11], houseOf = new float[8], doorAt = new float[11];
 
@@ -2682,10 +2999,9 @@ final class World {
             go(TO_SECRET);
             return;
         }
-        // on the island's top, at the lighthouse's door, going to it: in, and up to its gallery
-        if (driving == null && Island.atDoor(r.x, r.y, r.z, r.heading)) {
-            host.sound(Synth.DOOR, 0.45f, 0.95f);
-            go(TO_TOWER);
+        // on the island's top, at the lighthouse's door, going to it: in at a run, and up to its gallery
+        if (driving == null && towerIn < 0f && Island.atDoor(r.x, r.y, r.z, r.heading)) {
+            runInto();
             return;
         }
         // up on the mountain, at the laboratory's door, going to it: into its lobby
@@ -2950,8 +3266,8 @@ final class World {
             signs[s + 9] = kind;
             k++;
         }
-        // the duty pickups: the wheel over each, from any side
-        for (int i = 0; i < duty.all.size() && k < 16; i++) {
+        // the duty pickups: the wheel over each, from any side (none while the crates come or go)
+        for (int i = 0; i < duty.all.size() && k < 16 && show == null; i++) {
             Pickup p = duty.all.get(i);
             if (Math.abs(r.y - p.y) > 2.6f) continue;
             float ox = r.eyeX - p.x, oz = r.eyeZ - p.z;
@@ -3020,6 +3336,26 @@ final class World {
                 k++;
             }
         }
+        // the folder on its roof, she up there near it: taken by a touch as well as by her feet
+        if (folder != null && k < 16 && folder.reachable(r)) {
+            float bob = 0.08f * (float) Math.sin(time * 2.6f);
+            if (d.project(folder.x, folder.y + FOLDER_SIGN_UP + bob, folder.z, markAt) && markAt[2] >= 0.5f
+                    && markAt[0] >= -20f && markAt[0] <= W + 20f && markAt[1] >= -20f && markAt[1] <= h + 20f) {
+                int o = k * 10;
+                signs[o] = markAt[0];
+                signs[o + 1] = markAt[1];
+                // the largest of all, so it is drawn first and never left out
+                signs[o + 2] = Math.max(13f, Math.min(20f, W * 1.6f * 0.75f / markAt[2]));
+                signs[o + 3] = Badges.FOLDER;
+                signs[o + 4] = 1f;
+                signs[o + 5] = folder.x;
+                signs[o + 6] = folder.z;
+                signs[o + 7] = 0f;
+                signs[o + 8] = 0f;
+                signs[o + 9] = MARK_FOLDER;
+                k++;
+            }
+        }
         // the nearest first, as many as there is room for beside the buttons; kept for the finger
         shownN = 0;
         for (int a = 0; a < k && d.badgeN < DrawList.BADGE_MAX - 3; a++) {
@@ -3082,7 +3418,7 @@ final class World {
     private void getIn(float dt) {
         Runner r = runner;
         // with the box in her hands, or unpacking it, she does not get in: it goes in first
-        if (!dutyOut() || indoors != null || swapT >= 0f || r.inAir() || r.climbing() || lab != null && (lab.carrying() || lab.unpacking())) {
+        if (!dutyOut() || indoors != null || swapT >= 0f || show != null || r.inAir() || r.climbing() || lab != null && (lab.carrying() || lab.unpacking())) {
             doorWait = 0f;
             return;
         }
@@ -3624,6 +3960,8 @@ final class World {
     static final int MARK_PICKUP = 4;          // a sign's kind beside the town's (see City.marks)
     static final int MARK_SOFA = 7;            // the sign over home's sofa
     static final int MARK_COPTER = 8;          // the sign over a helicopter she may get into
+    /** The folder's sign floats so high over it. */
+    static final float FOLDER_SIGN_UP = 1.3f;
     /** The helicopter's sign hangs so high over its roof (over the blade's sweep). */
     static final float COPTER_SIGN_UP = 1.4f;
     private Pickup errandPickup;
@@ -3707,6 +4045,8 @@ final class World {
     static final int MARK_CHAIR = 10;          // the sign over her chair in the concert hall
     static final int MARK_HALL_LIFT = 11;      // the sign over the lift's doors in the town hall's hall
     static final int MARK_PASSENGER = 12;      // the sign over a helicopter someone else flies: a seat beside him
+    static final int MARK_FOLDER = 13;         // the sign over the folder on its roof, she near it there
+    static final int MARK_CONSOLE = 14;        // the sign over the stock's console, the way to it cleared: the loading
     /** Those two indoor signs hang so high over the floor. */
     static final float ROOM_SIGN_Y = 2.6f;
 
@@ -3727,6 +4067,13 @@ final class World {
             sz = in.wz(Concert.CHAIR_U, Concert.CHAIR_V);
             pic = Badges.SEAT;
             kind = MARK_CHAIR;
+        } else if (in.stock) {
+            // the console's, once the way to it is cleared, while the load waits for it
+            if (!in.stockCleared || delivery == null || delivery.docked == null || show != null || crates != null) return;
+            sx = in.wx(in.consoleU, in.consoleV);
+            sz = in.wz(in.consoleU, in.consoleV);
+            pic = Badges.LOAD;
+            kind = MARK_CONSOLE;
         } else if (in.townHall && in.hasLift) {
             float u = in.side * (in.half - 0.6f);
             sx = in.wx(u, in.liftV);
@@ -3773,7 +4120,30 @@ final class World {
         int sgn = signAt(x, y);
         if (sgn < 0 || indoors == null) return sgn;
         int kind = (int) shown[sgn * 10 + 9];
-        return kind == MARK_SOFA || kind == MARK_BOOK || kind == MARK_CHAIR || kind == MARK_HALL_LIFT ? sgn : -1;
+        return kind == MARK_SOFA || kind == MARK_BOOK || kind == MARK_CHAIR || kind == MARK_HALL_LIFT || kind == MARK_CONSOLE ? sgn : -1;
+    }
+
+    /** For the desktop stand: a touch on the sign of a kind (see MARK_...), if it is there. */
+    boolean standSign(int kind) {
+        for (int i = 0; i < shownN; i++) if ((int) shown[i * 10 + 9] == kind) {
+            float x = shown[i * 10], y = shown[i * 10 + 1];
+            touch(DOWN, 0, x, y);
+            touch(UP, 0, x, y);
+            return true;
+        }
+        return false;
+    }
+
+    /** For the desktop stand: the stock from above, told; solved at once with its fewest moves, if asked. */
+    String standCrates(boolean solve) {
+        if (crates == null) return "no stock open";
+        if (solve) crates.standSolve();
+        return "stock: " + crates.moves + " moves of " + crates.fewest + (crates.done ? ", out" : "");
+    }
+
+    /** For the desktop stand: her at the wheel of the delivery's loaded pickup, where it stands. */
+    void standGetInLoaded() {
+        if (delivery != null && delivery.carrying != null && driving == null) getIn(delivery.carrying);
     }
 
     /** For the desktop stand: a touch on the sign over home's sofa, if it is there. */
@@ -3819,6 +4189,23 @@ final class World {
         if (kind == MARK_BOOK) {
             // opened where it is: she need not go to it
             openBook();
+            return;
+        }
+        if (kind == MARK_CONSOLE) {
+            // the loading: out to the street, the crates coming down onto the pickup
+            if (delivery != null && delivery.docked != null && show == null && swapT < 0f) {
+                host.sound(Synth.DTMF + 5, 0.4f, 1f);
+                host.buzz(20);
+                go(TO_SHOW);
+            }
+            return;
+        }
+        if (kind == MARK_FOLDER) {
+            // taken from where she stands, near it on its roof
+            if (folder != null && folder.reachable(runner)) {
+                folder.take();
+                took();
+            }
             return;
         }
         if (kind == MARK_SOFA) {
@@ -4057,6 +4444,16 @@ final class World {
                 indoors = Rooms.archive(City.archiveDoorX(), City.archiveWallZ());
                 indoors.enter(r, false);
                 break;
+            case TO_STOCK:
+                indoors = Rooms.stock(City.gateX(true), City.SHORE * City.CELL + City.FRONT, true);
+                indoors.enter(r, false);
+                // the way already cleared on this job: straight to the console
+                if (delivery != null && delivery.cleared) toConsole();
+                break;
+            case TO_SHOW:
+                leave();
+                beginShow();
+                break;
             case TO_CONCERT:
                 indoors = Rooms.concert(City.concertDoorX(), City.concertDoorZ());
                 indoors.enter(r, false);
@@ -4085,18 +4482,25 @@ final class World {
                 indoors = Rooms.lobby(Mountain.MX, Mountain.DOOR_Z, true);
                 indoors.comeDown(r);
                 break;
-            case TO_TOWER:
-                // up the lighthouse's stairs in the dark: out on its gallery, on the side to the town
-                r.put(Island.IX, Island.GALLERY_Y, Island.IZ + Island.TOWER_TOP + 0.65f, 0f);
+            case TO_TOWER: {
+                // up the lighthouse's stairs in the dark: out on its gallery, on the side to the
+                // secret balcony, facing it
+                float bx = City.OLD_DOOR_X - Island.IX, bz = City.OLD_DOOR_Z - Island.IZ, bl = (float) Math.sqrt(bx * bx + bz * bz);
+                float out = Island.TOWER_TOP + 0.65f;
+                r.hidden = false;
+                r.put(Island.IX + bx / bl * out, Island.GALLERY_Y, Island.IZ + bz / bl * out, (float) Math.atan2(bx, bz));
                 r.recenter();
                 // safe up here: the eye down from on high at once, in the dark
                 r.chase = 0f;
+                towerIn = -1f;
                 host.sound(Synth.DOOR, 0.35f, 1.1f);
-                if (herd != null && herd.step == Herd.LIGHT) {
+                if (herd != null && (herd.step == Herd.LIGHT || herd.step == Herd.LEAP && !towerTold)) {
                     herd.onTower();
                     towerSay = true;
+                    towerTold = true;
                 }
                 break;
+            }
             case TO_SECRET:
                 indoors = Rooms.secret(City.OLD_DOOR_X, City.OLD_DOOR_Z);
                 indoors.enter(r, false);
@@ -4117,7 +4521,9 @@ final class World {
                 if (indoors != null && indoors.concert) {
                     // out of the hall's door, down off its portico onto the pavement, facing the street
                     leave();
-                    r.put(City.concertDoorX(), City.WALK_TOP, City.CONCERT_J * City.CELL + City.FRONT - 1.2f, (float) Math.PI);
+                    float cz = City.CONCERT_J * City.CELL + City.FRONT - 1.2f;
+                    cz -= clearOut(City.concertDoorX(), cz, 0f, -1f);
+                    r.put(City.concertDoorX(), City.WALK_TOP, cz, (float) Math.PI);
                     liftArmed = false;
                     host.sound(Synth.DOOR, 0.35f, 1.1f);
                     break;
@@ -4128,6 +4534,13 @@ final class World {
                     leave();
                     r.put(Mountain.MX, Mountain.TOP + Mountain.PODIUM_HIGH, Mountain.DOOR_Z - OUT_STEP - 0.8f, (float) Math.PI);
                     host.sound(Synth.DOOR, 0.35f, 1.05f);
+                    break;
+                }
+                if (indoors != null && indoors.stock) {
+                    // out of the gate onto the pavement, facing the road
+                    leave();
+                    r.put(City.gateX(true), City.WALK_TOP, City.SHORE * City.CELL + City.FRONT - 1.6f, (float) Math.PI);
+                    host.sound(Synth.DOOR, 0.35f, 0.75f);
                     break;
                 }
                 if (indoors != null && indoors.archive) {
@@ -4176,9 +4589,12 @@ final class World {
                     nx = -nx;
                     nz = -nz;
                 }
-                // a couple of steps clear of the door, so the way back in is open at once
-                px += nx * OUT_STEP;
-                pz += nz * OUT_STEP;
+                // a couple of steps clear of the door, so the way back in is open at once; farther
+                // out from under a porch or a balcony over the door, so the eye behind her has the
+                // street in view and not the underside of the porch
+                float out = OUT_STEP + clearOut(px + nx * OUT_STEP, pz + nz * OUT_STEP, nx, nz);
+                px += nx * out;
+                pz += nz * out;
                 r.put(px, swapTo == TO_YARD ? city.ground(px, pz) : City.WALK_TOP, pz, (float) Math.atan2(nx, nz));
                 liftArmed = true;
                 host.sound(Synth.DOOR, 0.35f, 1.1f);
@@ -4216,7 +4632,7 @@ final class World {
             sofaAsked = true;
             morning = false;
             chooseMission(8);
-            dispatch = new Dispatch(host, briefing()).story(8);
+            dispatch = new Dispatch(host, briefing()).story(8).pictures(pages(8));
             letGo();
             return true;
         }
@@ -4871,7 +5287,7 @@ final class World {
         }
         String m = String.valueOf(quay.moves);
         shadowed(f, m, W - PixelFont.width(m, 2) - 8, 14, 2, cream, ink);
-        if (quay.solved) wordAtTop(f, Lang.lines("crane.done", 0, null)[0], green, ink);
+        if (quay.solved) wordAtTop(f, "crane.done", 0, green, ink);
     }
 
     /** Over the frame, the port the first time: the clock; on the way, the word and the mark for the crane. */
@@ -4882,7 +5298,7 @@ final class World {
         String clock = clock(pt.over() ? pt.doneAt : pt.clock);
         shadowed(f, clock, W - PixelFont.width(clock, 2) - 8, 14, 2, cream, ink);
         if (!pt.goal(goal)) return;
-        wordAtTop(f, Lang.lines("goal.crane", mission.round, null)[0], green, ink);
+        wordAtTop(f, "goal.crane", mission.round, green, ink);
         placeMark(d, f, goal[0], goal[1], goal[2], Marks.CRANE, Marks.OPEN);
     }
 
@@ -5088,7 +5504,7 @@ final class World {
         shadowed(f, clock, W - PixelFont.width(clock, 2) - 8, 14, 2, cream, ink);
         String w = m.goalWord(driving);
         if (w == null || !m.goal(duty, driving, runner, goal)) return;
-        wordAtTop(f, Lang.lines(w, mission.round, null)[0], green, ink);
+        wordAtTop(f, w, mission.round, green, ink);
         placeMark(d, f, goal[0], goal[1], goal[2], m.mark(driving), Marks.OPEN);
     }
 
@@ -5985,7 +6401,7 @@ final class World {
                 return;
             }
             if (fo.delivered() || !fo.goal(indoors, goal)) return;
-            wordAtTop(f, Lang.lines(fo.goalWord(indoors), mission.round, null)[0], green, ink);
+            wordAtTop(f, fo.goalWord(indoors), mission.round, green, ink);
             placeMark(d, f, goal[0], goal[1], goal[2], fo.mark(indoors), Marks.OPEN);
             return;
         }
@@ -6032,7 +6448,42 @@ final class World {
 
     /** A frame of the delivery: the dispatcher at the wheel the first time, near each gate, and once it is done. */
     private void deliveryStep(float dt) {
+        if (show != null) {
+            showStep(dt);
+            return;
+        }
+        if (crates != null) {
+            cratesStep(dt);
+            return;
+        }
         int got = delivery.update(dt, duty, driving, runner, host);
+        // the pickup in the factory's bay, she out of it at the gate: in
+        if (delivery.wantsIn(driving) && indoors == null && swapT < 0f && crates == null && atGate(dt, true)) {
+            host.sound(Synth.DOOR, 0.45f, 0.7f);
+            go(TO_STOCK);
+        }
+        // in the stock, a few steps on toward the console: the dispatcher says the way is shut by
+        // crates; once he is done, the stock from above
+        Indoors in = indoors;
+        if (in != null && in.stock && !in.stockCleared && !delivery.toldShut && swapT < 0f && dispatch == null
+                && in.v(runner.x, runner.z) > STOCK_TOLD_V) {
+            delivery.toldShut = true;
+            cratesNext = true;
+            letGo();
+            dispatch = new Dispatch(host, Lang.lines("delivery.shut", mission.round, null));
+        }
+        if (in != null && in.stock && !in.stockCleared && delivery.toldShut && crates == null && !cratesNext
+                && in.v(runner.x, runner.z) > cratesNextAt) {
+            cratesNext = true;
+            cratesNextAt = 1e9f;
+        }
+        if (cratesNext && dispatch == null && in != null && in.stock) {
+            cratesNext = false;
+            letGo();
+            crates = new Crates(host.loadInt(SAVE_CRATES));
+        }
+        // the loaded pickup in the store's bay: the crates go up off it, the job done
+        if (!delivery.atFactory() && delivery.docked != null && swapT < 0f && crates == null) go(TO_SHOW);
         String say = null;
         if (got == Delivery.IN && host.loadInt(SAVE_TOLD_CAR) == 0) {
             host.saveInt(SAVE_TOLD_CAR, 1);
@@ -6046,35 +6497,243 @@ final class World {
         dispatch = new Dispatch(host, Lang.lines(say, mission.round, null));
     }
 
+    // ---- the loading and the unloading, seen from on high ----
+
+    /** How far into the stock she walks before the dispatcher says the way is shut. */
+    static final float STOCK_TOLD_V = 7.5f;
+    /** The stock from above to open as soon as the dispatcher is done; left, how far in she must walk to open it again. */
+    private boolean cratesNext;
+    private float cratesNextAt = 1e9f;
+
+    /** Her in the stock's console room, before the console, facing it; the way to it cleared. */
+    private void toConsole() {
+        Indoors in = indoors;
+        if (in == null || !in.stock) return;
+        in.stockCleared = true;
+        float v = Rooms.ST_CONSOLE_V - 2.2f;
+        runner.put(in.wx(0f, v), Indoors.FLOOR, in.wz(0f, v), in.heading(0f, 1f));
+        runner.recenter();
+        host.sound(Synth.DOOR, 0.35f, 1.1f);
+    }
+
+    /** The stock behind the factory's gate seen from above, while she is in it (see Crates); null, not. */
+    Crates crates;
+    /** Which of the stock's floors comes next (see Crates): each won, the next. */
+    static final String SAVE_CRATES = "crates.floor";
+
+    /** A step of the stock: done, out to the street and the loading; left, back at the gate as she was. */
+    private void cratesStep(float dt) {
+        crates.update(dt);
+        if (crates.left) {
+            // back in the stock where she stood; a touch on the way shut, or a few steps more, opens it again
+            crates = null;
+            letGo();
+            if (indoors != null && indoors.stock) cratesNextAt = indoors.v(runner.x, runner.z) + 1.5f;
+        } else if (crates.done) {
+            // the way cleared (or given): her in the console's room, before it
+            if (!crates.skipped) host.saveInt(SAVE_CRATES, Math.min(Crates.floors() - 1, host.loadInt(SAVE_CRATES) + 1));
+            crates = null;
+            letGo();
+            delivery.cleared = true;
+            toConsole();
+        }
+    }
+
+    /** The pickup the crates come down onto, or go up off; null when no such show is on. */
+    private Pickup show;
+    private boolean showLoads;
+    private float showT;
+    private int showNext;
+    private boolean showLanded;
+    private final float[] showEye = new float[5];
+    /** How high the crates fall from over the bed; gravity; how long between one and the next. */
+    static final float SHOW_HIGH = 10f, SHOW_G = 22f, SHOW_EVERY = 1.25f, SHOW_FIRST = 0.8f;
+    /** A crate lifted off: how fast the hook's cable takes it up, how long it holds first, how high it goes before it is gone. */
+    static final float SHOW_PULL = 12f, SHOW_HOLD = 0.35f, SHOW_GONE = 13f, SHOW_AFTER = 1.1f;
+    /** How far from the pickup's middle she stands while the crates come: out of reach of its door, so she does not get in by herself. */
+    static final float SHOW_ASIDE = 3.6f;
+    /** How near the gate's middle she must be to go in, across it and before it. */
+    static final float GATE_HALF = 2.6f, GATE_BEFORE = 1.8f;
+    private float gateWait;
+
+    /** Whether she, on foot, goes in at the gate now: before it and walking into it, or stood there a moment. */
+    private boolean atGate(float dt, boolean factory) {
+        Runner r = runner;
+        float fz = City.SHORE * City.CELL + City.FRONT;
+        if (driving != null || r.inAir() || Math.abs(r.x - City.gateX(factory)) > GATE_HALF || r.z < fz - GATE_BEFORE || r.z > fz + 0.3f) {
+            gateWait = 0f;
+            return false;
+        }
+        boolean toward = r.speed > 0.3f && (float) Math.cos(r.heading) > 0.3f;
+        gateWait = r.speed < 1f ? gateWait + dt : 0f;
+        if (!toward && gateWait < LIFT_STAND) return false;
+        gateWait = 0f;
+        return true;
+    }
+
+    /** Out on the street by the pickup in the bay, the eye on high: the crates begin. */
+    private void beginShow() {
+        Pickup p = delivery.docked;
+        if (driving != null) getOut();
+        show = p;
+        showLoads = delivery.atFactory();
+        showT = 0f;
+        showNext = 0;
+        showLanded = false;
+        p.lift = 0f;
+        p.hooked = false;
+        if (showLoads) p.load = 0;
+        // her on the road beside it, on the side to the sea, facing it
+        float sx = (float) Math.cos(p.heading), sz = -(float) Math.sin(p.heading);
+        if (sz > 0f) {
+            sx = -sx;
+            sz = -sz;
+        }
+        float hx = p.x + sx * SHOW_ASIDE, hz = p.z + sz * SHOW_ASIDE;
+        runner.put(hx, city.ground(hx, hz), hz, (float) Math.atan2(-sx, -sz));
+        runner.recenter();
+        runner.held = true;
+    }
+
+    /** A step of the show: the next crate falling and landing, or hooked and going up; done, the dispatcher. */
+    private void showStep(float dt) {
+        Pickup p = show;
+        showT += dt;
+        runner.held = true;
+        if (showLoads) {
+            if (showNext < Pickup.CRATES) {
+                float t = showT - SHOW_FIRST - showNext * SHOW_EVERY;
+                if (t >= 0f) {
+                    p.load = showNext + 1;
+                    float land = (float) Math.sqrt(2f * SHOW_HIGH / SHOW_G);
+                    if (t < land) p.lift = SHOW_HIGH - 0.5f * SHOW_G * t * t;
+                    else {
+                        if (!showLanded) {
+                            showLanded = true;
+                            host.sound(Synth.WOOD, 0.8f, 0.85f + 0.08f * showNext);
+                            host.buzz(30);
+                        }
+                        // a little bounce, then still
+                        float u = t - land, up = SHOW_G * land * 0.16f;
+                        p.lift = Math.max(0f, up * u - 0.5f * SHOW_G * u * u);
+                        if (u > 2f * up / SHOW_G) {
+                            p.lift = 0f;
+                            showNext++;
+                            showLanded = false;
+                        }
+                    }
+                }
+                return;
+            }
+        } else {
+            if (p.load > 0) {
+                float t = showT - SHOW_FIRST - showNext * (SHOW_HOLD + (float) Math.sqrt(2f * SHOW_GONE / SHOW_PULL));
+                if (t >= 0f) {
+                    if (!p.hooked) {
+                        p.hooked = true;
+                        host.sound(Synth.CLANG, 0.35f, 1.4f);
+                    }
+                    float u = Math.max(0f, t - SHOW_HOLD);
+                    p.lift = 0.5f * SHOW_PULL * u * u;
+                    if (p.lift > SHOW_GONE) {
+                        p.load--;
+                        p.lift = 0f;
+                        p.hooked = false;
+                        showNext++;
+                        host.sound(Synth.WHOOSH, 0.25f, 1.3f);
+                    }
+                }
+                return;
+            }
+        }
+        // all on (or off): a moment to see it, then her again, and the dispatcher
+        if (showT < SHOW_FIRST + Pickup.CRATES * (showLoads ? SHOW_EVERY : SHOW_HOLD + (float) Math.sqrt(2f * SHOW_GONE / SHOW_PULL)) + SHOW_AFTER) return;
+        show = null;
+        p.lift = 0f;
+        p.hooked = false;
+        runner.held = false;
+        host.sound(Synth.CHIME, 0.5f, 1.3f);
+        letGo();
+        if (showLoads) {
+            delivery.loaded();
+            dispatch = new Dispatch(host, Lang.lines("delivery.loaded", mission.round, null));
+        } else {
+            delivery.unloaded();
+            // her turned toward the port next door: the crane's tower is where the way goes next
+            runner.put(runner.x, runner.y, runner.z, (float) Math.atan2(Quay.TOWER_X - runner.x, Quay.TOWER_Z - 2.2f - runner.z));
+            runner.recenter();
+            if (chainedAfter() == 0) dispatch = new Dispatch(host, Lang.lines("delivery.done", mission.round, null));
+        }
+    }
+
+    /** The eye on high over the pickup in the bay, on the sea's side, sliding slowly along it. */
+    private void showEye() {
+        Pickup p = show;
+        float fx = (float) Math.sin(p.heading), fz = (float) Math.cos(p.heading);
+        float sx = fz, sz = -fx;
+        if (sz > 0f) {
+            sx = -sx;
+            sz = -sz;
+        }
+        // the bed's middle, a little over it
+        float bx = p.x - fx * 1.4f, bz = p.z - fz * 1.4f, by = p.y + 1.6f;
+        float slide = -3f + 6f * Math.min(1f, showT / 8f);
+        float ex = bx + sx * 8.5f + fx * slide, ez = bz + sz * 8.5f + fz * slide, ey = by + 8.5f;
+        float dx = bx - ex, dz = bz - ez, dy = by - ey;
+        showEye[0] = ex;
+        showEye[1] = ey;
+        showEye[2] = ez;
+        showEye[3] = (float) Math.atan2(dx, dz);
+        showEye[4] = (float) Math.atan2(dy, (float) Math.sqrt(dx * dx + dz * dz));
+    }
+
+    /** The crates lit as stars so far, and when each was lit (by the wall clock). */
+    private int crateWas;
+    private final float[] crateLit = new float[Pickup.CRATES];
+
     private void deliveryFlat(DrawList d, Px f) {
         int ink = 0xFF232A4A, cream = 0xFFF4E8D2, gold = 0xFFFFD45A, green = 0xFF46D27E;
         Delivery dv = delivery;
         String clock = clock(dv.over() ? dv.doneAt : dv.clock);
         shadowed(f, clock, W - PixelFont.width(clock, 2) - 8, 14, 2, cream, ink);
-        // the crates on the pickup she drives, in a row of little squares
-        Pickup p = driving != null ? driving : dv.carrying;
+        // the crates on the pickup she drives, as stars like the hunt's: each lit as it goes on,
+        // swelling a moment
+        Pickup p = show != null ? show : driving != null ? driving : dv.carrying;
+        int load = p != null ? Math.min(p.load, Pickup.CRATES) : 0;
+        // a crate still falling is not on yet
+        if (show != null && showLoads && p.lift > 0.05f && !showLanded) load = Math.max(0, load - 1);
+        for (int k = crateWas; k < load; k++) crateLit[k] = wall;
+        crateWas = load;
         for (int k = 0; k < Pickup.CRATES; k++) {
-            boolean on = p != null && k < p.load;
-            f.rect(10 + k * 11, 12, 19 + k * 11, 21, ink);
-            f.rect(11 + k * 11, 13, 18 + k * 11, 20, on ? 0xFFC79B5E : 0xFF3A4660);
+            float since = wall - crateLit[k], pop = 1f;
+            if (k < load && since >= 0f && since < STAR_POP) pop = 1f + 0.35f * (float) Math.sin(Math.PI * since / STAR_POP);
+            star(f, STAR_X + k * STAR_STEP, 18, STAR_R * pop, STAR_TILT[k % STAR_TILT.length], k < load, ink);
         }
-        if (dv.over()) {
+        if (dv.over() || show != null || crates != null) {
+            return;
+        }
+        if (indoors != null && indoors.stock) {
+            // in the stock: the loading's word, the green mark over the console
+            Indoors in = indoors;
+            wordAtTop(f, "goal.console", mission.round, green, ink);
+            if (!in.stockCleared || in.v(runner.x, runner.z) < Rooms.ST_ROOM)
+                placeMark(d, f, in.wx(in.consoleU, in.consoleV), Indoors.FLOOR + 2.6f, in.wz(in.consoleU, in.consoleV), Marks.PANEL, Marks.OPEN);
             return;
         }
         if (!dv.goal(duty, driving, runner, goal)) return;
         float gx = goal[0] - runner.x, gz = goal[2] - runner.z;
         // where the way goes, in a word: no meters, the mark shows the way
-        String w = Lang.lines(dv.goalWord(), mission.round, null)[0];
-        wordAtTop(f, w, green, ink);
-        boolean bay = dv.step == Delivery.FACTORY || dv.step == Delivery.STORE && (dv.carrying == null || dv.carrying == driving);
+        wordAtTop(f, dv.goalWord(driving), mission.round, green, ink);
+        boolean bay = dv.docked == null && (dv.step == Delivery.FACTORY || dv.step == Delivery.STORE && (dv.carrying == null || dv.carrying == driving));
         if (bay && d.project(goal[0], City.WALK_TOP + 2.6f, goal[2], at) && at[0] > 0 && at[0] < W && at[1] > 30 && at[1] < h) {
             // the bay's sign: what is done there
             float near = (float) Math.sqrt(gx * gx + gz * gz);
             float shown = Math.min(1f, Math.max(0f, (60f - near) / 15f));
             d.badge(at[0], at[1], Math.max(8f, Math.min(16f, 300f / Math.max(1f, near))),
-                    dv.step == Delivery.FACTORY ? Badges.PICK_UP : Badges.DOWN, shown, 0.5f + 0.5f * (float) Math.sin(time * 4f));
+                    dv.step == Delivery.FACTORY ? Badges.LOAD : Badges.UNLOAD, shown, 0.5f + 0.5f * (float) Math.sin(time * 4f));
         }
-        int pic = dv.step == Delivery.PICKUP ? Marks.TRUCK : dv.step == Delivery.FACTORY ? Marks.FACTORY
+        int pic = dv.step == Delivery.PICKUP ? Marks.TRUCK : dv.docked != null ? (dv.step == Delivery.FACTORY ? Marks.FACTORY : Marks.WAREHOUSE)
+                : dv.step == Delivery.FACTORY ? Marks.FACTORY
                 : dv.step == Delivery.STORE ? (dv.carrying != null && dv.carrying != driving ? Marks.TRUCK : Marks.WAREHOUSE) : Marks.HOUSE;
         placeMark(d, f, goal[0], goal[1], goal[2], pic, Marks.OPEN);
     }
@@ -6111,8 +6770,7 @@ final class World {
         if (!pu.goal(goal)) return;
         float gx = goal[0] - runner.x, gz = goal[2] - runner.z;
         float near = (float) Math.sqrt(gx * gx + gz * gz);
-        String w = Lang.lines(pu.goalWord(), mission.round, null)[0];
-        wordAtTop(f, w, green, ink);
+        wordAtTop(f, pu.goalWord(), mission.round, green, ink);
         if (pu.held() && d.project(goal[0], City.WALK_TOP + 2.6f, goal[2], at) && at[0] > 0 && at[0] < W && at[1] > 30 && at[1] < h) {
             // the bay's sign: what is done there
             float shown = Math.min(1f, Math.max(0f, (60f - near) / 15f));
@@ -6136,14 +6794,13 @@ final class World {
         }
         boolean in = indoors != null && indoors.concert;
         if (!in) {
-            String w = Lang.lines("goal.concert", mission.round, null)[0];
-            wordAtTop(f, w, green, ink);
+            wordAtTop(f, "goal.concert", mission.round, green, ink);
             placeMark(d, f, City.concertDoorX(), City.WALK_TOP + 3.5f, City.concertDoorZ(), Marks.CONCERT, Marks.OPEN);
             return;
         }
         if (co.step == Concert.LIT) {
             // the lights on: to her chair at the front
-            wordAtTop(f, Lang.lines("goal.chair", mission.round, null)[0], green, ink);
+            wordAtTop(f, "goal.chair", mission.round, green, ink);
             co.chair(indoors, goal);
             goal[1] += 2.6f;
             placeMark(d, f, goal[0], goal[1], goal[2], Marks.CHAIR, Marks.OPEN);
@@ -6151,7 +6808,7 @@ final class World {
         }
         if (co.step != Concert.INSIDE || co.panelOpen) return;
         // in the dark: to the door to the wings
-        wordAtTop(f, Lang.lines("goal.wings", mission.round, null)[0], green, ink);
+        wordAtTop(f, "goal.wings", mission.round, green, ink);
         co.wings(indoors, goal);
         placeMark(d, f, goal[0], goal[1], goal[2], Marks.PANEL, Marks.OPEN);
     }
@@ -6161,6 +6818,12 @@ final class World {
         Wires wires = faultWires();
         if (wires != null) {
             wires.draw(f, Lang.lines("fault.plate", 0, null)[0], Lang.lines("fault.works", 0, null)[0]);
+            d.badgeN = 0;
+            d.tube[0] = d.tube[2] = 0f;
+            return;
+        }
+        if (crates != null) {
+            crates.draw(f, Lang.lines("crates.title", 0, null)[0], Lang.lines("crates.hint", 0, null)[0]);
             d.badgeN = 0;
             d.tube[0] = d.tube[2] = 0f;
             return;
@@ -6188,7 +6851,7 @@ final class World {
         boolean at = ar.goal(indoors, runner, goal);
         // up on the roof no mark: the seat's sign over the helicopter is it
         if (!at && ar.step != Archive.ROOF) return;
-        wordAtTop(f, Lang.lines(w, mission.round, null)[0], green, ink);
+        wordAtTop(f, w, mission.round, green, ink);
         if (at) placeMark(d, f, goal[0], goal[1], goal[2], ar.mark(indoors, runner), Marks.OPEN);
     }
 
@@ -6380,13 +7043,6 @@ final class World {
             host.sound(Synth.CHIME, 0.6f, 1f);
             host.buzz(60);
         }
-        // led off the navigator's line, those after her heat; too long off it, they go off
-        if (heat(dt, hd)) {
-            int m = hd.spots(herdSpots);
-            for (int q = 0; q < m; q++) scars.add(host, herdSpots[q * 2], herdSpots[q * 2 + 1]);
-            herdBlast("herd.hot");
-            return;
-        }
         // near them, their ticking: quicker the nearer
         float near = hd.nearest(x, z);
         herdTick -= dt;
@@ -6416,64 +7072,42 @@ final class World {
         runner.recenter();
         runner.update(0f, city, cars, walkers);
         herdUntil = 0f;
-        hot = 0f;
-        hotBest = -1f;
         dispatch = new Dispatch(host, Lang.lines(say, mission.round, null));
     }
 
-    // off the line: how much further the way may get than the least it was, and for how long, before they go off
-    static final float HOT_FAR = 80f, HOT_FOR = 10f;
-    // how long they have been heating (cooling as fast once back), the least the way was, to where
-    private float hot, hotBest = -1f, hotGoalX, hotGoalZ, hotSettle;
-    static final float HOT_SETTLE = 0.8f;
     private final float[] herdSpots = new float[2 * Herd.KNOTS];
     private final Scars scars = new Scars();
-
-    /** For the desktop stand: how hot those after her are, the way left, the least it was. */
-    String standHot() {
-        return String.format(java.util.Locale.ROOT, "hot %.1f left %.0f best %.0f", hot, nav.left, hotBest);
-    }
 
     /** For the desktop stand: a blast's spot torn at (x, z). */
     void standScar(float x, float z) {
         scars.add(host, x, z);
     }
 
-    /**
-     * Whether those after her have gone off for her leading them away from where the navigator
-     * says: through the town to the next knot or out to the pier, if the way there gets longer by
-     * so much than the least it has been, they heat; back toward it, they cool.
-     */
-    private boolean heat(float dt, Herd hd) {
-        boolean watch = (hd.step == Herd.GATHER || hd.step == Herd.ISLE) && hd.chasing() > 0 && navGiven() && nav.led() && !nav.air
-                && indoors == null && roadT < 0f && hd.goal(goal);
-        if (!watch) {
-            hot = 0f;
-            hotBest = -1f;
-            nav.warn = false;
-            return false;
-        }
-        if (hotBest < 0f || Math.abs(goal[0] - hotGoalX) > 1f || Math.abs(goal[2] - hotGoalZ) > 1f) {
-            hotGoalX = goal[0];
-            hotGoalZ = goal[2];
-            hot = 0f;
-            hotSettle = HOT_SETTLE;
-        }
-        // a new place: the navigator finds the way to it first
-        if (hotSettle > 0f) {
-            hotSettle -= dt;
-            hotBest = nav.left;
-            nav.warn = false;
-            return false;
-        }
-        hotBest = Math.min(hotBest, nav.left);
-        boolean off = nav.left > hotBest + HOT_FAR;
-        hot = off ? hot + dt : Math.max(0f, hot - dt);
-        nav.warn = hot > 0f;
-        return hot >= HOT_FOR;
-    }
+    private final float[] colliderView = new float[4], towerView = new float[4];
+    /** Whether the set's scene is the collider hall (else the town, seen from a place of its own). */
+    private boolean hallScene;
 
-    private final float[] colliderView = new float[4];
+    /**
+     * Where the room in her head is put to show its scene, if anywhere: in the collider hall, for
+     * the hot heads' briefing and the black cherry's; up on the lighthouse's gallery, out in the air
+     * off it, facing the town and the balcony (round her there the lantern would stand in the room).
+     */
+    private float[] sceneView() {
+        hallScene = prologue();
+        if (hallScene) return colliderView;
+        Runner r = runner;
+        float gx = r.x - Island.IX, gz = r.z - Island.IZ;
+        if (herd != null && herd.step == Herd.LEAP && Math.abs(r.y - Island.GALLERY_Y) < 1.5f && gx * gx + gz * gz < 36f) {
+            float bx = City.OLD_DOOR_X - Island.IX, bz = City.OLD_DOOR_Z - Island.IZ, bl = (float) Math.sqrt(bx * bx + bz * bz);
+            float out = Island.GALLERY_R + 3.5f;
+            towerView[0] = Island.IX + bx / bl * out;
+            towerView[1] = Island.GALLERY_Y;
+            towerView[2] = Island.IZ + bz / bl * out;
+            towerView[3] = (float) Math.atan2(bx, bz);
+            return towerView;
+        }
+        return null;
+    }
 
     /** Whether the set shows the night at LAB: the hotheads' briefing, before it has begun. */
     private boolean prologue() {
@@ -6493,6 +7127,142 @@ final class World {
     /** How hard the eye shakes now, 1 at a blast, dying to nothing. */
     private float shake;
     private final float[] yachtAim = new float[3];
+
+    // ---- from the tunnel to the lighthouse: on the way, and in at its door ----
+    /** Which of the two ways up she keeps to (see Island.rail); -1 none. */
+    private int railOn = -1;
+    private boolean railBack;
+    private final float[] railAt = new float[6], railOther = new float[6];
+    // how near the way she is taken onto it; how fast she is drawn back onto it, turned along it
+    static final float RAIL_CATCH = 3.5f, RAIL_PULL = 9f, RAIL_TURN = 7f;
+
+    /**
+     * Run from the tunnel to the lighthouse, while those after her are to be got away from: she
+     * keeps to the way, up the stairs and across the top, forward or back along it and no other
+     * way; turned past the side, she turns about. Eased onto it, so she runs smooth.
+     */
+    private void rail(float dt) {
+        Runner r = runner;
+        boolean on = herd != null && herd.step == Herd.LIGHT && indoors == null && driving == null && towerIn < 0f
+                && !r.climbing() && !r.swimming() && r.room == null;
+        if (!on) {
+            railOn = -1;
+            return;
+        }
+        Island.nearest(Island.rail(0), r.x, r.z, railAt);
+        Island.nearest(Island.rail(1), r.x, r.z, railOther);
+        float fx = (float) Math.sin(r.heading), fz = (float) Math.cos(r.heading);
+        int f = railAt[5] <= railOther[5] ? 0 : 1;
+        // at the foot, where the two ways part: the one she is facing up
+        if (railAt[2] < 12f && railOther[2] < 12f) {
+            float a = fx * railAt[3] + fz * railAt[4], b = fx * railOther[3] + fz * railOther[4];
+            f = Math.abs(a - b) < 0.05f ? (railOn >= 0 ? railOn : 0) : a >= b ? 0 : 1;
+        }
+        float[] w = f == 0 ? railAt : railOther;
+        if (railOn < 0 && w[5] > RAIL_CATCH) return;
+        if (w[5] > RAIL_CATCH * 3f) {
+            railOn = -1;
+            return;
+        }
+        railOn = f;
+        // drawn back onto it
+        float k = Math.min(1f, dt * RAIL_PULL);
+        r.x += (w[0] - r.x) * k;
+        r.z += (w[1] - r.z) * k;
+        // turned along it, up or back, whichever she faces more; past the side, about
+        float dot = fx * w[3] + fz * w[4];
+        if (railBack ? dot > 0.15f : dot < -0.15f) railBack = !railBack;
+        float want = (float) Math.atan2(railBack ? -w[3] : w[3], railBack ? -w[4] : w[4]), turn = want - r.heading;
+        while (turn > Math.PI) turn -= 2f * (float) Math.PI;
+        while (turn < -Math.PI) turn += 2f * (float) Math.PI;
+        r.heading += turn * Math.min(1f, dt * RAIL_TURN);
+    }
+
+    /** Whether she is up on the lighthouse's gallery, the balcony to be flown to from it. */
+    private boolean onGallery() {
+        Runner r = runner;
+        if (herd == null || herd.step != Herd.LEAP || indoors != null || dispatch != null) return false;
+        float dx = r.x - Island.IX, dz = r.z - Island.IZ;
+        return Math.abs(r.y - Island.GALLERY_Y) < 1f && dx * dx + dz * dz < (Island.GALLERY_R + 0.6f) * (Island.GALLERY_R + 0.6f);
+    }
+
+    // the way to fly, shown off the gallery: so many marks, so far apart, the first so far out
+    static final int GLIDE_MARKS = 14;
+    static final float GLIDE_EVERY = 6f, GLIDE_FROM = 5f;
+
+    /**
+     * The way to fly from the gallery to the secret balcony: marks in the air, each an arrowhead
+     * pointing on, going down the way a glide goes; a light running out along them.
+     */
+    private void glideWay(DrawList d) {
+        float bx = City.OLD_DOOR_X, by = City.SECRET_Y + 1f, bz = City.OLD_DOOR_Z - 0.3f;
+        float sx = Island.IX, sy = Island.GALLERY_Y + 1.2f, sz = Island.IZ;
+        float dx = bx - sx, dz = bz - sz, l = (float) Math.sqrt(dx * dx + dz * dz);
+        float ux = dx / l, uz = dz / l, drop = (sy - by) / l;
+        for (int k = 0; k < GLIDE_MARKS; k++) {
+            float f = GLIDE_FROM + Island.GALLERY_R + k * GLIDE_EVERY;
+            float x = sx + ux * f, y = sy - drop * f, z = sz + uz * f;
+            // the light running out: each lit in turn, the far ones fainter
+            float wave = 0.5f + 0.5f * (float) Math.sin(time * 5f - k * 0.7f);
+            float size = (0.55f + 0.25f * wave) * (1f - k * 0.03f);
+            for (int e = -1; e <= 1; e += 2) {
+                // an arm of the arrowhead, back from its point and out to the side
+                float a = (float) Math.atan2(ux, uz) + e * 2.5f, ax = (float) Math.sin(a), az = (float) Math.cos(a);
+                float cx = x + ax * size * 0.9f, cz = z + az * size * 0.9f;
+                glideTurn(a);
+                d.box(cx, y, cz, 0.09f, 0.09f, size, glideRot, wave > 0.6f ? 0xC8FFD8 : 0x46D27E, DrawList.GLOW);
+            }
+        }
+    }
+
+    private final float[] glideRot = new float[9];
+
+    private void glideTurn(float a) {
+        float c = (float) Math.cos(a), s = (float) Math.sin(a);
+        glideRot[0] = c; glideRot[1] = 0f; glideRot[2] = s;
+        glideRot[3] = 0f; glideRot[4] = 1f; glideRot[5] = 0f;
+        glideRot[6] = -s; glideRot[7] = 0f; glideRot[8] = c;
+    }
+
+    /** Running in at the lighthouse's door: since when, seconds (less than nothing: not). */
+    private float towerIn = -1f;
+    private boolean towerTold;
+    private final float[] towerEye = new float[5];
+    // how far into the tower she runs before she is gone; how long at most it takes
+    static final float TOWER_GONE = 1.2f, TOWER_RUN = 2.5f;
+
+    /** At the lighthouse's door: she runs in by herself, the eye behind her; safe of them from now. */
+    private void runInto() {
+        Runner r = runner;
+        host.sound(Synth.DOOR, 0.45f, 0.95f);
+        letGo();
+        r.stopLead();
+        r.runIn(Island.IX, Island.IZ);
+        towerIn = 0f;
+        // the eye stays where it is, on the door: she runs in out of it
+        towerEye[0] = r.eyeX;
+        towerEye[1] = r.eyeY;
+        towerEye[2] = r.eyeZ;
+        towerEye[3] = r.eyeYaw;
+        towerEye[4] = r.eyePitch;
+        if (herd != null && herd.step == Herd.LIGHT) {
+            herd.onTower();
+            towerTold = false;
+        }
+    }
+
+    /** On her way in at the lighthouse's door: through it, gone; then up, out on the gallery. */
+    private void lighthouseIn(float dt) {
+        if (towerIn < 0f || swapT >= 0f) return;
+        towerIn += dt;
+        Runner r = runner;
+        float dx = r.x - Island.IX, dz = r.z - Island.IZ;
+        if ((float) Math.sqrt(dx * dx + dz * dz) < Island.PLINTH - TOWER_GONE || towerIn > TOWER_RUN) {
+            r.hidden = true;
+            r.stopIn();
+            go(TO_TOWER);
+        }
+    }
 
     // the switch in the secret hall: how long it takes to throw; since it was taken hold of (less than nothing: not yet)
     static final float LEVER_S = 0.7f;
@@ -6536,12 +7306,12 @@ final class World {
         // how many after her: on the left, under the pause, clear of the navigator
         String n = hd.coming() + "/" + Herd.ALL;
         shadowed(f, n, 8, (int) (pauseY() + 22f), 2, orange, ink);
-        if (hot > 0f) {
-            String[] w = Lang.lines("herd.off", mission.round, null);
-            String left = String.valueOf((int) Math.ceil(HOT_FOR - hot));
-            for (int k = 0; k < w.length; k++) w[k] = w[k].replace("{s}", left);
-            caption(f, w, 0.66f);
-        } else if (herdSay != null && time < herdUntil) caption(f, herdSay, 0.66f);
+        if (herdSay != null && time < herdUntil) caption(f, herdSay, 0.66f);
+        // up on the gallery: what now, over the frame
+        else if (onGallery()) caption(f, Lang.lines("herd.jump", mission.round, null), 0.66f);
+        // the knots not yet after her: orange balls, over each where it stands, or at the frame's
+        // edge toward it (as the runaways of the first story)
+        if (hd.step == Herd.GATHER) knotBalls(d, f, hd);
         boolean aimed = hd.goal(goal);
         // in the secret hall, to the switch: its place on the wall
         if (hd.step == Herd.LEVER && indoors != null && indoors.secret) {
@@ -6552,8 +7322,62 @@ final class World {
             aimed = true;
         }
         if (!aimed) return;
-        wordAtTop(f, Lang.lines(hd.goalWord(), mission.round, null)[0], green, ink);
-        placeMark(d, f, goal[0], goal[1], goal[2], hd.mark(), Marks.OPEN);
+        wordAtTop(f, hd.goalWord(), mission.round, green, ink);
+        // the knots are shown by their balls; the places after them by their marks
+        if (hd.step != Herd.GATHER) placeMark(d, f, goal[0], goal[1], goal[2], hd.mark(), Marks.OPEN);
+    }
+
+    // a knot's ball: so high over its heads, how big near and far
+    static final float BALL_UP = 3.4f, BALL_NEAR = 9f, BALL_FAR = 4f;
+
+    /**
+     * An orange ball for each knot not yet after her: over its three where it stands, if that is
+     * in the frame; else at the frame's edge toward it. Nearer, bigger; a glint of gold in each.
+     */
+    private void knotBalls(DrawList d, Px f, Herd hd) {
+        int fire = 0xFFF0581C, gold = 0xFFFFD45A, ink = 0xFF232A4A;
+        Runner r = runner;
+        for (int g = 0; g < Herd.KNOTS; g++) {
+            if ((hd.after & (1 << g)) != 0) continue;
+            float cx = 0f, cy = 0f, cz = 0f;
+            int m = 0;
+            for (int e = 0; e < Herd.EACH; e++) {
+                int k = g * Herd.EACH + e;
+                if (hd.state[k] != Herd.WAITS) continue;
+                cx += hd.x[k];
+                cy += hd.y[k];
+                cz += hd.z[k];
+                m++;
+            }
+            if (m == 0) continue;
+            cx /= m;
+            cy /= m;
+            cz /= m;
+            float vx = cx - r.x, vz = cz - r.z, far = (float) Math.sqrt(vx * vx + vz * vz);
+            float near = Math.max(0f, Math.min(1f, 1f - (far - 30f) / 400f));
+            float bob = 2f * (float) Math.sin(time * 2.4f + g);
+            boolean seen = d.project(cx, cy + BALL_UP, cz, at) && at[0] > 8 && at[0] < W - 8 && at[1] > 30 && at[1] < h - 8;
+            float px, py, rr = BALL_FAR + (BALL_NEAR - BALL_FAR) * near, ex = 0f, ey = -1f;
+            if (seen) {
+                px = at[0];
+                py = at[1] + bob;
+            } else {
+                // the way to it, from the middle of the frame, cut at its edge
+                float ax = (float) Math.sin(r.eyeYaw), az = (float) Math.cos(r.eyeYaw);
+                float across = vx * az - vz * ax, along = vx * ax + vz * az;
+                float ang = (float) Math.atan2(across, along);
+                ex = (float) Math.sin(ang);
+                ey = -(float) Math.cos(ang);
+                float mx = W * 0.5f, my = h * 0.5f, k = Math.min((W * 0.5f - 12f) / Math.max(1e-3f, Math.abs(ex)),
+                        (h * 0.5f - 34f) / Math.max(1e-3f, Math.abs(ey)));
+                px = mx + ex * k;
+                py = my + ey * k;
+                rr *= 0.75f;
+            }
+            f.disc(px, py, rr + 1.5f, ink);
+            f.disc(px, py, rr, fire);
+            f.disc(px + ex * rr * 0.33f, py + ey * rr * 0.33f - (seen ? rr * 0.3f : 0f), rr * 0.42f, gold);
+        }
     }
 
     // ---- the black cherry: the hole in the collider hall (see Cherry) ----
@@ -6751,7 +7575,7 @@ final class World {
             word = wheel ? "lab.parking" : "goal.lab";
             pic = Marks.LAB;
         } else return;
-        wordAtTop(f, Lang.lines(word, mission.round, null)[0], green, ink);
+        wordAtTop(f, word, mission.round, green, ink);
         placeMark(d, f, goal[0], goal[1], goal[2], pic, Marks.OPEN);
     }
 
@@ -6973,7 +7797,7 @@ final class World {
         float cx = labCar != null ? labCar.x : 0f, cz = labCar != null ? labCar.z : 0f;
         if (!lb.goal(wheel, indoors, cx, cz, goal)) return;
         String w = lb.goalWord(wheel);
-        if (w != null) wordAtTop(f, Lang.lines(w, mission.round, null)[0], green, ink);
+        if (w != null) wordAtTop(f, w, mission.round, green, ink);
         placeMark(d, f, goal[0], goal[1], goal[2], lb.mark(), Marks.OPEN);
     }
 
@@ -7044,7 +7868,7 @@ final class World {
         if (fl.over() || fl.open()) return;
         fl.goal(goal);
         boolean wants = fl.atBox(runner) && toss.tool != Toss.SCREWDRIVER;
-        wordAtTop(f, Lang.lines(wants ? "goal.screwdriver" : "goal.light", mission.round, null)[0], green, ink);
+        wordAtTop(f, wants ? "goal.screwdriver" : "goal.light", mission.round, green, ink);
         placeMark(d, f, goal[0], goal[1], goal[2], Marks.PANEL, Marks.OPEN);
     }
 
@@ -7055,8 +7879,7 @@ final class World {
         String clock = clock(tw.over() ? tw.doneAt : tw.clock);
         shadowed(f, clock, W - PixelFont.width(clock, 2) - 8, 14, 2, cream, ink);
         if (tw.over() || !tw.goal(duty, driving, runner, goal)) return;
-        String w = Lang.lines(tw.goalWord(driving, runner, kit.held == Kit.ROPE), mission.round, null)[0];
-        wordAtTop(f, w, green, ink);
+        wordAtTop(f, tw.goalWord(driving, runner, kit.held == Kit.ROPE), mission.round, green, ink);
         placeMark(d, f, goal[0], goal[1], goal[2], tw.mark(driving), Marks.OPEN);
     }
 
@@ -7116,12 +7939,12 @@ final class World {
         // at the heap on foot, wedged fast: the charge out of the bed, to the heap, then away from it
         if (rs.heapSaid && rs.fall.sealed && driving == null) {
             if (rs.chargeSet) {
-                wordAtTop(f, Lang.lines("goal.away", mission.round, null)[0], green, ink);
+                wordAtTop(f, "goal.away", mission.round, green, ink);
                 return;
             }
             if (kit.held == Kit.CHARGE) {
                 rs.face(runner.x, runner.z, goal);
-                wordAtTop(f, Lang.lines("goal.heap", mission.round, null)[0], green, ink);
+                wordAtTop(f, "goal.heap", mission.round, green, ink);
                 placeMark(d, f, goal[0], goal[1], goal[2], Marks.PASS, Marks.OPEN);
                 return;
             }
@@ -7130,14 +7953,13 @@ final class World {
                 goal[0] = p.x - (float) Math.sin(p.heading) * 2.4f;
                 goal[1] = p.y + 2.2f;
                 goal[2] = p.z - (float) Math.cos(p.heading) * 2.4f;
-                wordAtTop(f, Lang.lines("goal.charge", mission.round, null)[0], green, ink);
+                wordAtTop(f, "goal.charge", mission.round, green, ink);
                 if (!bedSeen) placeMark(d, f, goal[0], goal[1], goal[2], Marks.TRUCK, Marks.OPEN);
                 return;
             }
         }
         if (!rs.goal(duty, driving, runner, goal)) return;
-        String w = Lang.lines(rs.goalWord(), mission.round, null)[0];
-        wordAtTop(f, w, green, ink);
+        wordAtTop(f, rs.goalWord(), mission.round, green, ink);
         placeMark(d, f, goal[0], goal[1], goal[2], rs.step == Rescue.PICKUP ? Marks.TRUCK : Marks.PASS, Marks.OPEN);
     }
 
@@ -7157,9 +7979,40 @@ final class World {
     }
 
     /** Where the way goes, in a word at the top: large, unless it is too long to clear the corners. */
-    private void wordAtTop(Px f, String w, int color, int ink) {
+    private void wordAtTop(Px f, String key, int round, int color, int ink) {
+        String w = Lang.lines(key, round, null)[0];
         int scale = PixelFont.width(w, 2) > W - 120 ? 1 : 2;
-        shadowed(f, w, (W - PixelFont.width(w, scale)) / 2, scale == 2 ? 16 : 20, scale, color, ink);
+        int x = (W - PixelFont.width(w, scale)) / 2, y = scale == 2 ? 16 : 20;
+        shadowed(f, w, x, y, scale, color, ink);
+        // kept, so a touch on it opens what to do now
+        wordKey = key;
+        wordShown = wall;
+        wordX0 = x - 14;
+        wordX1 = W - x + 14;
+    }
+
+    /** The word at the top drawn last: its key, when (by the wall clock), how far across a touch takes it. */
+    private String wordKey;
+    private float wordShown = -9f, wordX0, wordX1;
+    static final float WORD_Y0 = 4f, WORD_Y1 = 46f;
+
+    /** Whether a touch at (x, y) is on the word at the top, while it is shown. */
+    private boolean onWord(float x, float y) {
+        return wordKey != null && wall - wordShown < 0.3f && x >= wordX0 && x <= wordX1 && y >= WORD_Y0 && y <= WORD_Y1;
+    }
+
+    /**
+     * The page of what to do now: the word as its title, what it asks this moment (for the job's
+     * kind, or any), then the job's story, if it has one.
+     */
+    private void openNow() {
+        int kind = free ? 0 : kindOf(mission.round);
+        String[] now = Lang.has("now." + kind + "." + wordKey) ? Lang.lines("now." + kind + "." + wordKey, mission.round, null)
+                : Lang.has("now." + wordKey) ? Lang.lines("now." + wordKey, mission.round, null) : new String[0];
+        story = Story.now(Lang.lines(wordKey, mission.round, null)[0], now, kind);
+        letGo();
+        host.buzz(20);
+        host.sound(Synth.TOCK, 0.3f, 1.2f);
     }
 
     /**
@@ -7339,12 +8192,12 @@ final class World {
         d.hudRows = 0;
         if (dispatch != null) {
             // the room in her head, or the eye on its way there
-            dispatch.sceneAt = prologue() ? colliderView : null;
+            dispatch.sceneAt = sceneView();
             dispatch.eye(r, eyeNow);
             d.camera(eyeNow[0], eyeNow[1], eyeNow[2], eyeNow[3], eyeNow[4], dispatch.focal(W * 1.25f, W), 0.03f, 80f);
         }
         // the set showing the night at LAB: the hall, nothing of home
-        boolean scene = dispatch != null && dispatch.inScene();
+        boolean scene = dispatch != null && dispatch.inScene() && hallScene;
         // (with the dispatcher on, the eye is his, set above; else the lift's shot, or behind her)
         if (scene) setDrawn(d);
         else if (dispatch != null) {
@@ -7560,6 +8413,7 @@ final class World {
         }
         d.fogStart = 8f;
         d.fogScale = 150f;
+        tunnelDark(d);
         // the sun's depth map laid round the ground she is heading into
         float fx = (float) Math.sin(r.heading), fz = (float) Math.cos(r.heading);
         Daylight.light(d, hour);
@@ -7575,7 +8429,7 @@ final class World {
         // the eye: behind her, or in the room in her head, or on its way between
         float eyeX = r.eyeX, eyeY = r.eyeY, eyeZ = r.eyeZ, eyeYaw = r.eyeYaw, eyePitch = r.eyePitch;
         if (dispatch != null) {
-            dispatch.sceneAt = prologue() ? colliderView : null;
+            dispatch.sceneAt = sceneView();
             dispatch.eye(r, eyeNow);
             eyeX = eyeNow[0];
             eyeY = eyeNow[1];
@@ -7591,6 +8445,15 @@ final class World {
             eyeZ = roadEye[2];
             eyeYaw = roadEye[3];
             eyePitch = roadEye[4];
+        }
+        // the crates coming down onto the bed, or going up off it: the eye on high
+        if (show != null) {
+            showEye();
+            eyeX = showEye[0];
+            eyeY = showEye[1];
+            eyeZ = showEye[2];
+            eyeYaw = showEye[3];
+            eyePitch = showEye[4];
         }
         // at the wheel, from her own eyes
         boolean seat = fromSeat();
@@ -7612,6 +8475,14 @@ final class World {
             eyeZ += a * (float) Math.sin(time * SHAKE_FAST * 0.83f + 2f);
             eyePitch += a * 0.03f * (float) Math.sin(time * SHAKE_FAST * 1.11f);
         }
+        // running in at the lighthouse's door: the eye held where it was, on the door
+        if (towerIn >= 0f) {
+            eyeX = towerEye[0];
+            eyeY = towerEye[1];
+            eyeZ = towerEye[2];
+            eyeYaw = towerEye[3];
+            eyePitch = towerEye[4];
+        }
         // the desktop stand's own eye, put where a shot wants it
         if (standEye != null) {
             eyeX = standEye[0];
@@ -7622,6 +8493,7 @@ final class World {
         }
         // at the crane, a long lens from far off: the field nearly as drawn on a plan, the stacks' sides showing
         float focal = craning && dispatch == null ? W * CRANE_LENS : seat ? W * Cockpit.LENS : W * 1.6f;
+        if (standLens > 0f) focal = W * standLens;
         // the drive's scene: her lens in the cab, the wider one out of it, eased between
         if (Cockpit.ON && roadT >= 0f && driving != null && !driving.boat) focal = W * (Cockpit.LENS + (1.6f - Cockpit.LENS) * roadW);
         // far enough for the mountain over the town
@@ -7649,9 +8521,10 @@ final class World {
         Island.kept(d, time, eyeX, eyeZ);
         scars.draw(d, city, eyeX, eyeZ);
         // the set showing the night at LAB: its hall, deep in the mountain
-        if (dispatch != null && dispatch.inScene()) setDrawn(d);
+        if (dispatch != null && dispatch.inScene() && hallScene) setDrawn(d);
         if (lab != null) lab.draw(d, time, eyeX, eyeZ);
         if (herd != null) herd.draw(d, time, eyeX, eyeZ);
+        if (onGallery()) glideWay(d);
         cars.draw(d, eyeX, eyeZ, ex, ez);
         Crossings.lamps(d, eyeX, eyeZ, ex, ez);
         felled.draw(d, eyeX, eyeZ, ex, ez);

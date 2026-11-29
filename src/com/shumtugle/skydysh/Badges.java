@@ -40,7 +40,11 @@ final class Badges {
     static final int BOOK = 34;
     /** A seat taken (an armchair, from the front): beside the pilot, or one's chair in the hall. */
     static final int SEAT = 35;
-    static final int COUNT = 36, CELLS = 6, SIZE = 160;
+    /** The loading: a crate, an arrow over it coming down onto it; the unloading: the arrow going up off it. */
+    static final int LOAD = 36, UNLOAD = 37;
+    /** A folder of papers: its back with the tab up on the left, the front a little lower, papers' edges between. */
+    static final int FOLDER = 38;
+    static final int COUNT = 39, CELLS = 7, SIZE = 160;
     // the pane's edge, and how much of it the sign takes up, as parts of half a cell
     private static final float PANE = 0.8f, SIGN = 0.45f;
 
@@ -231,6 +235,22 @@ final class Badges {
                 float legs = Math.min(box(x, y, -0.6f, -0.5f, 0.07f, 0.12f), box(x, y, 0.6f, -0.5f, 0.07f, 0.12f));
                 float gap = box(x, y, 0f, -0.04f, 0.46f, 0.035f);
                 return Math.min(Math.max(min(back, arms, seat), -gap), legs);
+            }
+            case FOLDER: {
+                float back = Math.min(rbox(x, y, 0f, -0.04f, 0.74f, 0.5f, 0.07f), rbox(x, y, -0.4f, 0.48f, 0.32f, 0.12f, 0.05f));
+                float papers = Math.min(box(x, y, 0f, 0.36f, 0.6f, 0.025f), box(x, y, 0f, 0.26f, 0.62f, 0.025f));
+                float front = rbox(x, y, 0f, -0.14f, 0.78f, 0.4f, 0.07f);
+                // the front's top edge cut from the back, so the two read apart; the papers over the back
+                return Math.min(Math.max(back, -box(x, y, 0f, 0.16f, 0.9f, 0.05f)), Math.min(front, papers));
+            }
+            case LOAD:
+            case UNLOAD: {
+                // the crate low: its box, two planks across it; the arrow over it, small
+                float crate = rbox(x, y, 0f, -0.4f, 0.66f, 0.4f, 0.06f);
+                crate = Math.max(crate, -Math.min(box(x, y, 0f, -0.26f, 0.68f, 0.035f), box(x, y, 0f, -0.54f, 0.68f, 0.035f)));
+                float ax = x / 0.95f, ay = (y - 0.42f) / 0.72f;
+                float ar = (k == LOAD ? arrow(ax, ay) : arrow(ax, -ay)) * 0.72f;
+                return Math.min(crate, ar);
             }
             case COPTER: {
                 float body = rbox(x, y, -0.18f, -0.06f, 0.4f, 0.27f, 0.2f);

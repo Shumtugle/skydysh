@@ -29,10 +29,11 @@ final class Lang {
                 + "||Time: {time}||Touch to go on");
         EN.put("delivery.car", "Dispatch \u2014 {kind}||You are at the wheel.|A thumb on the glass is the wheel:"
                 + "|aside it turns, up is the throttle,|down the brake.|Stopped, hold it down,|and the pickup backs.||The button on the right gets you out.||Touch to go on");
-        EN.put("delivery.factory", "Dispatch \u2014 {kind}||The factory is near.|Put the pickup where it is loaded,"
-                + "|in the yellow bay at the gate,|and stand: the crates go on the bed.||Touch to go on");
-        EN.put("delivery.store", "Dispatch \u2014 {kind}||The warehouse is near.|Put the pickup where it is unloaded,"
-                + "|in the bay at the gate,|and stand: the crates come off.||Touch to go on");
+        EN.put("delivery.factory", "Dispatch \u2014 {kind}||The factory is near.|Put the pickup in the yellow bay at the gate."
+                + "|Then get out and go in at the gate:|the loading's console is deep in the stock,|past the crates.||Touch to go on");
+        EN.put("delivery.store", "Dispatch \u2014 {kind}||The warehouse is near.|Put the pickup in the bay at the gate:"
+                + "|the crane takes the crates off.||Touch to go on");
+        EN.put("delivery.loaded", "Dispatch \u2014 {kind}||The crates are on the bed.||Now to the warehouse,|east of home.||Touch to go on");
         EN.put("heli.sticks", "Dispatch||You are at the controls.|Two rings, under your thumbs.||Left: up to climb, down to sink,"
                 + "|aside to turn.|Right: up to go ahead, down to back,|aside to slide.||Let go and it hovers.||Touch to go on");
         EN.put("heli.left", "UP / DOWN|TURN");
@@ -47,13 +48,80 @@ final class Lang {
         EN.put("report.lost", "Dispatch \u2014 {kind}||Another brum took the folder.||Touch to go on");
         EN.put("lost.short", "TOO LATE");
         EN.put("brief.delivery", "Dispatch \u2014 {kind}||Carry four crates|from the factory to the warehouse."
-                + "||Take a duty pickup.|The factory is west of home,|the warehouse east.||At each gate stop in the bay|and wait for the crates."
+                + "||Take a duty pickup.|The factory is west of home,|the warehouse east.||At the factory stop in the bay,|get out and go in at the gate:|clear the way to the console.|At the warehouse, just the bay."
                 + "|Then home.||Touch to go");
         EN.put("report.delivery", "Dispatch \u2014 {kind}||Four crates in the warehouse.||Time: {time}"
                 + "||Touch to go on");
         EN.put("goal.pickup", "PICKUP");
+        // what the word at the top asks this moment: by the job's kind and the word, or the word alone
+        EN.put("now.goal.home", "Head home: the mark shows the way.");
+        EN.put("now.goal.free", "No job just now. Go home and sit on the sofa: the dispatch gives you the next.");
+        EN.put("now.goal.done", "The job is done. Go back home: it is all kept there, and the dispatch gives you the next.");
+        EN.put("now.2.goal.townhall", "The folder is yours. Jump down off the roof and take it to the town hall: north of home, on the main street, in at the middle door.");
+        EN.put("now.2.goal.desk", "The secretariat is on the left, through the door in the gilt frame. Go up to the clerk and hand over the folder.");
+        EN.put("now.3.goal.pickup", "The duty pickup is at the mark. Go up to it and stand by it: you get in by yourself.");
+        EN.put("now.3.goal.factory", "The factory is west of home. Put the pickup in the yellow bay at the gate.");
+        EN.put("now.3.goal.store", "The warehouse is east of home. Put the pickup in the bay at the gate: the crates come off by themselves.");
+        EN.put("now.3.goal.out", "The pickup stands in the bay. Get out: the button on the right.");
+        EN.put("now.3.goal.gate", "Go in at the factory's gate. The loading's console is deep in the stock.");
+        EN.put("now.3.goal.console", "The loading's console is behind the glass deep in the stock. If the way is blocked, move the crates. At the console, touch the loading's sign.");
+        EN.put("now.3.goal.home", "The crates are in the warehouse. Now home.");
+        EN.put("now.4.goal.pickup", "Take the duty pickup: stand by it and you get in.");
+        EN.put("now.4.goal.pass", "Drive north, out of town, to the pass. Past the town the pickup keeps to the road's bends by itself.");
+        EN.put("now.goal.charge", "A heap blocks the road. Get out, press the button over the heap, slide to the charge and let go: she takes it from the bed.");
+        EN.put("now.goal.heap", "The charge is in your hands. Go up to the heap and stand by it: the charge is set, the fuse lit.");
+        EN.put("now.goal.away", "The fuse is lit. Stand well clear: it goes off in a few seconds.");
+        EN.put("now.goal.village", "The road is open. Drive on to the village.");
+        EN.put("now.5.goal.puppy", "The puppy is out at sea, east along the waterfront. Go down to the beach, into the water, and swim: hold a finger down and you swim where you look. Come right up to it and you take it.");
+        EN.put("now.5.goal.clinic", "The puppy is with you. Back to the pickup, and drive it to the vets': stop in the yellow bay before the door.");
+        EN.put("now.6.goal.pickup", "Get into your pickup: stand by it and you get in. If the rope is tied, tow the brum's pickup to the workshop.");
+        EN.put("now.6.goal.quarry", "The quarry is past the pass, east of the road to the village, in the fields. Drive up to the brum's pickup and stop by it.");
+        EN.put("now.goal.rope", "Get out. Over the brum's pickup is a button: press it, slide to the rope and let go. She takes the rope from the bed.");
+        EN.put("now.goal.tie", "The rope is in your hands. Go to the front or back of the brum's pickup and touch the screen: it is tied.");
+        EN.put("now.6.goal.workshop", "Tow the brum's pickup to the workshop and stop in the yellow bay before the gate.");
+        EN.put("now.goal.concert", "The concert hall is where the mark points. Go in at the middle doors.");
+        EN.put("now.goal.wings", "The door to the wings is on the right, by the stage. In the panel turn the squares till the current reaches every one, then throw the switch. In the dark, the torch button helps.");
+        EN.put("now.goal.chair", "The lights are on. Your chair is in the last row, at the end by the left wall. Sit down and the pianist begins.");
+        EN.put("now.8.goal.townhall", "The town hall is north of home, on the main street. Go in at the middle door.");
+        EN.put("now.8.goal.desk", "The secretariat is on the left, through the door in the gilt frame. The clerk waits inside with a red folder: go up and take it.");
+        EN.put("now.goal.lift", "You have the folder. The lift is across the hall on the right: up to the roof.");
+        EN.put("now.goal.seat", "Get into the helicopter beside the pilot; he does the rest.");
+        EN.put("now.8.goal.archive", "Take the folder to the archive's back door.");
+        EN.put("now.goal.duty", "Hand the folder to the duty clerk at the door.");
+        EN.put("now.9.goal.pickup", "A pickup stands at the curb by the archive. Stand by it and you get in.");
+        EN.put("now.9.goal.workshop", "Drive to the workshop and stop in the yellow bay before the gate: the skid goes in the bed.");
+        EN.put("now.9.goal.archive", "The skid is in the bed. Back to the archive.");
+        EN.put("now.goal.skid", "Get out by the pickup: you carry the skid yourself.");
+        EN.put("now.goal.copter", "Carry the skid to the helicopter: its right side, the door.");
+        EN.put("now.goal.mending", "The skid is going on. Wait.");
+        EN.put("now.goal.controls", "Take the controls. The pilot sits beside you.");
+        EN.put("now.9.goal.townhall", "Fly to the town hall's roof, the pad with the H. Left stick: up to climb, aside to turn. Right: up to go ahead.");
+        EN.put("now.goal.crane", "The port is on the waterfront, past the warehouse. By the fence a tower with a ladder: climb it and you are in the crane's cabin.");
+        EN.put("now.crane.done", "All in place. The arrow down gets you out of the cabin; the box with the arrow brings new ones.");
+        EN.put("now.goal.lab", "The laboratory is on the mountain. From the last street, under the arch, the road goes round it twice.");
+        EN.put("now.lab.parking", "At the top, the car park: put the pickup in a free space.");
+        EN.put("now.lab.counter", "Go in at the tower's door. At the counter in the lobby they give you the navigator in a box.");
+        EN.put("now.lab.car", "You have the box. Take it to the pickup and unpack it: the navigator goes by the wheel.");
+        EN.put("now.12.nav.oldtown", "The next group is where the navigator's line leads. Come close enough to be seen, and don't stop.");
+        EN.put("now.12.nav.concert", "The next group is where the navigator's line leads. Come close enough to be seen, and don't stop.");
+        EN.put("now.12.nav.workshop", "The next group is where the navigator's line leads. Come close enough to be seen, and don't stop.");
+        EN.put("now.12.nav.archive", "The next group is where the navigator's line leads. Come close enough to be seen, and don't stop.");
+        EN.put("now.12.herd.park", "The next group is where the navigator's line leads. Come close enough to be seen, and don't stop.");
+        EN.put("now.herd.pier", "All five groups follow you. Lead them out of town: to the beach, along the spit to the island, to the jetty.");
+        EN.put("now.herd.boat", "A yacht at the jetty. Get aboard: away by sea.");
+        EN.put("now.herd.light", "Up to the lighthouse: the brums won't go in.");
+        EN.put("now.herd.balcony", "Jump off the lighthouse gallery and glide to the hidden balcony over the house's door.");
+        EN.put("now.herd.lever", "Behind the balcony a study, a lever in it. Pull it: the bridge on the spit goes up.");
+        EN.put("now.goal.light", "The mark shows the crossing. On the post to the right of the traffic going north, a grey box. With the screwdriver go right up to it and join the wires, each pair in its colour.");
+        EN.put("now.goal.screwdriver", "The box opens with a screwdriver. Press the button over it and hold: a ring opens. Slide to the screwdriver and let go.");
         EN.put("goal.factory", "FACTORY");
         EN.put("goal.store", "WAREHOUSE");
+        EN.put("goal.out", "GET OUT OF THE PICKUP");
+        EN.put("goal.gate", "INTO THE GATE");
+        EN.put("crates.title", "THE FACTORY'S STOCK");
+        EN.put("goal.console", "LOADING");
+        EN.put("delivery.shut", "Dispatch \u2014 {kind}||No way on:|crates block the way to the console.||Move them. From above you see|which can go where.||Touch to go on");
+        EN.put("crates.hint", "Slide the crates along. Clear your way to the door.");
         EN.put("goal.home", "HOME");
         EN.put("goal.free", "HOME, FOR A JOB");
         EN.put("controls.one", "ONE FINGER");
@@ -133,8 +201,6 @@ final class Lang {
         EN.put("herd.pier", "PIER");
         EN.put("herd.yacht", "Dispatch \u2014 {kind}||All fifteen are on the island.||A yacht is at the pier.|Go aboard and leave by sea.||Touch to go on");
         EN.put("herd.wreck", "Dispatch \u2014 {kind}||The yachts are gone.|No way off by sea.||New plan: up to the lighthouse.||Touch to go on");
-        EN.put("herd.off", "Back to the line! The brums heat up: {s}");
-        EN.put("herd.hot", "Dispatch \u2014 {kind}||You led them off the navigator's line.|The brums overheated and went off.||Replay from the last knot.||Touch to go on");
         EN.put("herd.again", "Dispatch \u2014 {kind}||A brum caught you and went off.||Replay from the pier.||Touch to go on");
         EN.put("herd.boat", "YACHT");
         EN.put("herd.light", "LIGHTHOUSE");
@@ -143,7 +209,23 @@ final class Lang {
         EN.put("herd.lever", "SWITCH");
         EN.put("herd.park", "PARK");
         EN.put("report.herd", "Dispatch \u2014 {kind}||The bridge is up. The island is shut.|Fifteen brums wait there to be mended.||Time: {time}||Touch to go on");
-        EN.put("story.12", "#Hotheads|=What happened|At night up on the mountain LAB Inc. was trying its collider. In the chamber a black hole was born, the size of a cherry; from its pole a thin violet beam struck, straight through the night shift of brums on their chargers. Their firmware burnt out: fifteen brums glowing like coal, ticking in their chests. Of all their programs one was left, a fallback: follow the nearest brum that works.||In the morning they came down into the town and stood by threes where they were once set up. One took a golden mallet from the workshop.||The one brum in the town that works is Freedie. Once they see her, they come after her, the same way she went. Once one touches her, its burnt firmware gives way and it goes off. They can be mended only at LAB, once the hole is tamed. Till then: lead them where nobody is, to the island.|=The job|Go up to each knot so that it sees you and follows. A knot counts once it is after you. Then lead them all out of the town: to the beach, along the spit to the island, to the pier.||Keep going: the brums run a little slower than Freedie. Get too far ahead (in a pickup, say) and a knot loses you and goes back to its place.||Caught: a blast, and a replay from the last knot.|=On the island|The brums follow you there too. Caught once past the pier: a replay from the pier. The lighthouse is a refuge: they will not go in.||The fallback only walks: up ladders, over roofs, into houses and lifts the brums do not go; they wait below, at the door.|=The navigator|The line on the map leads to the nearest knot not yet after you: along the streets, turn after turn. Under the map, the next turn and how far. Orange dots: the brums after you.||The map folded to a square: touch it to open it.|=The board|Top right: the time, and how many brums are after you.");
+        EN.put("pic.1", "A fake plate overheated. The brum runs|the streets and cannot stop.||Touch to go on");
+        EN.put("pic.2", "Wind tore a folder out of the helicopter.|It lies on a roof among the chimneys.||Touch to go on");
+        EN.put("pic.3", "The factory by the sea makes glass|for the town's street lamps.||Touch to go on");
+        EN.put("pic.4", "After the rains the slope came down.|The road over the pass is blocked.||Touch to go on");
+        EN.put("pic.5", "A puppy was carried out to sea.|People on the beach can't reach it.||Touch to go on");
+        EN.put("pic.6", "A brum's pickup is stuck in the mud|at the bottom of the old quarry.||Touch to go on");
+        EN.put("pic.7", "The concert hall is full,|and the lights did not come on.||Touch to go on");
+        EN.put("pic.8", "A helicopter waits on the town hall.|The archive wants the folder today.||Touch to go on");
+        EN.put("pic.9", "In the archive's garden the helicopter|landed hard: a leg of its gear broke.||Touch to go on");
+        EN.put("pic.10", "A ship was unloaded in the port.|The containers stand anyhow.||Touch to go on");
+        EN.put("pic.11", "Up the mountain, LAB Inc. has made|a navigator for pickups.||Touch to go on");
+        EN.put("pic.14", "A traffic light broke:|it blinks yellow on every post.||Touch to go on");
+        EN.put("pic.lab.night", "Night. Up the mountain, at LAB Inc.,|they are trying the collider.||Touch to go on");
+        EN.put("pic.lab.blast", "In the chamber a black hole was born.|Its beam swept the brums' night shift.||Touch to go on");
+        EN.put("pic.lab.morning", "Morning. Fifteen brums, on fire,|stand about the town by threes.||Touch to go on");
+        EN.put("herd.jump", "Leap off the gallery and glide|to the secret balcony over home's door.");
+        EN.put("story.12", "#Hotheads|=What happened|At night up on the mountain LAB Inc. was trying its collider. In the chamber a black hole was born, the size of a cherry; from its pole a thin violet beam struck, straight through the night shift of brums on their chargers. Their firmware burnt out: fifteen brums burning like fire, ticking in their chests. Of all their programs one was left, a fallback: follow the nearest brum that works.||In the morning they came down into the town and stood by threes where they were once set up. One took a golden mallet from the workshop.||The one brum in the town that works is Freedie. Once they see her, they come after her, the same way she went. Once one touches her, its burnt firmware gives way and it goes off. They can be mended only at LAB, once the hole is tamed. Till then: lead them where nobody is, to the island.|=The job|The knots in the streets are marked by orange balls; past the frame's edge, a ball shows where a knot is. Go up to each so that it sees you and follows. A knot counts once it is after you. Then lead them all out of the town: to the beach, along the spit to the island, to the pier.||Keep going: the brums run a little slower than Freedie. Left behind, they catch up: a knot after you cannot be shaken off, on foot or in a pickup. They come to the end, to the island or a blast. The navigator shows a way, but you may leave its line.||Caught: a blast, and a replay from the last knot.|=On the island|The brums follow you there too. Caught once past the pier: a replay from the pier. The lighthouse is a refuge: they will not go in. The tunnel is dark: the torch comes on by itself. Past the tunnel keep to the path: only on or back, up to the lighthouse's door. At the door Freedie runs in by herself and comes out on the gallery at the top: arrows in the air show where to leap.||The fallback only walks: up ladders, over roofs, into houses and lifts the brums do not go; they wait below, at the door.|=The navigator|The line on the map leads to the nearest knot not yet after you: along the streets, turn after turn. Under the map, the next turn and how far. Orange dots: the brums after you.||The map folded to a square: touch it to open it.|=The board|Top right: the time, and how many brums are after you.");
         EN.put("kind.13", "Black Cherry");
         EN.put("kind.14", "Traffic Lights");
         EN.put("brief.fault", "Dispatch \u2014 {kind}||The brum from the quarry asks you|to take his job: his pickup is in|for mending, and in the town|a set of lights has gone wrong,|blinking amber on every post.||Find the crossing. On a post there|is a grey box. Take the screwdriver,|open it and join the wires.||Touch to go");
@@ -183,8 +265,8 @@ final class Lang {
         EN.put("report.puppy", "Dispatch \u2014 {kind}||The puppy is at the vets'.|Wet, but whole.||Time: {time}||Touch to go on");
         EN.put("story.5", "#A puppy at sea|=What happened|On the beach east of home, past the warehouse, people saw a puppy in the water. It was carried out from the shore, and it can no longer swim back: it keeps afloat, but cannot make the shore.||People gathered at the water's edge. Someone called the town service. The service calls Freedie: a brum is heavier than water, but swims, and a cold sea is nothing to her.||The vets' is three streets up from the sea, a block east of home: a white house with a turquoise band and a paw over the door.||=The job|Take a duty pickup and drive east along the shore road.||Down from the promenade to the beach by the steps, or with a jump. Into the water: where it is deep, Freedie swims. Hold a finger: she swims the way she looks. Swim right up to the puppy, and she takes it.||Back to the shore, to the pickup, and take the puppy to the vets': stop in the yellow bay before the door. Freedie carries it in herself. Then the way home is yours.");
         EN.put("story.1", "#Burning plates|=What happened|Every brum has a plate on the brow. It holds the stone together as one body and lets it move. The true plates are made by the town workshop: each has a number, and lasts longer than a house stands.||Forgeries are cast somewhere in cellars. They are cheaper, and at first they work as well. Then they overheat. A brum with a burning plate does not hear the street: it runs blind and cannot stop by itself.||Knocking the plate off is the one way to stop it without real harm. The stones are gathered and taken to the workshop, where the brum is put together again and given a true plate. Where the forgeries come from, the service does not know yet.||=The job|Five brums, five minutes. Catch each one and knock its plate off with the mallet: touch the screen while a runaway is ahead, and the mallet flies by itself. Run right up to one, and it flies without a touch.||Hold a finger: run. Aside: turn. Up: jump; down: slide.||A burning brum shows from afar: it glows. The top of the screen says how far the nearest one is.");
-        EN.put("story.2", "#A folder on the roofs|=What happened|The town office sends its papers by helicopter: faster than through the traffic. Now and then, over the roofs, the wind tears a folder out of the net, and it is left lying somewhere among the chimneys.||The folders hold plain papers: contracts, estimates, plans. Without them the town stands still: a building does not start, a street does not open. So the office pays whoever brings a folder back first, by the old rule of the finder.||Everyone knows the rule. As soon as the helicopter circles over a place, the brum seekers come to it: they live on what they find. Not enemies, rivals. But the roofs are tight, and a mallet is an argument too.||=The job|Find the folder before the three seekers. The helicopter circles over the place, the green mark shows the way; at the top, how far the folder is.||Up a fire escape, then over the roofs. Finger up: jump; up again in the air: higher; hold it: glide.||The seekers are violet; at the top left, how far each has still to go. A seeker can be broken with the mallet: it is out, and its stones go to the workshop.");
-        EN.put("story.3", "#Glass for the lamps|=What happened|The factory with the chimney, west of home, makes the glass for the street lamps. The warehouse to the east hands it out to the town's repair crews.||There are many lamps in the town, and they fall often. Some to the wind and the lorries. Some to the duty pickup that does not break.||The crates are heavy, and glass does not like to be hurried. So it goes by pickup, which stands at the gate while it is loaded.||=The job|Take a duty pickup: stand by it a moment, and you are in. Drive to the factory, stop in the yellow bay at its gate and wait for four crates. Then to the warehouse, into its bay, till they are off. Then home.||At the wheel: the steering wheel under the thumb. Aside it turns, up is the throttle, down the brake; hold it down standing still, and the pickup backs. Let go, and it rolls to a stop.");
+        EN.put("story.2", "#A folder on the roofs|=What happened|The town office sends its papers by helicopter: faster than through the traffic. Now and then, over the roofs, the wind tears a folder out of the net, and it is left lying somewhere among the chimneys.||The folders hold plain papers: contracts, estimates, plans. Without them the town stands still: a building does not start, a street does not open. So the office pays whoever brings a folder back first, by the old rule of the finder.||Everyone knows the rule. As soon as the helicopter circles over a place, the brum seekers come to it: they live on what they find. Not enemies, rivals. But the roofs are tight, and a mallet is an argument too.||=The job|Find the folder before the three seekers. The helicopter circles over the place, the green mark shows the way; at the top, how far the folder is.||Up a fire escape, then over the roofs. Finger up: jump; up again in the air: higher; hold it: glide. On the folder's roof its sign floats over it: touch it, and the folder is yours.||The seekers are violet; at the top left, how far each has still to go. A seeker can be broken with the mallet: it is out, and its stones go to the workshop.");
+        EN.put("story.3", "#Glass for the lamps|=What happened|The factory with the chimney, west of home, makes the glass for the street lamps. The warehouse to the east hands it out to the town's repair crews.||There are many lamps in the town, and they fall often. Some to the wind and the lorries. Some to the duty pickup that does not break.||The crates are heavy, and glass does not like to be hurried. So it goes by pickup, and is loaded by a crane from the roof: the crane's console is deep in the factory's stock, past the crates.||=The job|Take a duty pickup: stand by it a moment, and you are in. Drive to the factory and stop in the yellow bay at its gate. Get out and go in at the gate: the loading's console is deep in the stock, but the way is blocked by crates. The stock is seen from above: a crate slides only along its length, draw it with a finger. She steps along her own lane. Once the way to the door is clear, she is at the console. Over it, the loading's sign: touch it, and the crates come down onto the bed. Then to the warehouse, into the bay at its gate: the crates are taken off by the crane. Then home.||=The stock|High on the left, the way out and a move back; on the right, past it. Under the name: your moves, and the fewest there are.||At the wheel: the steering wheel under the thumb. Aside it turns, up is the throttle, down the brake; hold it down standing still, and the pickup backs. Let go, and it rolls to a stop.");
         EN.put("story.4", "#The pass|=What happened|Beyond the ridge there is a village. One road goes there: north up the street by home, out of town and through the pass. Bread and mail go along it, and the doctor's van.||After the rains the slope over the pass slides. Logs, stumps, stones and clay come down onto the road, and wedge fast between the rocks.||This is what Freedie was put together for: opening roads where no one else can.||=The job|Take a duty pickup and drive north, out of town. Past the town, the pickup keeps to the road's bends by itself.||The heap stands like a wall: the pickup will not get through it, and the mallet and her own weight will not stir it. It takes a charge out of the pickup's bed.||Get out: over the heap there is a button, what to take to it. Hold it down, slide the finger to the charge, let go: Freedie goes to the bed and takes a charge. The ladder and the rope are in the bed too, but they will not open the heap. Go up to the heap and stand by it a moment: the charge is set, its fuse lit. Stand clear: in a few seconds the blast throws the heap apart. Once there is a way through as wide as the pickup, the road is open.");
         EN.put("story.back", "Touch to go back");
         EN.put("pause.story", "About the job");
@@ -255,6 +337,11 @@ final class Lang {
             for (String line : new String(b, StandardCharsets.UTF_8).split("\n"))
                 if (line.startsWith("lang.self=")) return line.substring(10).trim();
         return code;
+    }
+
+    /** Whether there are words for the key, in the language used or in English. */
+    static boolean has(String key) {
+        return words.containsKey(key) || EN.containsKey(key);
     }
 
     /** A text as its lines, with the mission's number and a time filled in. */

@@ -1,0 +1,15 @@
+# The word at the top touched: on the delivery, at the start (a pickup); the page of what to do now over the frame, scrolled; closed. Then at the factory gate. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+mission 3
+wait 0.5
+delivery
+wait 0.3
+shot n0
+tap 137 24
+wait 0.5
+shot n1
+tap 137 300
+wait 0.4
+shot n2

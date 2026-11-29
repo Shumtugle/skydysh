@@ -151,6 +151,19 @@ release, each seen on the stand before the phone.
 - 1.4.38 The navigator's trial halved, two and a half minutes.
 - 1.4.39 The town at dusk; the stacks, a quarter of towers and neon in the north-east, its skyline seen from anywhere.
 - 1.4.40 The hour with the story: dusk, the morning after the concert, the night after the chassis; the hunt's stars.
+- 1.4.41 Blocks grown from genes of a real harbour city's plans: the stacks' towers and one plain block in four.
+- 1.4.42 The word at the top touched says what is to be done now; the hour by the story; the delivery's crates as stars; the town's own sounds.
+- 1.4.43 Clocks on the towers: hands the story's time, figures the player's; nothing said.
+- 1.4.44 The town's sounds as a score: one ground, one accent, one voice of life in turns.
+- 1.4.45 Footsteps far quieter; the delivery on foot into the stock, the console, crates dropped onto the pickup.
+- 1.4.46 The first puzzle: crates slid out of the way, seen from above.
+- 1.4.47 The folder taken by a sign over it as well.
+- 1.4.48 The stock in 3D first, the console's mark; the dispatcher; then the crates.
+- 1.4.49 No jump to the crane: she walks there and climbs it herself.
+- 1.4.50 The eye steady by cars and under porches; quieter cicadas and idling cars.
+- 1.4.51 The game's own beat: dry minimal techno made as it plays, never in rings.
+- 1.4.52 The hot heads' chase seen from nearer; a try again at the height she was.
+- 1.4.53 Pictures on the dispatcher's screen before each story; the hot heads burning, never shaking her off, no penalty off the line, orange balls; craters and torn house fronts; the island's tunnel dark with her torch; on the way up only on or back; in at the lighthouse's door at a run, the way to fly shown.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

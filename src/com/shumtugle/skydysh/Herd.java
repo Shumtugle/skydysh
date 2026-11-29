@@ -4,8 +4,9 @@ package com.shumtugle.skydysh;
  * The hot brums: in the morning, five knots of them stand about the town, three in each, burnt
  * dark, their plates and their eyes glowing, ready to go off. Each knot waits at its place till it
  * sees her; then it comes after her, all three, and keeps coming: along the way she ran, turning
- * where she turned. Any that comes up to her goes off: she is to keep going. Left too far behind
- * (in a pickup, say), they lose her and go back to their place. With all five knots after her,
+ * where she turned. Any that comes up to her goes off: she is to keep going. They do not lose her:
+ * left far behind (in a pickup, say), they come on along her way, faster, till she is on the island
+ * or one of them has gone off. They burn as they come, flames off their heads and shoulders. With all five knots after her,
  * the way goes out of the town: down to the beach, along the spit to the island, round its sand
  * to the pier. There the dispatcher sends her out along it to a yacht; one of those after her,
  * on the shore, throws a golden mallet over her head at the yachts, and they go up: burning, sunk,
@@ -24,6 +25,9 @@ final class Herd {
     static final int KNOTS = 5, EACH = 3, ALL = KNOTS * EACH;
     // how near she is seen from; how near one comes before it goes off; how far behind it loses her
     static final float SEE = 18f, CATCH = 1.5f, LOSE = 150f;
+    // left at the foot of a wall she went up, it finds its own way to where her way is on foot again
+    // only so far out of her sight
+    static final float FIND = 60f;
     // out on the island, one waiting for her sees her again from so far: few places to hide there
     static final float SEE_ISLE = 45f;
     // waiting where her way left the ground, one goes on to any later point of it on foot as near as this
@@ -94,7 +98,7 @@ final class Herd {
     private long trail;
     // where she was so far back along her way when each knot came after her: a try again starts there
     private final float[] backX = new float[KNOTS], backY = new float[KNOTS], backZ = new float[KNOTS];
-    private final float[] fromX = new float[KNOTS], fromZ = new float[KNOTS];
+    private final float[] fromX = new float[KNOTS], fromY = new float[KNOTS], fromZ = new float[KNOTS];
     /** For the desktop stand: the one that went off last, how far behind her along her way it was. */
     int blastBy = -1;
     String blastAt;
@@ -225,7 +229,8 @@ final class Herd {
                 }
             }
         }
-        // one knot all lost: back at its place (out on the island, each waits where it lost her)
+        // one knot all lost: back at its place (out on the island, each waits where it lost her; in
+        // the town none is lost now, but a try again may leave a knot so)
         for (int g = 0; g < KNOTS && step < BOAT; g++) {
             if ((after & (1 << g)) == 0) continue;
             boolean any = false;
@@ -278,6 +283,7 @@ final class Herd {
         backZ[g] = tz[r];
         int n = (int) ((trail - 1) % TRAIL);
         fromX[g] = tx[n];
+        fromY[g] = ty[n];
         fromZ[g] = tz[n];
         last = g;
         kept = after;
@@ -331,14 +337,13 @@ final class Herd {
         // how far behind her along her way
         float lag = d + (trail - 1 - at[k]) * TRAIL_STEP;
         lagNow = lag;
-        if (lag > LOSE) {
+        if (lag > LOSE && step >= BOAT) {
             float ox = hx - x[k], oz = hz - z[k];
             if (ox * ox + oz * oz > 60f * 60f) {
-                // lost her: back at its place; out on the island, waiting where it is till it sees her again
-                if (step >= BOAT) {
-                    state[k] = WAITS;
-                    speed[k] = 0f;
-                } else home(k, city);
+                // out on the island, lost her: waiting where it is till it sees her again (in the
+                // town they never lose her: they come after her to the end, to the island or the blast)
+                state[k] = WAITS;
+                speed[k] = 0f;
                 return false;
             }
         }
@@ -366,7 +371,26 @@ final class Herd {
                 }
             }
             if (!found) {
-                speed[k] = Math.max(0f, speed[k] - 20f * dt);
+                // her way on foot again only far off (she went over the roofs, say, and came down a
+                // street away): out of her sight, it finds its own way there; in sight, it waits
+                long far = -1L;
+                if (step < BOAT && (hx - x[k]) * (hx - x[k]) + (hz - z[k]) * (hz - z[k]) > FIND * FIND)
+                    for (long q = at[k] + 1; q < trail; q++) {
+                        int n = (int) (q % TRAIL);
+                        if (tin[n] || !onFoot(tx[n], ty[n], tz[n], city)) continue;
+                        float qx = tx[n] - hx, qz = tz[n] - hz;
+                        if (qx * qx + qz * qz > FIND * FIND) far = q;
+                        break;
+                    }
+                if (far < 0L) {
+                    speed[k] = Math.max(0f, speed[k] - 20f * dt);
+                    return false;
+                }
+                int n = (int) (far % TRAIL);
+                at[k] = far;
+                x[k] = tx[n] + ((k % 3) - 1) * 1.2f;
+                y[k] = ty[n];
+                z[k] = tz[n] + ((k * 7 % 3) - 1) * 1.2f;
                 return false;
             }
             at[k] = j;
@@ -676,10 +700,11 @@ final class Herd {
         after = 0;
         if (g < 0) return;
         float sx = backX[g], sy = backY[g], sz = backZ[g];
-        float hx = fromX[g], hz = fromZ[g];
-        // she where the knot saw her; behind her, back along her way, those that were after her
+        // she where the knot saw her, at the height she was (on a roof, a roof's: never down inside
+        // the house under it); behind her, back along her way, those that were after her
+        float hx = fromX[g], hz = fromZ[g], hy = Math.max(fromY[g], city.ground(hx, hz));
         keep(sx, sy, sz);
-        keep(hx, city.ground(hx, hz), hz);
+        keep(hx, hy, hz);
         int n = 0;
         for (int q = 0; q < KNOTS; q++) {
             if ((kept & (1 << q)) == 0) continue;
@@ -697,7 +722,7 @@ final class Herd {
             }
         }
         out[0] = hx;
-        out[1] = city.ground(hx, hz);
+        out[1] = hy;
         out[2] = hz;
         out[3] = (float) Math.atan2(hx - sx, hz - sz);
         step = GATHER;
@@ -724,6 +749,7 @@ final class Herd {
         backY[g] = by;
         backZ[g] = bz;
         fromX[g] = hx;
+        fromY[g] = hy;
         fromZ[g] = hz;
     }
 
@@ -823,10 +849,39 @@ final class Herd {
                 t = sceneT < THROW_AT ? time + k : Math.min(sceneT - THROW_AT, 0.75f);
             }
             float yaw = heading[k] + (float) Math.PI;
-            Frida.draw(d, x[k], y[k], z[k], yaw, Chase.SIZE, motion, t, false);
+            // on fire: every block of it burning through
+            Frida.draw(d, x[k], y[k], z[k], yaw, Chase.SIZE, motion, t, true);
+            flames(d, k, x[k], y[k], z[k], time, airborne[k] || down[k] > 0f);
             if (!thrown && (k == thrower && step == SCENE || k == BEARER && thrower < 0)) inHand(d, k, yaw, motion, t);
         }
         Frida.hot = false;
+    }
+
+    // the flames off a burning one: so many tongues, how fast each rises and goes, how high, how big at its root
+    static final int TONGUES = 10;
+    static final float FLAME_RATE = 1.5f, FLAME_UP = 1.5f, FLAME_ROOT = 0.13f;
+    private static final int[] FLAME = {0xFFF2A0, 0xFFC24A, 0xFF8A2A, 0xF0581C, 0xB8301A};
+
+    /**
+     * The flames off brum k: tongues rising from its head and shoulders (lying, from all along
+     * it), each going up, thinning and reddening, and starting again, out of step with the rest.
+     */
+    private void flames(DrawList d, int k, float bx, float by, float bz, float time, boolean lying) {
+        for (int j = 0; j < TONGUES; j++) {
+            float u = (time * FLAME_RATE + k * 0.37f + j * 0.618f) % 1f;
+            // its root: round the head and the shoulders, a little each side and back
+            float a = j * 2.4f + k, r = j == 0 ? 0f : 0.22f + 0.06f * (j % 3);
+            float rx = (float) Math.sin(a) * r, rz = (float) Math.cos(a) * r;
+            float root = lying ? 0.35f : j < 3 ? 2.05f : 1.6f;
+            if (lying) {
+                rx *= 3f;
+                rz *= 3f;
+            }
+            float h = u * FLAME_UP * (j < 3 ? 1f : 0.7f), sway = 0.08f * (float) Math.sin(time * 9f + j * 1.7f + k) * u;
+            float s = FLAME_ROOT * (1f - u * 0.85f) * (j < 3 ? 1f : 0.8f);
+            int c = FLAME[Math.min(FLAME.length - 1, (int) (u * FLAME.length))];
+            d.box(bx + rx + sway, by + root + h, bz + rz - sway, s, s * 1.6f, s, c, DrawList.GLOW);
+        }
     }
 
     private final float[] hand = new float[3], elbow = new float[3], grip = new float[9];

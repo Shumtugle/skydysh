@@ -1,5 +1,183 @@
 # Changelog
 
+## 1.4.53
+
+- The dispatcher's room shows the set's scene the way the scene faces, not the way she does: the
+  hot heads' and the black cherry's briefings, opened from home's sofa, no longer show nothing but
+  a wall of her brick close up (the room was put in the collider hall turned as the scene is, the
+  eye turned as she was on the sofa).
+- Pictures on the dispatcher's screen, four by three: before each story's briefing, till its job is
+  won (not on a try again), what happened in a frame of the game's own town with two lines under
+  it, from the first story on (the runaway with its plate alight down a street at dusk). The hot
+  heads in three: the mountain at night, the laboratory lit on its top; the set's own scene of the
+  hall that night; the morning, three of the night shift burning at a corner. Shot on the stand,
+  packed small (240 by 180, 256 colours); a picture of the same name put in its place is shown.
+- Hotheads: no penalty for leaving the navigator's line (it was ten seconds off it and they all
+  went off): the line is a way, not a rule. They never lose her in the town: left far behind, in a
+  pickup say, they come on along her way to the end, the island or a blast; left at the foot of a
+  wall she went up, out of her sight they find their own way to where her way is on foot again.
+- The knots are shown by orange balls, as the runaways of the first story: over each knot not yet
+  after her, or at the frame's edge toward it, bigger the nearer; the places' green marks only for
+  the pier, the lighthouse and on.
+- The hot brums on fire: every block burning through, flames going up off their heads and
+  shoulders, out of step with one another.
+- Where they went off: a crater, the earth thrown up round a black pit, the road round it broken
+  into slabs heaved up on their edges, more rubble thrown farther, cracks round between those out
+  of it; a house front near torn at its foot, broken back to the brick, sooted, its windows blown
+  in, its brick in a heap.
+- The tunnel through the island dark, its lamps dead, the dark held to it (through its mouths
+  the day as it is); in it her torch comes on by itself.
+- From the tunnel up to the lighthouse she keeps to the way: on or back along it, no other way,
+  turned past its side she turns about, eased onto it so she runs smooth.
+- At the lighthouse's door she runs in by herself, the eye held on the door; then out on the
+  gallery facing the balcony, the dispatcher's room out in the air off it (its lantern stood in
+  the room), and after it, low on the frame, the leap said again, and the way to fly shown in green
+  arrowheads going down off the gallery toward the balcony, a light running out along them.
+
+## 1.4.52
+
+- The hotheads: the eye on the chase no longer goes up over the roofs (58 metres behind her, 32
+  up, she a speck and the street lost behind houses): now 18 behind and 10 up, those after her
+  between it and her, she near enough to steer.
+- A try again after a blast puts her back at the height she was when the knot saw her: on a roof,
+  on the roof, never down at the street's level inside the house under it.
+
+## 1.4.51
+
+- The game's own beat, made as it plays (see Groove): dry minimal techno about 120 to 124 beats a
+  minute, four on the floor, a rim, hats, a plucked bass figure of two or four bars whose tail
+  turns a step aside, a short tick like a relay's. It never goes round in rings: every two bars
+  one part changes a little, every so many bars a part is written anew, drops out or comes in, the
+  key moves now and then; how busy it is walks by steps held a while (quiet: a tick and a hat;
+  full: all of it, the hats in sixteenths), and now and then it rests altogether.
+- Heard when she is free, at the wheel, in the air, aboard or on a chase, out of doors; busier
+  the faster she drives, and on a chase. Never in a building (the hall included), under a puzzle,
+  in the crane's cabin, or under the dispatcher's, the story's or the book's screen. With it on,
+  the busker and the bars keep quiet.
+
+## 1.4.50
+
+- The eye standing still by a car or a wall: where something stands in its way behind her is
+  found to within centimetres (halving between the last free step and the blocked one), so the
+  eye no longer creeps out a step and snaps back each frame; and a roof over it (the taxis'
+  shelter, a porch) is eased over at its edge, down quickly, up slowly, so the eye sitting on the
+  edge does not bob up and down between under it and out.
+- Out of a door with a porch or a balcony over it: she is put out from under it, far enough that
+  the eye behind her has open sky over it and the street in view (at most six metres more).
+- The cicadas in pulses: a buzz at one pitch in pulses of a sixth of a second, a phrase swelling
+  and dying, then a rest; no longer a steady hiss. Cars standing still barely rumble.
+
+## 1.4.49
+
+- After the delivery, no jump into the crane: she stays by the pickup at the store, turned to the
+  port next door; the word at the top and the green mark lead to the crane's tower, and she climbs
+  its ladder herself (walked into, or its sign touched), into the cabin at the top.
+
+## 1.4.48
+
+- The factory's stock in 3D again: in at the gate, the stock as it was, the console far at the
+  back behind glass, the green mark over it and the word at the top: the loading. The way round
+  the end of each rack is shut by crates left standing in it. A few steps in, the dispatcher: no
+  way on, the crates are to be moved, and from above it is plain which can go where.
+- Then the puzzle from above, drawn as a stock seen from over it: walls of dark beams with iron at
+  the corners, windows on the sea and lamps, racks of boxes and drums along the walls, concrete
+  slabs; turned a quarter, so she comes in at the foot and the door (teal, lit when the way is
+  clear) is at the top of her lane. Crates of pale planks with iron corners; held, amber marks
+  show its way. A third button, high on the right: past it.
+- Done or passed: she is in the console's room before the console, its sign over it: the loading.
+  Touched: out on the street from on high, the crates coming down, the dispatcher. Left by the
+  way back, she is in the stock where she stood; a few steps more opens it again. Once cleared on
+  a job, going in again takes her to the console at once.
+
+## 1.4.47
+
+- The folder on its roof: once she is up there within seven metres of it, its sign floats over it
+  (a folder of papers); touched, the folder is hers at once, as if she had walked onto it.
+
+## 1.4.46
+
+- The factory's stock is the first puzzle: seen from above, six by six, walled; she comes in at
+  the left, the door to the console is at the right of her row; between them crates, each two or
+  three long, that slide only along their length, drawn by a finger. She steps along her row.
+  Once nothing stands between her and the door she walks out through it, and the crates come down
+  onto the pickup. The way back and a move back high on the left; her moves and the fewest there
+  are. Sixteen floors from six moves to twenty-four, each next time the next (found and checked by
+  a search of every way each can go).
+- The store: the loaded pickup stood in its bay, the crates go up off it on the hook's cable at
+  once, and the job is done; no walking in.
+- Cars going by close are heard, a rush of air and tyres; the traffic's rumble a little louder.
+- The walk-through stock of 1.4.45 is gone.
+
+## 1.4.45
+
+- Her footsteps far under the town's sounds: heard only when nothing else is.
+- The delivery goes in at the gate. Stood in the bay, she gets out and goes in: the stock behind
+  the factory's gate (and the store's), concrete under hanging lamps, three racks across it from
+  alternate walls built of cardboard boxes, crates of planks, metal drums on pallets (and sheets
+  of glass in the factory's), the way round each in turn, yellow lines down the ways; at the back
+  a room behind glass with the console, a desk of lit buttons under two screens. Over the console
+  its sign: the loading (a crate, an arrow coming down onto it), the unloading (going up off it).
+  Touched: out on the street by the pickup, seen from on high, the eye sliding slowly along it;
+  the crates fall onto the bed one after another and settle with a little bounce, or are hooked
+  on a cable from the sky and go up; then her, and the dispatcher (the crates on: to the store).
+  The words at the top for it (get out of the pickup, into the gate, the console) and what each
+  asks now; the briefing, the dispatcher, the job's story and the book's third story told anew.
+
+## 1.4.44
+
+- The town's sounds as a score, not a heap: a ground under everything (the sea or the traffic,
+  whichever is nearer, the other low under it); one accent over it (a fountain, the busker, the
+  bars' piano or the wind, the strongest, held a while and given up only to one clearly
+  stronger); one voice of life that comes and goes in turns, a quarter of a minute or so on,
+  longer off, never over music (gulls by the sea, crickets at night, cicadas in the heat, birds).
+  Every change eases over two and a half seconds.
+- The murmur of people is gone.
+
+## 1.4.43
+
+- Two times in the town. The town hall's clock (on three faces) and the old town's tower (on
+  four) have hands that show the story's time: each story begins at an hour of its own, written
+  for its light (the plates 20:50, the folder 8:10, the glass and the hall 12:20, the pass 15:30,
+  the puppy 17:40, the navigator 23:40, the hotheads 6:20, the black cherry 19:25; all done,
+  20:50), and runs on as it is played. High on the spire of the stacks, on its four faces, lit
+  figures show the phone's own time, as the dispatch's screen does, the colon blinking.
+- The book's first chapter says it in one paragraph; the sun there is no longer low all day.
+
+## 1.4.42
+
+- The word at the top (where the way goes now) is touched for what to do this moment: a page
+  over the frame with the word as its title, what it asks now, and the job's story under it.
+  Written for every word of every job, in both languages.
+- The hour goes by the stories: the plates at dusk, the folder in the morning, the glass, the
+  containers and the hall at noon, the pass, the quarry and the lights in the afternoon, the
+  puppy, the archive and the skid in the low gold, the navigator at night, the hotheads in the
+  early morning, the black cherry at sunset. Noon added to the day's light: the sun high in the
+  south, the shadows short.
+- The crates on the delivery's pickup are stars, as the hunt's plates: lit as each goes on,
+  swelling a moment.
+- The town is heard: the sea's roar and its waves breaking and washing up the sand, rougher at
+  night; the traffic by the cars about; people murmuring; the fountains of the squares; birds by
+  day, more in the morning, gulls over the sea; cicadas in the heat, crickets at night; a
+  busker's guitar at the old town's market and an electric piano out of the bars in the stacks,
+  playing pieces the seed bank writes; the wind high up and out of town. Indoors, through the
+  walls. Her footsteps as she walks and runs, softer in the sand.
+
+## 1.4.41
+
+- Blocks drawn from genes: plans of 46 by 46 metres, each a set of buildings in rectangles of a
+  metre with their heights, turned a quarter and mirrored as the seed says. 293 of them: 209 from
+  the outlines and heights of real buildings in Hong Kong (open map data), the rest drawn for the
+  game.
+- The stacks: every block but the spire's is built from a tall gene, ten to a hundred and five
+  metres, its buildings in the quarter's dark walls; neon shops along whichever parts stand on a
+  street, lit windows, air-conditioners and a crown on each building of twenty metres and more,
+  wires over the streets. The skyline from afar is the same towers.
+- The town: about a block in four of the plain ones is built from a middling or low gene, six to
+  twenty-eight metres, in the town's warm walls: shop windows and warm fascias along the streets,
+  striped awnings now and then, vents and huts on the flat roofs, a ladder up a low front. The
+  town's own places, the old town and the squares keep theirs.
+- The book ends with where the town came from, and the open map's credit.
+
 ## 1.4.40
 
 - The hour goes with the story: the first day's jobs at dusk, up to the concert; from the

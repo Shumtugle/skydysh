@@ -29,6 +29,8 @@ final class Synth {
     static final int WIND = TV_OFF + 1, CHIME = TV_OFF + 2;
     // car alarms are not all the same: a lock's chirp, a horn honking, a wailing siren
     static final int CHIRP = CHIME + 1, HORN = CHIME + 2, WAIL = CHIME + 3;
+    // a footstep: a soft heel and the scuff of the sole
+    static final int STEP = WAIL + 1;
     static final float HUM_EVERY = 0.5f;
 
     /** One of the thunders: 0 the plain one, then the others. */
@@ -36,7 +38,9 @@ final class Synth {
         return k <= 0 ? THUNDER : THUNDER_MORE + (k - 1) % (THUNDERS - 1);
     }
 
-    final float[][] bank = new float[WAIL + 1][];
+    final float[][] bank = new float[STEP + 1][];
+    /** The town heard under it all, once it is given one (see Ambience). */
+    volatile Ambience ambience;
 
     Synth() {
         Random r = new Random(7);
@@ -88,6 +92,7 @@ final class Synth {
         // a long roll, banging about between the houses
         bank[THUNDER_MORE + 4] = thunder(r, 4.2f, 0.35f, 0f, 0.03f, 0.45f, 2000);
         bank[WIND] = wind(r);
+        bank[STEP] = step(r);
         bank[CHIME] = chime(r);
         bank[CHIRP] = chirp();
         bank[HORN] = horn();
@@ -97,6 +102,23 @@ final class Synth {
     }
 
     /** Wind high up: dark noise in slow gusts, swelling in and dying away. */
+    private static float[] step(Random r) {
+        int n = (int) (0.11f * RATE);
+        float[] s = new float[n];
+        float lp = 0f, lp2 = 0f;
+        for (int i = 0; i < n; i++) {
+            float t = i / (float) RATE;
+            float nz = r.nextFloat() * 2f - 1f;
+            lp += (nz - lp) * 0.25f;
+            lp2 += (lp - lp2) * 0.2f;
+            // the heel: a dull knock; the sole: a short scuff after it
+            float heel = (float) Math.sin(2 * Math.PI * (95f - 40f * t) * t) * (float) Math.exp(-45f * t);
+            float scuff = t > 0.02f ? (lp - lp2) * (float) Math.exp(-(t - 0.02f) * 50f) : 0f;
+            s[i] = (heel * 0.8f + scuff * 1.6f + lp2 * (float) Math.exp(-60f * t)) * Math.min(1f, t * 900f);
+        }
+        return s;
+    }
+
     private static float[] wind(Random r) {
         float dur = 3.2f;
         int n = (int) (dur * RATE);
@@ -677,8 +699,9 @@ final class Synth {
 
     /** Mixes n samples into out, as 16-bit. */
     synchronized void mix(short[] out, int n) {
+        Ambience amb = ambience;
         for (int k = 0; k < n; k++) {
-            float s = 0f;
+            float s = amb != null ? amb.next() : 0f;
             for (int i = 0; i < VOICES; i++) {
                 float[] b = vBuf[i];
                 if (b == null) continue;

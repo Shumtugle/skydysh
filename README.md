@@ -1,7 +1,11 @@
 # Skydysh
 
 A game for Android: races through an open town, a southern seaside town in summer, its hour going
-with the story (the first day at dusk, the next from the morning, then the night)
+with the story (each story its own hour: dusk, morning, noon, afternoon, the low gold, night, early
+morning, sunset), the town heard as a brum hears it, as a score (see Ambience and World.listen: a ground of the sea
+or the traffic, one accent of a fountain, a busker, the bars or the wind, now and then one voice
+of life, birds, gulls, cicadas or crickets; her footsteps; and over it, free, at the wheel,
+in the air or on a chase, the game's own beat, written as it plays, see Groove),
 seen as town games were drawn early in the century,
 its streets grown from a seed as they are come to, along the shore from x = -512 to 640, and
 past its ends, west and east, woods of firs and broad trees down to a wild shore (the world goes
@@ -41,7 +45,9 @@ blow, small, up in the corner, in the name's gold and cream, an old film's count
 two, one, that nothing waits for; a touch skips it. The game
 begins with the first job, the runaways, straight from the dispatcher's room, which is her head:
 walls of her own brick round the street seen through her eyes, what is to be done typed over it;
-a touch, her mallet knocks a key, and the street goes on, a cut each way. That one done, she
+a touch, her mallet knocks a key, and the street goes on, a cut each way. Before a story's
+briefing, till its job is won, the screen first shows what happened in a picture, four by three,
+two lines under it: a frame of the game's own town, drawn from it (see the pictures below). That one done, she
 goes home, and the town is hers: the jobs are at home, on the sofa, and none is urged on her.
 
 A mission lost (the time run out, the folder taken by another): back into her head at once for
@@ -167,13 +173,18 @@ jet burnt out the firmware of the night shift of brums on their chargers, leavin
 alone: follow the nearest brum that works, which in the town is she; touched, one goes off; they
 walk only. In the morning: five knots
 of hot brums, three in each, stand about the town on the corners of its crossings (the old town,
-the concert hall, the workshop, the archive, the park), burnt to coal, their faces glowing like
-embers (one of the workshop's carrying a golden mallet it took there), their eyes and plates white hot, ticking. The navigator's line leads to the first knot not
+the concert hall, the workshop, the archive, the park), on fire, every block of them burning
+through, flames going up off their heads and shoulders (one of the workshop's carrying a golden
+mallet it took there), ticking. Over each knot not yet after her an orange ball floats, as over
+the runaways of the first story; one out of the frame shows as a ball at its edge, toward it,
+bigger the nearer. The navigator's line leads to the first knot not
 yet after her, along the streets; come within sight of one, and after a moment it comes after her,
 all three, along the way she ran, turning where she turned, hanging some thirty meters behind her
 while she runs and coming up if she stands. One that comes up to her goes off: a flash, and a try
-again from a little before the last knot came, those after her then a way behind her. Left too
-far behind (at the wheel, say), they lose her and go back to their corner. A knot counts once it
+again from a little before the last knot came, those after her then a way behind her. They do not
+lose her: left far behind (at the wheel, say), they come on along her way, faster, to the end, the
+island or a blast; where her way went where they cannot (up a wall and over the roofs), they wait
+at its foot, or, out of her sight, find their own way to where it is on foot again. A knot counts once it
 is after her, not when she is at its corner. With all five after her, the line goes out of the
 town: down the steps from the promenade, along the spit, round the island's sand to the pier; she
 is to be there with all of them out past the beach. The dispatcher's screen says when the first
@@ -182,40 +193,49 @@ or one fell behind. Up on the left under the pause, how many are after her; on t
 dots. The navigator's line goes along the spit and round the island to the pier for any place out
 there.
 
-Led away from where the navigator says (through the town to the next knot or out to the pier,
-while any are after her), they heat: once the way there is 80 meters longer than the least it has
-been, the line on the map flashes red and low on the frame she is told to come back to it, the
-seconds counting down from ten; back toward the place, they cool as fast. Ten seconds off it, they
-all go off, and it is tried again from a little before the last knot came. Where brums went off
-in the town (one that came up to her, or a knot heated to its end), the ground is torn: a black
-crater, cracks out of it black and lit violet within, rubble round it, a crack that meets a house
-going on up its wall. They stay, kept between games, forty at most.
+The navigator's line is a way, not a rule: she may lead them where she likes. Where brums went off
+in the town, the ground is torn: a crater, the earth thrown up round a black pit lit violet at its
+bottom; the road round it broken into slabs heaved up on their inner edges, rubble thrown far,
+cracks running out of it and round between them, black and lit violet within; a crack that meets
+a house goes on up its wall, and a house front near is torn at its foot, black within, its edges
+broken back to the brick, soot up it, the windows over it blown in, its brick in a heap. They
+stay, kept between games, forty at most.
 
-The briefing: on the dispatcher's set, under her words, the night at LAB: the collider's hall
-under the mountain, the ring's magnets, the detector and over it the trap, the night shift of
-brums in a row on their chargers along the far wall. A flash in the trap, a black hole held there
-with its disc, its jet swinging along the row, the chargers' lamps going red; the brums light up
-hot, step off and walk out at the door.
+The briefing, till the job is won: first the night told in three frames on the dispatcher's screen
+(see the pictures), the mountain with the laboratory lit on its top; the set's own scene of the
+collider's hall under the mountain, the ring's magnets, the detector and over it the trap, the
+night shift of brums in a row on their chargers along the far wall, a flash in the trap, a black
+hole held there with its disc, its jet swinging along the row, the chargers' lamps going red, the
+brums lighting up hot, stepping off and walking out at the door; the morning, three of them
+burning at a corner of the town. Then what is to be done, over the hall.
 
-While any are after her, the eye is up high far behind her, over the roofs, looking down along
-her way: the crowd after her big below it, she on ahead, the way beyond her; indoors it comes down.
+While any are after her, the eye is behind her and up, 18 meters and 10, those after her between
+it and her; indoors it comes down.
 
 At the pier the dispatcher sends her out along it to a yacht. A few steps out, nobody stopping,
 the one in the thick of the crowd after her stands, turns and throws a golden mallet; it flies
 over her head (the farther, the longer and higher) and comes down among the yachts: a ball of
 fire, planks flying, the eye shaken, and the blast flings the crowd back onto the sand and the
 slope. The yachts are left broken in two, sunk, burnt black. No way off by sea: up to the lighthouse, the navigator's line
-through the tunnel, up the right-hand stairs and across the top to its door. Those flung down lie a moment, then get up and come
+through the tunnel, up the right-hand stairs and across the top to its door. The tunnel is dark,
+its lamps dead (the dark held to it: through its mouths the day as it is), and in it her torch
+comes on by itself. Out of it, on the way up to the lighthouse, she keeps to the way, up the
+flight and across the top: on or back along it, no other way; turned past its side, she turns
+about; eased onto it, she runs smooth. Those flung down lie a moment, then get up and come
 after her again; one that comes up to her now goes off and it is tried again from the pier, they
 lying where the blast threw them. Out on the island, losing her, they wait where they are rather
 than go back to the town, and still count as hers; they see her again from farther there. Through
 the tunnel they follow her.
 
-The lighthouse is a refuge: at its door she goes in and up its stairs in the dark, out onto its
-gallery, on the side to the town; they do not come in. There the dispatcher says what now: over
+The lighthouse is a refuge: at its door she runs in by herself, the eye held where it was, on the
+door, and is gone in it; then, up its stairs in the dark, she is out on its gallery, on the side
+to the balcony, facing it; they do not come in. The dispatcher's room is put out in the air off
+the gallery, so its screen looks at the town. There the dispatcher says what now: over
 the door of home in the town, the secret balcony; leap off the gallery and glide to it; behind it,
 in the hall, a switch that raises the bridge in the spit and shuts the island. The navigator's
-line goes straight to the balcony through the air; in the hall, a mark over the switch, on the end
+line goes straight to the balcony through the air; on the gallery, low on the frame, the leap and
+the glide to it said again, and the way to fly shown off the gallery: green arrowheads in the air
+pointing on, going down as a glide goes, a light running out along them; in the hall, a mark over the switch, on the end
 wall right of the mallet's board. Thrown, it goes down, its lamp turns red: the job is done. From
 then on the bridge stands up, the yachts lie wrecked, the brums stand about on the sand by the
 pier, ticking, waiting to be mended. The lighthouse's door takes her up to the gallery any time.
@@ -267,13 +287,31 @@ She gets in where she comes up to a pickup, any side or end, the nose as well as
 walked against it, at once; stood by it, in a moment; its sign touched, she goes to the nearest of
 it.
 
-In the north-east the stacks, a quarter of towers: each block a podium of two storeys, shops
-under neon along its streets, its roof a terrace with a ladder up to it; on it towers of nine to
-twenty-six storeys, set back as they rise, crowned with masts and red lights, billboards, water
-tanks or lines of neon; air-conditioners and lit windows up their walls, blade signs of stacked
-neon over the pavements, glass bridges between the towers of a block (walked on), wires slung
-over the streets with lanterns on them. In its middle the spire, thirty-six storeys and a mast.
-Its skyline stands over the town from anywhere, drawn plain past the cells in reach.
+In the north-east the stacks, a quarter of towers. In its middle the spire's block: a podium of
+two storeys, shops under neon along its streets, its roof a terrace with a ladder up to it; on it
+the spire, thirty-six storeys and a mast, and a lower slab, a glass bridge between them (walked
+on). Every other block of it is built from a tall gene (see below): buildings of ten to a hundred
+and five metres in dark walls, shops under neon along whichever parts stand on a street, blade
+signs of stacked neon over the pavements, air-conditioners and lit windows up their walls, a crown
+on each building's biggest part (a mast and red lights, a billboard, a water tank or lines of
+neon), wires slung over the streets with lanterns on them. Its skyline stands over the town from
+anywhere, drawn plain past the cells in reach.
+
+The town keeps two times (see Clocks): on the town hall and the old town's tower, hands show the
+story's time, which each story begins at an hour of its own (World.EPISODE_CLOCK) and runs on as
+it is played; on the spire of the stacks lit figures show the phone's time.
+
+The word at the top of the frame, where the way goes now, is touched for a page of what it asks
+this moment (by the job's kind and the word), the job's story under it.
+
+Genes (`assets/genes.bin`) are plans of blocks, 46 by 46 metres: each a set of buildings, each
+building rectangles a metre apart and a height. The seed picks a gene for a block by the block's
+hash and turns it a quarter so many times, mirrored or not. About a block in four of the town's
+plain ones (never its own places, the old town or a square) is built from a middling or low gene,
+its heights kept to six to twenty-eight metres, in the town's warm walls: shop windows and warm
+fascias along the streets, striped awnings, vents and huts on the flat roofs, a ladder up a low
+front; such a block has no yard and no fire escapes. Part of the genes are drawn from open map
+data (see `CREDITS`; the book's last chapter carries the credit), the rest for the game.
 
 The town ends at the sea, which lies well under it: along its southmost street a promenade with
 palms and a parapet high over the sand, a long flight of steps down to a beach with sunshades, people lying on the loungers and strolling the sand, and the
@@ -358,9 +396,14 @@ mission and what it asks; the same from under the pause while it is played.
 
 The third mission, the delivery: a load waits at the factory with the chimney, west along the
 shore road, and is wanted at the store, east along it. A duty pickup to the factory's gate,
-stood in the bay painted before it while the crates go on; to the store's, while they come off:
-the job is done there, and home after. The dispatcher speaks on the way: at the wheel the first
-time, how a pickup is driven; near each gate, its bay to be stood in; at the end, home now.
+stood in the bay painted before it; out of it and in at the gate: the stock (Rooms.stock), the
+console far at the back, the way to it shut by crates; a few steps in, the dispatcher, and the
+stock seen from above, a puzzle of sliding crates (see Crates) between her and the door; through
+it, before the console, its sign: out on the street seen from on high, the crates fall onto the
+bed one by one; to the store's bay, and
+the crates go up off the bed on a hook's cable at once: the job is done there, and she is turned to
+the port next door, where the containers after it begin: the crane's tower, its ladder, climbed. The dispatcher speaks on the way: at the wheel the first time, how a pickup is
+driven; near each gate, the bay and the gate; once the crates are on; at the end, home now.
 
 The fourth, the call out: the road to the village over the hills is blocked in the pass, the
 slope coming down onto it. The town ends inland, ten streets up from the shore: past its last
@@ -495,6 +538,11 @@ What is to come is in `PLAN.md`.
 - The globe in the secret hall is a picture of the author's laid on a sphere in small cells,
   one byte for the side and then its cells' colours, in `assets/globe.bin`; under the same
   license as the rest.
+- The dispatcher's pictures (`assets/pictures/*.pic`) are frames of the game's own town, shot
+  on the desktop stand (`stand/pictures.txt`, with the flat layer blank), cut to four by three,
+  made 240 by 180 and brought down to 256 colours: the letters PIC1, width, height, number of
+  colours, the colours, then the pixels' colour numbers deflated (see `Picture`). A picture of
+  the same name put in their place is shown instead. Under the same license as the rest.
 - The phone draws that list with OpenGL ES 3: the sun's depth map; the sky and the boxes at a
   few pixels to a frame pixel, each material its own worked surface made in the shader, lit by a
   low sun and the sky with soft shadows; then a finishing pass (a soft bloom, the hour's grade,

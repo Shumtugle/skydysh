@@ -447,6 +447,12 @@ final class Indoors implements Ground {
     boolean secret;
     /** The archive, in at its door on the garden (see Rooms.archive). */
     boolean archive;
+    /**
+     * The stock behind the factory's gate (see Rooms.stock): where the console is in its room at
+     * the back (across, in); whether the way to it has been cleared (see Crates).
+     */
+    boolean stock, stockFactory, stockCleared;
+    float consoleU, consoleV;
     /** Whether this is the laboratory's lobby (see Rooms.lobby); whether she has been given what she came for there. */
     boolean lobby, given;
     /** Whether this is the collider hall under the mountain (see Collider), down the lobby's lift; whether the night shift is back on its chargers. */

@@ -139,6 +139,13 @@ public final class MainActivity extends Activity implements World.Host {
     }
 
     @Override
+    public void ambience(float[] levels) {
+        Synth syn = sound.synth;
+        if (syn.ambience == null) syn.ambience = Ambience.of(asset("seeds.bin"));
+        syn.ambience.set(levels);
+    }
+
+    @Override
     public void music(byte[] midi) {
         // a piece written to a small file and played from there; the one before stopped first
         if (music != null) {

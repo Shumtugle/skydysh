@@ -406,6 +406,17 @@ final class City implements Ground {
         int houseN;
         // the ladders: where the ladder's foot is on its wall (x, z), the bottom and top of the
         // climb, the way the wall faces (x, z): seven floats each
+        // the clocks on its walls, as Clocks keeps them
+        float[] clocks = new float[0];
+        int clockN;
+
+        void clock(float x, float y, float z, float nx, float nz, float r, int kind) {
+            if ((clockN + 1) * Clocks.CLOCK > clocks.length) clocks = java.util.Arrays.copyOf(clocks, (clockN + 4) * Clocks.CLOCK);
+            float[] k = {x, y, z, nx, nz, r, kind};
+            System.arraycopy(k, 0, clocks, clockN * Clocks.CLOCK, Clocks.CLOCK);
+            clockN++;
+        }
+
         static final int LADDER = 6;
         float[] ladders = new float[LADDER * 8];
         int ladderN;
@@ -515,6 +526,8 @@ final class City implements Ground {
                 Cell c = cell(i, j);
                 d.append(c.boxes);
                 if (dist < CELL * 1.6f) d.append(c.detail);
+                // its clocks' hands, at the time now
+                if (dist < CELL * 3.5f) for (int k = 0; k < c.clockN; k++) Clocks.draw(d, c.clocks, k);
                 if (dist < CELL * 1.2f) d.append(c.parked);
             }
         // the stacks' skyline past the cells in reach; the mountain, seen from anywhere; the spit
@@ -928,6 +941,7 @@ final class City implements Ground {
             float fx = e == 0 ? 1f : e == 1 ? -1f : 0f, fz = e == 2 ? 1f : e == 3 ? -1f : 0f;
             c.detail.box(tx + fx * 1.92f, WALK_TOP + th + 1.2f, tz + fz * 1.92f, fz != 0f ? 0.75f : 0.02f, 0.75f, fx != 0f ? 0.75f : 0.02f,
                     null, 0xFFF4D6, DrawList.GLOW);
+            c.clock(tx + fx * 1.94f, WALK_TOP + th + 1.2f, tz + fz * 1.94f, fx, fz, 0.75f, Clocks.HANDS);
         }
         d.box(tx, WALK_TOP + th + 3.1f, tz, 1.4f, 0.7f, 1.4f, null, 0xB24A36, DrawList.TILES);
         c.wall(tx - 1.6f, tz - 1.6f, tx + 1.6f, tz + 1.6f, WALK_TOP + th + 2.4f);
@@ -1828,6 +1842,12 @@ final class City implements Ground {
             Stacks.block(c, i, j);
             return;
         }
+        int g = gene(i, j);
+        if (g >= 0) {
+            long h = hash(i, j, 13);
+            Stacks.build(c, i, j, g, (int) (h & 3), ((h >>> 2) & 1) == 0, false, GENE_LO, GENE_HI);
+            return;
+        }
         float a = FRONT, b = CELL - FRONT;
         // the south and north rows run the whole way; the west and east rows fit between them
         // the yard: open, an arch through a house of the south or the north row, or shut in
@@ -2043,11 +2063,11 @@ final class City implements Ground {
         float clockY = t1 - 2.2f;
         small.box(cx, clockY, tz0 - 0.03f, 1.4f, 1.4f, 0.04f, null, 0xF4EEDC, DrawList.PLAIN);
         small.box(cx, clockY, tz0 - 0.06f, 1.55f, 1.55f, 0.03f, null, gold, DrawList.GOLD);
-        small.box(cx, clockY + 0.45f, tz0 - 0.08f, 0.07f, 0.55f, 0.02f, null, 0x23262C, DrawList.PLAIN);
-        small.box(cx + 0.3f, clockY, tz0 - 0.08f, 0.38f, 0.06f, 0.02f, null, 0x23262C, DrawList.PLAIN);
+        c.clock(cx, clockY, tz0 - 0.07f, 0f, -1f, 1.4f, Clocks.HANDS);
         for (int e = -1; e <= 1; e += 2) {
             small.box(cx + e * (thx + 0.03f), clockY, tcz, 0.04f, 1.1f, 1.1f, null, 0xF4EEDC, DrawList.PLAIN);
             small.box(cx + e * (thx + 0.06f), clockY, tcz, 0.03f, 1.22f, 1.22f, null, gold, DrawList.GOLD);
+            c.clock(cx + e * (thx + 0.07f), clockY, tcz, e, 0f, 1.1f, Clocks.HANDS);
         }
         // the belfry: four piers and the arches between, the bell hung in it
         float b0 = t1 + 0.3f, b1 = b0 + 3.2f;
@@ -2889,8 +2909,27 @@ final class City implements Ground {
      * way the front it is in faces (x, z). Through a hall: a house with its door on the street and
      * another on the yard (a lift's or a hall's). How many; none for a cell that is no block.
      */
+    /** The lowest and highest a building of the town's genes is let be. */
+    static final float GENE_LO = 6f, GENE_HI = 28f;
+
+    /**
+     * The gene the block (i, j) is built from, or -1 if it is built of rows round a yard: about
+     * one plain block in three, never one of the town's own places, middling or low by turns.
+     */
+    int gene(int i, int j) {
+        if (!block(i, j) || oldTown(i, j) || square(i, j) || Stacks.in(i, j)) return -1;
+        if (i == OLD_I && j == OLD_J || i == PORT_I && j == PORT_J || i == HOME_I && j == HOME_J
+                || i == SHOP_I && j == SHOP_J || i == TAXI_I && j == TAXI_J || i == ARCHIVE_I && j == ARCHIVE_J
+                || i == CLINIC_I && j == CLINIC_J || i == CONCERT_I && j == CONCERT_J || i == TOWNHALL_I && j == TOWNHALL_J
+                || i == WORKSHOP_I && j == WORKSHOP_J || j == SHORE && (i == FACTORY_I || i == STORE_I))
+            return -1;
+        long h = hash(i, j, 12);
+        if (Math.floorMod(h, 100L) >= 36) return -1;
+        return Genes.pick(((h >>> 8) & 1) == 0 ? Genes.MID : Genes.LOW, h >>> 9);
+    }
+
     int yardWays(int i, int j, float[] out, int max) {
-        if (!block(i, j) || oldTown(i, j) || square(i, j) || i == PORT_I && j == PORT_J || Stacks.in(i, j)) return 0;
+        if (!block(i, j) || oldTown(i, j) || square(i, j) || i == PORT_I && j == PORT_J || Stacks.in(i, j) || gene(i, j) >= 0) return 0;
         int n = 0;
         float x0 = i * CELL, z0 = j * CELL, mid = CELL * 0.5f, a = FRONT, b = CELL - FRONT;
         // the arch, as block makes it: through the north row, or the south one

@@ -13,7 +13,7 @@ uniform sampler2D uPrint;   // the scene as printed, at the size it was drawn
 uniform sampler2D uFlat;
 uniform sampler2D uHud;     // the fine layer over the top of the frame, premultiplied
 uniform float uHudRows;     // how many frame rows it covers from the top; none, 0
-uniform sampler2D uBadges;  // the sheet of buttons and signs, 5 by 5 cells, premultiplied
+uniform sampler2D uBadges;  // the sheet of buttons and signs, 7 by 7 cells, premultiplied
 uniform vec4 uBadge[16];    // each one shown: its middle and half its size (frame pixels), how much it shows (and twice its turn's step)
 uniform vec2 uBadgeOf[16];  // which cell of the sheet; how lit, and twice its own colour over that
 uniform int uBadgeN;
@@ -94,8 +94,8 @@ void main() {
             if (abs(d.x) >= 1.0 || abs(d.y) >= 1.0) continue;
         }
         float k = uBadgeOf[i].x;
-        vec2 cell = vec2(mod(k, 6.0), floor(k / 6.0));
-        vec4 t = texture(uBadges, (cell + d * 0.5 + 0.5) / 6.0);
+        vec2 cell = vec2(mod(k, 7.0), floor(k / 7.0));
+        vec4 t = texture(uBadges, (cell + d * 0.5 + 0.5) / 7.0);
         float tint = floor(uBadgeOf[i].y * 0.5);
         float lit = uBadgeOf[i].y - 2.0 * tint;
         if (tint > 0.5) {

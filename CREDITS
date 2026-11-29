@@ -115,3 +115,18 @@ Everything else in this project stays under the terms in LICENSE.
 The ring of her tools (World, pie) follows the way the ring of quick choices works in another of
 the author's own projects, Scry: press, slide, let go, the middle meaning no, the ring drawn only
 for a hand that waits. The code here is this game's own.
+
+
+Block plans (assets/genes.bin)
+==============================
+
+Part of the plans the town's blocks are built from (the genes marked as drawn from the open
+map) are the outlines and heights of buildings in Hong Kong, taken from OpenStreetMap, cut
+into squares of 46 metres, turned to the streets and reduced to rectangles a metre apart.
+
+  Map data (c) OpenStreetMap contributors.
+  Source:  https://www.openstreetmap.org/copyright
+  License: Open Database License 1.0, https://opendatacommons.org/licenses/odbl/1-0/
+
+Those genes, as a database derived from OpenStreetMap, are made available under the same
+Open Database License 1.0. The rest of the genes were drawn for the game.

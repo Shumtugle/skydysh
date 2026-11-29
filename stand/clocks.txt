@@ -1,0 +1,23 @@
+# The clocks: the town hall's tower and the old town's, the story's time on their hands; the spire's lit figures, the phone's time. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep where 0
+restart
+free
+eye 32 26 112 0 0.25
+wait 0.2
+shot c0
+eye -96 21.5 135 0 0.25
+wait 0.2
+shot c1
+eye -96 23 150 0 0.2
+wait 0.2
+shot c2
+eye 476 119 445 0 0.05
+wait 0.2
+shot c3
+eye 430 60 380 0.8 0.35
+wait 0.2
+shot c4

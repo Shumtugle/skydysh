@@ -1,0 +1,13 @@
+# The folder's sign: on its roof five metres off it, its sign over it; touched, the folder hers at once, the dispatcher. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+mission 2
+close
+wait 0.5
+onfolder 5 0.6
+wait 0.6
+shot f0
+sign 13
+wait 0.8
+shot f1

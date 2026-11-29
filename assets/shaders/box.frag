@@ -33,6 +33,8 @@ uniform float uClear;         // the see-through pass: only clear plastic is dra
 uniform vec4 uSpot;           // the one light left in the dark: where, and how far it reaches
 uniform float uDark;          // how far the rest has gone into the dark (0, not at all)
 uniform vec4 uBeam;           // a torch's light: its way, and the cosine of half its cone (0: none, the light all round)
+uniform vec4 uHold0;          // the dark held to a tunnel: the middle of its mouth, its floor there; how long (0: the dark everywhere)
+uniform vec4 uHold1;          // the tunnel's way in (x, z), half its width, how far its floor rises over its length
 uniform sampler2D uCars;      // the cars' painted skins, side by side (see DrawList.skin)
 uniform vec4 uCarMap[42];     // for each of the seven skins and its five views, where it lies; then each one's own paint
 uniform vec4 uFire;           // something burning: where, and how bright its light on what is near (0, none)
@@ -110,6 +112,17 @@ vec3 toon(vec3 base, vec3 n, float light) {
 /** In the dark, only what the light left on falls on keeps its light. */
 vec3 darken(vec3 c, vec3 world) {
     if (uDark <= 0.0) return c;
+    float dark = uDark;
+    if (uHold0.w > 0.0) {
+        // only in the tunnel: out past its walls, its roof or its mouths, the day as it is; the
+        // dark coming on over the first few meters in from each mouth
+        vec2 p = world.xz - uHold0.xz;
+        float s = dot(p, uHold1.xy), across = p.x * uHold1.y - p.y * uHold1.x;
+        float floorY = uHold0.y + uHold1.w * clamp(s / uHold0.w, 0.0, 1.0);
+        if (abs(across) > uHold1.z + 0.7 || world.y > floorY + 6.0 || world.y < floorY - 1.0) return c;
+        dark *= smoothstep(-0.5, 6.0, s) * smoothstep(-0.5, 6.0, uHold0.w - s);
+        if (dark <= 0.0) return c;
+    }
     vec3 v = world - uSpot.xyz;
     float dist = length(v);
     float lit = 1.0 - smoothstep(0.55, 1.0, dist / max(uSpot.w, 1e-3));
@@ -119,7 +132,7 @@ vec3 darken(vec3 c, vec3 world) {
         float cone = smoothstep(uBeam.w, uBeam.w + (1.0 - uBeam.w) * 0.45, k);
         lit = max(lit * cone * 1.25, 0.6 * (1.0 - smoothstep(0.6, 4.2, dist)));
     }
-    return c * mix(1.0, lit * 1.15, uDark);
+    return c * mix(1.0, lit * 1.15, dark);
 }
 
 vec3 haze(vec3 c, vec3 world) {

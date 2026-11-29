@@ -1,0 +1,55 @@
+# The delivery: the pickup stood in the factory's bay, she out of it and in at the gate; the stock
+# in 3D, the loading's green mark over the console far at the back; a few steps in, the dispatcher:
+# the way is shut by crates; the stock from above; solved, she is before the console, its sign of
+# the loading; touched, out on the street seen from on high, the crates coming down onto the bed;
+# the dispatcher. Then the store: the crates going up off the pickup at once. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+keep crates.floor 4
+mission 3
+wait 0.5
+drivein -224 2.4 1.5708
+wait 0.4
+close
+wait 0.4
+close
+wait 1.2
+getout
+wait 0.5
+at -224 7.6 0
+wait 1.2
+where
+shot c0
+inroom 0 8.2
+wait 0.4
+shot c1
+wait 2.4
+shot c2
+close
+wait 0.5
+crates
+shot c3
+crates solve
+wait 1.2
+where
+shot c4
+sign 14
+wait 1.6
+shot c5
+wait 5
+shot c6
+wait 1.5
+delivery
+close
+wait 0.3
+getinload
+drivein 352 2.4 1.5708
+wait 0.4
+close
+wait 0.6
+close
+wait 2.2
+shot c7
+wait 6
+delivery

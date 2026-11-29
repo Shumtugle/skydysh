@@ -323,6 +323,9 @@ async function render(canvas, frame, flatImage, scale, shaderDir, hudImage, q, b
     gl.uniform4fv(u(p, 'uSpot'), spot.slice(0, 4));
     gl.uniform4fv(u(p, 'uBeam'), spot.length >= 9 ? spot.slice(5, 9) : [0, 0, 0, 0]);
     gl.uniform1f(u(p, 'uDark'), spot[4]);
+    const hold = frame.hold || [0, 0, 0, 0, 0, 0, 0, 0];
+    gl.uniform4fv(u(p, 'uHold0'), hold.slice(0, 4));
+    gl.uniform4fv(u(p, 'uHold1'), hold.slice(4, 8));
     // the cars' skins (only the boxes read them)
     gl.activeTexture(gl.TEXTURE4);
     gl.bindTexture(gl.TEXTURE_2D, cars.tex);
@@ -350,7 +353,7 @@ async function render(canvas, frame, flatImage, scale, shaderDir, hudImage, q, b
   gl.uniform3fv(u(skyP, 'uSun'), frame.sun);
   gl.uniform1f(u(skyP, 'uTime'), frame.time || 0);
   gl.uniform1f(u(skyP, 'uNight'), frame.night || 0);
-  gl.uniform1f(u(skyP, 'uDark'), (frame.spot || [0, 0, 0, 0, 0])[4]);
+  gl.uniform1f(u(skyP, 'uDark'), frame.hold && frame.hold[3] > 0 ? 0 : (frame.spot || [0, 0, 0, 0, 0])[4]);
   const flyN = frame.flyN || 0;
   gl.uniform1i(u(skyP, 'uFlyN'), flyN);
   if (flyN > 0) gl.uniform4fv(u(skyP, 'uFly'), new Float32Array(frame.fly));

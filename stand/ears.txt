@@ -1,0 +1,23 @@
+# The town heard (sound.wav): noon on the promenade, running on; the old town's market; the park's fountain; night in the stacks and in a street.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep where 0
+restart
+free
+hour 140
+at 0 5 3.14
+wait 12
+down 548 1300
+wait 2.5
+up 548 1300
+at -96 150 0
+wait 14
+at 352 270 0
+wait 14
+hour 92
+at 452 300 0
+wait 14
+at 200 150 0
+wait 14

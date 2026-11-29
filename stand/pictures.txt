@@ -1,0 +1,113 @@
+# The pictures for the dispatcher's screen, four by three: what happened, for each story's first
+# briefing; and the night at LAB, in two, for the hot heads. Drawn with the flat layer blank, then
+# packed (see the assets' tools/pictures).
+screen 1096 822
+wait 0.4
+lang ru
+nopictures
+lens 1.0
+# the runaways: a brum with its plate alight, running down a street at dusk
+hour 80
+mission 1
+close
+at 376 330 0
+wait 1.2
+lookbrum 0 9 2.2 0.7
+wait 0.1
+shot story-1
+# the folder: on a roof among the chimneys, the helicopter over it, in the morning
+hour 128
+mission 2
+close
+wait 3
+lookthing folder 22 10 0.8
+wait 0.1
+shot story-2
+# the glass: the factory with its chimney, from the beach, at noon
+hour 140
+mission 3
+close
+lookthing factory 50 10 0
+wait 0.1
+shot story-3
+# the pass: the heap across the road between the rocks, in the afternoon
+hour 20
+mission 4
+close
+at -15 905 0
+wait 1
+lookthing heap 16 5 0
+wait 0.1
+shot story-4
+# the puppy: in the sea off the beach, people at the water's edge
+hour 45
+mission 5
+close
+wait 1
+lookthing puppy 9 2.5 0
+wait 0.1
+shot story-5
+# the tow: the brum's pickup in the mud at the quarry's bottom
+hour 20
+mission 6
+close
+wait 1
+lookthing stuck 16 8 0.7
+wait 0.1
+shot story-6
+# the hall's light: the concert hall at dusk, its windows dark
+hour 80
+mission 7
+close
+lookthing concert 16 1 0
+wait 0.1
+shot story-7
+# the archive: the town hall, the helicopter on its roof
+hour 45
+mission 8
+close
+lookthing townhall 40 30 0
+wait 0.1
+shot story-8
+# the landing gear: the helicopter askew in the archive's garden
+hour 45
+mission 9
+close
+wait 1
+lookthing archive 24 18 0.6
+wait 0.1
+shot story-9
+# the containers: the port's field and its crane, all colors mixed
+hour 140
+mission 10
+close
+lookthing port 40 24 0
+wait 0.1
+shot story-10
+# the navigator: LAB Inc. on its mountain
+hour 92
+mission 11
+close
+lookthing lab 110 30 3.6
+wait 0.1
+shot story-11
+# the light gone wrong: the crossing, the lights blinking yellow
+hour 20
+mission 14
+close
+wait 1
+lookthing fault 12 1.5 0.6
+wait 0.1
+shot story-14
+# the night at LAB: the mountain over the town, the laboratory lit on its top
+hour 92
+mission 12
+close
+lookthing lab 260 30 -2.6
+wait 0.1
+shot lab-night
+# the morning after: three of the night shift at a corner of the town, burning
+hour 120
+lookthing knot0 13 2.5 -0.785
+wait 0.1
+shot lab-morning

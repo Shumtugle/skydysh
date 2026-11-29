@@ -69,6 +69,12 @@ final class DrawList {
     // the one light in the dark: where (x, y, z), how far it reaches, how dark the rest is; a torch's
     // way (x, y, z) and the cosine of half its cone (0: no torch, the light all round)
     final float[] spot = new float[9];
+    /**
+     * The dark held to a tunnel (see spot): its mouth's middle (x, y, z) and its length; its way in
+     * (x, z), half its width, how far its floor rises over its length. A length of 0: the dark is
+     * everywhere, the sky with it.
+     */
+    final float[] hold = new float[8];
     // a tube's glass over the frame (frame pixels: x0, y0, x1, y1), whose rows of the flat layer
     // are drawn as a tube draws them, a dark line under each; none when x1 is not past x0
     final float[] tube = new float[4];
@@ -178,6 +184,7 @@ final class DrawList {
         halo[3] = 0f;
         spot[4] = 0f;
         spot[8] = 0f;
+        hold[3] = 0f;
         tube[0] = tube[2] = 0f;
     }
 
@@ -264,6 +271,13 @@ final class DrawList {
         out[0] = (cx / cw * 0.5f + 0.5f) * w;
         out[1] = (0.5f - cy / cw * 0.5f) * h;
         return true;
+    }
+
+    private static final float[] UPRIGHT = {1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f};
+
+    /** A box not turned: its middle, its half sizes, color as 0xRRGGBB. */
+    void box(float x, float y, float z, float hx, float hy, float hz, int rgb, int material) {
+        box(x, y, z, hx, hy, hz, UPRIGHT, rgb, (float) material);
     }
 
     /** A box: its middle, its half sizes, its turn (a 3x3, row by row), color as 0xRRGGBB. */
@@ -388,6 +402,7 @@ final class DrawList {
         arr(s, "fire", fire);
         arr(s, "halo", halo);
         arr(s, "spot", spot);
+        arr(s, "hold", hold);
         arr(s, "tube", tube);
         s.append(",\"badgeN\":").append(badgeN);
         arr(s, "badge", badge);

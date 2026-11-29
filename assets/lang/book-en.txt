@@ -10,7 +10,9 @@ West of the house is the old town. The houses there are low and warm in colour, 
 
 The town runs back from the sea a little over six hundred metres and ends in fields. Past the fields is a ridge, in the ridge a pass, beyond the pass a village and an old quarry. On the mountain to the north-west stands the tower of LAB Inc., and the road to it winds twice round the mountain. By the last street, on the road out of town, is a dark brick house with two gates and a turquoise plate above them. That is the brums' workshop.
 
-People and brums live in the town. Brums are made of stone, the height of a person, and each has a plate with a number on its forehead. People sit on benches, lie on loungers, cross at the zebra and step out of the road when a pickup comes at them. The sun here is low and warm nearly all day.
+People and brums live in the town. Brums are made of stone, the height of a person, and each has a plate with a number on its forehead. People sit on benches, lie on loungers, cross at the zebra and step out of the road when a pickup comes at them. The sun here is warm from morning to sunset.
+
+The town keeps two times. On the town hall and on the old town's tower there are hands: they show the story's time, and every story has its own. High on the spire of the stacks there are lit figures: the time of whoever is holding the phone.
 
 # The Workshop
 
@@ -96,7 +98,7 @@ Freedie went home across the square. The helicopter flew away.
 
 There are many lamps in town, and they fall often: some from the wind and lorries, others from the duty pickup. The glass for them is made at the factory west of the house and handed out from the warehouse to the east.
 
-Freedie took the wheel for the first time. The tube said how to hold the wheel, how to give it gas and how to back up, and never came back to it. By the factory gate there was a yellow bay. She put the pickup into it at the second try and stood while four crates were loaded into the back. Glass does not like to be hurried, and along the promenade she drove slower than she could. At the warehouse the crates were taken off.
+Freedie took the wheel for the first time. The tube said how to hold the wheel, how to give it gas and how to back up, and never came back to it. By the factory gate there was a yellow bay. She put the pickup into it at the second try, got out and went in at the gate. The console was deep in the stock, behind glass, but a few steps in the tube said: no way on, crates block it. A crate moves only along its length, and she moved them till the way to the door was clear. At the console she pressed the loading and went out to the street: the crates fell into the back from above one after another, dull, like blocks. Glass does not like to be hurried, and along the promenade she drove slower than she could. At the warehouse she only stood the pickup in the bay: a hook on a cable took the crates off and away up.
 
 "The crates are at the warehouse," wrote the tube, and at once the next thing: "In the port, past the warehouse, a ship has been unloaded. The containers are standing anyhow."
 
@@ -175,3 +177,7 @@ The hole stayed in its trap over the detector, the size of a cherry. The ring of
 Freedie went down in the lift from the lobby. The torn magnets blinked red. She went to each one and struck it with the mallet, and the magnet went back in place and lit up green. With each one the beam went slower. By the trap it ran high, near the walls it came down to the floor, and there she jumped over it. In the middle she had to get out of its way.
 
 When the sixth magnet turned green, the beam stopped. The hole hung over the detector and no longer spun. Freedie went up to the lobby, out to the pickup and drove down, twice round the mountain, home. In the evening she sat on the sofa and stretched her legs out to the fireplace. The tube was empty.
+
+# Where the Town Came From
+
+Many of the town's blocks were drawn after real ones: the outlines and heights of houses in Hong Kong, taken from the open map of the world, turned and laid into the town's own streets. Map data © OpenStreetMap contributors, available under the Open Database License.

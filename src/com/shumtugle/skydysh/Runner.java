@@ -150,8 +150,25 @@ final class Runner {
         goingIn = true;
         inX = tx;
         inZ = tz;
+        inSpeed = WALK_IN;
         led = false;
         holding = false;
+    }
+
+    // running in at a door: so fast
+    static final float RUN_IN = 6.5f;
+    private float inSpeed = WALK_IN;
+
+    /** The same at a run. */
+    void runIn(float tx, float tz) {
+        walkIn(tx, tz);
+        inSpeed = RUN_IN;
+    }
+
+    /** No longer on her way in at a door. */
+    void stopIn() {
+        goingIn = false;
+        speed = 0f;
     }
 
     /** Whether she is on her way somewhere by herself. */
@@ -634,7 +651,7 @@ final class Runner {
         if (goingIn) {
             // in at the door: turned to it, a walk straight on, the stride with it
             float dx = inX - x, dz = inZ - z, l = (float) Math.sqrt(dx * dx + dz * dz);
-            speed = l > 0.05f ? WALK_IN : 0f;
+            speed = l > 0.05f ? inSpeed : 0f;
             if (l > 1e-4f) {
                 float d = (float) Math.atan2(dx, dz) - heading;
                 while (d > Math.PI) d -= 2f * (float) Math.PI;
@@ -984,7 +1001,27 @@ final class Runner {
             eyeTry[1] = qz;
             g.push(eyeTry, r, feet);
             float mx = eyeTry[0] - qx, mz = eyeTry[1] - qz;
-            if (mx * mx + mz * mz > 0.04f * 0.04f && tt > EYE_STEP) break;
+            if (mx * mx + mz * mz > 0.04f * 0.04f && tt > EYE_STEP) {
+                // something in the way between the last free step and this one: found to within a
+                // few centimetres, so the eye rests there still rather than creeping out a step and
+                // snapping back each frame
+                float a = free, b = tt;
+                for (int k = 0; k < EYE_FIND; k++) {
+                    float m = (a + b) * 0.5f, mxq = x - fx * m, mzq = z - fz * m;
+                    eyeTry[0] = mxq;
+                    eyeTry[1] = mzq;
+                    g.push(eyeTry, r, feet);
+                    float ax = eyeTry[0] - mxq, az = eyeTry[1] - mzq;
+                    if (ax * ax + az * az > 0.04f * 0.04f) b = m;
+                    else {
+                        a = m;
+                        p[0] = eyeTry[0];
+                        p[1] = eyeTry[1];
+                    }
+                }
+                free = a;
+                break;
+            }
             p[0] = eyeTry[0];
             p[1] = eyeTry[1];
             free = tt;
@@ -1003,7 +1040,12 @@ final class Runner {
         if (keptShort < 0f) keptShort = shortNow;
         keptShort += (shortNow - keptShort) * Math.min(1f, dt * (shortNow > keptShort ? SHORT_IN : SHORT_OUT));
         float short_ = keptShort;
-        eyeY = Math.min(y + high + short_ * RISE, g.ceiling(eyeX, eyeZ, y + 0.5f) - 0.25f);
+        // under a roof (a shelter's, a porch's) no higher than its underside; the roof's edge eased
+        // over, so the eye sitting on the edge does not jump up and down between under and out
+        float cap = Math.min(g.ceiling(eyeX, eyeZ, y + 0.5f) - 0.25f, y + high + RISE + 2f);
+        if (dt <= 0f || keptCap < -1e8f) keptCap = cap;
+        else keptCap += (cap - keptCap) * Math.min(1f, dt * (cap < keptCap ? CAP_DOWN : CAP_UP));
+        eyeY = Math.min(y + high + short_ * RISE, keptCap);
         // up for a chase, over a hill or a cliff behind her: higher still, over it
         if (chase > 0.01f && !in && g instanceof City) eyeY = Math.max(eyeY, ((City) g).ground(eyeX, eyeZ) + CHASE_OVER * chase);
         // and looks down at her rather than over her, so that she stays in the frame
@@ -1021,6 +1063,11 @@ final class Runner {
     }
 
     private static final float EYE_STEP = 0.3f;
+    /** The roof over the eye, eased: down to it quickly, up off it slowly. */
+    private float keptCap = -1e9f;
+    static final float CAP_DOWN = 12f, CAP_UP = 1.5f;
+    /** How many halvings find where something stands in the eye's way, between two steps. */
+    private static final int EYE_FIND = 5;
     /** How far back the eye found room last frame, and how high it rose for want of it (eased). */
     private float keptBack = 1e3f, keptShort = -1f;
     /** Back out so many meters a second at most; up and down again so fast. */
@@ -1052,10 +1099,11 @@ final class Runner {
     private float dodgeHigh = 1f, dodgeBack = 1f;
     private final float[] leafLow = new float[1];
     static final float MIN_BACK = 2.6f;
-    // the eye on a chase: far behind her and high, over the roofs, looking down along her way, so
-    // that those after her are seen big below it, she on ahead of them, the way on beyond her; how
+    // the eye on a chase: farther behind her and higher than when she walks, looking down along her
+    // way, so that those after her are seen between it and her, she near enough to be steered, the
+    // way on beyond her (not over the roofs: from there she was a speck, and the street lost); how
     // fast it goes up and comes down
-    static final float CHASE_BACK = 58f, CHASE_HIGH = 32f, CHASE_AHEAD = 8f, CHASE_RATE = 1.2f, CHASE_OVER = 14f, CHASE_DOWN_IN = 9f;
+    static final float CHASE_BACK = 18f, CHASE_HIGH = 10f, CHASE_AHEAD = 6f, CHASE_RATE = 1.2f, CHASE_OVER = 5f, CHASE_DOWN_IN = 9f;
     /** Whether the eye should be up for a chase (1) or down where it always is (0), and how far it is up now. */
     float chaseWant, chase;
     // the eye on her swimming: so far back, so high over the water, looking so far on and so high there

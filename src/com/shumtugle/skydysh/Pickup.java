@@ -43,6 +43,12 @@ final class Pickup {
     int load;
     float loadedAgo = 10f;
     static final int CRATES = 4;
+    /**
+     * The last crate in the bed, so high over its place (the loading's and the unloading's, seen
+     * from on high, see World): falling onto it, or lifted off it on a hook's cable from the sky.
+     */
+    float lift;
+    boolean hooked;
     int gear = 1;
     private float still;
     /** The cell whose place at the curb it stands for: where it was first parked, or one it took over (see Duty). */
@@ -532,8 +538,13 @@ final class Pickup {
         // the load: crates of planks, two by two, the last one put on dropping into its place
         for (int k = 0; k < load; k++) {
             float lx = (k % 2 == 0 ? -0.45f : 0.45f), lz = k < 2 ? -0.88f : -1.92f;
-            float drop = k == load - 1 ? Math.max(0f, 0.5f - loadedAgo * 3f) : 0f;
+            float drop = k == load - 1 ? Math.max(0f, 0.5f - loadedAgo * 3f) + lift : 0f;
             crate(d, lx, 1.36f + drop, lz, k);
+            if (k == load - 1 && hooked) {
+                // the cable up from it into the sky, the hook on its top
+                part(d, lx, 1.36f + drop + 0.55f, lz, 0.12f, 0.12f, 0.12f, 0f, 0x3A3C40, DrawList.PLAIN);
+                part(d, lx, 1.36f + drop + 15.6f, lz, 0.03f, 15f, 0.03f, 0f, 0x2A2C30, DrawList.PLAIN);
+            }
         }
         // wheels, lamps, bumpers
         for (int e = -1; e <= 1; e += 2) {

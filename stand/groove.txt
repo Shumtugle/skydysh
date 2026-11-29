@@ -1,0 +1,14 @@
+# The beat (sound.wav): free in the town, walking; then at the wheel (the first time the dispatcher speaks, and the beat waits); out again on foot. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep where 0
+restart
+free
+at 200 140 0
+wait 16
+drivein 200 160 0
+wait 16
+getout
+wait 4

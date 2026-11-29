@@ -1365,6 +1365,154 @@ final class Rooms {
     // which rooms have someone at the desk (left side, then right), and which way their doors are
     private static final boolean[] AR_MANNED = {true, false, true, true, false, true, true, false};
 
+    // the stock: half its width, its depth, its height; the racks across it, how far in, how thick;
+    // where the console's room begins, half its doorway; the console, so far in
+    static final float ST_HALF = 9f, ST_DEEP = 30f, ST_HIGH = 6f, ST_ROW = 1.6f, ST_ROOM = 23.5f, ST_ROOM_DOOR = 1.4f, ST_CONSOLE_V = 27.6f;
+    static final float[] ST_ROWS = {10f, 15.2f, 20.4f};
+    /** How wide the way round the end of each rack is, and how high the racks are kept against her. */
+    static final float ST_GAP = 3.4f, ST_KEEP = 3.6f;
+
+    /**
+     * The stock behind the factory's gate, its front on the street at (doorX, doorZ) facing south:
+     * concrete under hanging lamps, yellow lines down the ways; three racks across it from alternate
+     * walls, built up of what a stock holds (cardboard boxes in stacks, crates of planks, metal drums
+     * on pallets, sheets of glass), the way round the end of each shut by crates left standing in it;
+     * at the back a room behind a wall of glass over a low wall, its doorway in the middle, and in it
+     * the console: a desk of buttons under two screens, a chair before it.
+     */
+    static Indoors stock(float doorX, float doorZ, boolean factory) {
+        Indoors in = new Indoors(doorX, doorZ, 0f, -1f, ST_HALF, ST_DEEP, 1, 4f, 1);
+        in.backDoor = false;
+        in.hasLift = false;
+        in.stock = true;
+        in.stockFactory = factory;
+        in.high = ST_HIGH;
+        in.frameColor = 0x2A2C30;
+        in.frameMat = DrawList.PLAIN;
+        in.consoleU = 0f;
+        in.consoleV = ST_CONSOLE_V;
+        int wall = factory ? 0xB9A894 : 0xB6BEC0, low = 0x5E6064, concrete = 0x8C8A84;
+        noFloor = true;
+        shell(in, concrete, false, wall, low, DrawList.PAINT);
+        noFloor = false;
+        DrawList d = in.still();
+        float f = Indoors.FLOOR, half = in.half, top = f + ST_HIGH;
+        // the floor: plain concrete, not tiles
+        in.box(d, 0f, f - 0.15f, ST_DEEP * 0.5f, half + Indoors.WALL, 0.15f, ST_DEEP * 0.5f, concrete, DrawList.PAVING);
+        Random rnd = new Random(factory ? 0x57A0CL : 0x57B0EL);
+        // the lines down the ways, yellow, and the lamps over them
+        for (int k = 0; k <= ST_ROWS.length; k++) {
+            float v0 = k == 0 ? 1.2f : ST_ROWS[k - 1] + ST_ROW, v1 = k < ST_ROWS.length ? ST_ROWS[k] : ST_ROOM;
+            float vm = (v0 + v1) * 0.5f;
+            for (int e = -1; e <= 1; e += 2) in.box(d, 0f, f + 0.006f, vm + e * 1.3f, half - 0.8f, 0.004f, 0.06f, 0xE8B830, DrawList.PAINT);
+            in.box(d, 0f, top - 0.6f, vm, half - 2f, 0.05f, 0.18f, 0xFFF1D0, DrawList.GLOW);
+            for (int e = -1; e <= 1; e += 2) in.box(d, e * (half - 2f), top - 0.3f, vm, 0.02f, 0.3f, 0.02f, 0x2A2C30, DrawList.PLAIN);
+        }
+        // the racks, from alternate walls: what is on them, in units along them
+        for (int k = 0; k < ST_ROWS.length; k++) {
+            float v0 = ST_ROWS[k], v1 = v0 + ST_ROW, vm = (v0 + v1) * 0.5f;
+            int from = k % 2 == 0 ? -1 : 1;
+            float u0 = from < 0 ? -half : -half + ST_GAP, u1 = from < 0 ? half - ST_GAP : half;
+            for (float u = u0 + 0.8f; u < u1 - 0.4f; u += 1.6f) stockUnit(in, d, rnd, u, vm, factory);
+            in.solid(Math.min(u0, u1), v0, Math.max(u0, u1), v1, f + ST_KEEP);
+            // the way round its end shut by crates left standing in it: the console out of reach
+            // till they are moved (see Crates)
+            float gu = from < 0 ? half - ST_GAP * 0.5f : -half + ST_GAP * 0.5f;
+            for (int e = -1; e <= 1; e += 2) {
+                float cu = gu + e * ST_GAP * 0.25f, ch = 0.6f + rnd.nextFloat() * 0.3f;
+                in.box(d, cu, f + ch, vm + e * 0.15f, ST_GAP * 0.24f, ch, 0.78f, 0xD9A050, DrawList.material(DrawList.WOOD, 50 + k * 2 + e));
+                for (int b = -1; b <= 1; b += 2)
+                    in.box(d, cu + b * (ST_GAP * 0.24f - 0.06f), f + ch, vm + e * 0.15f, 0.07f, ch + 0.01f, 0.8f, 0x3A3230, DrawList.PLAIN);
+            }
+            in.solid(gu - ST_GAP * 0.5f, v0 - 0.3f, gu + ST_GAP * 0.5f, v1 + 0.3f, f + ST_KEEP);
+        }
+        // the console's room: a low wall, glass over it, a doorway in its middle
+        float rv = ST_ROOM;
+        for (int e = -1; e <= 1; e += 2) {
+            float a = e * ST_ROOM_DOOR, b = e * half, cu = (a + b) * 0.5f, hu = Math.abs(b - a) * 0.5f;
+            in.box(d, cu, f + 0.55f, rv, hu, 0.55f, 0.12f, low, DrawList.PAINT);
+            in.box(d, cu, f + 1.1f + (ST_HIGH - 1.1f) * 0.5f, rv, hu, (ST_HIGH - 1.1f) * 0.5f, 0.03f, 0x9FC4CF, DrawList.GLASS);
+            for (float u = Math.min(a, b) + 1.5f; u < Math.max(a, b); u += 2.5f) in.box(d, u, f + ST_HIGH * 0.5f, rv, 0.06f, ST_HIGH * 0.5f, 0.07f, 0x2A2C30, DrawList.PLAIN);
+            in.solid(Math.min(a, b), rv - 0.15f, Math.max(a, b), rv + 0.15f, top + 1f);
+        }
+        in.box(d, 0f, f + 2.6f + (ST_HIGH - 2.6f) * 0.5f, rv, ST_ROOM_DOOR, (ST_HIGH - 2.6f) * 0.5f, 0.12f, low, DrawList.PAINT);
+        // the room's floor, darker; a lamp over the console
+        in.box(d, 0f, f + 0.007f, (rv + ST_DEEP) * 0.5f, half - 0.1f, 0.004f, (ST_DEEP - rv) * 0.5f - 0.3f, 0x5E5C58, DrawList.PAINT);
+        in.box(d, 0f, top - 0.5f, ST_CONSOLE_V - 0.8f, 1.6f, 0.05f, 0.3f, 0xFFF1D0, DrawList.GLOW);
+        // the console: a desk, its sloping top with buttons in rows, two screens over it, a chair
+        float cv = ST_CONSOLE_V;
+        in.box(d, 0f, f + 0.45f, cv + 0.4f, 2f, 0.45f, 0.5f, 0x3A3C44, DrawList.PAINT);
+        in.box(d, 0f, f + 0.98f, cv + 0.2f, 2f, 0.08f, 0.45f, 0x2C2E34, DrawList.PLAIN);
+        int[] lit = {0xFF5A3C, 0x46D27E, 0xFFC23C, 0x4FC8FF};
+        for (int r = 0; r < 2; r++)
+            for (int k = 0; k < 9; k++)
+                in.box(d, -1.6f + k * 0.4f, f + 1.08f, cv + 0.05f + r * 0.3f, 0.09f, 0.03f, 0.08f, lit[(k + r * 3) % lit.length], DrawList.GLOW);
+        for (int e = -1; e <= 1; e += 2) {
+            in.box(d, e * 0.95f, f + 1.75f, cv + 0.75f, 0.8f, 0.5f, 0.06f, 0x1A1C22, DrawList.PLAIN);
+            in.box(d, e * 0.95f, f + 1.75f, cv + 0.68f, 0.7f, 0.42f, 0.02f, factory ? 0x3C8C5A : 0x3C7A8C, DrawList.GLOW);
+            in.box(d, e * 0.95f, f + 1.15f, cv + 0.75f, 0.06f, 0.2f, 0.06f, 0x1A1C22, DrawList.PLAIN);
+        }
+        in.solid(-2f, cv - 0.1f, 2f, cv + 0.9f, f + 1.1f);
+        in.box(d, 0.3f, f + 0.5f, cv - 0.9f, 0.3f, 0.05f, 0.3f, 0x2A2C30, DrawList.PLAIN);
+        in.box(d, 0.3f, f + 0.85f, cv - 1.18f, 0.3f, 0.35f, 0.04f, 0x2A2C30, DrawList.PLAIN);
+        in.box(d, 0.3f, f + 0.25f, cv - 0.9f, 0.04f, 0.25f, 0.04f, 0x55585E, DrawList.PLAIN);
+        // in the room's corners, more of the stock: drums along the side walls
+        for (int e = -1; e <= 1; e += 2)
+            for (int k = 0; k < 3; k++) drum(in, d, e * (half - 0.8f), rv + 1.6f + k * 1.4f, rnd);
+        in.done();
+        return in;
+    }
+
+    /** One unit of a rack, 1.6 m along it, at (u, v): boxes stacked, a crate or two, drums on a pallet, or glass. */
+    private static void stockUnit(Indoors in, DrawList d, Random rnd, float u, float v, boolean factory) {
+        float f = Indoors.FLOOR;
+        int kind = rnd.nextInt(factory ? 4 : 3);
+        // a pallet under each
+        in.box(d, u, f + 0.08f, v, 0.75f, 0.08f, 0.72f, 0x9A7A52, DrawList.WOOD);
+        float y = f + 0.16f;
+        if (kind == 0) {
+            // cardboard boxes, two or three high, sizes about the same, a little askew
+            int high = 2 + rnd.nextInt(3);
+            for (int k = 0; k < high; k++) {
+                float bh = 0.3f + rnd.nextFloat() * 0.15f, bw = 0.6f + rnd.nextFloat() * 0.12f;
+                int c = Street.mix(0xC79B5E, 0xB08850, rnd.nextFloat());
+                in.box(d, u + (rnd.nextFloat() - 0.5f) * 0.1f, y + bh, v + (rnd.nextFloat() - 0.5f) * 0.1f, bw, bh, 0.62f, c, DrawList.PLAIN);
+                in.box(d, u, y + bh * 2f + 0.002f, v, 0.08f, 0.002f, 0.63f, 0xD8C49A, DrawList.PLAIN);
+                y += bh * 2f;
+            }
+        } else if (kind == 1) {
+            // crates of planks, banded, one on another
+            int high = 1 + rnd.nextInt(2);
+            for (int k = 0; k < high; k++) {
+                in.box(d, u, y + 0.5f, v, 0.7f, 0.5f, 0.66f, 0xB88A52, DrawList.material(DrawList.WOOD, 30 + k));
+                for (int e = -1; e <= 1; e += 2) in.box(d, u + e * 0.45f, y + 0.5f, v, 0.05f, 0.51f, 0.67f, 0x6E5434, DrawList.WOOD);
+                y += 1f;
+            }
+        } else if (kind == 2) {
+            // drums on the pallet, four, standing
+            for (int a = -1; a <= 1; a += 2)
+                for (int b = -1; b <= 1; b += 2) drum(in, d, u + a * 0.36f, v + b * 0.34f, rnd);
+        } else {
+            // glass for the lamps: sheets leaning in a frame, pale green at their edges
+            in.box(d, u, f + 1.1f, v, 0.72f, 0.95f, 0.08f, 0x3A3C40, DrawList.PLAIN);
+            for (int k = 0; k < 4; k++) in.box(d, u, f + 1.05f, v - 0.3f + k * 0.12f, 0.68f, 0.88f, 0.012f, 0xBFE6D8, DrawList.GLASS);
+        }
+    }
+
+    /** A metal drum standing at (u, v): its body an eight-sided column of two squares turned, two rims round it. */
+    private static void drum(Indoors in, DrawList d, float u, float v, Random rnd) {
+        int[] paint = {0x3E6E9A, 0xB5352C, 0x5E7A4A, 0x8A8E94, 0xE0A640};
+        int c = paint[rnd.nextInt(paint.length)];
+        float f = Indoors.FLOOR + 0.16f, r = 0.3f, h = 0.46f;
+        float x = in.wx(u, v), z = in.wz(u, v);
+        float s = 0.7071f;
+        float[] turned = {s, 0f, s, 0f, 1f, 0f, -s, 0f, s};
+        d.box(x, f + h, z, r * 0.92f, h, r * 0.92f, null, c, DrawList.PAINT);
+        d.box(x, f + h, z, r * 0.92f, h, r * 0.92f, turned, c, DrawList.PAINT);
+        for (int e = 0; e < 2; e++) d.box(x, f + 0.25f + e * 0.42f, z, r, 0.025f, r, null, Street.scale(c, 0.7f), DrawList.PLAIN);
+        d.box(x, f + 2f * h + 0.01f, z, r * 0.85f, 0.01f, r * 0.85f, null, Street.scale(c, 0.85f), DrawList.PLAIN);
+    }
+
     /**
      * The archive, in at its back door from the garden: grey stone and dark wood, a floor of grey
      * and cream stone. The foyer: four square pillars, benches along the walls, a board with the

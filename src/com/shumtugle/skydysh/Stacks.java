@@ -33,6 +33,8 @@ final class Stacks {
     // the neon's colours: magenta, cyan, amber, lime, violet, red
     static final int[] NEON = {0xFF2E9A, 0x2EE8FF, 0xFFB23A, 0x9CFF3A, 0xA86BFF, 0xFF4A3A};
     // the walls: sooty concrete, grey-teal, a dark ochre, a slate, a rust
+    /** The town's awnings. */
+    private static final int[] AWNINGS = {0xC8453A, 0x2F7F74, 0xE0A640, 0x3E5E9A, 0x8A4A7A};
     static final int[] WALLS = {0x8E8A84, 0x6F8584, 0x9A7E5E, 0x6C6E78, 0x8A6252, 0x7C7A70};
 
     /** Whether the cell (i, j) is in the stacks. */
@@ -65,6 +67,7 @@ final class Stacks {
             n = tower(out, n, r, mx + 9f, mz + 11f, 6f, 6f, 14 + r.nextInt(6), -1);
             return n;
         }
+        if (Genes.count(Genes.TALL) > 0) return geneTowers(i, j, out);
         switch (r.nextInt(4)) {
             case 0:
                 // one broad tower
@@ -100,6 +103,66 @@ final class Stacks {
         return n;
     }
 
+    /** The lowest and highest a building of the stacks' genes is let be. */
+    static final float GENE_LO = 10f, GENE_HI = 105f;
+    /** At most so many towers a cell. */
+    static final int MOST = 12;
+
+    /** A gene's building's height h, kept between lo and hi, to whole storeys and a parapet. */
+    static float height(float h, float lo, float hi) {
+        h = Math.max(lo, Math.min(hi, h));
+        return Math.max(lo, Math.round((h - 0.5f) / STOREY) * STOREY + 0.5f);
+    }
+
+    /**
+     * The towers of a gene cell: the biggest part of each of its buildings of 20 m and more, with
+     * the building's height and wall, as build() draws them.
+     */
+    private static int geneTowers(int i, int j, float[] out) {
+        int g = gene(i, j);
+        long h = hash(i, j, 4);
+        int turns = (int) (h & 3);
+        boolean mirror = ((h >>> 2) & 1) == 0;
+        Random r = new Random(hash(i, j, 5) ^ g);
+        float bx0 = i * City.CELL + City.FRONT, bz0 = j * City.CELL + City.FRONT;
+        int nb = Genes.heights[g].length;
+        int[] wall = new int[nb];
+        for (int b = 0; b < nb; b++) {
+            wall[b] = WALLS[r.nextInt(WALLS.length)];
+            r.nextInt(1 << 16);
+        }
+        float[] best = new float[nb], q = new float[4];
+        int[] bestR = new int[nb];
+        java.util.Arrays.fill(bestR, -1);
+        for (int k = 0, n = Genes.rects(g); k < n; k++) {
+            int b = Genes.rect(g, k, turns, mirror, bx0, bz0, q);
+            float area = (q[2] - q[0]) * (q[3] - q[1]);
+            if (area > best[b]) {
+                best[b] = area;
+                bestR[b] = k;
+            }
+        }
+        int n = 0;
+        for (int b = 0; b < nb && n < MOST && (n + 1) * 9 <= out.length; b++) {
+            float top = height(Genes.heights[g][b], GENE_LO, GENE_HI);
+            if (bestR[b] < 0 || top < 20f) continue;
+            Genes.rect(g, bestR[b], turns, mirror, bx0, bz0, q);
+            Random tr = new Random(hash(i, j, 6) * 31 + b);
+            int o = n * 9;
+            out[o] = (q[0] + q[2]) * 0.5f;
+            out[o + 1] = (q[1] + q[3]) * 0.5f;
+            out[o + 2] = (q[2] - q[0]) * 0.5f;
+            out[o + 3] = (q[3] - q[1]) * 0.5f;
+            out[o + 4] = top;
+            out[o + 5] = top;
+            out[o + 6] = wall[b];
+            out[o + 7] = tr.nextInt(4);
+            out[o + 8] = tr.nextInt(1 << 16);
+            n++;
+        }
+        return n;
+    }
+
     private static int tower(float[] out, int n, Random r, float x, float z, float hx, float hz, int storeys, int crown) {
         if (storeys < 0) storeys = LOW + r.nextInt(HIGH - LOW + 1);
         float top = PODIUM + storeys * STOREY;
@@ -120,8 +183,25 @@ final class Stacks {
 
     // ---- the block ----
 
-    /** The block of the cell (i, j) in the stacks, into the cell. */
+    /** The gene of a cell of the stacks (the spire's has none), its quarter turns, whether mirrored. */
+    static int gene(int i, int j) {
+        if (i == SPIRE_I && j == SPIRE_J) return -1;
+        return Genes.pick(Genes.TALL, hash(i, j, 3));
+    }
+
+    /** The block of the cell (i, j) in the stacks, into the cell: the spire's own, the rest from genes. */
     static void block(City.Cell c, int i, int j) {
+        int g = gene(i, j);
+        if (g >= 0) {
+            long h = hash(i, j, 4);
+            build(c, i, j, g, (int) (h & 3), ((h >>> 2) & 1) == 0, true, GENE_LO, GENE_HI);
+            return;
+        }
+        spire(c, i, j);
+    }
+
+    /** A podium block: over the whole of it a podium, towers out of it (the spire's; any, if there are no genes). */
+    private static void spire(City.Cell c, int i, int j) {
         DrawList d = c.boxes, small = c.detail;
         Random r = new Random(hash(i, j, 2));
         float a = City.FRONT, b = City.CELL - City.FRONT;
@@ -131,7 +211,6 @@ final class Stacks {
         int podium = WALLS[r.nextInt(WALLS.length)];
         d.box(mx, PODIUM * 0.5f, mz, hx, PODIUM * 0.5f, hz, null, Street.scale(podium, 0.92f), DrawList.material(DrawList.FACADE, r.nextInt(1 << 16)));
         c.wall(x0, z0, x1, z1, PODIUM + 0.3f);
-        c.house(mx, mz, hx, hz, PODIUM + 0.3f, 0f, -1f, 0f);
         for (int s = 0; s < 4; s++) {
             boolean alongX = s < 2;
             float v = s == 0 ? z0 : s == 1 ? z1 : s == 2 ? x0 : x1;
@@ -153,6 +232,14 @@ final class Stacks {
         float[] t = new float[9 * 4];
         int n = towers(i, j, t);
         for (int k = 0; k < n; k++) tower(c, d, small, t, k * 9, i, j);
+        // on the spire, high on its four faces, the time of the one who holds the phone, in lit figures
+        if (i == SPIRE_I && j == SPIRE_J) {
+            float sx = t[0], sz = t[1], up = t[5] > t[4] + 0.1f ? SETBACK : 0f, ux = t[2] - up, uz = t[3] - up, cy = t[5] - 6f;
+            c.clock(sx, cy, sz - uz - 0.05f, 0f, -1f, 2.6f, Clocks.FIGURES);
+            c.clock(sx, cy, sz + uz + 0.05f, 0f, 1f, 2.6f, Clocks.FIGURES);
+            c.clock(sx - ux - 0.05f, cy, sz, -1f, 0f, 2.6f, Clocks.FIGURES);
+            c.clock(sx + ux + 0.05f, cy, sz, 1f, 0f, 2.6f, Clocks.FIGURES);
+        }
         // glass bridges between the towers, now and then, walked on
         for (int p = 0; p < n; p++)
             for (int q = p + 1; q < n; q++) {
@@ -222,7 +309,18 @@ final class Stacks {
             d.box(x, lower + 0.15f, z, hx + 0.1f, 0.15f, hz + 0.1f, null, Street.scale(wall, 0.85f), DrawList.STONE);
             neonRing(small, x, lower + 0.42f, z, hx + 0.12f, hz + 0.12f, NEON[r.nextInt(NEON.length)]);
         }
-        c.house(x, z, ux, uz, top, 0f, -1f, 0f);
+        dress(small, d, t, o, r, ux, uz, PODIUM);
+    }
+
+    /**
+     * A tall building's dressing (t at o: its middle, half sizes, its lower part's top and its own
+     * top, wall, crown, seed; ux, uz the half sizes of its part over the setback, base where its
+     * walls come out of the street or the podium): the roof's edge, the crown, air-conditioners
+     * and lit windows up its faces, a blade sign up a corner now and then.
+     */
+    private static void dress(DrawList small, DrawList d, float[] t, int o, Random r, float ux, float uz, float base) {
+        float x = t[o], z = t[o + 1], hx = t[o + 2], hz = t[o + 3], lower = t[o + 4], top = t[o + 5];
+        int wall = (int) t[o + 6], crown = (int) t[o + 7];
         // the roof's edge
         d.box(x, top + 0.25f, z, ux + 0.15f, 0.25f, uz + 0.15f, null, Street.scale(wall, 0.8f), DrawList.STONE);
         // the crown
@@ -267,14 +365,14 @@ final class Stacks {
         // air-conditioners on its south and west walls, and windows lit at random up its faces
         for (int k = 0; k < 18; k++) {
             boolean south = r.nextBoolean();
-            float y = PODIUM + 2.2f + r.nextInt(Math.max(1, (int) ((lower - PODIUM - 3f) / STOREY))) * STOREY;
+            float y = base + 2.2f + r.nextInt(Math.max(1, (int) ((lower - base - 3f) / STOREY))) * STOREY;
             float u = (south ? x : z) + (r.nextFloat() * 2f - 1f) * ((south ? hx : hz) - 1f);
             if (south) small.box(u, y, z - hz - 0.3f, 0.45f, 0.35f, 0.3f, null, 0xB8B8B0, DrawList.PLAIN);
             else small.box(x - hx - 0.3f, y, u, 0.3f, 0.35f, 0.45f, null, 0xB8B8B0, DrawList.PLAIN);
         }
         for (int k = 0; k < 26; k++) {
             int face = r.nextInt(4);
-            float fy = r.nextFloat() < 0.75f || top <= lower + 0.1f ? PODIUM + 1.6f + r.nextInt(Math.max(1, (int) ((lower - PODIUM - 2f) / STOREY))) * STOREY
+            float fy = r.nextFloat() < 0.75f || top <= lower + 0.1f ? base + 1.6f + r.nextInt(Math.max(1, (int) ((lower - base - 2f) / STOREY))) * STOREY
                     : lower + 1.6f + r.nextInt(Math.max(1, (int) ((top - lower - 2f) / STOREY))) * STOREY;
             boolean up = fy > lower;
             float fx = up ? ux : hx, fz = up ? uz : hz;
@@ -286,7 +384,90 @@ final class Stacks {
             else small.box(x + fx + 0.03f, fy, z + u, 0.02f, 0.7f, 0.55f, null, lit, DrawList.GLOW);
         }
         // a tall blade sign up the tower's south-west corner, now and then
-        if (r.nextInt(3) == 0) blade(small, r, true, x - hx + 1.4f, z - hz, -1, PODIUM + 3f, 5 + r.nextInt(8));
+        if (r.nextInt(3) == 0) blade(small, r, true, x - hx + 1.4f, z - hz, -1, base + 1.5f, 5 + r.nextInt(8));
+    }
+
+    /**
+     * A block built from gene g into the cell (i, j), turned and mirrored so: every rectangle a
+     * box of its building's height (kept between lo and hi), the building's own wall and facade;
+     * along the streets the ground floor's shops, under neon in the stacks (tall), under warm light
+     * and awnings in the town; up the tall ones lit windows, air-conditioners, a crown on each
+     * building's tallest part; a ladder up a low one's street face, if there is one; in the stacks,
+     * wires over the streets to the next block.
+     */
+    static void build(City.Cell c, int i, int j, int g, int turns, boolean mirror, boolean tall, float lo, float hi) {
+        DrawList d = c.boxes, small = c.detail;
+        Random r = new Random(hash(i, j, 5) ^ g);
+        float bx0 = i * City.CELL + City.FRONT, bz0 = j * City.CELL + City.FRONT;
+        float bx1 = (i + 1) * City.CELL - City.FRONT, bz1 = (j + 1) * City.CELL - City.FRONT;
+        int nb = Genes.heights[g].length;
+        int[] wall = new int[nb];
+        float[] facade = new float[nb], height = new float[nb];
+        for (int b = 0; b < nb; b++) {
+            height[b] = height(Genes.heights[g][b], lo, hi);
+            wall[b] = tall ? WALLS[r.nextInt(WALLS.length)] : Street.WALLS[r.nextInt(Street.WALLS.length)];
+            facade[b] = DrawList.material(DrawList.FACADE, r.nextInt(1 << 16));
+        }
+        float[] q = new float[4];
+        boolean laddered = false;
+        int n = Genes.rects(g);
+        for (int k = 0; k < n; k++) {
+            int b = Genes.rect(g, k, turns, mirror, bx0, bz0, q);
+            float x0 = q[0], z0 = q[1], x1 = q[2], z1 = q[3], h = height[b];
+            float cx = (x0 + x1) * 0.5f, cz = (z0 + z1) * 0.5f, hx = (x1 - x0) * 0.5f, hz = (z1 - z0) * 0.5f;
+            d.box(cx, h * 0.5f, cz, hx, h * 0.5f, hz, null, wall[b], facade[b]);
+            c.wall(x0, z0, x1, z1, h);
+            // on the roofs of the town's: a vent or a stair hut now and then, a water tank
+            if (!tall && hx > 2f && hz > 2f && r.nextInt(3) == 0) {
+                float px = cx + (r.nextFloat() - 0.5f) * (hx - 1.5f), pz = cz + (r.nextFloat() - 0.5f) * (hz - 1.5f), sz = 0.6f + r.nextFloat() * 0.9f;
+                small.box(px, h + sz, pz, sz, sz, sz * (0.7f + r.nextFloat() * 0.6f), null, r.nextBoolean() ? 0x9A9890 : Street.scale(wall[b], 0.85f), DrawList.PLAIN);
+            }
+            // the shops along whichever of its sides are on a street
+            float edge = 0.6f;
+            if (z0 < bz0 + edge && x1 - x0 > 4f) front(small, r, true, z0, x0, x1, -1, tall);
+            if (z1 > bz1 - edge && x1 - x0 > 4f) front(small, r, true, z1, x0, x1, 1, tall);
+            if (x0 < bx0 + edge && z1 - z0 > 4f) front(small, r, false, x0, z0, z1, -1, tall);
+            if (x1 > bx1 - edge && z1 - z0 > 4f) front(small, r, false, x1, z0, z1, 1, tall);
+            // a ladder up the first low one on the south street
+            if (!laddered && z0 < bz0 + edge && h <= 18.5f && x1 - x0 > 3f) {
+                City.ladder(c, cx, z0, City.WALK_TOP, h, 0f, -1f, false);
+                laddered = true;
+            }
+        }
+        // up the tall ones: windows lit, air-conditioners, a crown on the biggest part of each
+        if (!tall) return;
+        float[] t = new float[9 * MOST];
+        for (int k = 0, m = geneTowers(i, j, t); k < m; k++)
+            dress(small, d, t, k * 9, new Random((long) t[k * 9 + 8]), t[k * 9 + 2], t[k * 9 + 3], 4.5f);
+        if (in(i + 1, j)) wires(small, r, true, bx1, (i + 1) * City.CELL + City.FRONT, bz0, bz1);
+        if (in(i, j + 1)) wires(small, r, false, bz1, (j + 1) * City.CELL + City.FRONT, bx0, bx1);
+    }
+
+    /**
+     * The street front of a building's part along v (from u0 to u1, facing side): shop windows on
+     * its ground floor in bays, a fascia over each, under neon (tall) or a warm light and a striped
+     * awning now and then (the town); a blade sign off the wall in the stacks, now and then.
+     */
+    private static void front(DrawList small, Random r, boolean alongX, float v, float u0, float u1, int side, boolean tall) {
+        if (tall) {
+            shops(small, small, r, alongX, v, u0, u1, side);
+            return;
+        }
+        float bay = 4.8f;
+        int bays = Math.max(1, (int) ((u1 - u0 - 1f) / bay));
+        float step = (u1 - u0 - 1f) / bays, f = v + side * 0.04f;
+        for (int k = 0; k < bays; k++) {
+            float u = u0 + 0.5f + (k + 0.5f) * step, hw = step * 0.5f - 0.35f;
+            if (r.nextInt(3) == 0) continue;
+            box(small, alongX, u, 1.6f, f, hw, 1.4f, 0.04f, 0x2A3640, DrawList.GLASS);
+            box(small, alongX, u, 3.25f, f + side * 0.05f, hw, 0.12f, 0.05f, 0xFFC56A, DrawList.GLOW);
+            if (r.nextInt(3) == 0) {
+                // an awning over it, sloping out, in a stripe of the town's colours
+                int c = AWNINGS[r.nextInt(AWNINGS.length)];
+                if (alongX) small.box(u, 3.55f, f + side * 0.7f, hw + 0.1f, 0.06f, 0.7f, null, c, DrawList.material(DrawList.AWNING, 1));
+                else small.box(f + side * 0.7f, 3.55f, u, 0.7f, 0.06f, hw + 0.1f, null, c, DrawList.material(DrawList.AWNING, 1));
+            }
+        }
     }
 
     /** A line of neon round a rectangle (middle x, z, half sizes) at y. */
@@ -376,8 +557,8 @@ final class Stacks {
      */
     static void skyline(DrawList d, float x, float z, int reach) {
         if (sky == null) {
-            float[] all = new float[9 * 4 * (I1 - I0 + 1) * (J1 - J0 + 1)];
-            float[] t = new float[9 * 4];
+            float[] all = new float[9 * MOST * (I1 - I0 + 1) * (J1 - J0 + 1)];
+            float[] t = new float[9 * MOST];
             int m = 0;
             for (int j = J0; j <= J1; j++)
                 for (int i = I0; i <= I1; i++) {

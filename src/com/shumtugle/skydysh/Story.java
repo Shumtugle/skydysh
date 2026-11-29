@@ -42,6 +42,25 @@ final class Story {
         return new Story(all);
     }
 
+    /**
+     * What to do now: the word at the top as the title, what it asks this moment, then the job's
+     * story (of its kind; 0, none) under a head of its own.
+     */
+    static Story now(String word, String[] now, int kind) {
+        java.util.ArrayList<String> all = new java.util.ArrayList<String>();
+        all.add("#" + word);
+        for (String l : now) all.add(l);
+        if (kind > 0) {
+            String[] body = Lang.lines("story." + kind, 0, null);
+            all.add("");
+            for (String l : body) all.add(l.startsWith("#") ? "=" + l.substring(1) : l);
+        }
+        String[] call = Lang.lines("story.back", 0, null);
+        all.add("");
+        all.add("~" + call[0]);
+        return new Story(all.toArray(new String[0]));
+    }
+
     void update(float dt) {
         t += dt;
     }

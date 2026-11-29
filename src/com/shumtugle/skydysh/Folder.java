@@ -268,6 +268,23 @@ final class Folder {
         }
     }
 
+    /** How near it she may be, on its roof, to take it by its sign rather than by walking onto it. */
+    static final float GRAB = 7f;
+
+    /** Whether she is on its roof and near enough to take it by its sign, and it is still to be taken. */
+    boolean reachable(Runner r) {
+        if (hers || theirs || doneAt >= 0f || Math.abs(r.y - y) > 1.5f) return false;
+        float dx = r.x - x, dz = r.z - z;
+        return dx * dx + dz * dz < GRAB * GRAB;
+    }
+
+    /** Taken by its sign: hers, on the way to the town hall. */
+    void take() {
+        hers = true;
+        doneAt = clock;
+        step = BACK;
+    }
+
     /** Hers, a step on with it: into the town hall, up to the secretariat's desk, handed over. */
     void back(float dt, Runner r, Indoors in, World.Host host) {
         switch (step) {

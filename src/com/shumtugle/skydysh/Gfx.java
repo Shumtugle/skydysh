@@ -288,7 +288,7 @@ final class Gfx {
         GLES30.glUniform3fv(u(skyP, "uSun"), 1, d.sun, 0);
         GLES30.glUniform1f(u(skyP, "uTime"), d.time);
         GLES30.glUniform1f(u(skyP, "uNight"), d.night);
-        GLES30.glUniform1f(u(skyP, "uDark"), d.spot[4]);
+        GLES30.glUniform1f(u(skyP, "uDark"), d.hold[3] > 0f ? 0f : d.spot[4]);
         GLES30.glUniform1i(u(skyP, "uFlyN"), d.flyN);
         if (d.flyN > 0) GLES30.glUniform4fv(u(skyP, "uFly"), d.flyN * 2, d.fly, 0);
         GLES30.glBindVertexArray(empty);
@@ -603,6 +603,8 @@ final class Gfx {
         GLES30.glUniform4fv(u(p, "uSpot"), 1, d.spot, 0);
         GLES30.glUniform4fv(u(p, "uBeam"), 1, d.spot, 5);
         GLES30.glUniform1f(u(p, "uDark"), d.spot[4]);
+        GLES30.glUniform4fv(u(p, "uHold0"), 1, d.hold, 0);
+        GLES30.glUniform4fv(u(p, "uHold1"), 1, d.hold, 4);
         // the cars' skins (only the boxes read them)
         GLES30.glActiveTexture(GLES30.GL_TEXTURE4);
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, carsTex);

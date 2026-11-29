@@ -53,7 +53,18 @@ final class Dispatch {
     }
 
     private void show(String[] lines) {
+        show(lines, null, false);
+    }
+
+    private void show(String[] lines, String picture, boolean live) {
         this.lines = lines;
+        pic = picture == null ? null : Picture.of(host, picture);
+        band = pic != null || live;
+        pageAt = t;
+        if (live && !liveSet) {
+            liveSet = true;
+            liveAt = t;
+        }
         int n = 0;
         for (String l : lines) n += l.length();
         letters = n;
@@ -231,6 +242,46 @@ final class Dispatch {
         return out;
     }
 
+
+    // ---- pages with a picture: a story told in frames before the briefing ----
+    /** A page: its lines; its picture (null: none); whether the set's own scene shows through it, its night starting. */
+    static final class Page {
+        final String[] lines;
+        final String picture;
+        final boolean live;
+
+        Page(String[] lines, String picture, boolean live) {
+            this.lines = lines;
+            this.picture = picture;
+            this.live = live;
+        }
+    }
+
+    // the pages still to come before the next lines (see then); the picture now; whether the lines
+    // are a band at the foot of the glass, the picture or the scene over the rest of it; when this
+    // page came on; when the set's scene began
+    private final java.util.ArrayList<Page> queue = new java.util.ArrayList<Page>();
+    private Picture pic;
+    private boolean band, liveSet;
+    private float pageAt, liveAt = CLOSE;
+    /** How long a picture takes to come on, row by row. */
+    static final float PIC_ON = 0.35f;
+
+    /**
+     * These pages before the briefing: if the briefing is to come next (see then), between it and
+     * the lines on the screen now; if it is on the screen, before it. None, nothing.
+     */
+    Dispatch pictures(Page[] pages) {
+        if (pages == null || pages.length == 0) return this;
+        if (next != null) {
+            for (Page g : pages) queue.add(g);
+            return this;
+        }
+        queue.add(new Page(lines, null, false));
+        for (int k = pages.length - 1; k >= 1; k--) queue.add(0, pages[k]);
+        show(pages[0].lines, pages[0].picture, pages[0].live);
+        return this;
+    }
 
     /** After these lines, at the key, the next ones on the screen before the walls draw back. */
     Dispatch then(String[] more) {
@@ -444,7 +495,16 @@ final class Dispatch {
             host.sound(Synth.WOOD, 0.9f, 0.75f);
             host.sound(Synth.TOCK, 0.5f, 1.3f);
         }
-        if (pressed && openAt < 0f && t - knockAt >= KNOCK + KNOCKED && next != null) {
+        if (pressed && openAt < 0f && t - knockAt >= KNOCK + KNOCKED && !queue.isEmpty()) {
+            // the next page of the story
+            Page g = queue.remove(0);
+            show(g.lines, g.picture, g.live);
+            pick = null;
+            picked = -1;
+            knockAt = -1f;
+            pressed = false;
+            host.sound(Synth.TV_OFF, 0.3f, 1.6f);
+        } else if (pressed && openAt < 0f && t - knockAt >= KNOCK + KNOCKED && next != null) {
             // the screen wiped, the next dispatch typed on it
             show(next);
             next = null;
@@ -487,7 +547,7 @@ final class Dispatch {
     }
 
     float sceneTime() {
-        return t - CLOSE;
+        return t - liveAt;
     }
 
     void eye(Runner r, float[] eye) {
@@ -503,7 +563,10 @@ final class Dispatch {
         eye[0] = r.eyeX + (ix - r.eyeX) * k;
         eye[1] = r.eyeY + (iy - r.eyeY) * k;
         eye[2] = r.eyeZ + (iz - r.eyeZ) * k;
-        float dy = r.heading - r.eyeYaw;
+        // the way the room faces: hers, or, with the room put in a scene, the scene's own (her
+        // heading there would look at a side wall)
+        float face = inScene ? sceneAt[3] : r.heading;
+        float dy = face - r.eyeYaw;
         while (dy > Math.PI) dy -= 2f * (float) Math.PI;
         while (dy < -Math.PI) dy += 2f * (float) Math.PI;
         eye[3] = r.eyeYaw + dy * k;
@@ -590,7 +653,7 @@ final class Dispatch {
 
     /** The sign of a question by the top right of the screen, floating, once the briefing is on it. */
     private void help(DrawList d) {
-        helpShown = storyKind > 0 && next == null && pick == null && t >= CLOSE && knockAt < 0f && d.tube[2] > d.tube[0];
+        helpShown = storyKind > 0 && next == null && queue.isEmpty() && pick == null && t >= CLOSE && knockAt < 0f && d.tube[2] > d.tube[0];
         if (!helpShown) return;
         float bob = 2.5f * (float) Math.sin(t * 2.2f);
         helpX = d.tube[2] - 20f;
@@ -745,10 +808,22 @@ final class Dispatch {
         int ix0 = Math.max(0, Math.round(x0)), iy0 = Math.max(0, Math.round(y0));
         int ix1 = Math.min(f.w, Math.round(x1)), iy1 = Math.min(f.h, Math.round(y1));
         float typedShare = Math.min(1f, (t - CLOSE) / 0.25f);
-        // a dark veil over the street, so the words read; the tube draws its rows over it
+        // a dark veil over the street, so the words read; the tube draws its rows over it (over a
+        // picture or the set's scene, only under the band of the words, at the glass's foot)
         int a = Math.round(185 * Math.max(0f, typedShare));
-        for (int y = iy0; y < iy1; y++)
-            for (int x = ix0; x < ix1; x++) f.a[y * f.w + x] = (a << 24) | 0x0E0A07;
+        if (!band)
+            for (int y = iy0; y < iy1; y++)
+                for (int x = ix0; x < ix1; x++) f.a[y * f.w + x] = (a << 24) | 0x0E0A07;
+        else if (pic != null && t >= CLOSE) {
+            // the picture: as wide as the glass, four by three, from its top
+            int pw = ix1 - ix0, ph = pw * 3 / 4;
+            if (ph > iy1 - iy0) {
+                ph = iy1 - iy0;
+                pw = ph * 4 / 3;
+            }
+            int px0 = (ix0 + ix1 - pw) / 2;
+            pic.draw(f, px0, iy0, px0 + pw, iy0 + ph, (t - Math.max(CLOSE, pageAt)) / PIC_ON);
+        }
         d.tube[0] = ix0;
         d.tube[1] = iy0;
         d.tube[2] = ix1;
@@ -781,6 +856,12 @@ final class Dispatch {
             total -= lines.length - empty;
         }
         int top = iy0 + Math.max(3, Math.round((iy1 - iy0 - total) * 0.5f)), left = Math.max(ix0 + 7, 12);
+        if (band) {
+            // the words in a band at the foot of the glass, on their veil
+            top = iy1 - total - 4;
+            for (int y = Math.max(iy0, top - 4); y < iy1; y++)
+                for (int x = ix0; x < ix1; x++) f.a[y * f.w + x] = (Math.round(205 * typedShare) << 24) | 0x0E0A07;
+        }
         if (rowTop.length != lines.length) {
             rowTop = new int[lines.length];
             rowBottom = new int[lines.length];

@@ -1,0 +1,33 @@
+# The hours of the stories, one street seen at each: dusk (the plates), morning (the folder), noon (the glass, the hall), afternoon (the pass), the low gold (the puppy), night (the navigator), early morning (the hotheads), sunset (the black cherry). In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep where 0
+restart
+free
+at 200 140 0
+hour 80
+wait 0.3
+shot h0
+hour 128
+wait 0.3
+shot h1
+hour 140
+wait 0.3
+shot h2
+hour 20
+wait 0.3
+shot h3
+hour 45
+wait 0.3
+shot h4
+hour 92
+wait 0.3
+shot h5
+hour 120
+wait 0.3
+shot h6
+hour 64
+wait 0.3
+shot h7
