@@ -1293,7 +1293,25 @@ public final class Stand implements World.Host {
             world.standAuto = p.length > 1 && p[1].equals("auto");
             if (world.standAuto && p.length > 2) world.standAutoPull = f(p[2]);
             step();
-            System.out.println(String.format("%7.2fs  drive test on: %s", time, world.testing ? "on the scooter at the first board" : "not begun"));
+            System.out.println(String.format("%7.2fs  drive test on: %s", time, world.testing ? "on the scooter by home's door" : "not begun"));
+        } else if (c.equals("groundline")) {
+            // groundline X0 Z0 X1 Z1 N FEET: the town's ground along the line at so many points, from so high
+            float x0 = f(p[1]), z0 = f(p[2]), x1 = f(p[3]), z1 = f(p[4]), ft = f(p[6]);
+            int n = Integer.parseInt(p[5]);
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i <= n; i++) {
+                float x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n;
+                b.append(String.format(" %.1f,%.1f:%.2f", x, z, world.city.ground(x, z, ft, 0.5f)));
+            }
+            System.out.println(b);
+        } else if (c.equals("wallsnear")) {
+            // wallsnear X Z R FEET: the town's walls within R of (x, z) that stand in the way of feet so high
+            float x = f(p[1]), z = f(p[2]), r = f(p[3]), ft = f(p[4]);
+            System.out.println(world.city.standWalls(x, z, r, ft));
+        } else if (c.equals("testat")) {
+            // testat LEG X Z HEADING: the drive test on that leg, her scooter put there
+            world.standTestAt(Integer.parseInt(p[1]), f(p[2]), f(p[3]), f(p[4]));
+            step();
         } else if (c.equals("testwhere")) {
             // testwhere SECONDS EVERY PREFIX: the test let run, her place and the checkpoint told so often, shot so often
             float secs = f(p[1]), every = f(p[2]), next = 0f;

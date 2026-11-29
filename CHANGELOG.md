@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.4.77
+
+- The night drive test is an episode now. Once the likes reach two million it is the next job, out
+  of turn: home's screen has it under "next", the list has it on top. Picked, its briefing says it
+  plainly: the town gives her a scooter, it is by the door, but first the test, over the
+  footbridge to the canal's other bank, then to the village past the pass. The scooter is hers
+  only once the test is won.
+- The boards over home's street are gone. The test runs at night across the island in legs, the
+  navigator leading: from home's forecourt to the footbridge, up its stair, over its deck, down the
+  other, by the road out to the village. Fallen into the canal, back at the stair's foot.
+  For now the village ends it (its club's gates shut); the rest is to come.
+- Its own music: a night ride in synths, a bass running in sixteenths like the engine, pads
+  pumping with the kick, a gliding lead, a bell over it.
+- On a footbridge's deck the scooter is no longer stopped by the cars and people under it, nor
+  by the water's edge under the deck.
+
 ## 1.4.76
 
 - The navigator's map shows the town's places as stars, each of its own colour: home green, the

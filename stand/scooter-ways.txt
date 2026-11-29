@@ -5,7 +5,7 @@ lang en
 keep kinds 2046
 keep mission 4
 keep likes 2000000
-keep scooter.told 1
+keep drivetest.won 1
 keep where 0
 restart
 free

@@ -38,18 +38,21 @@ searched for the shortest way round what stands; run from corner to corner, cutt
 she can see past; what moves steered round as she goes; planned again, twice at most, if she
 gets no nearer a while.
 
-Her own scooter (see Pickup, scooter): at two million likes all told it stands in home's
-forecourt by the wall, west of the door. Ridden with the pickup's wheel; narrow (between the old
-town's posts, up the footbridges' stairs), quick to turn, leaning; it leaves the ground off a
-slope's or a stair's top, keeping a share of its climb, and a long enough flight is paid. Not a
-pickup to the jobs: no bed, no load; it fells no lamps and shoves no parked cars.
+Her own scooter (see Pickup, scooter): hers once the night drive test is won; from then on it
+stands in home's forecourt by the wall, west of the door. Ridden with the pickup's wheel, the
+wheel not drawn; narrow (between the old town's posts, up the footbridges' stairs, over the cars
+and people under a footbridge's deck), quick to turn, leaning; it leaves the ground off a slope's
+or a stair's top, keeping a share of its climb, and a long enough flight is paid. Not a pickup to
+the jobs: no bed, no load; it fells no lamps and shoves no parked cars.
 
-The night drive test (see Course and World's test steps): told of the scooter at home once the
-likes reach two million, home's list offers it. Night is set for it; boards on trestles are ground
-while it is on (City.ground asks Course): up onto home's roof, a long board over the street to the
-high roof behind, off its top over the courtyard onto the roof across. Checkpoints in order; a
-fall puts her back on home's roof; the landing ends it at home's door with the dispatcher's word.
-The scooter is told of at home's door or on the sofa, whichever comes first past the mark.
+The night drive test (see Course and World's test steps), an episode of its own: once the likes
+reach two million, it is the next job, out of turn, before any left. Its briefing: the town gives
+her a scooter, by the door, but first the test. Night is set for it and it has its own music (see
+Ride). From home's forecourt on the scooter, the navigator leading leg by leg: to the footbridge
+over the canal, up its stair, over its deck, down the other; by the road out through the pass to
+the village. Fallen into the canal, she is put back at the stair's foot on her side. For now the
+village ends it, not won: the moto club past it (a track and a loop), the canal jump, the round
+building's goods lift and the parachute against the moon are still to come.
 
 The time machine (see Rooms.timeRoom, World's machine): in the secret hall's end wall, left of the
 mallet's board, a white door; past it a corridor (in, a turn, in again; Indoors.lanes keep the eye

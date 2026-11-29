@@ -153,11 +153,14 @@ final class Lang {
         EN.put("jump.5", "The mine");
         EN.put("herd.again", "Dispatch||The island has not forgotten you.|The hot heads are back in town.|From the start.");
         EN.put("kind.flight", "Free flight");
-        EN.put("scooter.reward", "Dispatch \u2014 home||The town has noticed you.|Something of yours waits by the door:|light, quick,|your sign on its sides.|Shall we try it tonight?|The boards are up.");
-        EN.put("drivetest.go", "UP THE BOARDS");
-        EN.put("drivetest.leap", "JUMP");
         EN.put("drivetest.back", "TO THE SCOOTER");
-        EN.put("drivetest.done", "Dispatch||Drive test done: {time}.|A fine jump.|The town was awake to see it.");
+        EN.put("drivetest.done", "Dispatch||Drive test done: {time}.|The scooter is yours.|It waits by the door.");
+        EN.put("drivetest.brief", "Dispatch \u2014 home||The town gives you a scooter:|it is by the door, your sign on it.|But first, the night drive test.||Over the footbridge|to the canal's other bank,|then to the village past the pass.|The rest you will see.");
+        EN.put("drivetest.leg.0", "TO THE BRIDGE");
+        EN.put("drivetest.leg.1", "UP ON IT");
+        EN.put("drivetest.leg.2", "THE OTHER BANK");
+        EN.put("drivetest.leg.3", "TO THE VILLAGE");
+        EN.put("drivetest.club", "Dispatch \u2014 drive test||The village. Past it, the moto club,|but its gates are shut for now.|Go home:|the test will wait.");
         EN.put("report.crates", "The factory's stock||The way to the door is clear.||Moves: {n}. It could be done in {time}.||Touch to go on");
         EN.put("report.crates.clean", "The factory's stock||The way to the door is clear.||Moves: {n}. None could do it in fewer.||Touch to go on");
         EN.put("kind.8", "Documents to the archive");

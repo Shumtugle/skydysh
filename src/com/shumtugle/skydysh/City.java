@@ -714,6 +714,24 @@ final class City implements Ground {
 
     Extra extra;
 
+    /** For the stand: the walls within r of (x, z) in the way of feet so high, told. */
+    String standWalls(float x, float z, float r, float feet) {
+        StringBuilder b = new StringBuilder();
+        int ci = index(x), cj = index(z);
+        for (int j = cj - 1; j <= cj + 1; j++)
+            for (int i = ci - 1; i <= ci + 1; i++) {
+                Cell c = cell(i, j);
+                for (int k = 0; k < c.wallN; k++) {
+                    int o = k * Cell.WALL;
+                    if (c.walls[o + 4] <= feet + LOW || c.walls[o + 5] > feet + HEADROOM) continue;
+                    float nx = Math.max(c.walls[o], Math.min(x, c.walls[o + 2])), nz = Math.max(c.walls[o + 1], Math.min(z, c.walls[o + 3]));
+                    if ((nx - x) * (nx - x) + (nz - z) * (nz - z) > r * r) continue;
+                    b.append(String.format(java.util.Locale.ROOT, "wall %.2f %.2f %.2f %.2f top %.2f bottom %.2f%n", c.walls[o], c.walls[o + 1], c.walls[o + 2], c.walls[o + 3], c.walls[o + 4], c.walls[o + 5]));
+                }
+            }
+        return b.toString();
+    }
+
     public boolean push(float[] p, float r, float feet) {
         boolean hit = extra != null && extra.push(p, r, feet);
         int ci = index(p[0]), cj = index(p[1]);

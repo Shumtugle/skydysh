@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.76";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.77";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -258,6 +258,11 @@ final class World {
         // by day at the wheel of the pickup (not on a chase), cop-show synth-pop
         boolean cruise = !neon && !chaseOn && driving != null;
         heard[neon ? Ambience.NEON : cruise ? Ambience.CRUISE : Ambience.GROOVE] = beatLevel * (1f - iron) * (1f - port);
+        if (testing) {
+            // the night drive test has its own music, and nothing else of the beat's
+            heard[Ambience.NEON] = heard[Ambience.CRUISE] = heard[Ambience.GROOVE] = heard[Ambience.IRON] = heard[Ambience.SWAGGER] = 0f;
+            heard[Ambience.RIDE] = indoors == null ? 0.9f : 0f;
+        }
         float fast = driving != null ? Math.min(1f, Math.abs(driving.speed) / Pickup.VMAX) : piloting() || aboard() ? 0.7f : 0f;
         heard[Ambience.DRIVE] = Math.max(chaseOn ? 0.9f : 0f, fast);
         // with the beat on, no busker or bar music to clash with it
@@ -385,13 +390,13 @@ final class World {
     private boolean testNext;
     /** A flight picked on home's screen: it begins once the walls have drawn back. */
     private boolean flightNext;
-    // the drive test going on: the next checkpoint, its clock, how long she has lain fallen; the hour before it
+    // the drive test going on: the next leg, its clock, how long she has lain fallen; the hour before it
     boolean testing;
     int testGate;
     float testClock, testFallFor, hourBefore;
-    /** The dispatcher has told her of the scooter: it stands by home's door from then on. */
-    boolean scooterTold;
-    static final String SAVE_SCOOTER_TOLD = "scooter.told";
+    /** The drive test won: her scooter is hers, by home's door from then on. */
+    boolean testWon;
+    static final String SAVE_TEST_WON = "drivetest.won";
     /** The test's hour: deep night, the moon up. */
     static final float TEST_HOUR = 96f;
     /** Likes for the test done (a game's, every time; told in hearts, never in words). */
@@ -481,7 +486,7 @@ final class World {
         toss.tool = Math.max(0, Math.min(Toss.TOOLS - 1, host.loadInt(SAVE_TOOL)));
         plates = host.loadInt(SAVE_PLATES);
         likes = host.loadInt(SAVE_LIKES);
-        scooterTold = host.loadInt(SAVE_SCOOTER_TOLD) > 0;
+        testWon = host.loadInt(SAVE_TEST_WON) > 0;
         jumpsSeen = host.loadInt(SAVE_JUMPS);
         if (likes == 0) likes = host.loadInt(SAVE_MONEY);
         hearts.start(likes);
@@ -672,13 +677,7 @@ final class World {
         runner.put(City.HOME_DOOR_X, City.WALK_TOP, City.HOME_DOOR_Z - START_BACK, 0f);
         runner.recenter();
         runner.update(0f, city, cars, walkers);
-        String[] reward = scooterReward();
-        int[] picks = reward != null ? listChoice("home.list") : nextChoice("home.next", "home.list");
-        if (reward != null) {
-            dispatch = new Dispatch(host, reward).then(keptLines, picks);
-            letGo();
-            return;
-        }
+        int[] picks = nextChoice("home.next", "home.list");
         dispatch = new Dispatch(host, keptLines).choices(picks);
         if (!listing) dispatch.listed();
         letGo();
@@ -1538,8 +1537,9 @@ final class World {
                     // a flight: at the controls on home's roof once the walls have drawn back
                     flightNext = true;
                 } else if (c == Dispatch.DRIVETEST) {
-                    // the drive test: on the scooter at the first board once the walls have drawn back
+                    // the drive test: its briefing the first time; on the scooter by home's door once the walls have drawn back
                     testNext = true;
+                    if (!testWon) dispatch.then(Lang.lines("drivetest.brief", 0, null));
                 } else if (c == Dispatch.YARD) {
                     // the containers, no way to go: at the crane once the walls have drawn back
                     yardNext = true;
@@ -2824,7 +2824,7 @@ final class World {
         if (indoors != null && indoors.concert) indoors.dark = concert != null && !concert.lit();
         // home's own pickup at its curb, once the delivery is won
         city.homePickup = passed(3);
-        if (dutyOut()) duty.update(runner.x, runner.z, city, driving, herd == null, scooterTold);
+        if (dutyOut()) duty.update(runner.x, runner.z, city, driving, herd == null, testWon || testing);
         else duty.clear();
         if (driving != null && roadT < 0f) roadCue();
         if (roadT >= 0f) roadStep(dt);
@@ -3562,69 +3562,71 @@ final class World {
 
     // ---- the night drive test on her scooter (see Course) ----
 
-    /** The test begins: out of doors in the dark, on the scooter at the first board's foot. */
+    /** The test begins: out of doors in the dark, on the scooter by home's door, the navigator on to the footbridge. */
     private void openTest() {
         if (seated()) indoors.seated = false;
         if (indoors != null) leave();
         if (driving != null) getOut();
+        testing = true;
         duty.update(runner.x, runner.z, city, null, herd == null, true);
         Pickup sc = duty.scooter();
-        if (sc == null) return;
+        if (sc == null) {
+            testing = false;
+            return;
+        }
         hourBefore = hour;
         hour = TEST_HOUR;
         hourHeld = true;
         setClocks();
         Course.up = true;
-        sc.putAt(Course.START_X, Course.START_Z, Course.START_H);
+        // in home's forecourt, facing the street
+        sc.putAt(City.HOME_DOOR_X, City.HOME_DOOR_Z - START_BACK - 1f, (float) Math.PI);
         sc.y = city.ground(sc.x, sc.z, 0.5f, 0.5f);
-        runner.put(sc.x - 1.2f, sc.y, sc.z, Course.START_H);
+        runner.put(sc.x - 1.2f, sc.y, sc.z, (float) Math.PI);
         runner.recenter();
         getIn(sc);
-        testing = true;
         testGate = 0;
         testClock = 0f;
         testFallFor = 0f;
         letGo();
     }
 
-    /** A step of the test: the checkpoints passed in order, the landing; fallen, put back; given up, over. */
+    /** A step of the test: the legs passed in order; fallen into the canal, put back; off her scooter far, or indoors, over. */
     private void testStep(float dt) {
         testClock += dt;
         Pickup p = driving != null && driving.scooter ? driving : null;
         if (p == null) {
-            float dx = runner.x - Course.START_X, dz = runner.z - Course.START_Z;
-            if (dx * dx + dz * dz > TEST_GIVEN_UP * TEST_GIVEN_UP || indoors != null) endTest(false);
+            Pickup sc = duty.scooter();
+            float dx = sc != null ? runner.x - sc.x : 0f, dz = sc != null ? runner.z - sc.z : 0f;
+            if (sc == null || dx * dx + dz * dz > TEST_GIVEN_UP * TEST_GIVEN_UP || indoors != null) endTest(false);
             return;
         }
-        if (testGate < Course.GATES.length) {
-            float[] g = Course.GATES[testGate];
-            float dx = p.x - g[0], dz = p.z - g[2];
-            if (dx * dx + dz * dz < Course.GATE_R * Course.GATE_R && Math.abs(p.y - g[1]) < Course.GATE_UP) {
-                testGate++;
-                host.sound(Synth.TOCK, 0.5f, 1.4f);
-                host.buzz(15);
+        if (testGate < Course.LEGS.length && Course.through(testGate, p.x, p.y, p.z)) {
+            testGate++;
+            host.sound(Synth.TOCK, 0.5f, 1.4f);
+            host.buzz(15);
+            if (testGate == Course.LEGS.length) {
+                // the village: the moto club past it is not open yet; for now the test ends here, not won
+                endTest(false);
+                dispatch = new Dispatch(host, Lang.lines("drivetest.club", 0, null));
+                letGo();
+                return;
             }
-        } else if (!p.flying() && Course.landed(p.x, p.y, p.z)) {
-            like(TEST_LIKES, WIN_HEARTS);
-            saveLikes();
-            endTest(true);
-            return;
         }
-        // fallen off (to the street, into the courtyard): lying there a moment, put back where the run is made from
-        int back = testGate == 0 ? -1 : Course.BACK_TO[testGate - 1];
-        if (back >= 0 && !p.flying() && p.y < Course.GATES[back][1] - 3f) {
+        // in the canal: lying there a moment, put back at the stair's foot on her side
+        if (p.y < City.WATER + 0.4f && City.overWater(p.x, p.z)) {
             if ((testFallFor += dt) > TEST_FALLEN) {
-                float[] g = Course.GATES[back];
-                p.putAt(g[0], g[2], Course.START_H);
-                p.y = g[1];
-                testGate = back + 1;
+                Course.back(testGate, testAt);
+                p.putAt(testAt[0], testAt[1], Course.BACK_H);
+                p.y = city.ground(p.x, p.z, 0.5f, 0.5f);
+                if (testGate <= Course.ON_DECK) testGate = Course.ON_DECK;
                 testFallFor = 0f;
                 host.sound(Synth.WHOOSH, 0.4f, 0.7f);
             }
         } else testFallFor = 0f;
     }
 
-    /** The test over: the boards down, the hour back; done, the dispatcher's word and her at home's door. */
+    /** The test over: the hour back; won, the scooter hers, the dispatcher's word and her at home's door. */
     private void endTest(boolean done) {
         testing = false;
         Course.up = false;
@@ -3632,6 +3634,10 @@ final class World {
         hour = hourBefore;
         setClocks();
         if (!done) return;
+        testWon = true;
+        host.saveInt(SAVE_TEST_WON, 1);
+        like(TEST_LIKES, WIN_HEARTS);
+        saveLikes();
         String time = clock(testClock);
         Pickup sc = driving;
         if (sc != null) getOut();
@@ -3650,7 +3656,7 @@ final class World {
 
     private final float[] testAt = new float[3];
 
-    /** Over the frame in the test: its clock, the word at the top, the next checkpoint's mark (or the landing's). */
+    /** Over the frame in the test: its clock, the leg's word at the top, its place's mark (the navigator on to it). */
     private void testFlat(DrawList d, Px f) {
         int ink = 0xFF232A4A, cream = 0xFFF4E8D2, green = 0xFF46D27E;
         // the leap against the moon: nothing over the picture
@@ -3663,21 +3669,19 @@ final class World {
             if (sc != null) placeMark(d, f, sc.x, sc.y + 2.2f, sc.z, Marks.TRUCK, Marks.OPEN);
             return;
         }
-        wordAtTop(f, testGate < Course.GATES.length ? "drivetest.go" : "drivetest.leap", 0, green, ink);
-        if (testGate < Course.GATES.length) {
-            float[] g = Course.GATES[testGate];
-            placeMark(d, f, g[0], g[1] + 1.5f, g[2], Marks.PASS, Marks.OPEN);
-        } else placeMark(d, f, (Course.LAND_X0 + Course.LAND_X1) * 0.5f, Course.LAND_Y + 2.5f, (Course.LAND_Z0 + Course.LAND_Z1) * 0.5f, Marks.PIN, Marks.OPEN);
+        if (testGate >= Course.LEGS.length) return;
+        wordAtTop(f, "drivetest.leg." + testGate, 0, green, ink);
+        float[] g = Course.LEGS[testGate];
+        placeMark(d, f, g[0], g[1] + 2f, g[2], testGate == Course.VILLAGE ? Marks.VILLAGE : Marks.PASS, Marks.OPEN);
     }
 
     /** How far the leap's slowing and its eye have come in, 0 to 1; how slow the world goes at its fullest. */
     float leapK;
     static final float LEAP_SLOW = 0.3f, LEAP_CLEAR = 240f;
 
-    /** Her scooter in the air over the courtyard, the test's last leap. */
+    /** Her scooter in the air against the moon, the test's last leap (to come with the parachute). */
     private boolean leaping() {
-        if (!testing || testGate < Course.GATES.length || driving == null || !driving.scooter || !driving.flying()) return false;
-        return driving.z > Course.LEAP_FROM && driving.z < Course.LEAP_TO;
+        return false;
     }
 
     /**
@@ -3910,11 +3914,22 @@ final class World {
 
     /** For the stand: a rider of its own in the drive test, so hard on the throttle. */
     boolean standAuto;
+    private float standStuck;
     float standAutoPull = 1f;
 
-    /** For the stand: the drive test begun at once, as if picked on home's screen (her scooter hers). */
+    /** For the stand: the drive test on its leg k, her scooter put at (x, z) heading h. */
+    void standTestAt(int k, float x, float z, float h) {
+        testGate = k;
+        Pickup p = driving;
+        if (p == null) return;
+        p.putAt(x, z, h);
+        p.y = city.ground(x, z, 0.5f, 0.5f);
+        runner.put(p.x, p.y, p.z, h);
+        runner.recenter();
+    }
+
+    /** For the stand: the drive test begun at once, as if picked on home's screen. */
     void standTest() {
-        scooterTold = true;
         openTest();
     }
 
@@ -4027,20 +4042,26 @@ final class World {
         boolean held = wheelFinger >= 0;
         float wheel = held ? wheelAxis() : 0f, pull = held ? pullAxis() : 0f;
         if (standAuto && testing) {
-            // the stand's rider: full throttle, the wheel toward the next checkpoint (or the landing)
-            float tx, tz;
-            if (testGate < Course.GATES.length) {
-                tx = Course.GATES[testGate][0];
-                tz = Course.GATES[testGate][2];
-            } else {
-                tx = (Course.LAND_X0 + Course.LAND_X1) * 0.5f;
-                tz = Course.LAND_Z1 + 20f;
+            // the stand's rider: so much throttle, the wheel toward the navigator's next point (or the leg's place)
+            Course.steer(testGate, p.x, p.y, p.z, testAt);
+            float tx = testAt[0], tz = testAt[1];
+            float lx = tx - p.x, lz = tz - p.z;
+            if (lx * lx + lz * lz > 40f * 40f && nav.ahead(p.x, p.z, 7f, testAt)) {
+                tx = testAt[0];
+                tz = testAt[1];
             }
             float a = (float) Math.atan2(tx - p.x, tz - p.z) - p.heading;
             while (a > Math.PI) a -= 2f * (float) Math.PI;
             while (a < -Math.PI) a += 2f * (float) Math.PI;
             wheel = Math.max(-1f, Math.min(1f, a * 2.5f));
-            pull = standAutoPull;
+            pull = standAutoPull * testAt[2];
+            // stuck against something: back off a moment, the wheel the other way
+            standStuck = Math.abs(p.speed) < 0.5f ? standStuck + 1f / 60f : Math.max(0f, standStuck - 1f / 60f);
+            if (standStuck > 1f) {
+                pull = -1f;
+                wheel = -wheel;
+                if (standStuck > 2f) standStuck = 0f;
+            }
         }
         brakeIn = Math.max(0f, -pull);
         boolean go = pull > 0f;
@@ -6187,14 +6208,9 @@ final class World {
      * story is left to come; first, if given, these lines (a report), the choice after them.
      */
     private void sofaChoice(String[] first) {
-        String[] reward = scooterReward();
-        int[] picks = reward != null ? listChoice("sofa.list") : nextChoice("sofa.next", "sofa.list");
+        int[] picks = nextChoice("sofa.next", "sofa.list");
         String[] lines = keptLines;
-        if (reward != null) {
-            // the town's thanks after the report, if there is one; the list after it, the drive test on it
-            dispatch = new Dispatch(host, first != null ? first : reward).then(lines, picks);
-            if (first != null) dispatch.pictures(new Dispatch.Page[] {new Dispatch.Page(reward, null, false)});
-        } else if (first != null) {
+        if (first != null) {
             dispatch = new Dispatch(host, first).then(lines, picks);
             if (!listing) dispatch.listedNext();
         } else {
@@ -6204,15 +6220,9 @@ final class World {
         letGo();
     }
 
-    /**
-     * The town's thanks, once its likes reach so many: the dispatcher's lines telling of her scooter,
-     * by the door from now, the drive test on the list (kept told); null, not now.
-     */
-    private String[] scooterReward() {
-        if (scooterTold || likes < SCOOTER_LIKES) return null;
-        scooterTold = true;
-        host.saveInt(SAVE_SCOOTER_TOLD, 1);
-        return Lang.lines("scooter.reward", 0, null);
+    /** The drive test is due: likes past the mark, not won yet. It comes before any job left. */
+    private boolean testDue() {
+        return !testWon && likes >= SCOOTER_LIKES;
     }
 
     /** Down on the sofa: the game kept, the screen to come on in a moment. */
@@ -6705,6 +6715,19 @@ final class World {
 
     private int[] nextChoice(String head, String listHead) {
         int k = nextKind();
+        if (testDue()) {
+            // the drive test, out of turn: the next job is it
+            listing = false;
+            String[] h = balanced(Lang.lines(head, 0, null));
+            keptLines = new String[h.length + 2];
+            System.arraycopy(h, 0, keptLines, 0, h.length);
+            keptLines[h.length] = "";
+            keptLines[h.length + 1] = Lang.lines("kind.drivetest", 0, null)[0];
+            int[] picks = new int[keptLines.length];
+            java.util.Arrays.fill(picks, -1);
+            picks[h.length + 1] = Dispatch.DRIVETEST;
+            return picks;
+        }
         if (k == 0) return listChoice(listHead);
         listing = false;
         String[] h = balanced(Lang.lines(head, 0, null));
@@ -6733,6 +6756,11 @@ final class World {
         l.add("");
         p.add(-1);
         int next = nextKind();
+        // the drive test, due: first of all
+        if (testDue()) {
+            l.add(Lang.lines("kind.drivetest", 0, null)[0]);
+            p.add(Dispatch.DRIVETEST);
+        }
         if (next > 0 && !game(next)) {
             l.add(Lang.lines("kind." + next, 0, null)[0]);
             p.add(next);
@@ -6764,8 +6792,8 @@ final class World {
             l.add(Lang.lines("kind.panel", 0, null)[0]);
             p.add(Dispatch.SOLO);
         }
-        // the night drive test, once her scooter stands by the door
-        if (scooterTold) {
+        // the night drive test again, once won
+        if (testWon) {
             l.add(Lang.lines("kind.drivetest", 0, null)[0]);
             p.add(Dispatch.DRIVETEST);
         }

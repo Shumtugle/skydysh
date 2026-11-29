@@ -1,0 +1,26 @@
+# The drive test due: likes past the mark, home's screen has it as the next job, out of turn; picked,
+# its briefing (the scooter by the door, the test first, the way); the walls back, on the scooter
+# in home's forecourt at night, the navigator on to the footbridge. The list has it on top too.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep likes 2100000
+keep where 0
+restart
+free
+sofa
+wait 3.5
+shot d0
+pick 95
+wait 1
+tap 548 2000
+wait 2.5
+shot d1
+tap 548 2000
+wait 1
+tap 548 2000
+wait 2.5
+where
+shot d2

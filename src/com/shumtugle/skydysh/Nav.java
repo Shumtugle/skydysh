@@ -59,6 +59,22 @@ final class Nav {
         aimedNow = true;
     }
 
+    /** The first point of the way farther than so far from (x, z), into out (x, z); false, no way. */
+    boolean ahead(float x, float z, float far, float[] out) {
+        if (!aimed || wayN < 2) return false;
+        for (int k = 1; k < wayN; k++) {
+            float dx = way[k * 2] - x, dz = way[k * 2 + 1] - z;
+            if (dx * dx + dz * dz > far * far) {
+                out[0] = way[k * 2];
+                out[1] = way[k * 2 + 1];
+                return true;
+            }
+        }
+        out[0] = way[wayN * 2 - 2];
+        out[1] = way[wayN * 2 - 1];
+        return true;
+    }
+
     /** Whether there is a place to go to now, and a way to it. */
     boolean led() {
         return aimed && wayN >= 2;

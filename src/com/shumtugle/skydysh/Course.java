@@ -1,48 +1,86 @@
 package com.shumtugle.skydysh;
 
 /**
- * The night drive test on her scooter: boards laid on trestles up over home's block. One from
- * the street up onto home's roof; across the roof; a long one up over the street behind to the
- * high roof in the next block's row; on that roof a low kicker at its far edge, and past it,
- * nothing but the courtyard far below and a lower roof on its other side to come down on.
+ * The night drive test on her scooter: an episode of its own, a way across the island at night
+ * in legs, the navigator leading from one to the next. From home to the footbridge over the canal,
+ * up its stair, over its deck, down the other; the other bank; by the road out through the pass to
+ * the village. Past the village, the moto club (to come).
  *
- * While the test is on (up), the boards are ground (see City.ground) and drawn; off, they are
- * gone. The checkpoints are where she must pass, in order; the last is the roof across the
- * courtyard. Fallen (to the street, into the courtyard), she is put back where the run is made
- * from: the bottom of the board she fell from, or home's roof for the long one and the leap.
+ * While the test is on (up), what it lays down is ground (see City.ground) and drawn; off, it is
+ * gone. Fallen into the canal, she is put back at the foot of the stair on the side she was.
  */
 final class Course {
     private Course() {}
 
-    /** The test is on: the boards stand. */
+    /** The test is on. */
     static boolean up;
 
-    /** The boards: from (x0, y0, z0) to (x1, y1, z1), so wide (half); laid straight, no turn in them. */
-    static final float[][] BOARDS = {
-        // from the street up onto home's roof, past the door, under the eaves' line
-        {288f, 0.0f, 250.5f, 288f, 8.5f, 270.9f, 1.3f},
-        // from home's roof's back over the street to the high roof in the next row
-        {288f, 7.65f, 289.0f, 288f, 24.35f, 329.0f, 1.3f},
-        // the kicker at the high roof's far edge
-        {288f, 24.35f, 333.6f, 288f, 25.05f, 340.4f, 1.3f},
-    };
+    /** What it lays down: from (x0, y0, z0) to (x1, y1, z1), so wide (half); none yet. */
+    static final float[][] BOARDS = {};
 
-    /** The checkpoints in order: (x, y, z), and the one she is put back at if she falls after it. */
-    static final float[][] GATES = {
-        {288f, 8.5f, 272f},
-        {288f, 7.65f, 286f},
-        {288f, 24.35f, 331f},
+    // the footbridge's stairs: their feet, north of the landings over the street's end, either side
+    static final float FOOT_Z = Canal.FOOT_J * City.CELL + Canal.LAND + Canal.STEPS * Canal.TREAD + 1.2f;
+    static final float FOOT_EAST = Canal.X_W + Canal.STAIR_OFF, FOOT_WEST = Canal.X_W - Canal.STAIR_OFF;
+    static final float DECK_Z = Canal.FOOT_J * City.CELL, DECK_Y = Canal.STEPS * Canal.RISE;
+
+    /** The legs in order: their places (x, y, z), how near counts, and how (0 on the ground there, 1 up on the deck). */
+    static final float[][] LEGS = {
+        {FOOT_EAST, 0f, FOOT_Z, 7f, 0f},
+        {Canal.X_W, DECK_Y, DECK_Z, Canal.HALF + Canal.COPING - 1f, 1f},
+        {FOOT_WEST, 0f, FOOT_Z, 7f, 0f},
+        {City.villageX(), 0f, City.VILLAGE_Z, City.SQUARE_HALF, 0f},
     };
-    static final int[] BACK_TO = {0, 1, 1};
-    /** Where the test begins: at the first board's foot, facing up it. */
-    static final float START_X = 288f, START_Z = 247f, START_H = 0f;
-    /** The landing: the roof across the courtyard (x0, z0, x1, z1), no lower than so. */
-    static final float LAND_X0 = 285.6f, LAND_Z0 = 363.4f, LAND_X1 = 297.4f, LAND_Z1 = 375.6f, LAND_Y = 13.5f;
-    /** The leap: from so far along to so far, the world slowed (see World). */
-    static final float LEAP_FROM = 338f, LEAP_TO = 366f;
+    /** The legs: the footbridge's near foot, its deck, its far foot, the village. */
+    static final int TO_BRIDGE = 0, ON_DECK = 1, OTHER_BANK = 2, VILLAGE = 3;
+
+    /** Whether (x, y, z) is through leg k. */
+    static boolean through(int k, float x, float y, float z) {
+        float[] g = LEGS[k];
+        if (g[4] == 1f) return Math.abs(x - g[0]) < g[3] && Math.abs(z - g[2]) < Canal.FOOT_HALF + 0.5f && y > g[1] - 1f;
+        float dx = x - g[0], dz = z - g[2];
+        return dx * dx + dz * dz < g[3] * g[3] && y < 3f;
+    }
+
     /**
-     * The eye for the leap: aside of her way, on the east, a little under her, looking west across
-     * her path and up a little; the moon behind her, low over the roofs, filling half the sky.
+     * For the stand's rider: where to steer now on leg k from (x, y, z), into out (x, z): up the
+     * near stair straight, over the deck, down the far stair straight; else the leg's place.
+     */
+    static void steer(int k, float x, float y, float z, float[] out) {
+        float land = DECK_Z + Canal.LAND - 0.6f;
+        out[0] = LEGS[Math.min(k, LEGS.length - 1)][0];
+        out[1] = LEGS[Math.min(k, LEGS.length - 1)][2];
+        out[2] = 1f;
+        if (k == ON_DECK && z > land) {
+            // up the stair, slowing for the turn onto the deck at its top
+            out[0] = FOOT_EAST;
+            out[1] = DECK_Z;
+            if (z < land + 8f) out[2] = 0.25f;
+        } else if (k == ON_DECK) {
+            out[2] = 0.3f;
+        } else if (k == OTHER_BANK && y > 2f && x > FOOT_WEST + 0.4f) {
+            out[0] = FOOT_WEST - 0.5f;
+            out[1] = DECK_Z + 0.4f;
+            out[2] = 0.3f;
+        } else if (k == OTHER_BANK && y > 0.5f) {
+            out[0] = FOOT_WEST;
+            out[1] = FOOT_Z + 4f;
+            out[2] = 0.5f;
+        }
+    }
+
+    /** Where she is put back after a fall into the canal: the stair's foot on the side she was, (x, z). */
+    static void back(int leg, float[] out) {
+        out[0] = leg <= ON_DECK ? FOOT_EAST : FOOT_WEST;
+        out[1] = FOOT_Z + 2f;
+    }
+
+    /** The heading back at the stair's foot: up the stair, south. */
+    static final float BACK_H = (float) Math.PI;
+
+    /**
+     * The eye for the leap against the moon (for the parachute to come): aside of her way, a
+     * little under her, looking across her path and up a little; the moon behind her, filling half
+     * the sky.
      */
     static final float LEAP_EYE_X = 322f, LEAP_EYE_Y = 17f, LEAP_EYE_Z = 355f, LEAP_EYE_YAW = (float) (-Math.PI / 2), LEAP_EYE_PITCH = 0.17f;
     static final float MOON_FAR = 140f, MOON_R = 22f, LEAP_LENS = 2.4f;
@@ -54,16 +92,12 @@ final class Course {
      * she crosses it as a shape; coming in as the leap does (k), so it is not there before or after.
      */
     static void moon(DrawList d, float k) {
-        // along the leap eye's line through her path's middle, far off
         float dx = (float) Math.sin(LEAP_EYE_YAW) * (float) Math.cos(LEAP_EYE_PITCH), dy = (float) Math.sin(LEAP_EYE_PITCH),
                 dz = (float) Math.cos(LEAP_EYE_YAW) * (float) Math.cos(LEAP_EYE_PITCH);
         float cx = LEAP_EYE_X + dx * MOON_FAR, cy = LEAP_EYE_Y + dy * MOON_FAR, cz = LEAP_EYE_Z + dz * MOON_FAR;
         float r = MOON_R * (0.6f + 0.4f * k);
         d.ellipsoid(cx, cy, cz, r * 0.05f, r, r, ROUND, Street.mix(0x1C2638, MOON, k), DrawList.GLOW);
     }
-
-    /** How near a checkpoint counts as through it. */
-    static final float GATE_R = 3.2f, GATE_UP = 2.5f;
 
     /** The highest board under (x, z) no higher than feet + reach, or below (none: below). */
     static float ground(float x, float z, float feet, float reach, float below) {
@@ -78,11 +112,6 @@ final class Course {
             if (y > g && y <= feet + reach) g = y;
         }
         return g;
-    }
-
-    /** Whether (x, y, z) is on the landing roof. */
-    static boolean landed(float x, float y, float z) {
-        return x > LAND_X0 && x < LAND_X1 && z > LAND_Z0 && z < LAND_Z1 && y > LAND_Y;
     }
 
     private static final float[] frame = new float[9];

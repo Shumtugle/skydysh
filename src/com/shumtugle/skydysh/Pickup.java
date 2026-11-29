@@ -352,8 +352,10 @@ final class Pickup {
             float ox = p[0], oz = p[1];
             // a scooter's wheels take a stair: what rises no more than a step or two before it is not in its way
             boolean h = city.push(p, endR, scooter ? y + S_STEP : y);
-            h |= cars.push(p, endR, 0f, this);
-            h |= walkers.push(p, endR);
+            // a scooter up on a footbridge's deck goes over the cars and the people under it
+            float lift = scooter ? Math.max(0f, y - City.WALK_TOP) : 0f;
+            h |= cars.push(p, endR, lift, this);
+            h |= walkers.push(p, endR, lift);
             if (h) {
                 mx += p[0] - ox;
                 mz += p[1] - oz;
@@ -414,7 +416,7 @@ final class Pickup {
             } else speed = 0f;
         }
         // not into the sea, nor the canal: it stops at the water's edge (a bridge over it is no water)
-        if (City.overWater(x, z) && city.ground(x, z) < City.WATER + 0.5f) {
+        if (City.overWater(x, z) && (scooter ? city.ground(x, z, y, 0.6f) : city.ground(x, z)) < City.WATER + 0.5f) {
             x -= fx * speed * dt;
             z -= fz * speed * dt;
             speed = 0f;
