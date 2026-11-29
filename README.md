@@ -382,6 +382,16 @@ used there: with a pickup near, what its bed holds (a charge, a rope, a ladder),
 goes to the bed for by herself; a tool of her own is in her hand at once, and back to the mallet
 once nothing about her wants it.
 
+Between jobs, once the light's job is behind her, lights go wrong about the town: now and then
+one of itself, or a car of the town's runs off its lane into a light's post and lies there a
+wreck a while; and she breaks them herself, running a pickup at speed into a post (the post
+stands). One of the town's at a time, and two of hers at most. A small green mark shows over each
+in sight; near one on foot, the screwdriver's sign hangs over its box: touched, the screwdriver is
+in her hand and she goes to the box, and it opens. The more she has mended, the harder the box:
+five sockets a side and three colours, then six and four, then every socket to be used (said under
+the board, the empty ones blinking once every wire is joined), then seven and five. Left far
+behind, a light comes right of itself.
+
 Likes, not money. Every job brings likes: a story the first time it is done, a game (the hunt,
 the folder, the containers, the panel on its own, the stock on its own) every time it is won. They pour up the right
 side of the screen as a thin column of red hearts, spaced, swaying a little, fainter the higher

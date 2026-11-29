@@ -37,30 +37,74 @@ final class Crossings {
     /** The town's clock for its lights, seconds. */
     static float time;
 
-    // a crossing whose lights have gone wrong (see Fault): all blinking amber; none if not on
-    private static int wrongI, wrongJ;
-    private static boolean wrong;
+    // the crossings whose lights have gone wrong (see Fault): all blinking amber; at most so many at once
+    static final int MOST_WRONG = 8;
+    private static final int[] wrongI = new int[MOST_WRONG], wrongJ = new int[MOST_WRONG];
+    private static int wrongN;
 
     /** The lights of crossing (i, j) gone wrong: blinking amber, the cars and people finding their own way. */
     static void broken(int i, int j) {
-        wrongI = i;
-        wrongJ = j;
-        wrong = true;
+        if (wrong(i, j) || wrongN == MOST_WRONG) return;
+        wrongI[wrongN] = i;
+        wrongJ[wrongN++] = j;
     }
 
-    /** The lights gone wrong mended (or left behind): all go round as they should again. */
-    static void mended() {
-        wrong = false;
+    /** The lights of crossing (i, j) mended (or left behind): they go round as they should again. */
+    static void mended(int i, int j) {
+        for (int k = 0; k < wrongN; k++)
+            if (wrongI[k] == i && wrongJ[k] == j) {
+                wrongN--;
+                wrongI[k] = wrongI[wrongN];
+                wrongJ[k] = wrongJ[wrongN];
+                return;
+            }
+    }
+
+    /** Every light gone wrong right again (a new world). */
+    static void mendAll() {
+        wrongN = 0;
     }
 
     /** Whether the lights of crossing (i, j) are wrong now. */
     static boolean wrong(int i, int j) {
-        return wrong && i == wrongI && j == wrongJ;
+        for (int k = 0; k < wrongN; k++) if (wrongI[k] == i && wrongJ[k] == j) return true;
+        return false;
     }
 
     /** Whether some crossing's lights are wrong now. */
     static boolean anyWrong() {
-        return wrong;
+        return wrongN > 0;
+    }
+
+    /**
+     * A post of a crossing's lights (one that works) within reach of (x, z), as a car runs into it:
+     * the crossing into out (i, j), the post's place into out (2, 3); false if none is there.
+     */
+    static boolean postAt(float x, float z, float reach, float[] out) {
+        int ci = Math.round(x / City.CELL), cj = Math.round(z / City.CELL);
+        for (int j = cj - 1; j <= cj + 1; j++)
+            for (int i = ci - 1; i <= ci + 1; i++) {
+                if (!lit(i, j) || wrong(i, j)) continue;
+                float cx = i * City.CELL, cz = j * City.CELL;
+                for (int w = 0; w < 4; w++) {
+                    if (!comes(i, j, w)) continue;
+                    float px = postX(cx, w), pz = postZ(cz, w);
+                    if ((px - x) * (px - x) + (pz - z) * (pz - z) > reach * reach) continue;
+                    out[0] = i;
+                    out[1] = j;
+                    out[2] = px;
+                    out[3] = pz;
+                    return true;
+                }
+            }
+        return false;
+    }
+
+    /** The post of crossing (i, j) on the right of the cars coming in going along (a, b): its place into out (x, z). */
+    static void postFor(int i, int j, int a, int b, float[] out) {
+        int w = b > 0 ? 0 : b < 0 ? 1 : a > 0 ? 2 : 3;
+        out[0] = postX(i * City.CELL, w);
+        out[1] = postZ(j * City.CELL, w);
     }
 
     /** Whether crossing (i, j) has lights that work: the cars and people heed them. */

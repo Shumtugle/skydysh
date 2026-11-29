@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.4.55
+
+- Lights go wrong between jobs more often: every one and a half to three minutes, no nearer her
+  than sixty meters. Now and then it is a car of the town's: coming into a crossing, it runs off
+  its lane into the post of the lights on its right, is heard, lies a wreck a while and drives off.
+- She breaks them too: a pickup she drives run at speed into a light's post (it stands; the lights
+  go amber). Two of hers at most at once, beside the one of the town's.
+- A small green mark over each light gone wrong in sight. On foot near one, the screwdriver's sign
+  over its box: one touch, the screwdriver in her hand, she goes to the box and it opens. The ring
+  over the box is for the light's job only now.
+- The box grows harder the more she mends: five by five and three colours, then six by six and four
+  colours (blue), then every socket to be used, then seven by seven and five colours (violet). Where
+  every socket must be used it says so under the board, and the empty sockets blink once every wire
+  is joined. Likes grow with it.
+- She does not get into her own pickup, left against the post, on the way to the box or at it.
+
 ## 1.4.54
 
 - The stock's crates are grown in the game, not written beforehand: each time a new floor, laid at

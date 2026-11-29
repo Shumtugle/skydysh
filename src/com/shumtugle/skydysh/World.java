@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.54";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.55";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -307,13 +307,28 @@ final class World {
     Herd herd;                               // the mission now, when it is the hot brums led off
     Cherry cherry;                           // the mission now, when it is the black hole in the collider hall
     Fault fault;                             // the mission now, when it is the light gone wrong
-    /** A light gone wrong of itself about the town between jobs (none now, null); how long till the next. */
+    /** The lights gone wrong about the town between jobs, of themselves, by a car, or by her. */
+    final java.util.ArrayList<Fault> strays = new java.util.ArrayList<Fault>();
+    /** The nearest of them to her now (the one her screwdriver and its sign are about); null, none. */
     Fault stray;
     private float strayIn = STRAY_FIRST;
     // the lights gone wrong between jobs: the first so long after the light's job, then every so
-    // long and up to so much more; left behind farther than this, it comes right of itself; mended, so many likes
-    static final float STRAY_FIRST = 60f, STRAY_EVERY = 150f, STRAY_MORE = 150f, STRAY_LEFT = 700f;
-    static final int STRAY_LIKES = 3000, STRAY_HEARTS = 34;
+    // long and up to so much more (of itself, or a car of the town's into its post); left behind
+    // farther than this, it comes right of itself
+    static final float STRAY_FIRST = 60f, STRAY_EVERY = 90f, STRAY_MORE = 90f, STRAY_LEFT = 700f;
+    // a car into a light's post: so far from her, no nearer, no farther
+    static final float CRASH_FROM = 30f, CRASH_TO = 170f;
+    /** At most one of those at once; and so many more she ran into herself. */
+    static final int STRAYS_TIMED = 1, STRAYS_HERS = 2;
+    /** How many lights she has mended between jobs: their wires harder the more. */
+    static final String SAVE_STRAYS = "strays.mended";
+    // the board in the box by how many she has mended: from so many on, side, colours, every socket used; likes
+    static final int[] STRAY_FROM = {0, 3, 7, 12}, STRAY_SIDE = {5, 6, 6, 7}, STRAY_COLOURS = {3, 4, 4, 5};
+    static final boolean[] STRAY_FILL = {false, false, true, true};
+    static final int[] STRAY_LIKES = {3000, 4000, 5000, 6000};
+    static final int STRAY_HEARTS = 34;
+    /** The marks of lights gone wrong are shown no farther than this; the screwdriver's sign over a box, so near. */
+    static final float STRAY_SEEN = 260f;
     private final int[] faultAt = new int[2];
     /** The containers in the port and the crane over them; she at its controls or not. */
     final Quay quay;
@@ -402,6 +417,8 @@ final class World {
         kindsSkipped = host.loadInt(SAVE_SKIPPED);
         // the stock's next floor grows aside from the start: it is ready by the time it is wanted
         growFloor();
+        // no light gone wrong is left from a world before this one
+        Crossings.mendAll();
         told = host.loadInt(SAVE_TOLD) != 0;
         if (kindsWon == 0 && kindsSkipped == 0)
             for (int n = 1; n < next; n++) kindsWon |= 1 << kindOf(n);
@@ -478,8 +495,8 @@ final class World {
         if (Fault.its(n)) {
             mission.round = n;
             folder = null;
-            // a light near her gone wrong (one at a time: any of itself put right first)
-            stray = null;
+            // a light near her gone wrong (the job's own: any between jobs put right first)
+            dropStrays();
             if (!Fault.pick(runner.x, runner.z, 0xFA17L + n * 31L, faultAt)) {
                 faultAt[0] = City.HOME_I;
                 faultAt[1] = City.HOME_J;
@@ -2004,7 +2021,8 @@ final class World {
             objAt[2] = tow.stuck.z;
             return near(objAt) ? OBJ_STUCK : OBJ_NONE;
         }
-        Fault fl = fault != null ? fault : stray;
+        // the job's light only: one gone wrong between jobs has a sign of its own, the screwdriver
+        Fault fl = fault;
         if (fl != null && fl.step == Fault.GO && toss.tool != Toss.SCREWDRIVER) {
             objAt[0] = fl.boxX();
             objAt[1] = 3.2f;
@@ -2088,6 +2106,11 @@ final class World {
         boolean dark = indoors != null && indoors.dark || inTunnel();
         Fault fl = fault != null ? fault : stray;
         boolean box = fl != null && (fl.step == Fault.GO || fl.step == Fault.OPEN);
+        // a light gone wrong between jobs keeps it in her hand only while she is about its box
+        if (box && fl == stray && fl.step == Fault.GO) {
+            float dx = fl.boxX() - runner.x, dz = fl.boxZ() - runner.z;
+            box = dx * dx + dz * dz < (SIGN_FAR + 6f) * (SIGN_FAR + 6f);
+        }
         if (toss.tool == Toss.TORCH && !dark || toss.tool == Toss.SCREWDRIVER && !box) {
             toss.tool = Toss.MALLET;
             host.saveInt(SAVE_TOOL, Toss.MALLET);
@@ -3351,6 +3374,27 @@ final class World {
                 k++;
             }
         }
+        // a light gone wrong between jobs, she on foot near it: the screwdriver's sign over its box
+        if (stray != null && k < 16 && stray.step == Fault.GO && driving == null && indoors == null && !r.inAir()) {
+            float bx = stray.boxX(), bz = stray.boxZ(), ox = r.x - bx, oz = r.z - bz, dist = (float) Math.sqrt(ox * ox + oz * oz);
+            float shown = Math.min(1f, (SIGN_FAR - dist) / 10f) * Math.min(1f, Math.max(0f, (dist - 1.2f) / 2f));
+            float bob = 0.08f * (float) Math.sin(time * 2.4f + bx);
+            if (shown > 0.02f && d.project(bx, City.WALK_TOP + STRAY_SIGN_UP + bob, bz, markAt) && markAt[2] >= 0.5f
+                    && markAt[0] >= -20f && markAt[0] <= W + 20f && markAt[1] >= -20f && markAt[1] <= h + 20f) {
+                int o = k * 10;
+                signs[o] = markAt[0];
+                signs[o + 1] = markAt[1];
+                signs[o + 2] = Math.max(9f, Math.min(18f, W * 1.6f * 0.75f / markAt[2]));
+                signs[o + 3] = Badges.SCREWDRIVER;
+                signs[o + 4] = shown;
+                signs[o + 5] = bx;
+                signs[o + 6] = bz;
+                signs[o + 7] = 0f;
+                signs[o + 8] = 0f;
+                signs[o + 9] = MARK_STRAY;
+                k++;
+            }
+        }
         // the folder on its roof, she up there near it: taken by a touch as well as by her feet
         if (folder != null && k < 16 && folder.reachable(r)) {
             float bob = 0.08f * (float) Math.sin(time * 2.6f);
@@ -3432,8 +3476,10 @@ final class World {
     /** Standing by a pickup a moment, on any side of it, she gets in. */
     private void getIn(float dt) {
         Runner r = runner;
-        // with the box in her hands, or unpacking it, she does not get in: it goes in first
-        if (!dutyOut() || indoors != null || swapT >= 0f || show != null || r.inAir() || r.climbing() || lab != null && (lab.carrying() || lab.unpacking())) {
+        // with the box in her hands, or unpacking it, she does not get in: it goes in first;
+        // nor on her way to a light's box, nor at it (her pickup is often left against the post)
+        if (!dutyOut() || indoors != null || swapT >= 0f || show != null || r.inAir() || r.climbing() || lab != null && (lab.carrying() || lab.unpacking())
+                || errand == ERRAND_BOX || stray != null && stray.atBox(r)) {
             doorWait = 0f;
             return;
         }
@@ -3541,6 +3587,16 @@ final class World {
                 host.buzz(40);
                 walkers.alarm(fellAt[0], fellAt[1], 8f);
                 pets.alarm(fellAt[0], fellAt[1], 8f);
+            }
+            // a light's post: it stands, but its lights go wrong (between jobs, once the light's job is behind her)
+            if (free && fault == null && passed(14) && strays(Fault.HERS) < STRAYS_HERS
+                    && Crossings.postAt(p.x + fx * sg * reach, p.z + fz * sg * reach, Pickup.END_R + 0.3f, postHit)) {
+                addStray((int) postHit[0], (int) postHit[1], Fault.HERS);
+                host.sound(Synth.CLANG, 0.9f, 0.7f);
+                host.sound(Synth.GLASS, 0.4f, 1.1f);
+                host.buzz(50);
+                walkers.alarm(postHit[2], postHit[3], 8f);
+                pets.alarm(postHit[2], postHit[3], 8f);
             }
         }
         // a car parked at the curb in the way: off it goes, as one in the traffic does
@@ -3880,6 +3936,7 @@ final class World {
     }
     static final float SETTLE_RATE = 3.5f;     // how fast it settles along the street, the wheel let be
     final Felled felled = new Felled();
+    private final float[] postHit = new float[4];
     private boolean swungSeen;
     private int rescueHits;
     // parked cars rammed off their curbs: where each stood, put back once she is far off
@@ -3968,7 +4025,7 @@ final class World {
 
     // ---- errands: a sign touched, she goes where it says by herself ----
     static final int NO_ERRAND = 0, ERRAND_CLIMB = 1, ERRAND_UP = 2, ERRAND_DOWN = 3, ERRAND_DRIVE = 4, ERRAND_THROUGH = 5, ERRAND_SOFA = 6, ERRAND_BED = 7,
-            ERRAND_FLY = 8, ERRAND_SEAT = 9, ERRAND_PASSENGER = 10;
+            ERRAND_FLY = 8, ERRAND_SEAT = 9, ERRAND_PASSENGER = 10, ERRAND_BOX = 11;
     /** The thing of a bed she goes for (see ERRAND_BED). */
     private int errandThing;
     private boolean errandIn;                  // through a house: she has been inside
@@ -4062,6 +4119,11 @@ final class World {
     static final int MARK_PASSENGER = 12;      // the sign over a helicopter someone else flies: a seat beside him
     static final int MARK_FOLDER = 13;         // the sign over the folder on its roof, she near it there
     static final int MARK_CONSOLE = 14;        // the sign over the stock's console, the way to it cleared: the loading
+    static final int MARK_STRAY = 15;          // the screwdriver's sign over the box of a light gone wrong between jobs
+    /** How high over the pavement the screwdriver's sign hangs over a light's box. */
+    static final float STRAY_SIGN_UP = 2.9f;
+    /** Where she stands to open a light's box: so far out from it, toward the pavement. */
+    static final float BOX_STAND = 1.0f;
     /** Those two indoor signs hang so high over the floor. */
     static final float ROOM_SIGN_Y = 2.6f;
 
@@ -4215,6 +4277,19 @@ final class World {
             }
             return;
         }
+        if (kind == MARK_STRAY) {
+            // the screwdriver into her hand, and she to the box: it opens once she stands at it
+            if (stray == null || stray.step != Fault.GO) return;
+            kit.held = Kit.NONE;
+            kit.from = null;
+            toss.tool = Toss.SCREWDRIVER;
+            host.saveInt(SAVE_TOOL, Toss.SCREWDRIVER);
+            host.sound(Synth.TOCK, 0.4f, 1.6f);
+            host.buzz(15);
+            r.lead(stray.boxX() + BOX_STAND, stray.boxZ(), (float) -Math.PI * 0.5f);
+            errand = ERRAND_BOX;
+            return;
+        }
         if (kind == MARK_FOLDER) {
             // taken from where she stands, near it on its roof
             if (folder != null && folder.reachable(runner)) {
@@ -4331,6 +4406,13 @@ final class World {
                 } else if (!r.led() && !arrived) errand = NO_ERRAND;
                 break;
             }
+            case ERRAND_BOX:
+                // to a light's box: done once it is open (or gone, or she let go)
+                if (stray == null || stray.step != Fault.GO || !r.led() && !arrived) {
+                    errand = NO_ERRAND;
+                    r.stopLead();
+                }
+                break;
             case ERRAND_PASSENGER:
                 if (seatOffered() == null || !r.led()) {
                     errand = NO_ERRAND;
@@ -6835,6 +6917,7 @@ final class World {
     private void freeFlat(DrawList d, Px f) {
         int ink = 0xFF232A4A, cream = 0xFFF4E8D2;
         if (indoors != null) return;
+        strayMarks(d, f);
         float gx = City.HOME_DOOR_X - runner.x, gz = City.HOME_DOOR_Z - runner.z;
         float far = (float) Math.sqrt(gx * gx + gz * gz);
         if (far < 12f) return;
@@ -6910,7 +6993,7 @@ final class World {
     private void panelFlat(DrawList d, Px f) {
         Wires wires = faultWires();
         if (wires != null) {
-            wires.draw(f, Lang.lines("fault.plate", 0, null)[0], Lang.lines("fault.works", 0, null)[0]);
+            wires.draw(f, Lang.lines("fault.plate", 0, null)[0], Lang.lines("fault.works", 0, null)[0], Lang.lines("fault.fill", 0, null)[0]);
             d.badgeN = 0;
             d.tube[0] = d.tube[2] = 0f;
             return;
@@ -7905,8 +7988,15 @@ final class World {
 
     /** The job's light no more (the job put by, played again, or over): if it is still wrong, right again. */
     private void dropFault() {
-        if (fault != null && !fault.over() && stray == null) Crossings.mended();
+        if (fault != null && !fault.over()) Crossings.mended(fault.ci, fault.cj);
         fault = null;
+    }
+
+    /** Every light gone wrong between jobs right again. */
+    private void dropStrays() {
+        for (Fault f : strays) Crossings.mended(f.ci, f.cj);
+        strays.clear();
+        stray = null;
     }
 
     /**
@@ -7915,20 +8005,42 @@ final class World {
      */
     private void strayStep(float dt) {
         if (!passed(14) || fault != null) return;
-        if (stray == null) {
-            strayIn -= dt;
-            if (strayIn > 0f || indoors != null) return;
+        strayIn -= dt;
+        if (strayIn <= 0f && indoors == null) {
             strayIn = STRAY_EVERY + (float) Math.random() * STRAY_MORE;
-            if (Fault.pick(runner.x, runner.z, (long) (time * 1000f), faultAt))
-                stray = new Fault(faultAt[0], faultAt[1], (long) (time * 977f) + 0x57A7L);
-            return;
+            if (strays(Fault.SELF) + strays(Fault.CAR) < STRAYS_TIMED) {
+                // a car of the town's into a light's post near her, if one is coming into one; else one of itself
+                float fx = (float) Math.sin(runner.eyeYaw), fz = (float) Math.cos(runner.eyeYaw);
+                if (cars.crashIntoLight(runner.x, runner.z, fx, fz, CRASH_FROM, CRASH_TO, faultAt)) {
+                    addStray(faultAt[0], faultAt[1], Fault.CAR);
+                    crashHeard(faultAt[0], faultAt[1]);
+                } else if (Fault.pick(runner.x, runner.z, (long) (time * 1000f), Fault.STRAY_FROM, Fault.STRAY_TO, faultAt))
+                    addStray(faultAt[0], faultAt[1], Fault.SELF);
+            }
         }
-        float dx = stray.boxX() - runner.x, dz = stray.boxZ() - runner.z;
-        if (dx * dx + dz * dz > STRAY_LEFT * STRAY_LEFT) {
-            Crossings.mended();
+        // left far behind, right again of itself
+        for (int k = strays.size() - 1; k >= 0; k--) {
+            Fault f = strays.get(k);
+            float dx = f.boxX() - runner.x, dz = f.boxZ() - runner.z;
+            if (!f.open() && dx * dx + dz * dz > STRAY_LEFT * STRAY_LEFT) {
+                Crossings.mended(f.ci, f.cj);
+                strays.remove(k);
+                if (f == stray) stray = null;
+            }
+        }
+        // the one about her now: the open box, or the nearest
+        if (stray == null || !stray.open()) {
             stray = null;
-            return;
+            float best = 1e18f;
+            for (Fault f : strays) {
+                float dx = f.boxX() - runner.x, dz = f.boxZ() - runner.z, dd = dx * dx + dz * dz;
+                if (dd < best) {
+                    best = dd;
+                    stray = f;
+                }
+            }
         }
+        if (stray == null) return;
         boolean was = stray.open();
         stray.update(dt, runner, driving == null && indoors == null && dispatch == null, toss.tool == Toss.SCREWDRIVER);
         if (stray.over()) {
@@ -7942,14 +8054,117 @@ final class World {
         }
     }
 
-    /** A light gone wrong between jobs mended: its likes, every time. */
+    /** For the desktop stand: the next light to go wrong between jobs, now (a car's, if one comes, or of itself). */
+    void standStrayNow() {
+        strayIn = 0f;
+    }
+
+    /** For the desktop stand: the lights gone wrong between jobs, each with its cause, its board, how far. */
+    String standStrays() {
+        StringBuilder b = new StringBuilder(strays.size() + " wrong, " + host.loadInt(SAVE_STRAYS) + " mended, tool " + toss.tool
+                + (errand == ERRAND_BOX ? ", going to the box" : "") + ":");
+        String[] why = {"of itself", "a car", "hers"};
+        for (Fault f : strays) {
+            float dx = f.boxX() - runner.x, dz = f.boxZ() - runner.z;
+            b.append(String.format(" [%d %d %s, %dx%d %d colours%s, %.0f m%s%s]", f.ci, f.cj, why[f.cause], f.boardN, f.boardN, f.colours,
+                    f.fill ? " every socket" : "", (float) Math.sqrt(dx * dx + dz * dz), f == stray ? ", nearest" : "", f.open() ? ", open" : ""));
+        }
+        return b.toString();
+    }
+
+    /**
+     * For the desktop stand: at the wheel, the pickup put on the pavement's edge short of the post of
+     * the nearest working light the cars coming north pass, going at it at speed. False if none.
+     */
+    boolean standRamLight(float back, float speed) {
+        Pickup p = driving;
+        if (p == null) return false;
+        int ci = Math.round(runner.x / City.CELL), cj = Math.round(runner.z / City.CELL);
+        float[] post = new float[2];
+        float best = 1e18f;
+        for (int j = cj - 3; j <= cj + 3; j++)
+            for (int i = ci - 3; i <= ci + 3; i++) {
+                if (!Crossings.lit(i, j) || Crossings.wrong(i, j) || !City.road(i, j, 0, -1)) continue;
+                Crossings.postFor(i, j, 0, 1, faultAt2);
+                float dx = faultAt2[0] - runner.x, dz = faultAt2[1] - runner.z;
+                if (dx * dx + dz * dz < best) {
+                    best = dx * dx + dz * dz;
+                    post[0] = faultAt2[0];
+                    post[1] = faultAt2[1];
+                }
+            }
+        if (best > 1e17f) return false;
+        p.x = post[0];
+        p.z = post[1] - back;
+        p.heading = 0f;
+        p.speed = speed;
+        return true;
+    }
+
+    private final float[] faultAt2 = new float[2];
+
+    /** How many lights are wrong between jobs now for that cause. */
+    private int strays(int cause) {
+        int n = 0;
+        for (Fault f : strays) if (f.cause == cause) n++;
+        return n;
+    }
+
+    /** Which step of the boards a light mended between jobs is on now, by how many she has mended. */
+    private int strayStepNow() {
+        int m = host.loadInt(SAVE_STRAYS), k = 0;
+        while (k + 1 < STRAY_FROM.length && m >= STRAY_FROM[k + 1]) k++;
+        return k;
+    }
+
+    /** A light gone wrong between jobs at crossing (i, j), for that cause: its box's board as she has come to. */
+    private void addStray(int i, int j, int cause) {
+        Fault f = new Fault(i, j, (long) (time * 977f) + 0x57A7L + strays.size() * 0x9E37L);
+        f.cause = cause;
+        int k = strayStepNow();
+        f.boardN = STRAY_SIDE[k];
+        f.colours = STRAY_COLOURS[k];
+        f.fill = STRAY_FILL[k];
+        strays.add(f);
+    }
+
+    /** A car of the town's run into a light's post: heard by her as far as it carries, the people about it startled. */
+    private void crashHeard(int i, int j) {
+        float x = i * City.CELL, z = j * City.CELL, dx = x - runner.x, dz = z - runner.z;
+        float loud = Math.max(0f, 1f - (float) Math.sqrt(dx * dx + dz * dz) / CRASH_TO);
+        if (loud > 0.05f) {
+            host.sound(Synth.CLANG, 0.7f * loud, 0.75f);
+            host.sound(Synth.GLASS, 0.35f * loud, 1.1f);
+        }
+        walkers.alarm(x, z, 10f);
+        pets.alarm(x, z, 10f);
+    }
+
+    /** A light gone wrong between jobs mended: its likes, every time, more for the harder boards. */
     private void strayMended() {
+        int k = strayStepNow();
+        strays.remove(stray);
         stray = null;
+        host.saveInt(SAVE_STRAYS, host.loadInt(SAVE_STRAYS) + 1);
         letGo();
         host.sound(Synth.CHIME, 0.45f, 1.1f);
         host.buzz(60);
-        like(STRAY_LIKES, STRAY_HEARTS);
+        like(STRAY_LIKES[k], STRAY_HEARTS);
         saveLikes();
+    }
+
+    /** Over the frame, between jobs: a small green mark over each light gone wrong that is in sight. */
+    private void strayMarks(DrawList d, Px f) {
+        float half = Marks.SIDE * Marks.SCALE * 0.5f + 2f, bob = 1.5f * (float) Math.sin(time * 2.4f);
+        for (Fault fl : strays) {
+            if (fl.open()) continue;
+            float dx = fl.boxX() - runner.x, dz = fl.boxZ() - runner.z;
+            if (dx * dx + dz * dz > STRAY_SEEN * STRAY_SEEN) continue;
+            fl.goal(goal);
+            if (d.project(goal[0], goal[1] + 1.2f, goal[2], markAt) && markAt[2] > 0.5f && markAt[0] > half && markAt[0] < W - half
+                    && markAt[1] > 60 && markAt[1] < h - half)
+                Marks.draw(f, Marks.PANEL, markAt[0], markAt[1] + bob, Marks.OPEN, 0.75f);
+        }
     }
 
     /** Over the frame, the light gone wrong: the clock in the corner; the way to its box, in a word and a mark. */

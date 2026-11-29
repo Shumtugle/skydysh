@@ -442,7 +442,7 @@ public final class Stand implements World.Host {
             else if (n.equals("puppy")) { tx = world.puppy.x; ty = City.WATER; tz = world.puppy.z; }
             else if (n.equals("heap")) { tx = City.routeX(City.PASS_Z); tz = City.PASS_Z; ty = world.city.ground(tx, tz) + 2f; }
             else if (n.equals("stuck")) { tx = world.tow.stuck.x; ty = world.tow.stuck.y; tz = world.tow.stuck.z; }
-            else if (n.equals("fault")) { tx = world.fault.boxX(); tz = world.fault.boxZ(); ty = world.city.ground(tx, tz) + 2f; }
+            else if (n.equals("fault")) { Fault fl = world.fault != null ? world.fault : world.stray; tx = fl.boxX(); tz = fl.boxZ(); ty = world.city.ground(tx, tz) + 2f; }
             else if (n.equals("concert")) { tx = City.concertDoorX(); tz = City.concertDoorZ(); ty = 4f; }
             else if (n.equals("archive")) { tx = City.archivePadX(); tz = City.archivePadZ(); ty = 2f; }
             else if (n.equals("factory") || n.equals("store")) { tx = City.gateX(n.equals("factory")); tz = City.SHORE * City.CELL + City.FRONT; ty = 4f; }
@@ -1164,6 +1164,17 @@ public final class Stand implements World.Host {
             if (fl != null && fl.panel != null) fl.panel.standSolve();
             System.out.println(String.format("%7.2fs  %s", time, fl == null || fl.panel == null ? "no box open" : "the wires laid"));
             step();
+        } else if (c.equals("straynow")) {
+            // straynow: the next light to go wrong between jobs goes wrong now (a car into its post, if one comes; else of itself)
+            world.standStrayNow();
+            step();
+        } else if (c.equals("strays")) {
+            // strays: the lights gone wrong between jobs, their causes and boards
+            System.out.println(String.format("%7.2fs  %s", time, world.standStrays()));
+        } else if (c.equals("ramlight")) {
+            // ramlight BACK SPEED: at the wheel, at the post of the nearest light so far short of it, going so fast
+            boolean ok = world.standRamLight(f(p[1]), f(p[2]));
+            System.out.println(String.format("%7.2fs  %s", time, ok ? "at a light's post" : "no light near, or not at the wheel"));
         } else if (c.equals("atfault")) {
             // atfault: her on foot at the box of the light gone wrong now, facing it
             Fault fl = world.fault != null ? world.fault : world.stray;
@@ -1231,7 +1242,7 @@ public final class Stand implements World.Host {
         } else if (c.equals("tapsign")) {
             // tapsign lift|ladder|up|wheel|copter|book|enter|home|seat: a tap on the nearest sign of the kind on the glass, told
             int which = p[1].equals("ladder") ? Badges.LADDER : p[1].equals("up") ? Badges.UP : p[1].equals("wheel") ? Badges.WHEEL
-                    : p[1].equals("copter") ? Badges.COPTER : p[1].equals("book") ? Badges.BOOK : p[1].equals("enter") ? Badges.ENTER : p[1].equals("home") ? Badges.HOME : p[1].equals("seat") ? Badges.SEAT : Badges.LIFT;
+                    : p[1].equals("copter") ? Badges.COPTER : p[1].equals("book") ? Badges.BOOK : p[1].equals("enter") ? Badges.ENTER : p[1].equals("home") ? Badges.HOME : p[1].equals("seat") ? Badges.SEAT : p[1].equals("screwdriver") ? Badges.SCREWDRIVER : Badges.LIFT;
             float[] at = new float[2];
             if (world.signOnGlass(which, at)) {
                 System.out.println(String.format("%7.2fs  tap on the %s sign at %.0f %.0f", time, p[1], at[0], at[1]));

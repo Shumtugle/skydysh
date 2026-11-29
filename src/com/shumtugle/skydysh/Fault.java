@@ -9,8 +9,9 @@ package com.shumtugle.skydysh;
  *
  * As a job, the fourteenth kind: the brum towed out of the quarry, his pickup in the workshop now,
  * asks her to take the job he was on his way to: a light in the town gone wrong. A story: played
- * once. Then, about the town between jobs, now and then a light goes wrong of itself, somewhere
- * near her but not under her eyes; found and mended, it brings likes each time.
+ * once. Then, about the town between jobs, now and then a light goes wrong: of itself, somewhere
+ * near her but not under her eyes, or a car runs into its post; or she does, in a pickup at speed.
+ * Found and mended, it brings likes each time, its wires harder the more she has mended.
  */
 final class Fault {
     /** Whether mission n is the light gone wrong: the fourteenth kind. */
@@ -22,8 +23,14 @@ final class Fault {
     static final int GO = 0, OPEN = 1, DONE = 2;
     /** How near the box she has to come, on foot; how long she stands at it before it opens. */
     static final float NEAR = 1.9f, STAND = 0.35f;
-    // where to look for a light to go wrong: no nearer her than this, no farther
-    static final float FROM = 110f, TO = 340f;
+    // where to look for the job's light to go wrong: no nearer her than this, no farther; one between jobs, so
+    static final float FROM = 110f, TO = 340f, STRAY_FROM = 60f, STRAY_TO = 300f;
+    /** Why a light went wrong between jobs: of itself, a car of the town's ran into its post, she did. */
+    static final int SELF = 0, CAR = 1, HERS = 2;
+    int cause = SELF;
+    // the wires in its box: the board's side, how many colours, every socket to be used
+    int boardN = Wires.N, colours = Wires.COLOURS;
+    boolean fill;
 
     int step = GO;
     float clock, doneAt = -1f;
@@ -67,7 +74,7 @@ final class Fault {
                 stood += dt;
                 if (stood >= STAND && screwdriver) {
                     step = OPEN;
-                    panel = new Wires(seed + (long) (clock * 1000f));
+                    panel = new Wires(seed + (long) (clock * 1000f), boardN, colours, fill);
                     return true;
                 }
             } else stood = 0f;
@@ -82,7 +89,7 @@ final class Fault {
                 panel = null;
                 step = DONE;
                 doneAt = clock;
-                Crossings.mended();
+                Crossings.mended(ci, cj);
             }
         }
         return false;
@@ -111,14 +118,19 @@ final class Fault {
      * the box on its south side (the cars come north into it): into out (i, j); false if none.
      */
     static boolean pick(float x, float z, long seed, int[] out) {
+        return pick(x, z, seed, FROM, TO, out);
+    }
+
+    /** The same, between from and to of (x, z). */
+    static boolean pick(float x, float z, long seed, float from, float to, int[] out) {
         int ci = Math.round(x / City.CELL), cj = Math.round(z / City.CELL);
-        int found = 0, reach = (int) (TO / City.CELL) + 1;
+        int found = 0, reach = (int) (to / City.CELL) + 1;
         long h = seed;
         for (int j = cj - reach; j <= cj + reach; j++)
             for (int i = ci - reach; i <= ci + reach; i++) {
-                if (j <= City.SHORE || !Crossings.lit(i, j)) continue;
+                if (j <= City.SHORE || !Crossings.lit(i, j) || Crossings.wrong(i, j)) continue;
                 float dx = i * City.CELL - x, dz = j * City.CELL - z, d = (float) Math.sqrt(dx * dx + dz * dz);
-                if (d < FROM || d > TO) continue;
+                if (d < from || d > to) continue;
                 // one of those found, as the seed falls
                 found++;
                 h = h * 6364136223846793005L + 1442695040888963407L;

@@ -706,6 +706,51 @@ final class Cars {
         live[0] = true;
     }
 
+    // a car running into a light's post: no nearer the post than this, no farther (meters); no slower
+    static final float CRASH_NEAR = 4f, CRASH_FAR = 16f, CRASH_SPEED = 6f;
+    private final float[] postAt = new float[2];
+
+    /**
+     * A car of the town's coming at speed into a crossing whose lights work, so far from (rx, rz)
+     * (between near and far), sent off its lane into the post on its right: it slides into it and
+     * stands a wreck, then comes to and drives off as any wreck. Those before the eye looking along
+     * (fx, fz) first. The crossing into out (i, j); false if none was coming.
+     */
+    boolean crashIntoLight(float rx, float rz, float fx, float fz, float near, float far, int[] out) {
+        int best = -1;
+        float bestScore = -1e9f;
+        for (int c = 0; c < MOST; c++) {
+            if (!live[c] || wreck[c] || knocked[c] > 0f || speed[c] < CRASH_SPEED) continue;
+            if (!Crossings.lit(ti[c], tj[c]) || Crossings.wrong(ti[c], tj[c])) continue;
+            float dx = x[c] - rx, dz = z[c] - rz, d = (float) Math.sqrt(dx * dx + dz * dz);
+            if (d < near || d > far) continue;
+            Crossings.postFor(ti[c], tj[c], di[c], dj[c], postAt);
+            float px = postAt[0] - x[c], pz = postAt[1] - z[c], pd = (float) Math.sqrt(px * px + pz * pz);
+            // the post ahead of it, not behind
+            if (pd < CRASH_NEAR || pd > CRASH_FAR || px * di[c] + pz * dj[c] < 0f) continue;
+            float score = (dx * fx + dz * fz) / d - d / far;
+            if (score > bestScore) {
+                bestScore = score;
+                best = c;
+            }
+        }
+        if (best < 0) return false;
+        int c = best;
+        Crossings.postFor(ti[c], tj[c], di[c], dj[c], postAt);
+        float px = postAt[0] - x[c], pz = postAt[1] - z[c], pd = (float) Math.sqrt(px * px + pz * pz);
+        // fast enough to slide just past where the post stands, so it stops against it
+        float v = Math.min(22f, (pd + 1.5f) * SLIDE_DRAG);
+        kvx[c] = px / pd * v;
+        kvz[c] = pz / pd * v;
+        spin[c] = (rnd.nextFloat() - 0.5f) * 1.2f;
+        knocked[c] = KNOCKED_FOR;
+        wreck[c] = false;
+        speed[c] = 0f;
+        out[0] = ti[c];
+        out[1] = tj[c];
+        return true;
+    }
+
     /** For the desktop stand: car c a wreck at (x, z) facing so, just come to rest. */
     void standWreck(int c, float px, float pz, float yaw) {
         x[c] = px;

@@ -47,6 +47,7 @@ wait 62
 fault
 likes
 atfault
+tool 1
 wait 1
 fault
 wires

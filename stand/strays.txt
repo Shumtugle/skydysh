@@ -1,0 +1,56 @@
+# Lights gone wrong between jobs. At the wheel, the pickup run at speed into a light's post: the post
+# stands, the crossing's lights blink amber, a small green mark over the box. Out of the pickup, the
+# screwdriver's sign over the box; touched, the screwdriver in her hand, she goes to the box and it
+# opens: the first board, five by five, three colours. Mended, its likes. Then, many mended, the
+# next light goes wrong (a car of the town's into its post if one is coming, else of itself): the
+# hardest board, seven by seven, five colours, every socket to be used, the rule under the board.
+# In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 32766
+keep strays.mended 0
+keep where 0
+restart
+free
+drivein 258 160 0
+wait 0.5
+ramlight 9 14
+wait 1.2
+strays
+shot r0
+getout
+wait 1.2
+strays
+shot r1
+tapsign screwdriver
+wait 4
+fault
+strays
+shot r2
+wires
+wait 0.6
+shot r3
+wait 3
+strays
+keep strays.mended 12
+straynow
+wait 0.3
+strays
+lookthing fault 30 12 0.6
+wait 0.2
+shot r4
+eye off
+atfault
+tool 1
+wait 1.5
+fault
+shot r5
+wiresome 4
+wait 1
+shot r6
+wires
+wait 0.5
+shot r7
+wait 3
+strays
