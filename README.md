@@ -33,6 +33,11 @@ gardens, trees, benches and pots of flowers along the streets. For now on foot: 
 brick and stone in a maid's dress runs, turns, jumps and slides through it; a car, a boat and
 a plane are to come.
 
+Led by a sign (see Runner.lead), she plans her way: a grid about her and where she is going,
+searched for the shortest way round what stands; run from corner to corner, cutting each corner
+she can see past; what moves steered round as she goes; planned again, twice at most, if she
+gets no nearer a while.
+
 The town is lived in by humans and brums. A brum is a shell of brick and stone made to stand
 and walk; she is one, and so are the ones she hunts.
 

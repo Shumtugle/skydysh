@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.65
+
+- Led by a sign (the wheel over a pickup, a ladder, a door, a box), she now plans her way: a
+  grid about her and where she is going is searched for the shortest way round what stands
+  there (trees, hedges, benches, walls), and she runs it from corner to corner, cutting each
+  corner she can see past; what moves (cars, people) she still steers round as she goes. If she
+  gets no nearer for a while, she plans again from where she is, twice at most, before going
+  round as best she can. She no longer circles a tree and a hedge three times before reaching
+  the pickup. On the stand, sixty walks with something on the straight line: 58 reached (50
+  before), in 3.0 s on average (5.0 before); a plan takes a few milliseconds.
+
 ## 1.4.64
 
 - The sound by genres, the fifth: by day at the wheel of the pickup, mid-eighties cop-show

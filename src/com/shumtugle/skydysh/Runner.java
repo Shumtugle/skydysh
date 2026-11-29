@@ -138,6 +138,8 @@ final class Runner {
         leadAside = 0f;
         leadTries = 0;
         leadCommit = 0f;
+        pathN = 0;
+        planned = 0;
     }
 
     void stopLead() {
@@ -239,15 +241,182 @@ final class Runner {
         return true;
     }
 
+    // ---- the way there, planned: a grid about her and where she is led, searched for the shortest
+    // way round what stands (trees, hedges, benches, walls), then walked from corner to corner; she
+    // steers round what moves (cars, people) as she goes. Planned when she is led, and again from
+    // where she is if she gets no nearer a while; past that, she goes round as best she can.
+    static final float PLAN_CELL = 0.5f, PLAN_MARGIN = 8f;
+    static final int PLAN_MOST = 128, PLAN_AGAIN = 2;
+    /** For the stand: the way not planned, to compare. */
+    static boolean standNoPlan;
+    private final float[] path = new float[2 * PLAN_MOST * 4];
+    private int pathN, pathAt, planned;
+    private byte[] planCell = new byte[0];
+    private int[] planFrom = new int[0], planHeap = new int[0];
+    private float[] planCost = new float[0], planKey = new float[0];
+
+    private void rise(int i) {
+        while (i > 0) {
+            int up = (i - 1) / 2;
+            if (planKey[planHeap[up]] <= planKey[planHeap[i]]) break;
+            int t = planHeap[up]; planHeap[up] = planHeap[i]; planHeap[i] = t;
+            i = up;
+        }
+    }
+
+    private void sink(int i, int n) {
+        while (true) {
+            int l = i * 2 + 1, r = l + 1, m = i;
+            if (l < n && planKey[planHeap[l]] < planKey[planHeap[m]]) m = l;
+            if (r < n && planKey[planHeap[r]] < planKey[planHeap[m]]) m = r;
+            if (m == i) return;
+            int t = planHeap[m]; planHeap[m] = planHeap[i]; planHeap[i] = t;
+            i = m;
+        }
+    }
+
+    /** Whether her body fits at the middle of grid cell (cx, cz), from (x0, z0). */
+    private boolean planFree(int i, float x0, float z0, int nx, Ground g) {
+        byte b = planCell[i];
+        if (b != 0) return b != 2;
+        float qx = x0 + (i % nx + 0.5f) * PLAN_CELL, qz = z0 + (i / nx + 0.5f) * PLAN_CELL;
+        probe[0] = qx;
+        probe[1] = qz;
+        boolean ok = !g.push(probe, RADIUS, y) && Math.abs(g.ground(qx, qz, y, 3.2f) - y) < 0.5f;
+        planCell[i] = (byte) (ok ? 1 : 2);
+        return ok;
+    }
+
+    /** The way from where she is to where she is led, round what stands; none if there is none near. */
+    /** For the stand: how long the plans took, all told and the longest, nanoseconds. */
+    static long standPlanNanos, standPlanWorst;
+
+    private void plan(Ground g) {
+        long t0 = System.nanoTime();
+        planOnce(g);
+        long t = System.nanoTime() - t0;
+        standPlanNanos += t;
+        standPlanWorst = Math.max(standPlanWorst, t);
+    }
+
+    private void planOnce(Ground g) {
+        planned++;
+        pathN = 0;
+        pathAt = 0;
+        float x0 = Math.min(x, leadX) - PLAN_MARGIN, z0 = Math.min(z, leadZ) - PLAN_MARGIN;
+        int nx = (int) ((Math.max(x, leadX) + PLAN_MARGIN - x0) / PLAN_CELL) + 1;
+        int nz = (int) ((Math.max(z, leadZ) + PLAN_MARGIN - z0) / PLAN_CELL) + 1;
+        if (nx > PLAN_MOST || nz > PLAN_MOST) return;
+        int n = nx * nz;
+        if (planCell.length < n) {
+            planCell = new byte[n];
+            planFrom = new int[n];
+            planHeap = new int[n * 8];
+            planCost = new float[n];
+            planKey = new float[n];
+        }
+        java.util.Arrays.fill(planCell, 0, n, (byte) 0);
+        java.util.Arrays.fill(planCost, 0, n, 1e9f);
+        int si = (int) ((z - z0) / PLAN_CELL) * nx + (int) ((x - x0) / PLAN_CELL);
+        int ti = (int) ((leadZ - z0) / PLAN_CELL) * nx + (int) ((leadX - x0) / PLAN_CELL);
+        planCell[si] = 1;
+        planCell[ti] = 1;
+        planCost[si] = 0f;
+        planFrom[si] = -1;
+        int heapN = 0, tx = ti % nx, tz = ti / nx;
+        planHeap[heapN++] = si;
+        int found = -1;
+        int[] ox = {1, -1, 0, 0, 1, 1, -1, -1}, oz = {0, 0, 1, -1, 1, -1, 1, -1};
+        planKey[si] = 0f;
+        while (heapN > 0) {
+            // the open cell with the least cost plus the straight way left, off the top of the heap
+            int c = planHeap[0];
+            planHeap[0] = planHeap[--heapN];
+            sink(0, heapN);
+            if (planCell[c] == 3) continue;
+            planCell[c] = 3;
+            if (c == ti) {
+                found = c;
+                break;
+            }
+            int cx = c % nx, cz = c / nx;
+            for (int k = 0; k < 8; k++) {
+                int ax = cx + ox[k], az = cz + oz[k];
+                if (ax < 0 || az < 0 || ax >= nx || az >= nz) continue;
+                int a = az * nx + ax;
+                if (planCell[a] == 3 || !planFree(a, x0, z0, nx, g)) continue;
+                // no cutting a corner between two blocked cells
+                if (k >= 4 && (!planFree(cz * nx + ax, x0, z0, nx, g) || !planFree(az * nx + cx, x0, z0, nx, g))) continue;
+                float cost = planCost[c] + (k < 4 ? 1f : 1.414f);
+                if (cost >= planCost[a]) continue;
+                planCost[a] = cost;
+                planFrom[a] = c;
+                float hx = ax - tx, hz = az - tz;
+                planKey[a] = cost + (float) Math.sqrt(hx * hx + hz * hz);
+                if (heapN < planHeap.length) {
+                    planHeap[heapN] = a;
+                    rise(heapN++);
+                }
+            }
+        }
+        if (found < 0) return;
+        // back from the end, then turned round; only the corners kept
+        int len = 0;
+        for (int c = found; c >= 0 && len < path.length / 2; c = planFrom[c]) {
+            path[len * 2] = x0 + (c % nx + 0.5f) * PLAN_CELL;
+            path[len * 2 + 1] = z0 + (c / nx + 0.5f) * PLAN_CELL;
+            len++;
+        }
+        for (int a = 0, b = len - 1; a < b; a++, b--) {
+            float t = path[a * 2]; path[a * 2] = path[b * 2]; path[b * 2] = t;
+            t = path[a * 2 + 1]; path[a * 2 + 1] = path[b * 2 + 1]; path[b * 2 + 1] = t;
+        }
+        path[(len - 1) * 2] = leadX;
+        path[(len - 1) * 2 + 1] = leadZ;
+        pathN = len;
+        pathAt = Math.min(1, len - 1);
+    }
+
+    /** Whether the straight way from her to (tx, tz) is clear of what stands. */
+    private boolean seen(float tx, float tz, Ground g) {
+        float dx = tx - x, dz = tz - z, d = (float) Math.sqrt(dx * dx + dz * dz);
+        for (float t = 0.3f; t < d; t += 0.3f) {
+            float qx = x + dx * t / d, qz = z + dz * t / d;
+            probe[0] = qx;
+            probe[1] = qz;
+            if (g.push(probe, RADIUS * 0.95f, y) || Math.abs(g.ground(qx, qz, y, 3.2f) - y) >= 0.5f) return false;
+        }
+        return true;
+    }
+
     private void guide(float dt, Ground g, Cars cars) {
-        float dx = leadX - x, dz = leadZ - z, d = (float) Math.sqrt(dx * dx + dz * dz);
+        if (planned == 0 && !standNoPlan) plan(g);
+        // the corner she is making for: the furthest along the way that she can see straight to
+        float gx = leadX, gz = leadZ;
+        if (pathN > 0) {
+            while (pathAt < pathN - 1) {
+                float px = path[pathAt * 2] - x, pz = path[pathAt * 2 + 1] - z;
+                if (px * px + pz * pz < 0.36f) pathAt++;
+                else break;
+            }
+            for (int look = 0; look < 4 && pathAt < pathN - 1 && seen(path[(pathAt + 1) * 2], path[(pathAt + 1) * 2 + 1], g); look++) pathAt++;
+            gx = path[pathAt * 2];
+            gz = path[pathAt * 2 + 1];
+        }
+        float dx = gx - x, dz = gz - z, dg = (float) Math.sqrt(dx * dx + dz * dz);
+        float lx = leadX - x, lz = leadZ - z, d = (float) Math.sqrt(lx * lx + lz * lz);
+        if (pathAt >= pathN - 1) {
+            dx = lx;
+            dz = lz;
+            dg = d;
+        }
         // the way straight to it blocked a little ahead: the nearest way round that is clear
-        if (d > 0.6f) {
-            float straight = (float) Math.atan2(dx, dz), far = Math.min(d, 3f);
+        if (dg > 0.6f) {
+            float straight = (float) Math.atan2(dx, dz), far = Math.min(dg, 3f);
             leadCommit -= dt;
             // something low just before her on the straight way (a bench, a bollard, a fence, a car):
             // over it in one bound, not round it
-            boolean over = state == RUN && speed > 1f && hopFor <= 0f && d > HOP_NEAR && low(straight, g, cars);
+            boolean over = pathN == 0 && state == RUN && speed > 1f && hopFor <= 0f && d > HOP_NEAR && low(straight, g, cars);
             hopFor -= dt;
             if (over) {
                 heading = straight;
@@ -276,8 +445,17 @@ final class Runner {
                 }
             }
         }
-        if (d < leadBest - 0.3f) {
-            leadBest = d;
+        // how far is left: along the way, when there is one (a way round may lead off before it leads in)
+        float left = d;
+        if (pathN > 0 && pathAt < pathN - 1) {
+            left = dg;
+            for (int k = pathAt; k < pathN - 1; k++) {
+                float sx = path[k * 2 + 2] - path[k * 2], sz = path[k * 2 + 3] - path[k * 2 + 1];
+                left += (float) Math.sqrt(sx * sx + sz * sz);
+            }
+        }
+        if (left < leadBest - 0.3f) {
+            leadBest = left;
             leadSince = 0f;
             leadFlip = 0f;
         } else {
@@ -285,7 +463,11 @@ final class Runner {
             leadFlip += dt;
         }
         // no nearer a while: round the other side; no nearer for a good while: she gives it up
-        if (leadFlip > 1.6f) {
+        if (leadFlip > 1.6f && planned <= PLAN_AGAIN && !standNoPlan) {
+            plan(g);
+            leadFlip = 0f;
+            leadBest = 1e9f;
+        } else if (leadFlip > 1.6f) {
             leadSide = -leadSide;
             leadCommit = 2.5f;
             leadFlip = 0f;

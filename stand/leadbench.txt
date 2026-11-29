@@ -1,0 +1,16 @@
+# Led round what stands: N walks from clear ground to clear ground 6 to 20 m off with something on the straight line, without the planned way, then with it.
+screen 1096 2560
+wait 0.4
+lang en
+keep kinds 2046
+keep where 0
+restart
+free
+hour 40
+leadbench 60 11 noplan
+restart
+free
+leadbench 60 11
+restart
+free
+leadbench 40 5 plan 28

@@ -1239,6 +1239,54 @@ public final class Stand implements World.Host {
                 System.out.println(String.format("%7.2fs  trembling: %.1f m/s, heading strays %.3f at most, %.3f on the whole, %.1f m aside",
                         time, q.speed, most, (float) Math.sqrt(sum / n), side));
             }
+        } else if (c.equals("leadbench")) {
+            // leadbench N SEED [noplan]: N times her put on clear ground in the town and led to clear
+            // ground 6 to 20 m off; how many got there, in what time on average
+            Runner.standNoPlan = p.length > 3 && p[3].equals("noplan");
+            java.util.Random rr = new java.util.Random(Long.parseLong(p[2]));
+            Runner r = world.runner;
+            float[] q = new float[2];
+            int tries = Integer.parseInt(p[1]), got = 0, done = 0;
+            float spent = 0f;
+            while (done < tries) {
+                float sx = -200f + rr.nextFloat() * 500f, sz = 20f + rr.nextFloat() * 300f;
+                float a = rr.nextFloat() * 6.283f, dist = 6f + rr.nextFloat() * (p.length > 4 ? f(p[4]) : 14f);
+                float tx = sx + (float) Math.sin(a) * dist, tz = sz + (float) Math.cos(a) * dist;
+                float sy = world.city.ground(sx, sz, 100f, 0f), ty = world.city.ground(tx, tz, 100f, 0f);
+                if (Math.abs(sy - ty) > 0.3f || sy > 1f) continue;
+                q[0] = sx; q[1] = sz;
+                if (world.city.push(q, 0.5f, sy)) continue;
+                q[0] = tx; q[1] = tz;
+                if (world.city.push(q, 0.5f, ty)) continue;
+                // something in the way on the straight line: only those count
+                boolean blocked = false;
+                for (float t = 1f; t < dist - 1f; t += 0.4f) {
+                    q[0] = sx + (tx - sx) * t / dist; q[1] = sz + (tz - sz) * t / dist;
+                    if (world.city.push(q, 0.4f, sy)) blocked = true;
+                }
+                if (!blocked) continue;
+                done++;
+                r.put(sx, sy, sz, a);
+                r.recenter();
+                r.lead(tx, tz, a);
+                float tm = 0f;
+                boolean ok = false;
+                while (tm < 20f) {
+                    step();
+                    tm += DT;
+                    if (r.arrived()) { ok = true; break; }
+                    if (!r.led()) break;
+                }
+                if (ok) { got++; spent += tm; }
+                else System.out.println(String.format("   missed: from %.1f %.1f to %.1f %.1f, ended at %.1f %.1f%s%s%s", sx, sz, tx, tz, r.x, r.z,
+                        world.indoors != null ? ", indoors" : "", r.climbing() ? ", climbing" : "", world.driving != null ? ", driving" : ""));
+                if (world.indoors != null || world.driving != null) { System.out.println("   (taken off the street: the bench stops)"); break; }
+            }
+            r.stopLead();
+            System.out.println(String.format("%7.2fs  leadbench%s: %d of %d got there, %.1f s on average; planning %.1f ms all told, %.2f ms the longest", time,
+                    Runner.standNoPlan ? " (no plan)" : "", got, tries, got > 0 ? spent / got : 0f, Runner.standPlanNanos / 1e6, Runner.standPlanWorst / 1e6));
+            Runner.standPlanNanos = Runner.standPlanWorst = 0;
+            Runner.standNoPlan = false;
         } else if (c.equals("tapsign")) {
             // tapsign lift|ladder|up|wheel|copter|book|enter|home|seat: a tap on the nearest sign of the kind on the glass, told
             int which = p[1].equals("ladder") ? Badges.LADDER : p[1].equals("up") ? Badges.UP : p[1].equals("wheel") ? Badges.WHEEL
