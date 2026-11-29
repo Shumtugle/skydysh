@@ -1,6 +1,6 @@
 # The black cherry: on the dispatcher's set the collider hall as it is now, the hole spinning in
 # its trap, its jet going round; the lobby's lift down to the hall; the hall, six magnets knocked
-# off their stands, blinking red; a blow at one sets it, lit green; the jet; the ring taking the
+# off their stands, blinking red; the plate's first round; all six set at once; the ring taking the
 # hole, the flash, the chargers green; the island opened after, the bridge down, the yachts whole;
 # the hall calm once the job is done, the shift back on its chargers. In Russian.
 screen 1096 2560

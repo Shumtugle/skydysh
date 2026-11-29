@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.74
+
+- Black Cherry played anew. The knocked magnets are no longer set one by one under the jet: at the
+  hall's front the detector's plate, overheated, fires particles the size of a tangerine, and she
+  strikes them back with the mallet like a racket (a tap when one is near). Each struck back into
+  the plate cools it, each that gets past her heats it; the plate cold, the round is hers and two
+  magnets go back; too hot, the round again. Three rounds: a drifting black hole that pulls them
+  in and swallows what crosses its horizon; a cloud chamber whose field turns the red and the blue
+  apart; a nucleus that pushes them off. The three won, the reactor is cooled, the ring takes the
+  hole, and she goes home.
+
 ## 1.4.73
 
 - "A walk" on home's list did nothing: its line had the same number as the way back from the

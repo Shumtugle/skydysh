@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.73";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.74";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -8086,6 +8086,7 @@ final class World {
 
     /** The magnet a blow is on its way to (of Cherry.KNOCKED), or -1. */
     private int cherryAim = -1;
+    private final float[] volleyAt = new float[2];
     private float cherryUntil;
     private String[] cherrySay;
     private final float[] cherryEye = new float[5];
@@ -8115,15 +8116,19 @@ final class World {
         int got = ch.update(dt, inHall, r.x, r.y - Indoors.FLOOR, r.z);
         // a tap, a blow of the mallet: at the knocked magnet in reach, she turning to it (the mallet
         // swung here, not thrown); it lands at the height of the swing
-        if (inHall && ch.step == Cherry.MEND && driving == null && !r.held && !r.inAir() && r.throwing() < 0f && r.tapped()) {
-            cherryAim = ch.within(r.x, r.z);
+        // at the plate: a tap swings the mallet as a racket at the nearest particle coming at her
+        if (inHall && ch.step == Cherry.MEND && driving == null && !r.held && !r.inAir() && r.tapped()) {
             float tx = r.x + (float) Math.sin(r.heading) * 2f, tz = r.z + (float) Math.cos(r.heading) * 2f;
-            if (cherryAim >= 0) {
-                tx = Collider.ringX(Cherry.KNOCKED[cherryAim]);
-                tz = Collider.ringZ(Cherry.KNOCKED[cherryAim]);
+            if (ch.volley.nearest(r.x, r.z, volleyAt)) {
+                tx = volleyAt[0];
+                tz = volleyAt[1];
             }
-            r.lock(Toss.STRIKE_LOCK, tx, tz);
-            host.sound(Synth.WHOOSH, 0.3f, 1.3f);
+            int hit = ch.volley.swing(r.x, r.z);
+            r.lock(Toss.STRIKE_LOCK * 0.6f, tx, tz);
+            if (hit >= 0) {
+                host.sound(Synth.CLANG, 0.7f, 1.4f);
+                host.buzz(40);
+            } else host.sound(Synth.WHOOSH, 0.3f, 1.3f);
         }
         if (cherryAim >= 0 && r.throwing() >= Toss.RELEASE) {
             ch.setOne(cherryAim);
@@ -8143,6 +8148,27 @@ final class World {
             host.sound(Synth.CHIME, 0.5f, 1f);
             dispatch = new Dispatch(host, Lang.lines("cherry.hall", mission.round, null));
             return;
+        } else if (got == Cherry.COOLED) {
+            host.sound(Synth.GLASS, 0.6f, 1.6f);
+            host.sound(Synth.CHIME, 0.3f, 1.8f);
+            host.buzz(30);
+        } else if (got == Cherry.PASSED) {
+            host.sound(Synth.HUM, 0.5f, 0.8f);
+            host.buzz(90);
+        } else if (got == Cherry.SWALLOWED) {
+            host.sound(Synth.WHOOSH, 0.5f, 0.4f);
+        } else if (got == Cherry.ROUND) {
+            host.sound(Synth.CHIME, 0.7f, 1f);
+            host.buzz(80);
+            if (ch.step == Cherry.MEND) {
+                cherrySay = Lang.lines("cherry.round." + ch.volley.round, mission.round, null);
+                cherryUntil = time + 3.5f;
+            }
+        } else if (got == Cherry.OVERHEAT) {
+            host.sound(Synth.THUNDER, 0.6f, 1.2f);
+            host.buzz(200);
+            cherrySay = Lang.lines("cherry.overheat", mission.round, null);
+            cherryUntil = time + 3f;
         } else if (got == Cherry.TOUCH) {
             host.sound(Synth.HUM, 0.6f, 1.6f);
             host.buzz(140);
@@ -8167,6 +8193,11 @@ final class World {
             openIsland();
             host.sound(Synth.CHIME, 0.6f, 1f);
             host.buzz(60);
+            // the reactor cool: she goes home
+            if (indoors != null) leave();
+            r.held = false;
+            r.put(City.HOME_DOOR_X, City.WALK_TOP, City.HOME_DOOR_Z - START_BACK, 0f);
+            r.recenter();
         }
         if (ch.step == Cherry.SEAL && was == Cherry.MEND) {
             host.sound(Synth.WHOOSH, 0.6f, 0.5f);
@@ -8213,8 +8244,12 @@ final class World {
         Indoors in = indoors;
         boolean inHall = in != null && in.collider;
         if (inHall && ch.step == Cherry.MEND) {
-            String n = ch.setCount() + "/" + Cherry.KNOCKED.length;
+            // the round, and the plate's heat under it
+            String n = (ch.volley.round + 1) + "/" + Volley.ROUNDS;
             shadowed(f, n, 8, (int) (pauseY() + 22f), 2, orange, ink);
+            String hot = Math.round(ch.volley.heat) + "%";
+            int hc = ch.volley.heat > Volley.HEAT_FROM ? 0xFFFF5A3A : ch.volley.heat > 40f ? orange : 0xFF6AB8FF;
+            shadowed(f, hot, 8, (int) (pauseY() + 46f), 2, hc, ink);
         }
         if (ch.step != Cherry.MEND && ch.step != Cherry.UP) return;
         if (inHall && ch.heat > 0f) {
@@ -8227,14 +8262,9 @@ final class World {
         String word;
         int pic;
         if (inHall) {
-            int k = ch.nearestOff(runner.x, runner.z);
-            if (k < 0) return;
-            int piece = Cherry.KNOCKED[k];
-            goal[0] = Collider.ringX(piece);
-            goal[1] = Indoors.FLOOR + Collider.RING_Y + 1.6f;
-            goal[2] = Collider.ringZ(piece);
-            word = "cherry.magnet";
-            pic = Marks.PIN;
+            // the plate's word: the round's; no mark (the particles are the marks)
+            wordAtTop(f, "cherry.word." + ch.volley.round, mission.round, green, ink);
+            return;
         } else if (in != null && in.lobby) {
             float u = in.side * (in.half - 0.4f);
             goal[0] = in.wx(u, in.liftV);
@@ -9085,6 +9115,7 @@ final class World {
         }
         // the collider hall: its ring, the hole and its jet, the chargers
         if (indoors.collider) Collider.live(d, Indoors.FLOOR, time, cherry, false, indoors.shiftBack);
+        if (indoors.collider && cherry != null && cherry.step == Cherry.MEND) cherry.volley.draw(d, Indoors.FLOOR, time);
         if (indoors.lobby && (dispatch == null || indoors.holds(eyeNow[0], eyeNow[2]))) {
             // the lobby's brums; the box in the counter's hands while it is for her, then on its
             // way from them to hers, up a little on the way

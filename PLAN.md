@@ -184,6 +184,7 @@ release, each seen on the stand before the phone.
 - 1.4.71 Hot brums along the shore, under the helicopter, at the house's foot; the island's brums wake if she comes back (caught: the hot heads from the start). Next: the time machine.
 - 1.4.72 The time machine in the secret hall: the booth, the mallet on the console, a place chosen, a cube there; back on her own. Still to add: the town hall's upper floor by the wide stair (inside, upstairs), more places as needed.
 - 1.4.73 A walk on home's list fixed (its pick shared a number with the way back to the list).
+- 1.4.74 Black Cherry as three rounds at the detector's plate (a black hole, a cloud chamber, a nucleus), the particles struck back with the mallet; the reactor cooled, home.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

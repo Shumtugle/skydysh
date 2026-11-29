@@ -1,0 +1,17 @@
+# The black cherry's plate: down in the collider hall, the dispatcher's word; the stand's own player under the particles, striking them back; the three rounds (the hole, the chamber, the nucleus), the ring taking the hole, home.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 8190
+keep where 0
+restart
+mission 13
+dispatch
+wait 1
+close
+cherry in
+wait 0.5
+close
+wait 0.5
+volley 150 5 auto
+where

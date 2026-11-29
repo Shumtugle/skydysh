@@ -45,6 +45,8 @@ final class Cherry {
     private float grace, sinceTouch = 9f;
     /** Which of the knocked magnets have been set again. */
     final boolean[] set = new boolean[KNOCKED.length];
+    /** The work in the hall: the plate, the particles, the three rounds (see Volley). */
+    final Volley volley = new Volley();
     /** The jet: the heading it goes out along, how far along the floor it reaches. */
     float jet, reach = REACH_MID;
 
@@ -61,6 +63,8 @@ final class Cherry {
 
     /** How strong the jet is now, 0 to 1 (going out as the ring takes the hole). */
     float jetOn() {
+        // while the plate is played, the ring's own beam is held off
+        if (step == MEND) return 0f;
         if (step < SEAL) return 1f;
         if (step > SEAL) return 0f;
         return Math.max(0f, 1f - sealT / JET_DIES);
@@ -76,6 +80,8 @@ final class Cherry {
     // what happened in a step: nothing; first in the hall; touched by the jet; too hot; the ring
     // taking the hole, its flash; done
     static final int NONE = 0, HALL = 1, TOUCH = 2, HOT = 3, FLASH = 4, WON = 5;
+    // and at the plate: one struck home, one past her, one swallowed, a round won, the plate too hot
+    static final int COOLED = 6, PASSED = 7, SWALLOWED = 8, ROUND = 9, OVERHEAT = 10;
 
     /**
      * A step on: whether she is in the hall (out of the lift's cabin), where she is (x, z, her feet
@@ -104,7 +110,26 @@ final class Cherry {
             grace = GRACE;
             return HALL;
         }
-        // at the magnets: the jet's touch, the heat
+        // at the plate: the rounds; each won puts two of the ring's magnets back; the last, the ring takes the hole
+        if (inHall) {
+            int v = volley.update(dt);
+            if (v == Volley.ROUND_WON) {
+                for (int k = 0; k < KNOCKED.length && k < (volley.round + 1) * 2; k++) set[k] = true;
+                if (volley.round + 1 >= Volley.ROUNDS) {
+                    step = SEAL;
+                    sealT = 0f;
+                    heat = 0f;
+                    return ROUND;
+                }
+                volley.next();
+                return ROUND;
+            }
+            if (v == Volley.COOLED) return COOLED;
+            if (v == Volley.PASSED) return PASSED;
+            if (v == Volley.GONE) return SWALLOWED;
+            if (v == Volley.OVERHEAT) return OVERHEAT;
+        }
+        // the jet's touch, the heat (none while the plate is played: the jet is held off)
         grace = Math.max(0f, grace - dt);
         sinceTouch += dt;
         boolean under = inHall && grace <= 0f && under(x, feet, z);

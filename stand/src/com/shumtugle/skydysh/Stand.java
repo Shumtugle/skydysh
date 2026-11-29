@@ -1553,6 +1553,48 @@ public final class Stand implements World.Host {
             String said = p.length < 2 ? world.standCherryState() : p[1].equals("in") ? world.standCherry(-1) : world.standCherry(Integer.parseInt(p[2]));
             System.out.println(String.format("%7.2fs  %s", time, said));
             step();
+        } else if (c.equals("volleyround")) {
+            // volleyround N: the plate's round N at once (0 the hole, 1 the chamber, 2 the nucleus)
+            Volley v = world.cherry.volley;
+            v.round = Integer.parseInt(p[1]) - 1;
+            v.next();
+            step();
+        } else if (c.equals("volley")) {
+            // volley SECONDS EVERY auto|idle [PREFIX]: the plate played so long; auto, the stand's own
+            // player keeping under the nearest particle and striking it when in reach; round and heat told so often
+            Volley v = world.cherry == null ? null : world.cherry.volley;
+            float secs = f(p[1]), every = f(p[2]), next = 0f;
+            boolean auto = p[3].equals("auto");
+            int n = Math.round(secs / DT), k = 0;
+            float[] at = new float[2];
+            int hits = 0;
+            boolean tapDown = false;
+            for (int i = 0; i < n && v != null && world.cherry.step == Cherry.MEND; i++) {
+                Runner r = world.runner;
+                if (auto && v.nearest(r.x, r.z, at)) {
+                    // across the court (the hall's z), at her line (the hall's x), facing the plate
+                    float tz = Math.max(Volley.ACROSS - 6f, Math.min(Volley.ACROSS + 6f, at[1]));
+                    float mz = Math.max(-7f * DT, Math.min(7f * DT, tz - r.z));
+                    r.put(Volley.BASE_Z, Indoors.FLOOR, r.z + mz, (float) (Math.PI / 2));
+                    float dx = at[0] - r.x, dz = at[1] - r.z;
+                    // a tap on the glass, as the finger would: down this step, up the next
+                    if (dx * dx + dz * dz < 2.2f * 2.2f && !tapDown) {
+                        world.touch(World.DOWN, 0, World.W * 0.5f, 900f);
+                        tapDown = true;
+                    } else if (tapDown) {
+                        world.touch(World.UP, 0, World.W * 0.5f, 900f);
+                        tapDown = false;
+                    }
+                }
+                step();
+                hits = v.struck;
+                if (every > 0f && i * DT >= next) {
+                    System.out.println(String.format("%7.2fs  round %d heat %.0f in flight %d, struck %d, her %.1f %.1f", time, v.round, v.heat, v.count(), hits, r.x, r.z));
+                    if (p.length > 4) shot(p[4] + (k++));
+                    next += every;
+                }
+            }
+            System.out.println(String.format("%7.2fs  volley: %s", time, world.cherry == null ? "no cherry" : "step " + world.cherry.step + ", round " + (v == null ? -1 : v.round)));
         } else if (c.equals("herd")) {
             // herd KNOTS [BACK]: the first so many knots of the hot brums after her, a little (or so far) behind her
             Herd hd = world.herd;
