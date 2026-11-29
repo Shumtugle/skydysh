@@ -1,0 +1,17 @@
+# A walk from the sofa's list: picked, she gets up from the sofa, the town hers.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 15
+keep where 0
+restart
+free
+sofa
+wait 3
+where
+pick 91
+wait 3
+where
+wait 3
+where

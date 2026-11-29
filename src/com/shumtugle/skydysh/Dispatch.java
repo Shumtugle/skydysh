@@ -225,7 +225,7 @@ final class Dispatch {
     /** Home's list: the night drive test on her scooter, once she has it. */
     static final int DRIVETEST = 95;
     /** Home's list: a walk (the town hers, nothing picked); a flight in her helicopter from home's roof. */
-    static final int WALK = 94, FLIGHT = 92;
+    static final int WALK = 91, FLIGHT = 92;
     /** The time machine's screen: its places, from this on (one each). */
     static final int JUMP = 80;
     /** A pick that goes back from the stories done to the list. */
@@ -233,6 +233,16 @@ final class Dispatch {
 
     /** A pick that takes no mission: she stays as she is (on the sofa, free). */
     static final int REST = 99;
+
+    static {
+        // every pick its own number: two picks sharing one take the same way (a walk once led back to the list)
+        int[] all = {SOLO, YARD, STOCK, STORIES, DRIVETEST, WALK, FLIGHT, TO_LIST, REST};
+        for (int a = 0; a < all.length; a++) {
+            if (all[a] < JUMP + 8 || all[a] <= World.KINDS) throw new IllegalStateException("pick " + all[a] + " among the jobs or the places");
+            for (int b = a + 1; b < all.length; b++)
+                if (all[a] == all[b]) throw new IllegalStateException("two picks share " + all[a]);
+        }
+    }
 
 
     /**

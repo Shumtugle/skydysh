@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.73
+
+- "A walk" on home's list did nothing: its line had the same number as the way back from the
+  stories done to the list, so picking it only led back to the list. It has its own now, and she
+  gets up from the sofa and the town is hers. The picks are checked against each other when the
+  game starts, so that two can never share a number again.
+
 ## 1.4.72
 
 - The time machine. In the secret hall's far left corner, its back to the end wall, a booth of
