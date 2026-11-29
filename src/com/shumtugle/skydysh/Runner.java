@@ -54,6 +54,10 @@ final class Runner {
     private float settled;
     private float strokes;
     static final float WADE = 2.6f;
+    /** How high out of the water the ground may stand for her to wade out onto it; higher is a wall. */
+    static final float OUT_HIGH = 0.5f;
+    /** How much higher the ground may stand by the canal for her to step up onto it on foot; higher is a wall. */
+    static final float WALL_UP = 1.2f;
     // gliding, a flick up beats the arms: so fast up, so many times a flight
     static final float BEAT = 7.5f;
     static final int BEATS = 4;
@@ -756,7 +760,18 @@ final class Runner {
         x = p[0];
         z = p[1];
         float bed = room == null ? city.bed(x, z) : 0f;
-        boolean deep = room == null && City.overWater(x, z) && bed < City.WATER - SWIM_DEEP;
+        // under a bridge's arch the canal is still water: she swims through, she is not stood on its deck
+        boolean under = room == null && state == SWIM && Canal.water(x, z) && Canal.down(x, z);
+        boolean deep = room == null && (City.overWater(x, z) || under) && bed < City.WATER - SWIM_DEEP;
+        // (looked for a body's width ahead, so that she stops with her side at the wall, not her middle in it)
+        if (state == SWIM && room == null && (!deep && bed > City.WATER + OUT_HIGH || city.bed(x + fx * RADIUS, z + fz * RADIUS) > City.WATER + OUT_HIGH)) {
+            // a wall out of the water, a quay's, a bridge's: no way up it but a ladder or a slipway
+            x = wasX;
+            z = wasZ;
+            speed *= 0.3f;
+            bed = city.bed(x, z);
+            deep = true;
+        }
         if (state == SWIM) {
             // up to the water's top, gently; where it shallows, she stands up and wades out
             y += (City.WATER - y) * Math.min(1f, dt * 4f);
@@ -798,6 +813,13 @@ final class Runner {
             }
         } else {
             float ground = floor(g, cars, y, City.STEP);
+            if (room == null && ground > y + WALL_UP && Canal.near(x, z, Canal.COPING + 0.5f)) {
+                // by the canal, a wall up out of a slipway or off its foot: not walked up
+                x = wasX;
+                z = wasZ;
+                speed *= 0.3f;
+                ground = floor(g, cars, y, City.STEP);
+            }
             if (ground < y - 0.7f) {
                 // off an edge: into the air
                 state = AIR;
@@ -994,8 +1016,8 @@ final class Runner {
             float tt = Math.min(t, reach), qx = x - fx * tt, qz = z - fz * tt;
             // a slope rising behind her (a cliff, a hill's side) as high as the eye: no farther back
             // (up for a chase it goes on back over the slope, and up over it, below)
-            // (afloat, the water behind is no slope: a bridge over it is passed under, not climbed)
-            if (!in && chase < 0.5f && tt > EYE_STEP && !(aboard && Canal.water(qx, qz))
+            // (afloat or swimming, the water behind is no slope: a bridge over it is passed under, not climbed)
+            if (!in && chase < 0.5f && tt > EYE_STEP && !((aboard || swims) && Canal.water(qx, qz))
                     && ((City) g).ground(qx, qz) > y + high - EYE_OVER_GROUND) break;
             eyeTry[0] = qx;
             eyeTry[1] = qz;
@@ -1028,8 +1050,8 @@ final class Runner {
             if (tt >= reach) break;
         }
         keptBack = free;
-        // low in the canal with the yacht, between walls higher than the eye: kept over the water
-        if (aboard && boatLow > 0.5f && Canal.water(x, z)) Canal.keepIn(p, 1f);
+        // low in the canal with the yacht, or swimming in it, between walls higher than the eye: kept over the water
+        if ((aboard && boatLow > 0.5f || swims) && Canal.water(x, z)) Canal.keepIn(p, 1f);
         g.keepEye(p);
         eyeX = p[0];
         eyeZ = p[1];

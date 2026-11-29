@@ -1330,7 +1330,21 @@ public final class Stand implements World.Host {
             // where: her place, the eye's, and whether she is indoors, told
             Runner r = world.runner;
             System.out.println(String.format("%7.2fs  her %.1f %.1f %.1f, eye %.1f %.1f %.1f, %s", time, r.x, r.y, r.z,
-                    r.eyeX, r.eyeY, r.eyeZ, world.indoors != null ? "indoors" : world.driving != null ? "at the wheel" : "out of doors") + (r.inAir() ? ", beats left " + r.beatsLeft() + (r.gliding ? ", gliding" : "") : ""));
+                    r.eyeX, r.eyeY, r.eyeZ, world.indoors != null ? "indoors" : world.driving != null ? "at the wheel" : "out of doors") + (r.inAir() ? ", beats left " + r.beatsLeft() + (r.gliding ? ", gliding" : "") : "")
+                    + (r.swimming() ? ", swimming" : "") + (r.climbing() ? ", on a ladder" : ""));
+        } else if (c.equals("canalways")) {
+            // canalways: the ladders up the canal's walls within 150 m of her, and the slipways' landings
+            Runner r = world.runner;
+            StringBuilder b = new StringBuilder(Canal.LADDER_N + " ladders; near:");
+            for (int k = 0; k < Canal.LADDER_N; k++) {
+                float lx = Canal.LADDERS[k * 4], lz = Canal.LADDERS[k * 4 + 1];
+                if (Math.hypot(lx - r.x, lz - r.z) < 150f)
+                    b.append(String.format(" [%.1f %.1f off %.0f %.0f]", lx, lz, Canal.LADDERS[k * 4 + 2], Canal.LADDERS[k * 4 + 3]));
+            }
+            for (int k = 0; k < Canal.SLIP_E.length; k++)
+                b.append(String.format("; slipway %s bank, landing from z %.1f, x %.1f to %.1f", Canal.SLIP_E[k] < 0 ? "west" : "east",
+                        Canal.SLIP_J[k] * City.CELL + Canal.SLIP_FROM, Canal.X_W + Canal.SLIP_E[k] * (Canal.HALF - Canal.SLIP_W), Canal.X_W + Canal.SLIP_E[k] * Canal.HALF));
+            System.out.println(String.format("%7.2fs  %s", time, b));
         } else if (c.equals("onhut")) {
             // onhut [METERS]: her on the roof of the lift's house nearest the folder, standing at its
             // hut's door, or so far back from it, facing it

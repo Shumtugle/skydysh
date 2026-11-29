@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.56
+
+- Out of the canal only by its ways: swimming under a bridge she swims on (she was stood on its
+  deck), and swimming at a wall, a quay's or a bridge's, it holds her; on foot a wall more than a
+  little high by the canal is not walked up either.
+- Iron ladders up the canal's walls, every forty-eight meters along each side, clear of the
+  bridges, the footbridge's stairs and the slipways; the railing open over each. Swimming into one
+  she climbs it and steps out onto the quay; from the water a ladder's sign over it, touched, she
+  swims to it.
+- A slipway on each bank in the town (the west in the second block, the east in the sixth): a
+  landing at the quay's level by an opening in the railing, then a slope down to under the water.
+  A car goes down to the water's edge and stops there; she wades out of the water at its foot and
+  walks up it. Benches and trees kept clear of its landing.
+
 ## 1.4.55
 
 - Lights go wrong between jobs more often: every one and a half to three minutes, no nearer her

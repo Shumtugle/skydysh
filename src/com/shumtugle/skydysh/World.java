@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.55";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.56";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -3280,7 +3280,7 @@ final class World {
             if (!liftsOpen() && (kind == City.MARK_STREET_LIFT || kind == City.MARK_HUT || kind == City.MARK_DOOR && City.townHall(x, z))) continue;
             // on her level: a lift's or a fire escape's in the street while she is in the street; a
             // ladder's up, or a hut's, while she is up there near its foot
-            float level = kind == City.MARK_STREET_LIFT || kind == City.MARK_ESCAPE || kind == City.MARK_DOOR || kind == City.MARK_HOME ? City.WALK_TOP : marks[o + 1] - (kind == City.MARK_ROOF_LADDER ? 1.9f : City.HUT_HIGH + 0.8f);
+            float level = kind == City.MARK_WATER_LADDER ? City.WATER : kind == City.MARK_STREET_LIFT || kind == City.MARK_ESCAPE || kind == City.MARK_DOOR || kind == City.MARK_HOME ? City.WALK_TOP : marks[o + 1] - (kind == City.MARK_ROOF_LADDER ? 1.9f : City.HUT_HIGH + 0.8f);
             if (Math.abs(r.y - level) > 2.6f) continue;
             float ox = r.eyeX - x, oz = r.eyeZ - z;
             if (ox * nx + oz * nz <= 0.2f) continue;
@@ -3294,7 +3294,7 @@ final class World {
             signs[s] = markAt[0];
             signs[s + 1] = markAt[1];
             signs[s + 2] = Math.max(7f, Math.min(18f, W * 1.6f * 0.75f / markAt[2]));
-            signs[s + 3] = kind == City.MARK_ROOF_LADDER ? Badges.UP : kind == City.MARK_ESCAPE ? Badges.LADDER
+            signs[s + 3] = kind == City.MARK_ROOF_LADDER ? Badges.UP : kind == City.MARK_ESCAPE || kind == City.MARK_WATER_LADDER ? Badges.LADDER
                     : kind == City.MARK_DOOR ? Badges.ENTER : kind == City.MARK_HOME ? Badges.HOME : Badges.LIFT;
             signs[s + 4] = shown;
             signs[s + 5] = x;
@@ -4346,7 +4346,7 @@ final class World {
             cp.door(signDoor);
             r.lead(signDoor[0], signDoor[1], (float) Math.atan2(cp.x - signDoor[0], cp.z - signDoor[1]));
             errand = ERRAND_FLY;
-        } else if (kind == City.MARK_ESCAPE || kind == City.MARK_ROOF_LADDER) {
+        } else if (kind == City.MARK_ESCAPE || kind == City.MARK_ROOF_LADDER || kind == City.MARK_WATER_LADDER) {
             // the sign hangs 0.6 off the wall, the foot is 0.55 off it
             float fx = mx - nx * 0.05f, fz = mz - nz * 0.05f;
             if (!city.ladderNear(fx, fz, r.y, 1f, errandLadder)) return;

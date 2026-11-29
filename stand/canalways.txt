@@ -1,0 +1,74 @@
+# The ways between the canal's water and its quays. Swimming north under a bridge for cars: still
+# swimming past it, not stood on its deck. Swimming at the quay's wall: it holds her, she does not
+# come up on the high bank. Swimming into a ladder up the wall: up it and over onto the quay, the
+# railing open over it. From the water the ladder's sign. Then the west bank's slipway: from its
+# landing at the quay's level the pickup down the slope to the water's edge, stopped there; she
+# out, wading into the water; then swimming back in to the slipway, standing up, walking up it.
+screen 1096 2560
+wait 0.4
+lang ru
+keep where 0
+restart
+free
+at -288 108 0
+wait 1
+where
+down 137 500
+wait 7
+up 137 500
+where
+shot k0
+at -288 150 1.5708
+wait 0.6
+down 137 500
+wait 6
+up 137 500
+where
+shot k1
+at -296.2 172 -1.5708
+wait 0.6
+shot k2
+canalways
+at -290 172 -1.5708
+wait 0.6
+shot k3
+down 137 500
+wait 2
+up 137 500
+where
+shot k4
+wait 2.5
+where
+shot k5
+drivein -300 60 0
+wait 0.3
+carat -295.7 76 0
+wait 0.3
+pedal 6 0 0 2 kd
+where
+shot k6
+getout
+wait 1
+face 0
+down 137 500
+wait 3
+up 137 500
+where
+shot k7
+at -290 114 -1.5708
+wait 0.8
+where
+down 137 500
+wait 2.5
+where
+face 3.1416
+wait 6
+up 137 500
+where
+shot k8
+at -295.7 100 -1.5708
+wait 0.5
+down 137 500
+wait 2
+up 137 500
+where

@@ -144,7 +144,8 @@ final class City implements Ground {
 
     /** Whether (x, z) is over the water, past the beach. */
     static boolean overWater(float x, float z) {
-        if (Canal.water(x, z) && !Canal.down(x, z)) return true;
+        // the canal, but for its bridges' decks and the dry part of a slipway
+        if (Canal.water(x, z) && !Canal.down(x, z)) return !Canal.dry(x, z);
         return z < SHORE * CELL + WATERLINE && Island.height(x, z) < WATER;
     }
 
@@ -586,6 +587,9 @@ final class City implements Ground {
      */
     float bed(float x, float z) {
         if (!Canal.water(x, z)) return ground(x, z);
+        // a slipway: its stone, dry or under the water
+        float slip = Canal.slip(x, z);
+        if (!Float.isNaN(slip)) return slip;
         if (z >= SHORE * CELL + WATERLINE) return Canal.BED;
         float out = Math.min(1f, (SHORE * CELL + WATERLINE - z) / SHELF);
         return Math.min(Canal.BED, WET + (WATER - BED - WET) * out);
@@ -1497,9 +1501,11 @@ final class City implements Ground {
         for (int e = -1; e <= 1; e += 2) {
             float tx = Canal.X_W + e * (Canal.HALF + Canal.COPING + 4.2f);
             // none where a footbridge's stair comes down the quay
-            for (float t = 12f; t < CELL - 8f; t += 14f) if (!Canal.stairs(j, t)) street(c, deco, tx, z0 + t);
+            for (float t = 12f; t < CELL - 8f; t += 14f) if (!Canal.stairs(j, t) && !Canal.slipGap(tx, z0 + t, 6f)) street(c, deco, tx, z0 + t);
             for (float t = 19f; t < CELL - 12f; t += 28f) {
-                if (Canal.stairs(j, t)) continue;
+                if (Canal.stairs(j, t) || Canal.slipGap(Canal.X_W + e * (Canal.HALF + Canal.COPING + 1.4f), z0 + t, 3f)
+                        || Canal.slipGap(Canal.X_W + e * (Canal.HALF + Canal.COPING + 1.4f), z0 + t + 1f, 3f)
+                        || Canal.slipGap(Canal.X_W + e * (Canal.HALF + Canal.COPING + 1.4f), z0 + t - 1f, 3f)) continue;
                 float bx = Canal.X_W + e * (Canal.HALF + Canal.COPING + 1.4f), bz = z0 + t;
                 c.detail.box(bx, WALK_TOP + 0.42f, bz, 0.28f, 0.05f, 0.9f, null, 0x7A5638, DrawList.PLAIN);
                 c.detail.box(bx + e * 0.26f, WALK_TOP + 0.72f, bz, 0.04f, 0.28f, 0.9f, null, 0x7A5638, DrawList.PLAIN);
@@ -3442,7 +3448,7 @@ final class City implements Ground {
     }
 
     // the kinds of sign at the ways in and up (see marks)
-    static final int MARK_STREET_LIFT = 0, MARK_HUT = 1, MARK_ESCAPE = 2, MARK_ROOF_LADDER = 3, MARK_DOOR = 5, MARK_HOME = 6;
+    static final int MARK_STREET_LIFT = 0, MARK_HUT = 1, MARK_ESCAPE = 2, MARK_ROOF_LADDER = 3, MARK_DOOR = 5, MARK_HOME = 6, MARK_WATER_LADDER = 7;
 
     /**
      * The places for signs at the ways in and up within reach of (x, z), at most max of them,
@@ -3482,6 +3488,11 @@ final class City implements Ground {
                     float lx = c.ladders[o], lz = c.ladders[o + 1], bottom = c.ladders[o + 2], nx = c.ladders[o + 4], nz = c.ladders[o + 5];
                     float sx = lx + nx * 0.6f, sz = lz + nz * 0.6f;
                     if (!near(sx, sz, x, z, reach)) continue;
+                    // one up a canal's wall from the water: its sign over the water, seen from it
+                    if (bottom < WATER + 1f) {
+                        n = mark(out, n, sx, WATER + 2.4f, sz, nx, nz, MARK_WATER_LADDER);
+                        continue;
+                    }
                     boolean street = bottom < 1f;
                     n = mark(out, n, sx, bottom + (street ? 2.6f : 1.9f), sz, nx, nz, street ? MARK_ESCAPE : MARK_ROOF_LADDER);
                 }

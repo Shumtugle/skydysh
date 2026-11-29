@@ -16,7 +16,11 @@ bridge on the road out, down through the east woods to the wild shore; the stree
 cross it on stone bridges at their own level, pavements, parapets and lamps on them, an arch
 under each that the yacht goes through with its mast laid down along it, the eye low behind it;
 but for one street, which stops at its quays at a barrier, and a steel footbridge goes over the
-water there, high enough for a yacht's mast, a stair up to it along each quay), cars going
+water there, high enough for a yacht's mast, a stair up to it along each quay; iron ladders up
+its walls every so far along, the railing open over each, the one way out of the water but the
+slipways: in the town one on each bank, a landing at the quay's level and a slope down to the
+water, where a car stops at the water's edge and she wades out; no wall of it is climbed out of
+the water, and under a bridge she swims on), cars going
 about them (stopping
 at the lights some crossings have, nimble out of a pickup's way, round what stands in theirs),
 people out on the pavements with their dogs and over the streets at the zebras, cats by the walls (who mind what she does: a mallet

@@ -182,6 +182,137 @@ final class Canal {
         return Math.abs(z - j * City.CELL) > City.ROAD ? City.WALK_TOP : 0f;
     }
 
+    // ---- the ways between the water and the quays: iron ladders up the walls, and in the town a
+    // slipway on each bank, a car's way down to the water ----
+
+    /** The ladders: one every so far along each side, not nearer a bridge, the slipways or the stairs than so. */
+    static final float LADDER_EVERY = 48f, LADDER_CLEAR = 12f;
+    /** Each ladder on its wall's face over the water: x, z, then the way off the wall toward the water (x, z). */
+    static final float[] LADDERS;
+    static final int LADDER_N;
+    /** A ladder's bottom (in the water, under her as she swims), and how wide the railing is open over it. */
+    static final float LADDER_BOTTOM = City.WATER - 0.6f, LADDER_GAP = 0.9f;
+
+    // the slipways, in the town's stretch: the bank each is on (west -1, east 1), the row of the
+    // street south of its block; how wide, the landing at the quay's level at its south end, then
+    // the slope down north to its foot so far under the water
+    static final int[] SLIP_E = {-1, 1}, SLIP_J = {1, 5};
+    static final float SLIP_W = 4.6f, SLIP_LAND = 8f, SLIP_LEN = 36f, SLIP_LOW = City.WATER - 1.2f;
+    /** How far north of its street a slipway's landing begins (past the bridge and its pavements). */
+    static final float SLIP_FROM = City.ROAD + BRIDGE_WALK + 1.5f;
+
+    static {
+        float[] l = new float[4 * 128];
+        int n = 0;
+        for (int k = 0; k + 1 < N && n < 128; k++) {
+            float ax = PX[k], az = PZ[k], dx = PX[k + 1] - ax, dz = PZ[k + 1] - az, len = (float) Math.sqrt(dx * dx + dz * dz);
+            if (len < 2f * LADDER_CLEAR) continue;
+            float fx = dx / len, fz = dz / len, sx = fz, sz = -fx;
+            for (float t = LADDER_EVERY * 0.5f; t < len - LADDER_CLEAR && n < 128; t += LADDER_EVERY) {
+                if (t < LADDER_CLEAR) continue;
+                for (int e = -1; e <= 1; e += 2) {
+                    float x = ax + fx * t + sx * e * HALF, z = az + fz * t + sz * e * HALF;
+                    if (!ladderRoom(x, z)) continue;
+                    l[n * 4] = x;
+                    l[n * 4 + 1] = z;
+                    l[n * 4 + 2] = -sx * e;
+                    l[n * 4 + 3] = -sz * e;
+                    n++;
+                }
+            }
+        }
+        LADDERS = l;
+        LADDER_N = n;
+    }
+
+    /** Whether a ladder may stand on the wall at (x, z): clear of the bridges, the footbridges' stairs, the slipways, the high bridge. */
+    private static boolean ladderRoom(float x, float z) {
+        if (Math.abs(z - ROAD_Z) < HALF + LADDER_CLEAR + 6f && x > X_W + HALF + 20f) return false;
+        if (Math.abs(x - X_W) < HALF + 1f) {
+            int j = Math.round(z / City.CELL);
+            float off = Math.abs(z - j * City.CELL);
+            if (j >= City.SHORE && j <= City.EDGE_J && off < City.ROAD + BRIDGE_WALK + LADDER_CLEAR * 0.5f) return false;
+            // a footbridge's stair runs along the quay north of its street
+            int jb = (int) Math.floor(z / City.CELL);
+            if (jb >= City.SHORE && jb <= City.EDGE_J && stairs(jb, z - jb * City.CELL + 4f)) return false;
+            for (int k = 0; k < SLIP_E.length; k++) {
+                float z0 = SLIP_J[k] * City.CELL + SLIP_FROM;
+                if ((x - X_W) * SLIP_E[k] > 0f && z > z0 - LADDER_CLEAR && z < z0 + SLIP_LAND + SLIP_LEN + LADDER_CLEAR) return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whether (x, z) is within reach of a ladder up a wall (along the railing over it). */
+    static boolean nearLadder(float x, float z, float reach) {
+        for (int k = 0; k < LADDER_N; k++) {
+            float dx = LADDERS[k * 4] - x, dz = LADDERS[k * 4 + 1] - z;
+            if (dx * dx + dz * dz < reach * reach) return true;
+        }
+        return false;
+    }
+
+    /** The top of a slipway at (x, z) (its landing, its slope; under the water at its foot), or NaN if none is there. */
+    static float slip(float x, float z) {
+        for (int k = 0; k < SLIP_E.length; k++) {
+            int e = SLIP_E[k];
+            float off = (x - X_W) * e;
+            if (off < HALF - SLIP_W || off > HALF + 0.01f) continue;
+            float t = z - (SLIP_J[k] * City.CELL + SLIP_FROM);
+            if (t < 0f || t > SLIP_LAND + SLIP_LEN) continue;
+            if (t <= SLIP_LAND) return TOP;
+            return TOP + (SLIP_LOW - TOP) * (t - SLIP_LAND) / SLIP_LEN;
+        }
+        return Float.NaN;
+    }
+
+    /** Whether (x, z) is on a slipway clear of the water (a wheel's height over it): dry ground in the canal's bounds. */
+    static boolean dry(float x, float z) {
+        float s = slip(x, z);
+        return !Float.isNaN(s) && s >= City.WATER + DRY_OVER;
+    }
+
+    /** How high over the water a slipway is still dry: lower, a car stops there, she wades. */
+    static final float DRY_OVER = 0.5f;
+
+    /** Whether (x, z) is by a slipway's landing on its quay (the railing open there, nothing standing). */
+    static boolean slipGap(float x, float z, float out) {
+        for (int k = 0; k < SLIP_E.length; k++) {
+            int e = SLIP_E[k];
+            float off = (x - X_W) * e;
+            if (off < HALF || off > HALF + COPING + out) continue;
+            float t = z - (SLIP_J[k] * City.CELL + SLIP_FROM);
+            if (t > -0.5f && t < SLIP_LAND + 0.5f) return true;
+        }
+        return false;
+    }
+
+    /** A slipway whose landing is in cell (i, j): its stone, stepped in short lengths down to the bed, the landing's edge. */
+    private static void slipways(City.Cell c, DrawList d, DrawList small, float cx0, float cz0, float cx1, float cz1) {
+        for (int k = 0; k < SLIP_E.length; k++) {
+            int e = SLIP_E[k];
+            float z0 = SLIP_J[k] * City.CELL + SLIP_FROM, xin = X_W + e * (HALF - SLIP_W), xm = X_W + e * (HALF - SLIP_W * 0.5f);
+            if (xm < cx0 || xm >= cx1 || z0 < cz0 || z0 >= cz1) continue;
+            float total = SLIP_LAND + SLIP_LEN;
+            // the body: short lengths from the bed up to just under the top
+            for (float t = 0f; t < total; t += 2f) {
+                float b = Math.min(total, t + 2f), top = Math.min(slip(xm, z0 + t + 0.01f), slip(xm, z0 + b - 0.01f)) - 0.3f;
+                if (top <= BED) continue;
+                d.box(xm, (BED + top) * 0.5f, z0 + (t + b) * 0.5f, SLIP_W * 0.5f, (top - BED) * 0.5f, (b - t) * 0.5f, null, STONE, DrawList.STONE);
+            }
+            // the landing, flat at the quay's level
+            d.box(xm, TOP - 0.15f, z0 + SLIP_LAND * 0.5f, SLIP_W * 0.5f, 0.15f, SLIP_LAND * 0.5f, null, 0xCDBFA6, DrawList.PAVING);
+            // the slope, one slab tilted down to its foot
+            float drop = TOP - SLIP_LOW, sl = (float) Math.sqrt(SLIP_LEN * SLIP_LEN + drop * drop);
+            float[] t = along(0f, -drop, SLIP_LEN);
+            d.box(xm, (TOP + SLIP_LOW) * 0.5f - 0.15f, z0 + SLIP_LAND + SLIP_LEN * 0.5f, SLIP_W * 0.5f, 0.15f, sl * 0.5f, t, 0xCDBFA6, DrawList.PAVING);
+            // a stone kerb along the water's side, low, painted white at the landing
+            float[] kt = along(0f, -drop, SLIP_LEN);
+            small.box(xin + e * 0.12f, TOP + 0.06f, z0 + SLIP_LAND * 0.5f, 0.12f, 0.08f, SLIP_LAND * 0.5f, null, 0xEDE6D6, DrawList.PAINT);
+            small.box(xin + e * 0.12f, (TOP + SLIP_LOW) * 0.5f - 0.02f, z0 + SLIP_LAND + SLIP_LEN * 0.5f, 0.12f, 0.08f, sl * 0.5f, kt, CAP, DrawList.PLAIN);
+        }
+    }
+
     // ---- a yacht in the town lays its mast down for the bridges: from so far out at sea before
     // the mouth, up to so far past the town's last street; how long the mast takes to go down or up ----
     static final float MAST_FROM = 70f, MAST_PAST = 40f, MAST_S = 3f;
@@ -496,6 +627,13 @@ final class Canal {
                 }
             }
         }
+        // the ladders up its walls, the slipways down to it
+        for (int k = 0; k < LADDER_N; k++) {
+            float lx = LADDERS[k * 4], lz = LADDERS[k * 4 + 1];
+            if (lx < cx0 || lx >= cx1 || lz < cz0 || lz >= cz1) continue;
+            City.ladder(c, lx, lz, LADDER_BOTTOM, TOP, LADDERS[k * 4 + 2], LADDERS[k * 4 + 3], false);
+        }
+        slipways(c, d, small, cx0, cz0, cx1, cz1);
         // where the town's streets come to it
         if (i == COLUMN && j >= City.SHORE && j <= City.EDGE_J) street(c, d, small, j);
         // the road out's bridge
@@ -518,8 +656,9 @@ final class Canal {
         for (float s = -hl; s < hl - 0.01f; s += 1f) {
             float a = s, b = Math.min(hl, s + 1f), m = (a + b) * 0.5f;
             float x = px + fx * m + ox * off, z = pz + fz * m + oz * off;
-            // none on a bridge for cars, nor where the beach is lower than the quay (the mouths' piers keep theirs)
-            if (deck(x, z)) continue;
+            // none on a bridge for cars, nor where the beach is lower than the quay (the mouths' piers keep
+            // theirs); open over a ladder and along a slipway's landing
+            if (deck(x, z) || nearLadder(x, z, (float) Math.hypot(COPING - RAIL_IN, LADDER_GAP)) || slipGap(x, z, 0.2f)) continue;
             float hb = (b - a) * 0.5f;
             small.box(x, TOP + RAIL_HIGH - 0.04f, z, 0.04f, 0.04f, hb, t, IRON, DrawList.PAINT);
             small.box(x, TOP + RAIL_HIGH * 0.5f, z, 0.025f, 0.025f, hb, t, IRON, DrawList.PAINT);
