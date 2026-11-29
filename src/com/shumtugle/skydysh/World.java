@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.63";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.64";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -255,7 +255,9 @@ final class World {
         float pdx = x - Quay.CX, pdz = z - Quay.CZ;
         float port = Math.max(0f, Math.min(1f, 1f - ((float) Math.sqrt(pdx * pdx + pdz * pdz) - PORT_NEAR) / PORT_HEARD)) * (1f - iron);
         heard[Ambience.SWAGGER] = beatLevel * port;
-        heard[neon ? Ambience.NEON : Ambience.GROOVE] = beatLevel * (1f - iron) * (1f - port);
+        // by day at the wheel of the pickup (not on a chase), cop-show synth-pop
+        boolean cruise = !neon && !chaseOn && driving != null;
+        heard[neon ? Ambience.NEON : cruise ? Ambience.CRUISE : Ambience.GROOVE] = beatLevel * (1f - iron) * (1f - port);
         float fast = driving != null ? Math.min(1f, Math.abs(driving.speed) / Pickup.VMAX) : piloting() || aboard() ? 0.7f : 0f;
         heard[Ambience.DRIVE] = Math.max(chaseOn ? 0.9f : 0f, fast);
         // with the beat on, no busker or bar music to clash with it

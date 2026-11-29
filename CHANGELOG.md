@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.64
+
+- The sound by genres, the fifth: by day at the wheel of the pickup, mid-eighties cop-show
+  synth-pop (see Cruise), about a hundred and seventeen beats a minute. A dry, exact drum machine
+  (a kick, a snare with a clap, sixteenth hats, a shaker), a staccato synth bass jumping octaves
+  with as much rest as note, short brassy polysynth chords off the beat, and a bright square lead
+  cut short on every note, its phrase made new each time and full of air. On foot, in the air and
+  aboard by day the town's beat as before; at night the neon; on a chase the metal.
+
 ## 1.4.63
 
 - The sound by genres, the fourth: cheeky funk-rock about the port (see Swagger), as the
