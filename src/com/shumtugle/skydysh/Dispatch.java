@@ -224,6 +224,8 @@ final class Dispatch {
     static final int STORIES = 96;
     /** Home's list: the night drive test on her scooter, once she has it. */
     static final int DRIVETEST = 95;
+    /** Home's list: a walk (the town hers, nothing picked); a flight in her helicopter from home's roof. */
+    static final int WALK = 94, FLIGHT = 92;
     /** A pick that goes back from the stories done to the list. */
     static final int TO_LIST = 94;
 

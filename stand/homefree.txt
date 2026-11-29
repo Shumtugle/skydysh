@@ -1,0 +1,16 @@
+# Home's screen: under the jobs, a walk and a free flight; the flight picked: her helicopter on home's roof, her at its controls; up.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 15
+keep where 0
+restart
+free
+home
+wait 2.5
+shot h0
+pick 92
+wait 3
+where
+shot h1

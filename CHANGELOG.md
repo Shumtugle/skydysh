@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.70
+
+- Home's screen says it plainly now: under the jobs, after a gap, "A walk" (the town hers, nothing
+  picked: the same as the arrow out) and, once her helicopter is hers and whole, "Free flight":
+  the helicopter is brought onto home's roof, onto its pad, and she is at its controls. On the
+  sofa's screen as well.
+
 ## 1.4.69
 
 - The leap against the moon. Off the high roof's top in the night drive test, as she flies over

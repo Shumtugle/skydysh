@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.69";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.70";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -383,6 +383,8 @@ final class World {
     private boolean stockNext;
     /** The night drive test picked on home's screen: it begins once the walls have drawn back. */
     private boolean testNext;
+    /** A flight picked on home's screen: it begins once the walls have drawn back. */
+    private boolean flightNext;
     // the drive test going on: the next checkpoint, its clock, how long she has lain fallen; the hour before it
     boolean testing;
     int testGate;
@@ -1529,6 +1531,12 @@ final class World {
                 } else if (c == Dispatch.STOCK) {
                     // the stock on its own: a new floor over the room once the walls have drawn back
                     stockNext = true;
+                } else if (c == Dispatch.WALK) {
+                    // a walk: out of her head with nothing picked, the town hers
+                    standAfter = true;
+                } else if (c == Dispatch.FLIGHT) {
+                    // a flight: at the controls on home's roof once the walls have drawn back
+                    flightNext = true;
                 } else if (c == Dispatch.DRIVETEST) {
                     // the drive test: on the scooter at the first board once the walls have drawn back
                     testNext = true;
@@ -2652,6 +2660,9 @@ final class World {
                 } else if (testNext) {
                     testNext = false;
                     openTest();
+                } else if (flightNext) {
+                    flightNext = false;
+                    openFlight();
 
                 } else if (resultsOpen) resultsOpen = false;
                 else if (standAfter) {
@@ -6426,7 +6437,7 @@ final class World {
         int[] picks = new int[keptLines.length];
         java.util.Arrays.fill(picks, -1);
         picks[h.length + 1] = k;
-        return picks;
+        return withFree(picks);
     }
 
     /**
@@ -6496,7 +6507,50 @@ final class World {
         keptLines = l.toArray(new String[0]);
         int[] out = new int[p.size()];
         for (int k = 0; k < out.length; k++) out[k] = p.get(k);
-        return out;
+        return withFree(out);
+    }
+
+    /**
+     * Under any of home's choices, after a gap: a walk (the town hers, nothing picked), and, once her
+     * helicopter is hers and whole, a flight in it from home's roof. Added to keptLines; the picks with them.
+     */
+    private int[] withFree(int[] picks) {
+        boolean fly = flightOffered();
+        int more = fly ? 3 : 2;
+        String[] l = java.util.Arrays.copyOf(keptLines, keptLines.length + more);
+        int[] p = java.util.Arrays.copyOf(picks, picks.length + more);
+        int at = keptLines.length;
+        l[at] = "";
+        p[at] = -1;
+        l[at + 1] = Lang.lines("kind.walk", 0, null)[0];
+        p[at + 1] = Dispatch.WALK;
+        if (fly) {
+            l[at + 2] = Lang.lines("kind.flight", 0, null)[0];
+            p[at + 2] = Dispatch.FLIGHT;
+        }
+        keptLines = l;
+        return p;
+    }
+
+    /** Her own helicopter, whole, to be had for a flight from home's roof. */
+    private boolean flightOffered() {
+        return parked != null && !parked.broken && (kindsWon & (1 << 9)) != 0 && archive == null && mend == null;
+    }
+
+    /** A flight from home: her helicopter brought onto home's roof, her at its controls. */
+    private void openFlight() {
+        if (!flightOffered()) return;
+        if (seated()) indoors.seated = false;
+        if (indoors != null) leave();
+        if (driving != null) getOut();
+        parked.standAt(City.HOME_DOOR_X, City.HOME_HIGH, City.HOME_DOOR_Z + City.HOME_HZ, 0f, false);
+        runner.put(City.HOME_DOOR_X - 1.5f, City.HOME_HIGH, City.HOME_DOOR_Z + City.HOME_HZ, 0f);
+        runner.recenter();
+        flying = true;
+        parked.takeControls();
+        takeSeat();
+        saveCopter();
+        letGo();
     }
 
     /** How many jobs home's list shows by name before the stories won go onto a screen of their own. */

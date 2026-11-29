@@ -279,3 +279,5 @@ drivetest.go=ПО ДОСКАМ
 drivetest.leap=ПРЫЖОК
 drivetest.back=К МОТОРОЛЛЕРУ
 drivetest.done=Диспетчерская||Драйв-тест пройден: {time}.|Хороший прыжок.|Город не спал — видел.
+kind.walk=Прогулка
+kind.flight=Свободный полёт
