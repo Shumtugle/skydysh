@@ -10,6 +10,8 @@ free
 home
 wait 2.5
 shot h0
+listsign
+wait 1.5
 pick 92
 wait 3
 where

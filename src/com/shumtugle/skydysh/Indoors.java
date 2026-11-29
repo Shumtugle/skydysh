@@ -181,11 +181,29 @@ final class Indoors implements Ground {
     }
 
     public float ceiling(float x, float z, float feet) {
+        if (lanes != null && v(x, z) < laneEnd) return FLOOR + laneHigh;
         return FLOOR + (inCabin(u(x, z)) > 0f ? CAB_HIGH : high);
     }
 
     public void keepEye(float[] p) {
         float u = u(p[0], p[1]), v = v(p[0], p[1]);
+        if (lanes != null) {
+            // in the nearest of the ways through, off its walls
+            float bu = u, bv = v, best = Float.MAX_VALUE;
+            for (int k = 0; k + 3 < lanes.length; k += 4) {
+                float cu = Math.max(lanes[k] + 0.3f, Math.min(lanes[k + 2] - 0.3f, u));
+                float cv = Math.max(lanes[k + 1] + 0.3f, Math.min(lanes[k + 3] - 0.3f, v));
+                float dd = (cu - u) * (cu - u) + (cv - v) * (cv - v);
+                if (dd < best) {
+                    best = dd;
+                    bu = cu;
+                    bv = cv;
+                }
+            }
+            p[0] = wx(bu, bv);
+            p[1] = wz(bu, bv);
+            return;
+        }
         if (inCabin(u) > -0.2f && Math.abs(v - liftV) < CAB_HALF) {
             u = side * Math.min(side * u, half + WALL + CAB_DEEP - 0.3f);
         } else {
@@ -447,6 +465,14 @@ final class Indoors implements Ground {
     boolean secret;
     /** The archive, in at its door on the garden (see Rooms.archive). */
     boolean archive;
+    /** The time machine's room past the secret hall's inner door, its corridor before it (see Rooms.timeRoom). */
+    boolean timeRoom;
+    /**
+     * The ways one can stand in, where walls inside make them narrower than the room (u0, v0, u1, v1
+     * each, across and in); null, the whole room. Nearer the door than laneEnd, the ceiling is laneHigh.
+     */
+    float[] lanes;
+    float laneHigh = HALL_HIGH, laneEnd;
     /**
      * The stock behind the factory's gate (see Rooms.stock): where the console is in its room at
      * the back (across, in); whether the way to it has been cleared (see Crates).

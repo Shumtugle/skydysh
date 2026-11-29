@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.74";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.75";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -672,14 +672,10 @@ final class World {
         runner.put(City.HOME_DOOR_X, City.WALK_TOP, City.HOME_DOOR_Z - START_BACK, 0f);
         runner.recenter();
         runner.update(0f, city, cars, walkers);
-        int[] picks = nextChoice("home.next", "home.list");
-        if (!scooterTold && likes >= SCOOTER_LIKES) {
-            // the town's thanks: the dispatcher tells of it, and from now it stands by the door; the list
-            // has the drive test on it
-            scooterTold = true;
-            host.saveInt(SAVE_SCOOTER_TOLD, 1);
-            picks = listChoice("home.list");
-            dispatch = new Dispatch(host, Lang.lines("scooter.reward", 0, null)).then(keptLines, picks);
+        String[] reward = scooterReward();
+        int[] picks = reward != null ? listChoice("home.list") : nextChoice("home.next", "home.list");
+        if (reward != null) {
+            dispatch = new Dispatch(host, reward).then(keptLines, picks);
             letGo();
             return;
         }
@@ -2670,8 +2666,10 @@ final class World {
                 } else if (jumpNext >= 0) {
                     jumpTo = jumpNext;
                     jumpNext = -1;
-                    host.sound(Synth.WHOOSH, 0.7f, 0.5f);
-                    go(TO_JUMP);
+                    // in the circle, the lights come; then she is gone
+                    beamT = 0f;
+                    host.sound(Synth.HUM, 0.5f, 0.7f);
+                    host.sound(Synth.CHIME, 0.5f, 1.2f);
 
                 } else if (resultsOpen) resultsOpen = false;
                 else if (standAfter) {
@@ -3052,7 +3050,8 @@ final class World {
     // ---- doors: in from the street (or the yard), or down from a roof, a place indoors; out again ----
     static final float SWAP = 0.3f;          // the dark coming down at a door, and lifting again
     static final int TO_HALL = 1, TO_CABIN = 2, TO_ROOF = 3, TO_STREET = 4, TO_YARD = 5, TO_HOME = 6, TO_CONCERT = 7, TO_SECRET = 8, TO_LOBBY = 9, TO_TOWER = 10,
-            TO_COLLIDER = 11, TO_LOBBY_UP = 12, TO_OLD = 13, TO_ARCHIVE = 14, TO_STOCK = 15, TO_SHOW = 16, TO_JUMP = 17;
+            TO_COLLIDER = 11, TO_LOBBY_UP = 12, TO_OLD = 13, TO_ARCHIVE = 14, TO_STOCK = 15, TO_SHOW = 16, TO_JUMP = 17,
+            TO_MACHINE = 18, TO_SECRET_BACK = 19;
     /** The place indoors she is in; null out of doors. */
     Indoors indoors;
     private float swapT = -1f;
@@ -3105,10 +3104,18 @@ final class World {
         if (indoors != null && indoors.townHall) Rooms.townHallStep(indoors, dt, runner);
         if (indoors != null && indoors.home && sofa(dt)) return;
         if (indoors != null && indoors.concert && chair(dt)) return;
-        if (indoors != null && indoors.secret && machine(dt)) return;
+        if (indoors != null && indoors.timeRoom && machine(dt)) return;
+        if (indoors != null && indoors.secret && !r.inAir() && Rooms.atInner(indoors, r.x, r.z)
+                && Math.cos(r.heading - indoors.heading(0f, 1f)) > 0.3f) {
+            // through the inner door: the corridor to the time machine
+            host.sound(Synth.DOOR, 0.4f, 1.3f);
+            go(TO_MACHINE);
+            return;
+        }
         if (indoors != null) {
             int e = indoors.update(dt, r, host);
-            if (e == Indoors.UP) go(indoors.lobby ? TO_COLLIDER : indoors.collider ? TO_LOBBY_UP : TO_ROOF);
+            if (e == Indoors.OUT_FRONT && indoors.timeRoom) go(TO_SECRET_BACK);
+            else if (e == Indoors.UP) go(indoors.lobby ? TO_COLLIDER : indoors.collider ? TO_LOBBY_UP : TO_ROOF);
             else if ((e == Indoors.OUT_FRONT || e == Indoors.OUT_BACK) && indoors.home) {
                 // out of home's door: no dark between, she only steps out
                 swapTo = e == Indoors.OUT_FRONT ? TO_STREET : TO_YARD;
@@ -3711,7 +3718,7 @@ final class World {
     /** She is on the island's ground so near its middle; so far off, its brums go back to their places. */
     static final float ISLAND_WAKE = 135f, ISLAND_FORGET = 420f;
 
-    // ---- the time machine in the secret hall: its booth, its console, the places it sets her down ----
+    // ---- the time machine past the secret hall: its room, its console, the places it sets her down ----
 
     /**
      * The places, as (x, y, z, heading, how): how 0, out of doors, on the ground there; 1, LAB
@@ -3735,6 +3742,9 @@ final class World {
     private int jumpCube = -1;
     private float jumpAt = -9f;
     static final float CONSOLE_STAND = 1.1f, BLOW_TO_SCREEN = 0.7f;
+    /** The going: since the place was picked (negative, none); so long, then the dark. */
+    private float beamT = -1f;
+    static final float BEAM_S = 1.6f;
     private final float[] knobAt = new float[3];
 
     /**
@@ -3743,6 +3753,20 @@ final class World {
      */
     private boolean machine(float dt) {
         Runner r = runner;
+        if (beamT >= 0f) {
+            // held in the circle while the lights go round her
+            float was = beamT;
+            beamT += dt;
+            r.held = true;
+            if (Math.floor(was * 5f) != Math.floor(beamT * 5f)) host.sound(Synth.TOCK, 0.2f, 1.4f + beamT * 0.5f);
+            if (beamT >= BEAM_S) {
+                beamT = -1f;
+                r.held = false;
+                host.sound(Synth.WHOOSH, 0.7f, 0.5f);
+                go(TO_JUMP);
+            }
+            return true;
+        }
         if (consoleBlow >= 0f) {
             consoleBlow += dt;
             if (consoleBlow >= BLOW_TO_SCREEN) {
@@ -3813,6 +3837,29 @@ final class World {
         host.buzz(40);
     }
 
+    /**
+     * The lights of the going: round the circle, upright lines of light in turn, red, yellow, green,
+     * blue, rising and closing in on her; over her, flashes.
+     */
+    private void beam(DrawList d) {
+        Indoors in = indoors;
+        float k = beamT / BEAM_S, top = Indoors.FLOOR + Rooms.PLAT_STEP;
+        int[] colors = {0xFF4A5A, 0xFFD54A, 0x5AF08A, 0x5AA8FF, 0xC88AFF};
+        int n = 18;
+        float rr = (Rooms.PLAT_R - 0.15f) * (1f - 0.55f * k);
+        for (int i = 0; i < n; i++) {
+            float a = (float) (i * 2 * Math.PI / n) + beamT * 3f;
+            float u = Rooms.PLAT_U + (float) Math.sin(a) * rr, v = Rooms.CIRCLE_V + (float) Math.cos(a) * rr;
+            float h = 0.3f + 2.2f * Math.min(1f, k * 2.5f) * (0.6f + 0.4f * (float) Math.sin(beamT * 13f + i));
+            int c = colors[(i + (int) (beamT * 9f)) % colors.length];
+            d.box(in.wx(u, v), top + h * 0.5f, in.wz(u, v), 0.025f, h * 0.5f, 0.025f, null, c, DrawList.GLOW);
+        }
+        if (((int) (beamT * 12f)) % 3 == 0) {
+            int c = colors[((int) (beamT * 7f)) % colors.length];
+            d.box(in.wx(Rooms.PLAT_U, Rooms.CIRCLE_V), top + 2.6f, in.wz(Rooms.PLAT_U, Rooms.CIRCLE_V), 0.9f * (1f - k * 0.5f), 0.02f, 0.9f * (1f - k * 0.5f), null, c, DrawList.GLOW);
+        }
+    }
+
     /** In the archive, put so far in from its far wall. */
     static final float JUMP_FAR_END = 2.2f;
     // a cube: so high over the ground, so big; seen from so far
@@ -3841,14 +3888,14 @@ final class World {
         }
     }
 
-    /** For the stand: in the secret hall at once, at the time machine's console (or at the hall's door). */
+    /** For the stand: in the secret hall at once (at the hall's door), or in the time machine's room, in its circle at the console. */
     void standSecret(boolean atConsole) {
-        swapTo = TO_SECRET;
+        swapTo = atConsole ? TO_MACHINE : TO_SECRET;
         swap();
         swapT = -1f;
         if (atConsole) {
-            float u = (Rooms.BOOTH_U0 + Rooms.BOOTH_U1) * 0.5f, v = indoors.deep - Indoors.WALL - Rooms.CONSOLE_OUT - 0.9f;
-            runner.put(indoors.wx(u, v), Indoors.FLOOR, indoors.wz(u, v), runner.heading);
+            float u = Rooms.PLAT_U, v = Rooms.CIRCLE_V - 0.3f;
+            runner.put(indoors.wx(u, v), Indoors.FLOOR + Rooms.PLAT_STEP, indoors.wz(u, v), runner.heading);
             Rooms.knob(indoors, knobAt);
             runner.heading = (float) Math.atan2(knobAt[0] - runner.x, knobAt[2] - runner.z);
             runner.recenter();
@@ -5008,6 +5055,18 @@ final class World {
             case TO_JUMP:
                 jumpArrive(r);
                 break;
+            case TO_MACHINE:
+                // through the secret hall's inner door: in at the corridor's end, facing along it
+                indoors = Rooms.timeRoom(City.OLD_DOOR_X, City.OLD_DOOR_Z);
+                indoors.enter(r, false);
+                break;
+            case TO_SECRET_BACK:
+                // back out of the corridor: in the secret hall before its inner door, facing the hall
+                indoors = Rooms.secret(City.OLD_DOOR_X, City.OLD_DOOR_Z);
+                Rooms.outOfInner(indoors, r);
+                r.recenter();
+                host.sound(Synth.DOOR, 0.35f, 1.2f);
+                break;
             case TO_LOBBY:
                 indoors = Rooms.lobby(Mountain.MX, Mountain.DOOR_Z, colliderOpen());
                 indoors.enter(r, false);
@@ -6127,9 +6186,14 @@ final class World {
      * story is left to come; first, if given, these lines (a report), the choice after them.
      */
     private void sofaChoice(String[] first) {
-        int[] picks = nextChoice("sofa.next", "sofa.list");
+        String[] reward = scooterReward();
+        int[] picks = reward != null ? listChoice("sofa.list") : nextChoice("sofa.next", "sofa.list");
         String[] lines = keptLines;
-        if (first != null) {
+        if (reward != null) {
+            // the town's thanks after the report, if there is one; the list after it, the drive test on it
+            dispatch = new Dispatch(host, first != null ? first : reward).then(lines, picks);
+            if (first != null) dispatch.pictures(new Dispatch.Page[] {new Dispatch.Page(reward, null, false)});
+        } else if (first != null) {
             dispatch = new Dispatch(host, first).then(lines, picks);
             if (!listing) dispatch.listedNext();
         } else {
@@ -6137,6 +6201,17 @@ final class World {
             if (!listing) dispatch.listed();
         }
         letGo();
+    }
+
+    /**
+     * The town's thanks, once its likes reach so many: the dispatcher's lines telling of her scooter,
+     * by the door from now, the drive test on the list (kept told); null, not now.
+     */
+    private String[] scooterReward() {
+        if (scooterTold || likes < SCOOTER_LIKES) return null;
+        scooterTold = true;
+        host.saveInt(SAVE_SCOOTER_TOLD, 1);
+        return Lang.lines("scooter.reward", 0, null);
     }
 
     /** Down on the sofa: the game kept, the screen to come on in a moment. */
@@ -6639,7 +6714,7 @@ final class World {
         int[] picks = new int[keptLines.length];
         java.util.Arrays.fill(picks, -1);
         picks[h.length + 1] = k;
-        return withFree(picks);
+        return picks;
     }
 
     /**
@@ -6713,7 +6788,7 @@ final class World {
     }
 
     /**
-     * Under any of home's choices, after a gap: a walk (the town hers, nothing picked), and, once her
+     * Under the list, after a gap: a walk (the town hers, nothing picked), and, once her
      * helicopter is hers and whole, a flight in it from home's roof. Added to keptLines; the picks with them.
      */
     private int[] withFree(int[] picks) {
@@ -9101,6 +9176,7 @@ final class World {
             }
         }
         // the switch in the secret hall: down once the island is shut, going down as she throws it
+        if (indoors.timeRoom && beamT >= 0f) beam(d);
         if (indoors.secret) Rooms.lever(d, indoors, Island.shut ? 1f : leverAt >= 0f ? Math.min(1f, leverAt / LEVER_S) : 0f);
         // the old flat: the brum who lives there, on the sofa, looking at the room
         if (indoors.oldFlat) {

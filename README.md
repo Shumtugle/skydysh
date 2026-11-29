@@ -49,6 +49,16 @@ likes reach two million, home's list offers it. Night is set for it; boards on t
 while it is on (City.ground asks Course): up onto home's roof, a long board over the street to the
 high roof behind, off its top over the courtyard onto the roof across. Checkpoints in order; a
 fall puts her back on home's roof; the landing ends it at home's door with the dispatcher's word.
+The scooter is told of at home's door or on the sofa, whichever comes first past the mark.
+
+The time machine (see Rooms.timeRoom, World's machine): in the secret hall's end wall, left of the
+mallet's board, a white door; past it a corridor (in, a turn, in again; Indoors.lanes keep the eye
+in it) to a white room with the machine in its middle: a round platform, a red circle, a stand and
+its console of small coloured buttons, rails. In the circle a blow of the mallet brings up the
+places; one picked, lines of light go round her, and she is set down there, out of a cube; back
+on her own. The corridor's door leads back into the secret hall.
+
+Home's list ends with a walk and, once her helicopter is hers and whole, a free flight.
 
 The town is lived in by humans and brums. A brum is a shell of brick and stone made to stand
 and walk; she is one, and so are the ones she hunts.

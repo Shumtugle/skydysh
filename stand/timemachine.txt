@@ -1,4 +1,8 @@
-# The time machine: in the secret hall the booth in its far left corner; at the console, standing still, the mallet comes down on its knob; its screen, where to; the footbridge picked: there, out of a cube.
+# The time machine: in the secret hall the inner door in the end wall, left of the mallet's board;
+# through it, the corridor: white walls, glass panels with the blue key pattern, light boxes, in, a
+# turn to the right, in again; the white room, the machine in its middle; in its circle at the
+# console, standing still, the mallet comes down on it; its screen, where to; the footbridge
+# picked: the lights round her, then there, out of a cube.
 screen 1096 2560
 wait 0.4
 lang ru
@@ -9,17 +13,37 @@ restart
 free
 secrethall
 wait 0.3
-eye off
-shot b0
+inroom -2.6 6.5
+face 0
+wait 0.4
+shot t0
+inroom -3.5 10.2
+face 0
+wait 1.2
+where
+shot t1
+inroom 0.05 6.6
+face -1.5708
+wait 0.5
+shot t2
+inroom 2.7 9
+face 0
+wait 0.5
+shot t3
+inroom 0 16.6
+face 0
+wait 0.6
+shot t4
 secrethall console
 wait 0.4
 shot b1
 wait 2.2
 shot b2
 pick 84
+wait 0.5
+shot b3
+wait 0.6
+shot b4
 wait 3
 where
-shot b3
-lookat -301 11 191.6 7 2 -1.2
-wait 0.3
-shot b4
+shot b5

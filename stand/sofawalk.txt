@@ -10,6 +10,8 @@ free
 sofa
 wait 3
 where
+listsign
+wait 1.5
 pick 91
 wait 3
 where

@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.4.75
+
+- The time machine has a room of its own. In the secret hall's end wall, left of the mallet's
+  board, a white door; past it a corridor of white walls, its openings set with glass panels of a
+  blue angular key pattern, matte light boxes over it: in, a turn to the right, in again. Then a
+  white room so brightly lit its walls go soft, and in its middle the machine: a low round
+  platform with a light rim and a red circle, a stand of white and red, its console of tight
+  groups of small square buttons in colours, rails either side. In the circle at the console a
+  blow of the mallet brings up the places; one picked, upright lines of light go round her in
+  colours, flashes over her, and she is gone. Back out the corridor's door into the secret hall.
+  The booth in the hall's corner is gone.
+- The town's thanks came only when she walked in at home's door: back on the sofa after a job,
+  with the likes past the mark, nothing was said and no scooter stood by the door. Now the sofa
+  tells of it too, after the job's report.
+- A walk and a free flight are on home's list only, not under the next job.
+
 ## 1.4.74
 
 - Black Cherry played anew. The knocked magnets are no longer set one by one under the jet: at the
