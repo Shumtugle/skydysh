@@ -394,6 +394,14 @@ water (swum at, it holds her; walked off, she falls in). Round it the sea out to
 swum or sailed so far out and no farther; past the cells in reach the island goes on in flat
 rows of its ground under them, so that far off there is land and then the sea, not nothing.
 
+In the island's north, past the village and its fields, the volcano (see Volcano): asleep, no
+smoke, no fire; a cone 360 m high and 580 m out to its foot, its flank steepening as it rises
+(grass and a few trees at its foot, dark rock, grey ash, a red-brown band round its rim), a
+crater at its top with a dry floor of dark rock and boulders. Walked up anywhere; a pickup does
+not drive up it. Its height is worked out on the same rings it is drawn in facets on, so what
+is seen is what is stood on; drawn from anywhere, the eye seeing so far that it stands over the
+town's roofs from the shore.
+
 Between jobs, once the light's job is behind her, lights go wrong about the town: now and then
 one of itself, or a car of the town's runs off its lane into a light's post and lies there a
 wreck a while; and she breaks them herself, running a pickup at speed into a post (the post

@@ -537,6 +537,7 @@ final class City implements Ground {
         // and the island out to sea
         Stacks.skyline(d, x, z, REACH);
         Mountain.draw(d, x, z);
+        Volcano.draw(d);
         Island.draw(d);
         // the island past the cells in reach, and the sea all round it out to the haze
         Coast.drawFar(d, x, z, REACH);
@@ -562,7 +563,7 @@ final class City implements Ground {
         boolean wild = woodsX(x) || z > EDGE_J * CELL + CURB;
         if (wild && !Canal.pier(x, z)) {
             float s = Coast.inland(x, z);
-            if (s < Coast.BAND) return Coast.ground(x, z, s, z > EDGE_J * CELL + CURB ? Math.max(Mountain.ground(x, z), ridge(x, z)) : 0f);
+            if (s < Coast.BAND) return Coast.ground(x, z, s, z > EDGE_J * CELL + CURB ? Math.max(Math.max(Mountain.ground(x, z), ridge(x, z)), Volcano.ground(x, z)) : 0f);
         }
         if (z < SHORE * CELL - CURB) {
             // the mouths' piers, out over the beach and the sea: their coping is walked on
@@ -578,7 +579,7 @@ final class City implements Ground {
         }
         // past the town's last street, the country: grass, the road out, the village square, all
         // level; but for the mountain and the road up it
-        if (z > EDGE_J * CELL + CURB) return Math.max(Mountain.ground(x, z), ridge(x, z));
+        if (z > EDGE_J * CELL + CURB) return Math.max(Math.max(Mountain.ground(x, z), ridge(x, z)), Volcano.ground(x, z));
         // the woods: their grass level with the road
         if (woodsX(x)) return 0f;
         float ox = x - Math.round(x / CELL) * CELL, oz = z - Math.round(z / CELL) * CELL;
@@ -1075,20 +1076,23 @@ final class City implements Ground {
     }
 
     /** Fields: trees here and there, a boulder now and then; never on the road. */
+    /** How high up the volcano's grass trees still grow. */
+    static final float VOLCANO_TREES = 40f;
+
     private void fields(Cell c, Random rnd, float x0, float z0, int j) {
         int trees = 5 + rnd.nextInt(6);
         for (int k = 0; k < trees; k++) {
             float tx = x0 + 4f + rnd.nextFloat() * (CELL - 8f), tz = z0 + 6f + rnd.nextFloat() * (CELL - 12f);
             float h = 6.5f + rnd.nextFloat() * 3.5f;
-            if (onRoute(tx, tz, 6f) || j == RIDGE_J + 1 && tz < z0 + CLIFF_ON + 3f && Math.abs(tx - routeX(tz)) < CLIFF_REACH + 3f || j == EDGE_J && tz < z0 + 10f || inQuarry(tx, tz, 3f) || Mountain.near(tx, tz)) continue;
-            // on the ridge, up its slope where it stands
-            tree(c, c.detail, rnd, tx, ridge(tx, tz) - 0.1f, tz, h);
+            if (onRoute(tx, tz, 6f) || j == RIDGE_J + 1 && tz < z0 + CLIFF_ON + 3f && Math.abs(tx - routeX(tz)) < CLIFF_REACH + 3f || j == EDGE_J && tz < z0 + 10f || inQuarry(tx, tz, 3f) || Mountain.near(tx, tz) || Volcano.ground(tx, tz) > VOLCANO_TREES) continue;
+            // on the ridge, up its slope where it stands; on the volcano's foot
+            tree(c, c.detail, rnd, tx, Math.max(ridge(tx, tz), Volcano.ground(tx, tz)) - 0.1f, tz, h);
             c.wall(tx - 0.2f, tz - 0.2f, tx + 0.2f, tz + 0.2f);
         }
         if (rnd.nextInt(2) == 0) {
             float bx = x0 + 6f + rnd.nextFloat() * (CELL - 12f), bz = z0 + 8f + rnd.nextFloat() * (CELL - 16f);
             float r = 0.8f + rnd.nextFloat() * 1.2f;
-            if (!onRoute(bx, bz, 4f) && !(j == EDGE_J && bz < z0 + 10f) && !inQuarry(bx, bz, 3f) && !Mountain.near(bx, bz) && ridge(bx, bz) < 0.2f) {
+            if (!onRoute(bx, bz, 4f) && !(j == EDGE_J && bz < z0 + 10f) && !inQuarry(bx, bz, 3f) && !Mountain.near(bx, bz) && !Volcano.near(bx, bz) && ridge(bx, bz) < 0.2f) {
                 c.detail.box(bx, r * 0.55f, bz, r, r * 0.6f, r * 0.85f, yawFrame(rnd.nextFloat() * 3f), 0x9C968A, DrawList.STONE);
                 c.wall(bx - r * 0.8f, bz - r * 0.7f, bx + r * 0.8f, bz + r * 0.7f, r * 1.1f);
             }

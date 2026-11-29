@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.57";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.58";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -3263,6 +3263,8 @@ final class World {
     private final float[] shown = new float[10 * DrawList.BADGE_MAX];
     private int shownN;
     static final float SIGN_FAR = 34f;       // seen no farther off than this
+    /** How far the eye sees: the volcano from the town's shore. */
+    static final float FAR = 2800f;
 
     /**
      * The signs where she can go in or up near her, those that face the eye: the lift's over its
@@ -8806,7 +8808,8 @@ final class World {
         if (Cockpit.ON && roadT >= 0f && driving != null && !driving.boat) focal = W * (Cockpit.LENS + (1.6f - Cockpit.LENS) * roadW);
         // far enough for the mountain over the town
         eyeShot[0] = eyeX; eyeShot[1] = eyeY; eyeShot[2] = eyeZ; eyeShot[3] = eyeYaw; eyeShot[4] = eyePitch;
-        d.camera(eyeX, eyeY, eyeZ, eyeYaw, eyePitch, dispatch != null ? dispatch.focal(W * 1.6f, W) : focal, 0.05f, 1600f);
+        // far enough to see the volcano in the island's north from the town's shore
+        d.camera(eyeX, eyeY, eyeZ, eyeYaw, eyePitch, dispatch != null ? dispatch.focal(W * 1.6f, W) : focal, 0.05f, FAR);
         fliers.strokes(d);
         float ex = (float) Math.sin(eyeYaw), ez = (float) Math.cos(eyeYaw);
         city.draw(d, eyeX, eyeZ, ex, ez);

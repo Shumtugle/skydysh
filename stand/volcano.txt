@@ -1,0 +1,42 @@
+# The volcano in the island's north, asleep: no smoke, no fire. From over the town's roofs, far
+# off past the country; from the village, great; on its foot among trees, walked up; at its rim
+# the crater below, a dry floor of dark rock; on the floor; from high to the south over all of
+# it. A pickup at its foot does not drive up it.
+screen 1096 2560
+wait 0.4
+lang ru
+keep where 0
+restart
+free
+eye 0 70 200 0 0.06
+wait 0.3
+shot v0
+eye off
+at 0 1190 0
+wait 1
+where
+shot v1
+at 150 1600 0
+wait 1
+where
+shot v2
+down 137 500
+wait 8
+up 137 500
+where
+at 150 1912 0
+wait 4
+where
+shot v3
+at 150 2040 0
+wait 4
+where
+shot v4
+eye 150 520 1300 0 -0.32
+wait 0.3
+shot v5
+eye off
+drivein 150 1450 0
+wait 0.3
+pedal 6 0 0 0 vd
+where

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.58
+
+- The volcano in the island's north, past the village and its fields: asleep, no smoke and no
+  fire. A cone 360 m high, its flank steepening as it rises: grass and a few trees at its foot,
+  dark rock, grey ash, a red-brown band round its rim; at its top a crater, its inner walls down
+  to a dry floor of dark rock, boulders on it. She walks up it anywhere and down into the crater;
+  a pickup does not drive up it.
+- The eye sees farther (2.8 km): the volcano stands over the town's roofs from the shore.
+
 ## 1.4.57
 
 - Skydysh is an island. The south side is the town's shore as it was; west, east and north a

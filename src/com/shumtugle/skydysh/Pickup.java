@@ -349,6 +349,12 @@ final class Pickup {
             z -= fz * speed * dt;
             speed *= 0.5f;
         }
+        // nor up the volcano's: back, and half as fast
+        if (Volcano.holds(x - fx * speed * dt, z - fz * speed * dt, x, z)) {
+            x -= fx * speed * dt;
+            z -= fz * speed * dt;
+            speed *= 0.5f;
+        }
         if (Mountain.holds(x - fx * speed * dt, z - fz * speed * dt, x, z)) {
             x -= fx * speed * dt;
             z -= fz * speed * dt;
