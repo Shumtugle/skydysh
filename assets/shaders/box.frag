@@ -45,7 +45,7 @@ const float PLAIN = 0.0, GRAIN = 1.0, STONE = 2.0, ASPHALT = 3.0, WOOD = 4.0, PA
 const float FACADE = 8.0, FROND = 9.0, TRUNK = 10.0, ROAD = 11.0, GLASS = 12.0, GLOW = 13.0, SEA = 14.0, RAIL = 15.0;
 const float PROMENADE = 16.0, AWNING = 17.0, SQUARE = 18.0, LANE = 19.0;
 const float POLISHED = 20.0, RUBBER = 21.0, LEAVES = 22.0, GRASS = 23.0, GRAVEL = 24.0, MATTE = 26.0, CLEAR = 27.0;
-const float ROD = 28.0, HEAD = 29.0, FIRE = 30.0, TILES = 31.0, CAR = 32.0, TYRE = 25.0;
+const float ROD = 28.0, HEAD = 29.0, FIRE = 30.0, TILES = 31.0, CAR = 32.0, TYRE = 25.0, DIRT = 33.0;
 
 const vec3 INK = vec3(0.137, 0.165, 0.290);
 
@@ -570,6 +570,10 @@ void main() {
         float along = vHalf.x > vHalf.z ? vWorld.z : vWorld.x;
         k = (mod(floor(along / 1.2), 2.0) == 0.0 ? 0.93 : 1.04) * (0.86 + 0.2 * fbm(vWorld * 1.5))
             * (0.94 + 0.1 * vnoise(vWorld * 23.0));
+    } else if (mat == DIRT) {
+        // worked earth: clods and tyre marks, a little uneven; its seed how much floodlight it has at night
+        k = 0.82 + 0.16 * fbm(vWorld * 0.9) + 0.1 * hash(floor(vWorld * 9.0)) - 0.06 * step(0.8, vnoise(vWorld * 3.1));
+        emit = base * k * (float(seed) / 255.0) * 1.05 * uNight;
     } else if (mat == GRAVEL) {
         // a gravel path: fine stones, light and dark
         k = 0.84 + 0.2 * hash(floor(vWorld * 22.0)) + 0.08 * vnoise(vWorld * 2.0);

@@ -539,6 +539,7 @@ final class City implements Ground {
         Mountain.draw(d, x, z);
         Volcano.draw(d);
         Mine.draw(d, x, z);
+        Club.draw(d, x, z);
         Island.draw(d);
         // the island past the cells in reach, and the sea all round it out to the haze
         Coast.drawFar(d, x, z, REACH);
@@ -580,7 +581,7 @@ final class City implements Ground {
         }
         // past the town's last street, the country: grass, the road out, the village square, all
         // level; but for the mountain and the road up it
-        if (z > EDGE_J * CELL + CURB) return Math.max(Math.max(Mountain.ground(x, z), ridge(x, z)), Volcano.ground(x, z));
+        if (z > EDGE_J * CELL + CURB) return Math.max(Math.max(Mountain.ground(x, z), ridge(x, z)), Math.max(Volcano.ground(x, z), Club.ground(x, z)));
         // the woods: their grass level with the road
         if (woodsX(x)) return 0f;
         float ox = x - Math.round(x / CELL) * CELL, oz = z - Math.round(z / CELL) * CELL;
@@ -777,7 +778,7 @@ final class City implements Ground {
 
     /** What a cell's block is: houses, mostly; now and then a square. The one the runner starts by is houses. */
     boolean square(int i, int j) {
-        if (sea(j) || oldTown(i, j) || i == Canal.COLUMN || Stacks.in(i, j)) return false;
+        if (sea(j) || country(j) || woods(i) || oldTown(i, j) || i == Canal.COLUMN || Stacks.in(i, j)) return false;
         // the park with the water tower, a landmark seen from far off
         if (i == TOWER_I && j == TOWER_J) return true;
         // across the street from the old house, a square with a fountain; the old house's own block, houses
@@ -1171,7 +1172,7 @@ final class City implements Ground {
         for (int k = 0; k < trees; k++) {
             float tx = x0 + 4f + rnd.nextFloat() * (CELL - 8f), tz = z0 + 6f + rnd.nextFloat() * (CELL - 12f);
             float h = 6.5f + rnd.nextFloat() * 3.5f;
-            if (onRoute(tx, tz, 6f) || j == RIDGE_J + 1 && tz < z0 + CLIFF_ON + 3f && Math.abs(tx - routeX(tz)) < CLIFF_REACH + 3f || j == EDGE_J && tz < z0 + 10f || inQuarry(tx, tz, 3f) || Mountain.near(tx, tz) || Volcano.ground(tx, tz) > VOLCANO_TREES || Mine.near(tx, tz, Mine.CLEAR)) continue;
+            if (onRoute(tx, tz, 6f) || j == RIDGE_J + 1 && tz < z0 + CLIFF_ON + 3f && Math.abs(tx - routeX(tz)) < CLIFF_REACH + 3f || j == EDGE_J && tz < z0 + 10f || inQuarry(tx, tz, 3f) || Mountain.near(tx, tz) || Volcano.ground(tx, tz) > VOLCANO_TREES || Mine.near(tx, tz, Mine.CLEAR) || Club.near(tx, tz, 8f) || Club.onRoad(tx, tz, 3f)) continue;
             // on the ridge, up its slope where it stands; on the volcano's foot
             tree(c, c.detail, rnd, tx, Math.max(ridge(tx, tz), Volcano.ground(tx, tz)) - 0.1f, tz, h);
             c.wall(tx - 0.2f, tz - 0.2f, tx + 0.2f, tz + 0.2f);
@@ -1179,7 +1180,7 @@ final class City implements Ground {
         if (rnd.nextInt(2) == 0) {
             float bx = x0 + 6f + rnd.nextFloat() * (CELL - 12f), bz = z0 + 8f + rnd.nextFloat() * (CELL - 16f);
             float r = 0.8f + rnd.nextFloat() * 1.2f;
-            if (!onRoute(bx, bz, 4f) && !(j == EDGE_J && bz < z0 + 10f) && !inQuarry(bx, bz, 3f) && !Mountain.near(bx, bz) && !Volcano.near(bx, bz) && !Mine.near(bx, bz, Mine.CLEAR) && ridge(bx, bz) < 0.2f) {
+            if (!onRoute(bx, bz, 4f) && !(j == EDGE_J && bz < z0 + 10f) && !inQuarry(bx, bz, 3f) && !Mountain.near(bx, bz) && !Volcano.near(bx, bz) && !Mine.near(bx, bz, Mine.CLEAR) && !Club.near(bx, bz, 8f) && !Club.onRoad(bx, bz, 3f) && ridge(bx, bz) < 0.2f) {
                 c.detail.box(bx, r * 0.55f, bz, r, r * 0.6f, r * 0.85f, yawFrame(rnd.nextFloat() * 3f), 0x9C968A, DrawList.STONE);
                 c.wall(bx - r * 0.8f, bz - r * 0.7f, bx + r * 0.8f, bz + r * 0.7f, r * 1.1f);
             }
@@ -1634,6 +1635,7 @@ final class City implements Ground {
         Mountain.solids(c, i, j);
         Island.solids(c, i, j);
         Mine.solids(c, i, j);
+        Club.solids(c, i, j);
         // the canal: what stands where it goes taken away, and it in its place
         if (Canal.crosses(i, j)) {
             Canal.carve(c);

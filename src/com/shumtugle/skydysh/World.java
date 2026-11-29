@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.77";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.78";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -3606,9 +3606,12 @@ final class World {
             host.sound(Synth.TOCK, 0.5f, 1.4f);
             host.buzz(15);
             if (testGate == Course.LEGS.length) {
-                // the village: the moto club past it is not open yet; for now the test ends here, not won
+                // the lap done: the loop is not up yet; for now the test ends here, not won
+                String time = clock(testClock);
                 endTest(false);
-                dispatch = new Dispatch(host, Lang.lines("drivetest.club", 0, null));
+                String[] l = Lang.lines("drivetest.lap", 0, null);
+                for (int q = 0; q < l.length; q++) l[q] = l[q].replace("{time}", time);
+                dispatch = new Dispatch(host, l);
                 letGo();
                 return;
             }
@@ -3672,7 +3675,9 @@ final class World {
         if (testGate >= Course.LEGS.length) return;
         wordAtTop(f, "drivetest.leg." + testGate, 0, green, ink);
         float[] g = Course.LEGS[testGate];
-        placeMark(d, f, g[0], g[1] + 2f, g[2], testGate == Course.VILLAGE ? Marks.VILLAGE : Marks.PASS, Marks.OPEN);
+        // on the lap the marks float over the track's next turn, higher, past the bumps
+        float y = g[4] == 3f ? Club.ground(g[0], g[2]) + 3f : g[1] + 2f;
+        placeMark(d, f, g[0], y, g[2], testGate == Course.VILLAGE ? Marks.VILLAGE : Marks.PASS, Marks.OPEN);
     }
 
     /** How far the leap's slowing and its eye have come in, 0 to 1; how slow the world goes at its fullest. */
@@ -3914,6 +3919,7 @@ final class World {
 
     /** For the stand: a rider of its own in the drive test, so hard on the throttle. */
     boolean standAuto;
+    private boolean inPuddle;
     private float standStuck;
     float standAutoPull = 1f;
 
@@ -4046,7 +4052,7 @@ final class World {
             Course.steer(testGate, p.x, p.y, p.z, testAt);
             float tx = testAt[0], tz = testAt[1];
             float lx = tx - p.x, lz = tz - p.z;
-            if (lx * lx + lz * lz > 40f * 40f && nav.ahead(p.x, p.z, 7f, testAt)) {
+            if (testGate < Course.CLUB && lx * lx + lz * lz > 40f * 40f && nav.ahead(p.x, p.z, 7f, testAt)) {
                 tx = testAt[0];
                 tz = testAt[1];
             }
@@ -4069,6 +4075,13 @@ final class World {
         boolean town = p.z < City.EDGE_J * City.CELL + City.CURB;
         float top = p.boat ? Pickup.SEA_TOP : town ? TOWN_TOP : Pickup.VMAX;
         if (p.scooter) top = Math.min(top, Pickup.S_TOP);
+        // the club's track: clay, sand, a puddle slow it each its way; a puddle splashes
+        if (p.scooter && Club.near(p.x, p.z, 0f)) {
+            top *= Club.grip(p.x, p.z);
+            boolean wet = Club.made(p.x, p.z) == Club.PUDDLE && !p.flying();
+            if (wet && !inPuddle) host.sound(Synth.SPLASH, 0.5f, 1.2f);
+            inPuddle = wet;
+        }
         p.cap = go ? top * (CAR_CRAWL + (1f - CAR_CRAWL) * pull) : top;
         wheelIn = wheel;
         runner.aboard = false;

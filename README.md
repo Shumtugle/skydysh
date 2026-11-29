@@ -50,9 +50,19 @@ reach two million, it is the next job, out of turn, before any left. Its briefin
 her a scooter, by the door, but first the test. Night is set for it and it has its own music (see
 Ride). From home's forecourt on the scooter, the navigator leading leg by leg: to the footbridge
 over the canal, up its stair, over its deck, down the other; by the road out through the pass to
-the village. Fallen into the canal, she is put back at the stair's foot on her side. For now the
-village ends it, not won: the moto club past it (a track and a loop), the canal jump, the round
-building's goods lift and the parachute against the moon are still to come.
+the village; out of its square to the moto club (see Club), up onto the start mound and round its
+lap turn by turn to the finish line. Fallen into the canal, she is put back at the stair's foot on
+her side. For now the finish ends it, not won: the loop, the canal jump, the round building's goods
+lift and the parachute against the moon are still to come.
+
+The moto club (see Club), past the village on the plain to its north-west, a gravel road to it out
+of the square: a yard of concrete by the gate (the workshop, a van, tyres, a bench facing the
+track), a field of worked earth with banks round it and a cut of red clay at its far end,
+floodlight towers. Its track: a start mound, a lap of about half a kilometre with banked turns,
+three bumps, whoops, a hollow and a last kicker; gravel, clay, hard orange earth on what is raised,
+sand at the berms' feet, puddles, each slowing a scooter its own way. Its ground is worked out once
+into a grid of heights and drawn from it in tilted tiles; at night the floodlights' light is kept in
+each tile (the DIRT material).
 
 The time machine (see Rooms.timeRoom, World's machine): in the secret hall's end wall, left of the
 mallet's board, a white door; past it a corridor (in, a turn, in again; Indoors.lanes keep the eye

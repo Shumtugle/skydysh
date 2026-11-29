@@ -12,6 +12,6 @@ restart
 free
 navon
 drivetest auto 1
-testwhere 400 5
+testwhere 400 10
 wait 1
 shot e0

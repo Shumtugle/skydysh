@@ -32,6 +32,8 @@ final class DrawList {
     static final int TILES = 31;
     // a car's painted skin (see skin()): its seed says which car; a tyre, a ball round about its own x
     static final int CAR = 32, TYRE = 25;
+    // worked earth (a track, its banks): its seed says how much floodlight falls on it at night (0 to 255)
+    static final int DIRT = 33;
     // per box: middle (3), half sizes (3), the turn as three columns (9), color (3), material (1)
     static final int STRIDE = 19;
 

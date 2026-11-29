@@ -1,0 +1,40 @@
+# The moto club past the village, at night in the drive test: from above; the yard with the
+# workshop, the van, the bench; the start mound; the first berm; the bumps; the whoops and the
+# hollow; the finish line; riding the lap. Then by day, from above.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep likes 2100000
+keep where 0
+restart
+free
+drivetest auto 1
+testat 4 -5 1165 -2.3
+testwhere 22 0
+lookat -170 0 1330 150 110 0.5
+wait 0.2
+shot c0
+lookat -205 1 1255 26 9 -0.4
+wait 0.2
+shot c1
+lookat -252 2 1255 16 6 2.4
+wait 0.2
+shot c2
+lookat -222 0.5 1372 22 8 2.3
+wait 0.2
+shot c3
+lookat -106 1 1318 26 7 -1.3
+wait 0.2
+shot c4
+lookat -150 0.5 1276 26 8 -2.8
+wait 0.2
+shot c5
+eye off
+testwhere 14 7 r
+eye off
+hour 60
+lookat -170 0 1330 150 110 0.5
+wait 0.2
+shot d0

@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.4.78
+
+- The moto club past the village, on the plain to its north-west, a gravel road to it out of the
+  square between two of its houses. A yard of concrete by the gate: the workshop under its awning,
+  a faded sign on its roof, a van with its ramp down, a rack of tyres, the compressor, a long bench
+  facing the track. North of it a field of worked earth, banks round it, a cut of red clay at the
+  far end, eight floodlight towers.
+- Its track: a start mound in the yard's corner (up its back, the gate on top, down its front on
+  pale gravel); a lap of about half a kilometre: a straight, a wide banked turn with sand at the
+  berm's foot, the straight under the clay cut, a high berm, three bumps (a rolling one, a short
+  steep kicker, a table), a turn with a puddle in its rut, whoops in a row, a hollow between two
+  rises, a kicker before the finish line. What it is made of shows by its colour, and slows a
+  scooter its own way: gravel a little, clay more, sand most; a puddle splashes. At night the
+  floodlights light the earth round them.
+- The drive test goes on past the village: to the club's gate, up onto the start, round the lap
+  turn by turn to the finish. For now the finish ends it, not won; the rest is to come.
+- Nobody walks round "fountains" in the fields any more: the fields had squares of their own by
+  mistake, and people found them.
+
 ## 1.4.77
 
 - The night drive test is an episode now. Once the likes reach two million it is the next job, out

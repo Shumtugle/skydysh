@@ -4,7 +4,8 @@ package com.shumtugle.skydysh;
  * The night drive test on her scooter: an episode of its own, a way across the island at night
  * in legs, the navigator leading from one to the next. From home to the footbridge over the canal,
  * up its stair, over its deck, down the other; the other bank; by the road out through the pass to
- * the village. Past the village, the moto club (to come).
+ * the village; past it, the moto club (see Club): in at its gate, up onto the start mound, a lap of
+ * its track by its turns to the finish line. Then the loop (to come).
  *
  * While the test is on (up), what it lays down is ground (see City.ground) and drawn; off, it is
  * gone. Fallen into the canal, she is put back at the foot of the stair on the side she was.
@@ -23,21 +24,33 @@ final class Course {
     static final float FOOT_EAST = Canal.X_W + Canal.STAIR_OFF, FOOT_WEST = Canal.X_W - Canal.STAIR_OFF;
     static final float DECK_Z = Canal.FOOT_J * City.CELL, DECK_Y = Canal.STEPS * Canal.RISE;
 
-    /** The legs in order: their places (x, y, z), how near counts, and how (0 on the ground there, 1 up on the deck). */
+    /**
+     * The legs in order: their places (x, y, z), how near counts, and how (0 on the ground there, 1
+     * up on the footbridge's deck, 2 up on the start mound, 3 anywhere on the track so near).
+     */
     static final float[][] LEGS = {
         {FOOT_EAST, 0f, FOOT_Z, 7f, 0f},
         {Canal.X_W, DECK_Y, DECK_Z, Canal.HALF + Canal.COPING - 1f, 1f},
         {FOOT_WEST, 0f, FOOT_Z, 7f, 0f},
         {City.villageX(), 0f, City.VILLAGE_Z, City.SQUARE_HALF, 0f},
+        {Club.CX + Club.GATE_U, 0f, Club.CZ - Club.HZ + 1f, 6f, 0f},
+        {Club.CX + Club.LEAD[2][0], Club.MOUND, Club.CZ + Club.LEAD[2][1], 3.5f, 2f},
+        {Club.CX + Club.LAP[3][0], 0f, Club.CZ + Club.LAP[3][1], Club.W + 2.5f, 3f},
+        {Club.CX + Club.LAP[6][0], 0f, Club.CZ + Club.LAP[6][1], Club.W + 2.5f, 3f},
+        {Club.CX + Club.LAP[8][0], 0f, Club.CZ + Club.LAP[8][1], Club.W + 2.5f, 3f},
+        {Club.CX + Club.LAP[10][0], 0f, Club.CZ + Club.LAP[10][1], Club.W + 2.5f, 3f},
+        {Club.CX + Club.LAP[0][0], 0f, Club.CZ + Club.LAP[0][1], Club.W + 2.5f, 3f},
     };
-    /** The legs: the footbridge's near foot, its deck, its far foot, the village. */
-    static final int TO_BRIDGE = 0, ON_DECK = 1, OTHER_BANK = 2, VILLAGE = 3;
+    /** The legs: the footbridge's near foot, its deck, its far foot, the village; the club's gate, its start, the lap's turns, the finish. */
+    static final int TO_BRIDGE = 0, ON_DECK = 1, OTHER_BANK = 2, VILLAGE = 3, CLUB = 4, START = 5, FIRST_TURN = 6, FINISH = 10;
 
     /** Whether (x, y, z) is through leg k. */
     static boolean through(int k, float x, float y, float z) {
         float[] g = LEGS[k];
         if (g[4] == 1f) return Math.abs(x - g[0]) < g[3] && Math.abs(z - g[2]) < Canal.FOOT_HALF + 0.5f && y > g[1] - 1f;
         float dx = x - g[0], dz = z - g[2];
+        if (g[4] == 2f) return dx * dx + dz * dz < g[3] * g[3] && y > g[1] - 0.8f;
+        if (g[4] == 3f) return dx * dx + dz * dz < g[3] * g[3];
         return dx * dx + dz * dz < g[3] * g[3] && y < 3f;
     }
 
@@ -65,6 +78,28 @@ final class Course {
             out[0] = FOOT_WEST;
             out[1] = FOOT_Z + 4f;
             out[2] = 0.5f;
+        } else if (k == CLUB) {
+            // out of the square on its west side, down the road to the gate
+            float ax = Club.roadAX(), az = Club.roadAZ();
+            if (!Club.onRoad(x, z, 1f) && Math.hypot(x - ax, z - az) > 4f) {
+                out[0] = ax;
+                out[1] = az;
+            }
+        } else if (k == START) {
+            // round to the mound's back, up it and over its top along the lead
+            float bu = Club.CX + Club.LEAD[0][0], bv = Club.CZ + Club.LEAD[0][1];
+            boolean on = Math.abs(x - bu) < Club.W && z > bv - 1f;
+            if (!on && Math.hypot(x - bu, z - (bv - 6f)) > 2.5f) {
+                out[0] = bu;
+                out[1] = bv - 6f;
+            } else Club.leadAhead(x, z, 6f, out);
+            out[2] = 0.6f;
+        } else if (k >= FIRST_TURN && k <= FINISH) {
+            // down the lead first, then along the lap
+            float lu = Club.CX + Club.LEAD[3][0], lv = Club.CZ + Club.LEAD[3][1];
+            if (k == FIRST_TURN && z < Club.CZ + Club.LEAD[5][1] && x < Club.CX + Club.LEAD[5][0] + 3f && z > lv - 30f) Club.leadAhead(x, z, 7f, out);
+            else Club.ahead(x, z, 9f, out);
+            out[2] = 0.85f;
         }
     }
 
