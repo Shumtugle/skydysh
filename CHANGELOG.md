@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.59
+
+- The mine's surface, on the plain east of the village, between it and the volcano: two headframes
+  of dark steel with their wheels, their winding houses and ropes, the main building with a
+  saw-tooth roof, a bunker on legs and a gallery up to it, a cold chimney, a narrow-gauge track
+  with switches and ore tubs on a gravel yard; a gravel road to it from the village square. The
+  cages are shut: its depths, and the episodes there, wait for their story.
+
 ## 1.4.58
 
 - The volcano in the island's north, past the village and its fields: asleep, no smoke and no

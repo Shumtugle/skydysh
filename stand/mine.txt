@@ -1,0 +1,38 @@
+# The mine's surface on the plain east of the village: the gravel road from the square, the yard,
+# two headframes with their wheels, the winding houses and the ropes, the main building and its
+# saw-tooth roof, the bunker on legs over the track and the gallery up to it, the cold chimney, the
+# narrow-gauge track with its switches and the ore tubs. The cage's gate shut. She runs into a tub.
+screen 1096 2560
+wait 0.4
+lang ru
+keep where 0
+restart
+free
+at 60 1180 1.4
+wait 3
+where
+shot m0
+at 360 1316 1.5708
+wait 3
+where
+shot m1
+at 386 1340 0
+wait 3
+shot m2
+at 440 1288 -0.6
+wait 3
+shot m3
+at 352 1326 1.5708
+wait 1
+down 137 500
+wait 3
+up 137 500
+where
+shot m4
+eye 420 90 1180 0 -0.35
+wait 0.3
+shot m5
+eye 250 30 1260 0.9 0.05
+wait 0.3
+shot m6
+eye off

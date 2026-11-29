@@ -402,6 +402,14 @@ not drive up it. Its height is worked out on the same rings it is drawn in facet
 is seen is what is stood on; drawn from anywhere, the eye seeing so far that it stands over the
 town's roofs from the shore.
 
+On the plain east of the village, between it and the volcano's foot, the mine (see Mine): not a
+cave but buildings, its depth reached by lifts. On a gravel yard, a gravel road to it from the
+village square: two headframes of dark steel, their wheels on top, the winding houses of brick
+south of them and the ropes up to the wheels; the main building with its saw-tooth roof; a bunker
+on legs over the track, a covered gallery climbing to it; a cold brick chimney; a narrow-gauge
+track with switches and levers, ore tubs on it. The cages' gates are shut for now: the episodes
+down there wait for their story. One still list drawn from within sight; its walls in the cells.
+
 Between jobs, once the light's job is behind her, lights go wrong about the town: now and then
 one of itself, or a car of the town's runs off its lane into a light's post and lies there a
 wreck a while; and she breaks them herself, running a pickup at speed into a post (the post

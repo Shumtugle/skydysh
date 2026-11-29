@@ -538,6 +538,7 @@ final class City implements Ground {
         Stacks.skyline(d, x, z, REACH);
         Mountain.draw(d, x, z);
         Volcano.draw(d);
+        Mine.draw(d, x, z);
         Island.draw(d);
         // the island past the cells in reach, and the sea all round it out to the haze
         Coast.drawFar(d, x, z, REACH);
@@ -1084,7 +1085,7 @@ final class City implements Ground {
         for (int k = 0; k < trees; k++) {
             float tx = x0 + 4f + rnd.nextFloat() * (CELL - 8f), tz = z0 + 6f + rnd.nextFloat() * (CELL - 12f);
             float h = 6.5f + rnd.nextFloat() * 3.5f;
-            if (onRoute(tx, tz, 6f) || j == RIDGE_J + 1 && tz < z0 + CLIFF_ON + 3f && Math.abs(tx - routeX(tz)) < CLIFF_REACH + 3f || j == EDGE_J && tz < z0 + 10f || inQuarry(tx, tz, 3f) || Mountain.near(tx, tz) || Volcano.ground(tx, tz) > VOLCANO_TREES) continue;
+            if (onRoute(tx, tz, 6f) || j == RIDGE_J + 1 && tz < z0 + CLIFF_ON + 3f && Math.abs(tx - routeX(tz)) < CLIFF_REACH + 3f || j == EDGE_J && tz < z0 + 10f || inQuarry(tx, tz, 3f) || Mountain.near(tx, tz) || Volcano.ground(tx, tz) > VOLCANO_TREES || Mine.near(tx, tz, Mine.CLEAR)) continue;
             // on the ridge, up its slope where it stands; on the volcano's foot
             tree(c, c.detail, rnd, tx, Math.max(ridge(tx, tz), Volcano.ground(tx, tz)) - 0.1f, tz, h);
             c.wall(tx - 0.2f, tz - 0.2f, tx + 0.2f, tz + 0.2f);
@@ -1092,7 +1093,7 @@ final class City implements Ground {
         if (rnd.nextInt(2) == 0) {
             float bx = x0 + 6f + rnd.nextFloat() * (CELL - 12f), bz = z0 + 8f + rnd.nextFloat() * (CELL - 16f);
             float r = 0.8f + rnd.nextFloat() * 1.2f;
-            if (!onRoute(bx, bz, 4f) && !(j == EDGE_J && bz < z0 + 10f) && !inQuarry(bx, bz, 3f) && !Mountain.near(bx, bz) && !Volcano.near(bx, bz) && ridge(bx, bz) < 0.2f) {
+            if (!onRoute(bx, bz, 4f) && !(j == EDGE_J && bz < z0 + 10f) && !inQuarry(bx, bz, 3f) && !Mountain.near(bx, bz) && !Volcano.near(bx, bz) && !Mine.near(bx, bz, Mine.CLEAR) && ridge(bx, bz) < 0.2f) {
                 c.detail.box(bx, r * 0.55f, bz, r, r * 0.6f, r * 0.85f, yawFrame(rnd.nextFloat() * 3f), 0x9C968A, DrawList.STONE);
                 c.wall(bx - r * 0.8f, bz - r * 0.7f, bx + r * 0.8f, bz + r * 0.7f, r * 1.1f);
             }
@@ -1546,6 +1547,7 @@ final class City implements Ground {
         // what the mountain and its cable way stand solid with, wherever it falls
         Mountain.solids(c, i, j);
         Island.solids(c, i, j);
+        Mine.solids(c, i, j);
         // the canal: what stands where it goes taken away, and it in its place
         if (Canal.crosses(i, j)) {
             Canal.carve(c);
