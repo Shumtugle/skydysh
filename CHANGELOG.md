@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.72
+
+- The time machine. In the secret hall's far left corner, its back to the end wall, a booth of
+  brushed steel: rows of little lamps along its top, a doorway in its front with a round-windowed
+  door slid half aside; inside, a console of dials, lamps and levers with a big red knob, a ring
+  of light in the ceiling. At the console a tap (or standing still a moment) brings her mallet
+  down on the knob; a moment on, its screen: where to. Picked, the dark, and she is there, coming
+  out of a glowing faceted cube that flares and then stands there, turning slowly, from then on.
+  Back is on her own. The places so far: LAB inc.'s hall, the archive's far office, home, the
+  quay (a secret one), the footbridge, the mine. Nothing picked, she stays in the booth.
+
 ## 1.4.71
 
 - The hot brums no longer stand at the edge where her way left the ground. In sight of her and

@@ -226,6 +226,8 @@ final class Dispatch {
     static final int DRIVETEST = 95;
     /** Home's list: a walk (the town hers, nothing picked); a flight in her helicopter from home's roof. */
     static final int WALK = 94, FLIGHT = 92;
+    /** The time machine's screen: its places, from this on (one each). */
+    static final int JUMP = 80;
     /** A pick that goes back from the stories done to the list. */
     static final int TO_LIST = 94;
 

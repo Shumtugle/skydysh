@@ -1763,8 +1763,84 @@ final class Rooms {
             }
         }
         globe(in, d, 0f, f, deep * 0.52f, 0.55f, gold, deep_);
+        booth(in, d);
         in.done();
         return in;
+    }
+
+    // the time machine's booth in the secret hall's far left corner, its back to the end wall: its
+    // sides across, its depth, its height; the doorway in its front, so wide; the console against
+    // its back, so far out, so high; standing so near it she is at it
+    static final float BOOTH_U0 = -4.6f, BOOTH_U1 = -2.4f, BOOTH_DEEP = 2.6f, BOOTH_HIGH = 3.1f, BOOTH_DOOR = 0.55f;
+    static final float CONSOLE_OUT = 0.45f, CONSOLE_HIGH = 1.05f, CONSOLE_NEAR = 1.5f;
+
+    /**
+     * The booth: a cabin of brushed steel panels standing in the hall's corner, rows of little
+     * lamps along its top, a doorway in its front with a round-windowed door slid half aside;
+     * inside, a console against the back with dials, rows of lamps, levers and a big red knob
+     * on a stalk, where the mallet comes down; over it a ring of light in the ceiling.
+     */
+    private static void booth(Indoors in, DrawList d) {
+        float f = Indoors.FLOOR, w = Indoors.WALL, back = in.deep - w, front = back - BOOTH_DEEP;
+        float u0 = BOOTH_U0, u1 = BOOTH_U1, mu = (u0 + u1) * 0.5f, mv = (front + back) * 0.5f, hh = BOOTH_HIGH * 0.5f;
+        int steel = 0xB8BEC4, seam = 0x6E747A, dark = 0x1E2226, lamp = 0x7FF6E8;
+        // its sides and roof
+        for (int e = -1; e <= 1; e += 2) {
+            float su = e < 0 ? u0 : u1;
+            in.box(d, su, f + hh, mv, 0.05f, hh, BOOTH_DEEP * 0.5f, steel, DrawList.POLISHED);
+            for (int k = 1; k < 4; k++) in.box(d, su - e * 0.055f, f + k * BOOTH_HIGH / 4f, mv, 0.004f, 0.015f, BOOTH_DEEP * 0.5f, seam, DrawList.PLAIN);
+            in.solid(su - 0.06f, front, su + 0.06f, back, f + BOOTH_HIGH);
+        }
+        in.box(d, mu, f + BOOTH_HIGH, mv, (u1 - u0) * 0.5f + 0.06f, 0.06f, BOOTH_DEEP * 0.5f + 0.06f, steel, DrawList.POLISHED);
+        // its front: steel either side of the doorway, a lintel over it; the door slid half aside
+        float du = mu, dl = du - BOOTH_DOOR, dr = du + BOOTH_DOOR;
+        in.box(d, (u0 + dl) * 0.5f, f + hh, front, (dl - u0) * 0.5f, hh, 0.05f, steel, DrawList.POLISHED);
+        in.box(d, (dr + u1) * 0.5f, f + hh, front, (u1 - dr) * 0.5f, hh, 0.05f, steel, DrawList.POLISHED);
+        in.box(d, du, f + 2.55f + (BOOTH_HIGH - 2.55f) * 0.5f, front, BOOTH_DOOR, (BOOTH_HIGH - 2.55f) * 0.5f, 0.05f, steel, DrawList.POLISHED);
+        in.solid(u0, front - 0.06f, dl, front + 0.06f, f + BOOTH_HIGH);
+        in.solid(dr, front - 0.06f, u1, front + 0.06f, f + BOOTH_HIGH);
+        in.box(d, dl - 0.35f, f + 1.27f, front - 0.08f, 0.5f, 1.27f, 0.03f, 0xA9B0B6, DrawList.POLISHED);
+        in.box(d, dl - 0.35f, f + 1.75f, front - 0.115f, 0.16f, 0.16f, 0.01f, 0x2A3A44, DrawList.GLASS);
+        // the lamps along its top, front and sides, glowing in turn
+        for (int k = 0; k < 9; k++) {
+            float lu = u0 + 0.15f + k * ((u1 - u0 - 0.3f) / 8f);
+            in.box(d, lu, f + BOOTH_HIGH - 0.18f, front - 0.06f, 0.05f, 0.05f, 0.02f, k % 3 == 0 ? 0xFF6A4A : k % 3 == 1 ? lamp : 0xFFE27A, DrawList.GLOW);
+        }
+        // the console against its back: a desk of steel, its slanted face of dials and lamps,
+        // levers either side, the red knob on its stalk in the middle
+        float cv = back - CONSOLE_OUT;
+        in.box(d, mu, f + CONSOLE_HIGH * 0.5f, cv, (u1 - u0) * 0.5f - 0.15f, CONSOLE_HIGH * 0.5f, 0.32f, 0x8C949B, DrawList.POLISHED);
+        in.solid(u0 + 0.1f, cv - 0.34f, u1 - 0.1f, back, f + CONSOLE_HIGH);
+        in.box(d, mu, f + CONSOLE_HIGH + 0.12f, cv + 0.1f, (u1 - u0) * 0.5f - 0.2f, 0.14f, 0.2f, dark, DrawList.PAINT);
+        for (int k = 0; k < 4; k++) {
+            float lu = u0 + 0.45f + k * 0.42f;
+            in.box(d, lu, f + CONSOLE_HIGH + 0.2f, cv - 0.11f, 0.11f, 0.11f, 0.01f, 0xE8E2CC, DrawList.PLAIN);
+            in.box(d, lu, f + CONSOLE_HIGH + 0.2f, cv - 0.122f, 0.012f, 0.08f, 0.004f, dark, DrawList.PLAIN);
+            in.box(d, lu, f + CONSOLE_HIGH + 0.04f, cv - 0.13f, 0.03f, 0.03f, 0.01f, k % 2 == 0 ? lamp : 0xFF6A4A, DrawList.GLOW);
+        }
+        for (int e = -1; e <= 1; e += 2) {
+            in.box(d, mu + e * 0.82f, f + CONSOLE_HIGH + 0.18f, cv - 0.18f, 0.025f, 0.18f, 0.025f, 0x2A2C30, DrawList.POLISHED);
+            in.box(d, mu + e * 0.82f, f + CONSOLE_HIGH + 0.38f, cv - 0.18f, 0.05f, 0.05f, 0.05f, 0x2A2C30, DrawList.POLISHED);
+        }
+        in.box(d, mu, f + CONSOLE_HIGH + 0.12f, cv - 0.25f, 0.035f, 0.12f, 0.035f, 0x55585C, DrawList.POLISHED);
+        in.box(d, mu, f + CONSOLE_HIGH + 0.27f, cv - 0.25f, 0.12f, 0.06f, 0.12f, 0xD0342C, DrawList.PAINT);
+        // the ring of light in its ceiling
+        in.box(d, mu, f + BOOTH_HIGH - 0.03f, mv, 0.6f, 0.02f, 0.6f, lamp, DrawList.GLOW);
+        in.box(d, mu, f + BOOTH_HIGH - 0.035f, mv, 0.45f, 0.02f, 0.45f, 0xD8DEE4, DrawList.PLAIN);
+    }
+
+    /** Whether one at (x, z) in the secret hall stands at the time machine's console, inside its booth. */
+    static boolean atConsole(Indoors in, float x, float z) {
+        float u = in.u(x, z), v = in.v(x, z), back = in.deep - Indoors.WALL;
+        return u > BOOTH_U0 + 0.1f && u < BOOTH_U1 - 0.1f && v > back - CONSOLE_OUT - CONSOLE_NEAR && v < back;
+    }
+
+    /** Where the console's red knob is, in the world (x, y, z into out). */
+    static void knob(Indoors in, float[] out) {
+        float u = (BOOTH_U0 + BOOTH_U1) * 0.5f, v = in.deep - Indoors.WALL - CONSOLE_OUT - 0.25f;
+        out[0] = in.wx(u, v);
+        out[1] = Indoors.FLOOR + CONSOLE_HIGH + 0.27f;
+        out[2] = in.wz(u, v);
     }
 
     // the switch in the secret hall, on the end wall right of the mallet's board: so far across,

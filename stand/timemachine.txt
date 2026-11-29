@@ -1,0 +1,25 @@
+# The time machine: in the secret hall the booth in its far left corner; at the console, standing still, the mallet comes down on its knob; its screen, where to; the footbridge picked: there, out of a cube.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep where 0
+restart
+free
+secrethall
+wait 0.3
+eye off
+shot b0
+secrethall console
+wait 0.4
+shot b1
+wait 2.2
+shot b2
+pick 84
+wait 3
+where
+shot b3
+lookat -301 11 191.6 7 2 -1.2
+wait 0.3
+shot b4

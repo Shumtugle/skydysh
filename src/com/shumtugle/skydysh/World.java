@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.71";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.72";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -482,6 +482,7 @@ final class World {
         plates = host.loadInt(SAVE_PLATES);
         likes = host.loadInt(SAVE_LIKES);
         scooterTold = host.loadInt(SAVE_SCOOTER_TOLD) > 0;
+        jumpsSeen = host.loadInt(SAVE_JUMPS);
         if (likes == 0) likes = host.loadInt(SAVE_MONEY);
         hearts.start(likes);
         // every game begins at home: in its forecourt, a few steps before the door, facing it
@@ -1531,6 +1532,9 @@ final class World {
                 } else if (c == Dispatch.STOCK) {
                     // the stock on its own: a new floor over the room once the walls have drawn back
                     stockNext = true;
+                } else if (c >= Dispatch.JUMP && c < Dispatch.JUMP + JUMPS.length) {
+                    // the time machine set: there once the walls have drawn back, out of its cube
+                    jumpNext = c - Dispatch.JUMP;
                 } else if (c == Dispatch.WALK) {
                     // a walk: out of her head with nothing picked, the town hers
                     standAfter = true;
@@ -2663,6 +2667,11 @@ final class World {
                 } else if (flightNext) {
                     flightNext = false;
                     openFlight();
+                } else if (jumpNext >= 0) {
+                    jumpTo = jumpNext;
+                    jumpNext = -1;
+                    host.sound(Synth.WHOOSH, 0.7f, 0.5f);
+                    go(TO_JUMP);
 
                 } else if (resultsOpen) resultsOpen = false;
                 else if (standAfter) {
@@ -3043,7 +3052,7 @@ final class World {
     // ---- doors: in from the street (or the yard), or down from a roof, a place indoors; out again ----
     static final float SWAP = 0.3f;          // the dark coming down at a door, and lifting again
     static final int TO_HALL = 1, TO_CABIN = 2, TO_ROOF = 3, TO_STREET = 4, TO_YARD = 5, TO_HOME = 6, TO_CONCERT = 7, TO_SECRET = 8, TO_LOBBY = 9, TO_TOWER = 10,
-            TO_COLLIDER = 11, TO_LOBBY_UP = 12, TO_OLD = 13, TO_ARCHIVE = 14, TO_STOCK = 15, TO_SHOW = 16;
+            TO_COLLIDER = 11, TO_LOBBY_UP = 12, TO_OLD = 13, TO_ARCHIVE = 14, TO_STOCK = 15, TO_SHOW = 16, TO_JUMP = 17;
     /** The place indoors she is in; null out of doors. */
     Indoors indoors;
     private float swapT = -1f;
@@ -3096,6 +3105,7 @@ final class World {
         if (indoors != null && indoors.townHall) Rooms.townHallStep(indoors, dt, runner);
         if (indoors != null && indoors.home && sofa(dt)) return;
         if (indoors != null && indoors.concert && chair(dt)) return;
+        if (indoors != null && indoors.secret && machine(dt)) return;
         if (indoors != null) {
             int e = indoors.update(dt, r, host);
             if (e == Indoors.UP) go(indoors.lobby ? TO_COLLIDER : indoors.collider ? TO_LOBBY_UP : TO_ROOF);
@@ -3700,6 +3710,155 @@ final class World {
 
     /** She is on the island's ground so near its middle; so far off, its brums go back to their places. */
     static final float ISLAND_WAKE = 135f, ISLAND_FORGET = 420f;
+
+    // ---- the time machine in the secret hall: its booth, its console, the places it sets her down ----
+
+    /**
+     * The places, as (x, y, z, heading, how): how 0, out of doors, on the ground there; 1, LAB
+     * inc.'s hall, in at its door; 2, the archive, at its far end. Their names in "jump.N".
+     */
+    static final float[][] JUMPS = {
+        {0f, 0f, 0f, 0f, 1f},
+        {0f, 0f, 0f, 0f, 2f},
+        {City.HOME_DOOR_X, 0f, City.HOME_DOOR_Z - 3.5f, 0f, 0f},
+        {City.OLD_DOOR_X, 0f, -9f, 0f, 0f},
+        {-301f, 9.6f, 191.6f, (float) (Math.PI / 2), 0f},
+        {Mine.MX - Mine.HX + 14f, 0f, Mine.MZ - 10f, (float) (Math.PI / 2), 0f},
+    };
+    /** The places it has set her down, a bit each, kept: their cubes stand there from then on. */
+    int jumpsSeen;
+    static final String SAVE_JUMPS = "jumps.seen";
+    private int jumpNext = -1, jumpTo;
+    /** At the console: how long she has stood still there; the blow's moment (the screen after it). */
+    private float consoleStood, consoleBlow = -1f;
+    /** The cube she came out of, and when (its flash). */
+    private int jumpCube = -1;
+    private float jumpAt = -9f;
+    static final float CONSOLE_STAND = 1.1f, BLOW_TO_SCREEN = 0.7f;
+    private final float[] knobAt = new float[3];
+
+    /**
+     * In the secret hall: at the console, a tap (or standing still a moment) brings the mallet down on
+     * its knob; a moment on, its screen: where to. True while the blow takes the frame.
+     */
+    private boolean machine(float dt) {
+        Runner r = runner;
+        if (consoleBlow >= 0f) {
+            consoleBlow += dt;
+            if (consoleBlow >= BLOW_TO_SCREEN) {
+                consoleBlow = -1f;
+                consoleStood = 0f;
+                jumpScreen();
+            }
+            return false;
+        }
+        if (!Rooms.atConsole(indoors, r.x, r.z) || r.inAir()) {
+            consoleStood = 0f;
+            r.tapped();
+            return false;
+        }
+        boolean tap = r.tapped();
+        if (r.speed < 0.6f) consoleStood += dt;
+        if (tap || consoleStood > CONSOLE_STAND) {
+            Rooms.knob(indoors, knobAt);
+            r.lock(Toss.STRIKE_LOCK, knobAt[0], knobAt[2]);
+            host.sound(Synth.CLANG, 0.8f, 0.6f);
+            host.sound(Synth.CHIME, 0.4f, 1.6f);
+            host.buzz(60);
+            shake = 0.25f;
+            consoleBlow = 0f;
+        }
+        return false;
+    }
+
+    /** The console's screen: the places, each a line; nothing picked, she stays. */
+    private void jumpScreen() {
+        String[] head = Lang.lines("jump.head", 0, null);
+        String[] l = new String[head.length + 1 + JUMPS.length];
+        int[] p = new int[l.length];
+        java.util.Arrays.fill(p, -1);
+        System.arraycopy(head, 0, l, 0, head.length);
+        l[head.length] = "";
+        for (int k = 0; k < JUMPS.length; k++) {
+            l[head.length + 1 + k] = Lang.lines("jump." + k, 0, null)[0];
+            p[head.length + 1 + k] = Dispatch.JUMP + k;
+        }
+        dispatch = new Dispatch(host, l).choices(p);
+        letGo();
+    }
+
+    /** In the dark: out of the secret hall and down at the place set, out of its cube. */
+    private void jumpArrive(Runner r) {
+        leave();
+        float[] j = JUMPS[jumpTo];
+        int how = (int) j[4];
+        if (how == 1) {
+            indoors = Rooms.lobby(Mountain.MX, Mountain.DOOR_Z, colliderOpen());
+            indoors.enter(r, false);
+        } else if (how == 2) {
+            indoors = Rooms.archive(City.archiveDoorX(), City.archiveWallZ());
+            indoors.enter(r, false);
+            float v = indoors.deep - JUMP_FAR_END;
+            r.put(indoors.wx(0f, v), Indoors.FLOOR, indoors.wz(0f, v), r.heading + (float) Math.PI);
+        } else {
+            float y = j[1] > 0f ? city.ground(j[0], j[2], j[1] + 0.5f, 1f) : city.ground(j[0], j[2], 0.5f, 1f);
+            r.put(j[0], y, j[2], j[3]);
+        }
+        r.recenter();
+        jumpsSeen |= 1 << jumpTo;
+        host.saveInt(SAVE_JUMPS, jumpsSeen);
+        jumpCube = jumpTo;
+        jumpAt = time;
+        host.sound(Synth.CHIME, 0.6f, 0.8f);
+        host.buzz(40);
+    }
+
+    /** In the archive, put so far in from its far wall. */
+    static final float JUMP_FAR_END = 2.2f;
+    // a cube: so high over the ground, so big; seen from so far
+    static final float CUBE_UP = 1.9f, CUBE_HALF = 0.55f, CUBE_FAR = 140f, CUBE_BACK = 2.2f;
+
+    /**
+     * The cubes at the places out of doors it has set her down: a gem of two cubes turned across each
+     * other, glowing, turning slowly over the ground; flaring as she comes out of it.
+     */
+    private void cubes(DrawList d) {
+        for (int k = 0; k < JUMPS.length; k++) {
+            if ((jumpsSeen & (1 << k)) == 0 || JUMPS[k][4] != 0f || indoors != null) continue;
+            // a couple of steps behind where she is set down: she comes out of it, facing away
+            float x = JUMPS[k][0] - (float) Math.sin(JUMPS[k][3]) * CUBE_BACK, z = JUMPS[k][2] - (float) Math.cos(JUMPS[k][3]) * CUBE_BACK;
+            float dx = x - runner.x, dz = z - runner.z;
+            if (dx * dx + dz * dz > CUBE_FAR * CUBE_FAR) continue;
+            float y = (JUMPS[k][1] > 0f ? city.ground(x, z, JUMPS[k][1] + 0.5f, 1f) : city.ground(x, z, 0.5f, 1f)) + CUBE_UP;
+            float flare = k == jumpCube ? Math.max(0f, 1f - (time - jumpAt) / 1.2f) : 0f;
+            float s = CUBE_HALF * (1f + 1.5f * flare), a = time * 0.6f + k;
+            for (int e = 0; e < 2; e++) {
+                float t = a + e * 0.785f, ct = (float) Math.cos(t), st = (float) Math.sin(t), tilt = 0.6155f;
+                float cp = (float) Math.cos(tilt), sp = (float) Math.sin(tilt);
+                float[] rot = {ct, -st * sp, st * cp, 0f, cp, sp, -st, -ct * sp, ct * cp};
+                d.box(x, y + 0.12f * (float) Math.sin(time * 1.7f + k), z, s, s, s, rot, e == 0 ? 0x8FE8FF : 0xC9A4FF, DrawList.GLOW);
+            }
+        }
+    }
+
+    /** For the stand: in the secret hall at once, at the time machine's console (or at the hall's door). */
+    void standSecret(boolean atConsole) {
+        swapTo = TO_SECRET;
+        swap();
+        swapT = -1f;
+        if (atConsole) {
+            float u = (Rooms.BOOTH_U0 + Rooms.BOOTH_U1) * 0.5f, v = indoors.deep - Indoors.WALL - Rooms.CONSOLE_OUT - 0.9f;
+            runner.put(indoors.wx(u, v), Indoors.FLOOR, indoors.wz(u, v), runner.heading);
+            Rooms.knob(indoors, knobAt);
+            runner.heading = (float) Math.atan2(knobAt[0] - runner.x, knobAt[2] - runner.z);
+            runner.recenter();
+        }
+    }
+
+    /** For the stand: the time machine's screen, a place picked (as a touch on its line would). */
+    boolean standJump(int k) {
+        return standPick(Dispatch.JUMP + k);
+    }
 
     /** For the stand: a rider of its own in the drive test, so hard on the throttle. */
     boolean standAuto;
@@ -4845,6 +5004,9 @@ final class World {
             case TO_OLD:
                 indoors = Rooms.oldFlat(City.OLD_DOOR_X, City.OLD_DOOR_Z);
                 indoors.enter(r, l[10] > 0.5f);
+                break;
+            case TO_JUMP:
+                jumpArrive(r);
                 break;
             case TO_LOBBY:
                 indoors = Rooms.lobby(Mountain.MX, Mountain.DOOR_Z, colliderOpen());
@@ -9225,6 +9387,7 @@ final class World {
         // in her head, the pickup she sits in is not seen (its lamp would be in the room)
         duty.draw(d, eyeX, eyeZ, ex, ez, time, dispatch != null && !dispatch.showsHer() ? driving : null);
         Course.draw(d, city);
+        cubes(d);
         if (leapK > 0.01f) Course.moon(d, leapK);
         walkers.draw(d, eyeX, eyeZ, ex, ez);
         pets.draw(d, eyeX, eyeZ, ex, ez, walkers);

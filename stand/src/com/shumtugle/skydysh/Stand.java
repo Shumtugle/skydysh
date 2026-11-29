@@ -1322,6 +1322,11 @@ public final class Stand implements World.Host {
                     next += every;
                 }
             }
+        } else if (c.equals("secrethall")) {
+            // secrethall [console]: in the secret hall at once (at the time machine's console)
+            world.standSecret(p.length > 1 && p[1].equals("console"));
+            step();
+            System.out.println(String.format("%7.2fs  in the secret hall%s", time, p.length > 1 ? ", at the console" : ""));
         } else if (c.equals("navline")) {
             // navline: whether the navigator has a way drawn to a place now
             System.out.println(String.format("%7.2fs  navigator %s", time, world.nav.led() ? "leads (a line to the place)" : "has no line"));

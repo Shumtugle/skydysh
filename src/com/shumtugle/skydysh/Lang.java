@@ -144,6 +144,13 @@ final class Lang {
         EN.put("kind.crates", "Crates in the stock");
         EN.put("kind.drivetest", "Night drive test");
         EN.put("kind.walk", "A walk");
+        EN.put("jump.head", "Time machine||Where to?");
+        EN.put("jump.0", "LAB inc.'s hall");
+        EN.put("jump.1", "The archive's far office");
+        EN.put("jump.2", "Home");
+        EN.put("jump.3", "The quay");
+        EN.put("jump.4", "The footbridge");
+        EN.put("jump.5", "The mine");
         EN.put("herd.again", "Dispatch||The island has not forgotten you.|The hot heads are back in town.|From the start.");
         EN.put("kind.flight", "Free flight");
         EN.put("scooter.reward", "Dispatch \u2014 home||The town has noticed you.|Something of yours waits by the door:|light, quick,|your sign on its sides.|Shall we try it tonight?|The boards are up.");
