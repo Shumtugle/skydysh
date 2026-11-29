@@ -1,0 +1,15 @@
+# The port's funk-rock (sound.wav): on foot along the shore road from the town toward the port, by day: the town's beat, then the port's music coming in, then in the yard.
+screen 1096 2560
+wait 0.4
+lang en
+keep kinds 2046
+keep where 0
+restart
+free
+hour 40
+at 220 40 1.57
+wait 8
+at 330 32 1.57
+wait 8
+at 395 20 1.57
+wait 16

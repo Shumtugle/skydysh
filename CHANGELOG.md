@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.63
+
+- The sound by genres, the fourth: cheeky funk-rock about the port (see Swagger), as the
+  mid-nineties' sound cards played it, about a hundred and twenty-six beats a minute. A popping
+  FM bass (the root, the octave thumbed up, the flat seventh, ghost notes, a slide into the bar),
+  a crunchy guitar off the beat, short bright brass stabs, a rock kit with ghost notes and an
+  open hat before the bar. Its figures are made as it goes; sections bring the stabs in, leave
+  the bass and drums alone, or play a hook in octaves on guitar and bass together. Heard by the
+  port's yard, fading over the ground round it; on a chase, the metal as before.
+
 ## 1.4.62
 
 - The sound by genres, the third: metal, as the early nineties' sound cards played it (see
