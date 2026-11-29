@@ -146,12 +146,14 @@ final class City implements Ground {
     static boolean overWater(float x, float z) {
         // the canal, but for its bridges' decks and the dry part of a slipway
         if (Canal.water(x, z) && !Canal.down(x, z)) return !Canal.dry(x, z);
-        return z < SHORE * CELL + WATERLINE && Island.height(x, z) < WATER;
+        if (z < SHORE * CELL + WATERLINE) return Island.height(x, z) < WATER;
+        // round the island, past its coast
+        return Coast.sea(x, z);
     }
 
     /** Whether she may be at (x, z) as far as the sea goes: this side of the open sea, or about the spit and the island. */
     static boolean reachable(float x, float z) {
-        return z >= SHORE * CELL + OPEN_SEA || Island.near(x, z, 40f);
+        return Coast.inland(x, z) >= Coast.OPEN || Island.near(x, z, 40f);
     }
 
     /** Whether (x, z) is on the beach, under the quay. */
@@ -536,12 +538,8 @@ final class City implements Ground {
         Stacks.skyline(d, x, z, REACH);
         Mountain.draw(d, x, z);
         Island.draw(d);
-        // the sea, one sheet out to the haze from the edge of the beach
-        float edge = SHORE * CELL + WATERLINE;
-        if (z - edge < (REACH + 2) * CELL) {
-            float mx = Math.round(x / CELL) * CELL, far = 1500f;
-            d.box(mx, WATER - 0.25f, edge - far * 0.5f, far, 0.25f, far * 0.5f, null, 0x2D6990, DrawList.material(DrawList.SEA, 1));
-        }
+        // the island past the cells in reach, and the sea all round it out to the haze
+        Coast.drawFar(d, x, z, REACH);
         if (cells.size() > (2 * REACH + 3) * (2 * REACH + 3)) {
             java.util.Iterator<Cell> it = cells.values().iterator();
             while (it.hasNext()) if (frame - it.next().used > 120) it.remove();
@@ -560,6 +558,12 @@ final class City implements Ground {
         if (!Float.isNaN(up)) return up;
         // the canal: its bed, but for the decks of the bridges for cars over it
         if (Canal.water(x, z)) return Canal.down(x, z) ? Canal.deckTop(x, z) : bed(x, z);
+        // out of the town (the woods, the country): near the island's coast, its shore and the sea by it
+        boolean wild = woodsX(x) || z > EDGE_J * CELL + CURB;
+        if (wild && !Canal.pier(x, z)) {
+            float s = Coast.inland(x, z);
+            if (s < Coast.BAND) return Coast.ground(x, z, s, z > EDGE_J * CELL + CURB ? Math.max(Mountain.ground(x, z), ridge(x, z)) : 0f);
+        }
         if (z < SHORE * CELL - CURB) {
             // the mouths' piers, out over the beach and the sea: their coping is walked on
             if (Canal.pier(x, z)) return Canal.TOP;
@@ -1548,6 +1552,15 @@ final class City implements Ground {
 
     private Cell buildCell(int i, int j) {
         Cell c = new Cell();
+        int coast = coastKind(i, j);
+        if (coast == COAST_SEA) {
+            seaCell(c, i, j);
+            return c;
+        }
+        if (coast == COAST_SHORE) {
+            coast(c, i, j);
+            return c;
+        }
         if (j == SHORE - 1) {
             if (woods(i)) wildShore(c, i, i * CELL, j * CELL);
             else promenade(c, i * CELL, j * CELL);
@@ -1614,6 +1627,162 @@ final class City implements Ground {
         // the zebras on its two streets, and the lights at its crossing if it has them
         Crossings.build(this, c, i, j);
         return c;
+    }
+
+    // ---- the island's coast (see Coast): the cells it runs through, and those out at sea ----
+    static final int COAST_NONE = 0, COAST_SHORE = 1, COAST_SEA = 2;
+    /** The ground of the coast is drawn in columns so wide; the trees by it kept so far in from the water. */
+    static final float COAST_STEP = 4f, COAST_TREES = 34f;
+    /** A slope steeper than this (meters up a meter along) is a cliff's face: drawn in columns, not laid along. */
+    static final float COAST_STEEP = 1.2f;
+
+    /**
+     * What the coast makes of cell (i, j): nothing (the town, its beach and its sea, the land well
+     * inland, the wild shore along the south as it was), its shore, or the sea round the island.
+     */
+    static int coastKind(int i, int j) {
+        if (!woods(i) && !country(j)) return COAST_NONE;
+        if (j < SHORE - 1 || Canal.crosses(i, j)) return COAST_NONE;
+        float lo = Float.MAX_VALUE, hi = -Float.MAX_VALUE, side = Float.MAX_VALUE;
+        for (int a = 0; a <= 4; a++)
+            for (int b = 0; b <= 4; b++) {
+                float x = (i + a * 0.25f) * CELL, z = (j + b * 0.25f) * CELL, s = Coast.inland(x, z);
+                lo = Math.min(lo, s);
+                hi = Math.max(hi, s);
+                side = Math.min(side, Math.min(x - Coast.westAt(z), Coast.eastAt(z) - x));
+            }
+        // the wild shore along the south, far from the island's corners: as it was
+        if (j == SHORE - 1 && side > Coast.ROUND + CELL) return COAST_NONE;
+        if (hi < -2f) return COAST_SEA;
+        return lo < Coast.BAND ? COAST_SHORE : COAST_NONE;
+    }
+
+    /** The water's sheet over a cell within the island's box (past it, the open sea's sheets lie). */
+    private static void water(Cell c, float x0, float z0) {
+        float a = Math.max(x0, Coast.X0), b = Math.min(x0 + CELL, Coast.X1);
+        float lo = Math.max(z0, Coast.SOUTH), hi = Math.min(z0 + CELL, Coast.Z1);
+        if (b - a < 0.01f || hi - lo < 0.01f) return;
+        // the plain sea's (the clear shallows' are the town's beach's own, the shader knows its edge only)
+        c.boxes.box((a + b) * 0.5f, WATER - 0.25f, (lo + hi) * 0.5f, (b - a) * 0.5f, 0.25f, (hi - lo) * 0.5f, null, 0x2D6990,
+                DrawList.material(DrawList.SEA, 0));
+    }
+
+    /** A cell out at sea round the island: the water only. */
+    private void seaCell(Cell c, int i, int j) {
+        water(c, i * CELL, j * CELL);
+    }
+
+    /**
+     * A cell the coast runs through: the ground in columns, flat where it is flat and laid along
+     * its slope where it slopes (the beach's bank, a cliff's rise), grass, sand, wet sand, rock, the
+     * sea's bed; the water over it; woods back from the shore (thinner in the country), driftwood
+     * and rocks on a beach.
+     */
+    private void coast(Cell c, int i, int j) {
+        DrawList d = c.boxes;
+        Random rnd = new Random(hash(i, j, 31));
+        float x0 = i * CELL, z0 = j * CELL, st = COAST_STEP, h = st * 0.5f;
+        boolean country = country(j), any = false;
+        for (float gz = z0 + h; gz < z0 + CELL; gz += st) {
+            // a run of flat columns of one kind along the row, drawn as one
+            float runA = Float.NaN, runTop = 0f;
+            int runRgb = 0, runMat = 0;
+            for (float gx = x0 + h; gx < x0 + CELL + 0.01f; gx += st) {
+                boolean last = gx > x0 + CELL - h;
+                float top = 0f, sl = 0f, gxd = 0f, gzd = 0f;
+                int rgb = 0, mat = 0;
+                boolean flat = true;
+                if (!last) {
+                    float s = Coast.inland(gx, gz), cl = Coast.cliff(gx, gz);
+                    top = ground(gx, gz);
+                    if (s < 0f) any = true;
+                    gxd = (ground(gx + h, gz) - ground(gx - h, gz)) / st;
+                    gzd = (ground(gx, gz + h) - ground(gx, gz - h)) / st;
+                    sl = (float) Math.sqrt(gxd * gxd + gzd * gzd);
+                    flat = sl < 0.02f;
+                    // a cliff's face: too steep to lay a slab along, a column of rock with its top where the ground is
+                    if (sl > COAST_STEEP) {
+                        flat = true;
+                        top = Math.round(top * 4f) / 4f;
+                    }
+                    if (s < 0f) {
+                        rgb = 0x8F7F5E;
+                        mat = DrawList.GRAIN;
+                    } else if (sl > COAST_STEEP) {
+                        rgb = 0x8A857B;
+                        mat = DrawList.STONE;
+                    } else if (cl >= 0.5f) {
+                        rgb = top > Coast.CLIFF_H - 1.5f && s > 2f || s > Coast.CLIFF_TOP + 8f ? 0x6F9447 : 0x8A857B;
+                        mat = rgb == 0x6F9447 ? DrawList.GRASS : DrawList.STONE;
+                    } else if (s >= Coast.GRASS_TO) {
+                        rgb = 0x6F9447;
+                        mat = DrawList.GRASS;
+                    } else {
+                        rgb = s > Coast.WET_TO ? 0xD8BC8A : 0xBFA27A;
+                        mat = DrawList.GRAIN;
+                    }
+                    if (flat && sl <= COAST_STEEP) top = Math.round(top * 20f) / 20f;
+                }
+                boolean joins = !last && flat && !Float.isNaN(runA) && top == runTop && rgb == runRgb && mat == runMat;
+                if (!joins && !Float.isNaN(runA)) {
+                    // the run so far, closed: one flat column of ground from deep under the water up to its top
+                    float b = gx - h, low = Math.min(runTop, Coast.DEEP) - 1f;
+                    d.box((runA + b) * 0.5f, (runTop + low) * 0.5f - (runMat == DrawList.GRASS ? 0.02f : 0f), gz, (b - runA) * 0.5f,
+                            (runTop - low) * 0.5f, h, null, runRgb, runMat);
+                    runA = Float.NaN;
+                }
+                if (last) break;
+                if (flat) {
+                    if (Float.isNaN(runA)) {
+                        runA = gx - h;
+                        runTop = top;
+                        runRgb = rgb;
+                        runMat = mat;
+                    }
+                    continue;
+                }
+                // a column on a slope: its body flat to just under the lowest of its corners, its top a slab laid along the slope
+                float lowCorner = top - sl * h * 1.42f, low = Math.min(lowCorner, Coast.DEEP) - 1f;
+                d.box(gx, (lowCorner - 0.2f + low) * 0.5f, gz, h, (lowCorner - 0.2f - low) * 0.5f, h, null, rgb == 0x6F9447 ? 0x8A857B : rgb, rgb == 0x6F9447 ? DrawList.STONE : mat);
+                float[] t = Canal.along(gxd / sl, sl, gzd / sl);
+                float lean = (float) Math.sqrt(1f + sl * sl);
+                d.box(gx, top - 0.2f, gz, h * 1.12f, 0.2f, h * 1.12f * lean, t, rgb, mat);
+            }
+        }
+        if (any || coastWet(x0, z0)) water(c, x0, z0);
+        // the trees, back from the shore on level grass: the woods', thinner in the country
+        for (float gz = z0 + WOOD_STEP * 0.5f; gz < z0 + CELL; gz += WOOD_STEP)
+            for (float gx = x0 + WOOD_STEP * 0.5f; gx < x0 + CELL; gx += WOOD_STEP) {
+                if (rnd.nextFloat() < (country ? 0.8f : WOOD_GAP)) continue;
+                float tx = gx + (rnd.nextFloat() - 0.5f) * 2f * WOOD_JIT, tz = gz + (rnd.nextFloat() - 0.5f) * 2f * WOOD_JIT;
+                boolean fir = rnd.nextFloat() < WOOD_FIRS;
+                float th = fir ? 8f + rnd.nextFloat() * 6f : 7f + rnd.nextFloat() * 4f;
+                if (Coast.inland(tx, tz) < COAST_TREES || Math.abs(ground(tx, tz)) > 0.05f) continue;
+                if (fir) {
+                    fir(c.detail, rnd, tx, -0.05f, tz, th);
+                    crown(c, tx, th * 0.5f, tz, th * 0.24f);
+                } else tree(c, c.detail, rnd, tx, -0.05f, tz, th);
+                c.wall(tx - 0.25f, tz - 0.25f, tx + 0.25f, tz + 0.25f);
+            }
+        // on a beach, a log washed up now and then, a few rocks by the water
+        for (int q = 0; q < 4; q++) {
+            float bx = x0 + 4f + rnd.nextFloat() * (CELL - 8f), bz = z0 + 4f + rnd.nextFloat() * (CELL - 8f);
+            float s = Coast.inland(bx, bz);
+            if (Coast.cliff(bx, bz) > 0.3f) continue;
+            if (s > Coast.SAND_TO - 6f && s < Coast.SAND_TO - 1f && q == 0)
+                c.detail.box(bx, SAND + 0.22f, bz, 2.4f + rnd.nextFloat() * 1.5f, 0.22f, 0.24f, yawFrame(rnd.nextFloat() * 3f), 0xA69C8E, DrawList.TRUNK);
+            else if (s > -2f && s < 2f) {
+                float r = 0.6f + rnd.nextFloat() * 0.9f;
+                c.detail.box(bx, WET + r * 0.3f, bz, r, r * 0.55f, r * 0.8f, yawFrame(rnd.nextFloat() * 3f), 0x8E897E, DrawList.STONE);
+            }
+        }
+    }
+
+    /** Whether any of the cell lies out at sea (its corners and middle, looked at). */
+    private static boolean coastWet(float x0, float z0) {
+        for (int a = 0; a <= 2; a++)
+            for (int b = 0; b <= 2; b++) if (Coast.sea(x0 + a * CELL * 0.5f, z0 + b * CELL * 0.5f)) return true;
+        return false;
     }
 
     /**
@@ -1737,7 +1906,8 @@ final class City implements Ground {
      * and which way he faces out to sea; false if the cell has no rocks.
      */
     boolean fisher(int i, float[] out) {
-        if (!rocky(i)) return false;
+        // the rocks are the town's beach's: none on the wild shore, nor a fisherman on nothing
+        if (!rocky(i) || woods(i)) return false;
         out[0] = i * CELL + ROCKS_AT + 0.2f;
         out[1] = ROCKS[0][4];
         out[2] = SHORE * CELL + ROCKS_Z + 0.2f;

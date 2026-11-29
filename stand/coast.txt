@@ -1,0 +1,48 @@
+# The island: the coast round the woods and the country, the sea all round it. The west coast's
+# beach from its grass, the sea out to the haze; walked into, swum out; the east coast's cliff,
+# walked off into deep water, and swimming at its foot it holds her; the north coast's cliff top;
+# the south-east corner, where the wild shore turns north; and the island from high over the
+# town, the far rows of its ground past the cells in reach, the sea round it.
+screen 1096 2560
+wait 0.4
+lang ru
+keep where 0
+restart
+free
+at -1168 500 -1.5708
+wait 1
+where
+shot c0
+down 137 500
+wait 8
+up 137 500
+where
+shot c1
+at 1325 900 1.5708
+wait 1
+where
+shot c2
+down 137 500
+wait 3
+up 137 500
+where
+down 137 500
+wait 2
+up 137 500
+where
+shot c3
+at -600 2828 0
+wait 1
+where
+shot c4
+at 1040 -12 1.5708
+wait 1
+where
+shot c5
+eye 0 260 -700 0 -0.32
+wait 0.3
+shot c6
+eye 1500 160 1500 -1.5708 -0.25
+wait 0.3
+shot c7
+eye off

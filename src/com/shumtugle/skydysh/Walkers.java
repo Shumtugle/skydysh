@@ -715,6 +715,12 @@ final class Walkers {
         mz[i] = base + (wet ? City.WATERLINE + 1.6f + rnd.nextFloat() * 2.4f : City.PARAPET - 3.2f - rnd.nextFloat() * 0.8f);
         gy[i] = wet ? City.WET : City.SAND;
         far[i] = 12f + rnd.nextFloat() * 14f;
+        // the town's beach only, all the way to and fro: past its ends the wild shore's bank is
+        // higher than its sand, and one there would walk in it to the knee
+        if (City.woodsX(mx[i] - far[i] - 1f) || City.woodsX(mx[i] + far[i] + 1f)) {
+            live[i] = false;
+            return;
+        }
         at[i] = (rnd.nextFloat() * 2f - 1f) * far[i];
         dir[i] = rnd.nextBoolean() ? 1f : -1f;
         v[i] *= 0.8f;

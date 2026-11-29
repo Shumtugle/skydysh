@@ -167,6 +167,7 @@ release, each seen on the stand before the phone.
 - 1.4.54 The stock's floors grown in the game, a new one each time, the ladder kept; the stock on its own from home's list.
 - 1.4.55 Lights go wrong more often, by cars into their posts and by her pickup; a green mark, the screwdriver's sign; harder boxes the more she mends.
 - 1.4.56 The canal's ways: ladders up its walls, a slipway on each bank in the town; no climbing out over a wall, swimming on under a bridge.
+- 1.4.57 The island: a coast round all of it, beaches and cliffs, the sea out to the haze; the far island in rows. Next: the volcano in the north, then the sound by genres.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

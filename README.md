@@ -9,7 +9,7 @@ in the air or on a chase, the game's own beat, written as it plays, see Groove),
 seen as town games were drawn early in the century,
 its streets grown from a seed as they are come to, along the shore from x = -512 to 640, and
 past its ends, west and east, woods of firs and broad trees down to a wild shore (the world goes
-on, by water, through the woods; the town does not), a canal looping through it from the sea
+on, by water, through the woods, to the island's coast; the town does not), a canal looping through it from the sea
 and back (its mouths far out into the sea between two stone piers, walked on; up a column of
 the town between quays high over its water, behind the town through the fields under a high
 bridge on the road out, down through the east woods to the wild shore; the streets in the town
@@ -385,6 +385,14 @@ used there: with a pickup near, what its bed holds (a charge, a rope, a ladder),
 (a screwdriver). The wrong one may be tried; only the right one does the job. A thing of a bed she
 goes to the bed for by herself; a tool of her own is in her hand at once, and back to the mallet
 once nothing about her wants it.
+
+The world is an island (see Coast): its south side the town's own shore, straight; west, east
+and north the coast wanders round the woods, the country, the mountain and the village, far
+enough north to leave room for what is to come, its corners rounded wide. Along it a beach as
+the wild shore's or, north of the town, a cliff rising to a headland and falling sheer to deep
+water (swum at, it holds her; walked off, she falls in). Round it the sea out to the haze,
+swum or sailed so far out and no farther; past the cells in reach the island goes on in flat
+rows of its ground under them, so that far off there is land and then the sea, not nothing.
 
 Between jobs, once the light's job is behind her, lights go wrong about the town: now and then
 one of itself, or a car of the town's runs off its lane into a light's post and lies there a

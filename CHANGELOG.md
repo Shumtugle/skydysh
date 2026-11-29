@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.57
+
+- Skydysh is an island. The south side is the town's shore as it was; west, east and north a
+  coast wanders round the woods, the country, the mountain and the village, about 2.7 km across
+  and 3.2 km from the beach to the north coast, room left in the north for the volcano to come.
+  Along it beaches as the wild shore's and, north of the town, cliffs: a headland ten meters
+  high, sheer down to deep water. Woods back from the shore, a log or a rock on a beach.
+- The sea all round it out to the haze, swum or sailed up to 185 m from any shore. Past the cells
+  in reach the island is drawn in flat rows of its ground, sand at its ends, the town's stone
+  where the town is: far off there is land and then sea.
+- On the wild shore past the town's ends there are no more people walking in the sand to the knee
+  (the beach's strollers stay on the town's beach), and no fishermen sitting on nothing (their
+  rocks are the town's beach's).
+
 ## 1.4.56
 
 - Out of the canal only by its ways: swimming under a bridge she swims on (she was stood on its
