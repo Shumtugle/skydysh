@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.53";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.54";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -335,6 +335,8 @@ final class World {
     Panel solo;
     private float soloClock;
     private boolean soloNext;
+    /** The stock picked on home's screen: it opens once the walls have drawn back. */
+    private boolean stockNext;
     static final String SAVE_PANEL_BEST = "best.panel";
     /** After the concert, waking at home: the dark lifting, seconds left. */
     private float dawn;
@@ -398,6 +400,8 @@ final class World {
         // the kinds won; a game kept before they were counted: those of the missions it had played
         kindsWon = host.loadInt(SAVE_KINDS);
         kindsSkipped = host.loadInt(SAVE_SKIPPED);
+        // the stock's next floor grows aside from the start: it is ready by the time it is wanted
+        growFloor();
         told = host.loadInt(SAVE_TOLD) != 0;
         if (kindsWon == 0 && kindsSkipped == 0)
             for (int n = 1; n < next; n++) kindsWon |= 1 << kindOf(n);
@@ -1450,6 +1454,9 @@ final class World {
                 } else if (c == Dispatch.SOLO) {
                     // the panel on its own: it opens once the walls have drawn back
                     soloNext = true;
+                } else if (c == Dispatch.STOCK) {
+                    // the stock on its own: a new floor over the room once the walls have drawn back
+                    stockNext = true;
                 } else if (c == Dispatch.YARD) {
                     // the containers, no way to go: at the crane once the walls have drawn back
                     yardNext = true;
@@ -2494,6 +2501,11 @@ final class World {
             if (!fault.open()) letGo();
             return;
         }
+        if (crates != null && crates.solo) {
+            // the stock from home's screen, over everything; the room stands still
+            stockStep(dt);
+            return;
+        }
         if (solo != null) {
             // the panel from home's screen, over everything; the room stands still
             solo.update(dt);
@@ -2546,6 +2558,9 @@ final class World {
                 if (soloNext) {
                     soloNext = false;
                     openSolo();
+                } else if (stockNext) {
+                    stockNext = false;
+                    openStock();
                 } else if (yardNext) {
                     yardNext = false;
                     startCrane(true);
@@ -6126,7 +6141,7 @@ final class World {
         }
         // the stories won, each to be played again from its beginning: by name in the list while
         // the list has room for them all, the newest at the top; past that, on a screen of their own
-        int won = 0, rest = (kindsWon & (1 << 7)) != 0 ? 1 : 0;
+        int won = 0, rest = ((kindsWon & (1 << 7)) != 0 ? 1 : 0) + ((kindsWon & (1 << 3)) != 0 ? 1 : 0);
         for (int k = 1; k <= KINDS; k++) {
             if (!game(k) && (kindsWon & (1 << k)) != 0) won++;
             if (game(k) && ((kindsWon & (1 << k)) != 0 || k == next || (kindsSkipped & (1 << k)) != 0)) rest++;
@@ -6144,6 +6159,11 @@ final class World {
         if ((kindsWon & (1 << 7)) != 0) {
             l.add(Lang.lines("kind.panel", 0, null)[0]);
             p.add(Dispatch.SOLO);
+        }
+        // the stock's crates, once the delivery is done: a new floor each time
+        if ((kindsWon & (1 << 3)) != 0) {
+            l.add(Lang.lines("kind.crates", 0, null)[0]);
+            p.add(Dispatch.STOCK);
         }
         for (int k = KINDS; k >= 1; k--) {
             boolean by = (kindsSkipped & (1 << k)) != 0;
@@ -6480,7 +6500,7 @@ final class World {
         if (cratesNext && dispatch == null && in != null && in.stock) {
             cratesNext = false;
             letGo();
-            crates = new Crates(host.loadInt(SAVE_CRATES));
+            crates = new Crates(grownFloor(), false);
         }
         // the loaded pickup in the store's bay: the crates go up off it, the job done
         if (!delivery.atFactory() && delivery.docked != null && swapT < 0f && crates == null) go(TO_SHOW);
@@ -6520,6 +6540,79 @@ final class World {
     Crates crates;
     /** Which of the stock's floors comes next (see Crates): each won, the next. */
     static final String SAVE_CRATES = "crates.floor";
+    /** How many of the stock's floors have been done, cleared or passed by: each next one is new. */
+    static final String SAVE_CRATES_MADE = "crates.made";
+
+    // the next floor, grown aside while she plays (a hard one can take seconds): which it is, the
+    // thread at it, and where it leaves the floor
+    private long floorFor = -1L;
+    private Thread floorGrowing;
+    private String[] floorBox;
+
+    /** Starts growing the floor that comes next, unless it is already grown or growing. */
+    private void growFloor() {
+        final int k = Math.max(0, host.loadInt(SAVE_CRATES));
+        int made = Math.max(0, host.loadInt(SAVE_CRATES_MADE));
+        long key = (long) k << 32 | made;
+        if (key == floorFor && floorGrowing != null) return;
+        floorFor = key;
+        final long seed = (made + 1L) * 0x9E3779B97F4A7C15L ^ 0x5707C0DEL;
+        final String[] box = new String[1];
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                box[0] = CrateFloors.grow(seed, CrateFloors.wanted(k, seed));
+            }
+        });
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY);
+        floorBox = box;
+        floorGrowing = t;
+        t.start();
+    }
+
+    /** The floor that comes next, waited for if it is still growing. */
+    private String grownFloor() {
+        growFloor();
+        try {
+            floorGrowing.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return floorBox[0] != null ? floorBox[0] : "1 h201";
+    }
+
+    /** A floor done: cleared, the next is harder; cleared or passed by, the next is new, and starts growing. */
+    private void floorDone(boolean cleared) {
+        if (cleared) host.saveInt(SAVE_CRATES, host.loadInt(SAVE_CRATES) + 1);
+        host.saveInt(SAVE_CRATES_MADE, host.loadInt(SAVE_CRATES_MADE) + 1);
+        growFloor();
+    }
+
+    /** The stock from home's screen, no way to go: the next floor over the room. */
+    private void openStock() {
+        crates = new Crates(grownFloor(), true);
+        letGo();
+        host.sound(Synth.LATCH, 0.5f, 1.3f);
+        host.buzz(20);
+    }
+
+    /** A step of the stock from home's screen: left, back to the screen; cleared, the report. */
+    private void stockStep(float dt) {
+        crates.update(dt);
+        if (crates.left) {
+            crates = null;
+            letGo();
+            sofaChoice(null);
+        } else if (crates.done) {
+            int moves = crates.moves, fewest = crates.fewest;
+            floorDone(true);
+            crates = null;
+            letGo();
+            like(Dispatch.CRATES_LIKES, WIN_HEARTS / 2);
+            saveLikes();
+            sofaChoice(Dispatch.stocked(moves, fewest));
+        }
+    }
 
     /** A step of the stock: done, out to the street and the loading; left, back at the gate as she was. */
     private void cratesStep(float dt) {
@@ -6531,7 +6624,7 @@ final class World {
             if (indoors != null && indoors.stock) cratesNextAt = indoors.v(runner.x, runner.z) + 1.5f;
         } else if (crates.done) {
             // the way cleared (or given): her in the console's room, before it
-            if (!crates.skipped) host.saveInt(SAVE_CRATES, Math.min(Crates.floors() - 1, host.loadInt(SAVE_CRATES) + 1));
+            floorDone(!crates.skipped);
             crates = null;
             letGo();
             delivery.cleared = true;

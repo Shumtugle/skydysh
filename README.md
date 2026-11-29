@@ -383,7 +383,7 @@ goes to the bed for by herself; a tool of her own is in her hand at once, and ba
 once nothing about her wants it.
 
 Likes, not money. Every job brings likes: a story the first time it is done, a game (the hunt,
-the folder, the containers, the panel on its own) every time it is won. They pour up the right
+the folder, the containers, the panel on its own, the stock on its own) every time it is won. They pour up the right
 side of the screen as a thin column of red hearts, spaced, swaying a little, fainter the higher
 they rise, as if many hands were tapping at once: a short stream
 when a job is won and again over its report at home, a smaller one at a moment worth it (a plate
@@ -398,7 +398,9 @@ The third mission, the delivery: a load waits at the factory with the chimney, w
 shore road, and is wanted at the store, east along it. A duty pickup to the factory's gate,
 stood in the bay painted before it; out of it and in at the gate: the stock (Rooms.stock), the
 console far at the back, the way to it shut by crates; a few steps in, the dispatcher, and the
-stock seen from above, a puzzle of sliding crates (see Crates) between her and the door; through
+stock seen from above, a puzzle of sliding crates (see Crates) between her and the door, a new floor
+each time, grown in the game and measured by a search of every way it can go (CrateFloors), the
+ladder from six moves to twenty-four, past it the hard ones; through
 it, before the console, its sign: out on the street seen from on high, the crates fall onto the
 bed one by one; to the store's bay, and
 the crates go up off the bed on a hook's cable at once: the job is done there, and she is turned to
@@ -509,7 +511,7 @@ can be told by its numbers; with the navigator, the numbers stand under its map 
 A game the system closed opens where she was: between jobs on foot or at the wheel, just there;
 in a job (or indoors, in the air, at the crane), at home on the sofa with the job to come.
 
-The jobs come in turn: home's screen offers the next one, and a list of her own (the games played, the panel,
+The jobs come in turn: home's screen offers the next one, and a list of her own (the games played, the panel, the stock's crates once the delivery is done,
 the stories done, by name while there is room for them, past that on a screen of their own) to play again. A story done plays again from its start and leaves the world as it
 was: the island, the helicopter and the likes stay as the stories won left them; a replay can be
 left from under the pause. Nothing on the list tells of a job still to come.

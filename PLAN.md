@@ -164,6 +164,7 @@ release, each seen on the stand before the phone.
 - 1.4.51 The game's own beat: dry minimal techno made as it plays, never in rings.
 - 1.4.52 The hot heads' chase seen from nearer; a try again at the height she was.
 - 1.4.53 Pictures on the dispatcher's screen before each story; the hot heads burning, never shaking her off, no penalty off the line, orange balls; craters and torn house fronts; the island's tunnel dark with her torch; on the way up only on or back; in at the lighthouse's door at a run, the way to fly shown.
+- 1.4.54 The stock's floors grown in the game, a new one each time, the ladder kept; the stock on its own from home's list.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

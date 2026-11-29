@@ -10,36 +10,15 @@ package com.shumtugle.skydysh;
  * it is) and a move back; high on the right, past it all (the floor left as a story for another
  * time, the way given).
  *
- * The floors are a ladder, from the easy to the hard, written beforehand (each solved by a search
- * of every way it can go, so the fewest moves are known): the first time the first, each next time
- * the next, the last over again. They are kept as across and down, her lane a row from the left;
- * drawn turned a quarter, her lane runs up the floor from the foot to the door.
+ * The floors are grown (see CrateFloors), each measured by a search of every way it can go, so
+ * the fewest moves are known: a ladder from the easy to the hard, a new floor each time, past the
+ * ladder the hard ones. They are kept as across and down, her lane a row from the left; drawn
+ * turned a quarter, her lane runs up the floor from the foot to the door.
+ *
+ * Played from home's screen (solo), there is no way past it: only out, or through.
  */
 final class Crates {
     static final int N = 6, ROW = 2;
-    // the floors: the fewest moves, then each piece as its way (h or v), the row and column of its
-    // top left cell, its length; her first, one long in her row at the left
-    private static final String[] FLOORS = {
-            "6 h201 h002 h423 v152 v122 h302 h513 h023 h322 v352 h132",
-            "7 h201 v153 h113 h503 h312 v232 v042 h442 h022 v432",
-            "8 h201 v312 h042 v143 h322 h432 v022 v422 v112 v132",
-            "9 h201 v132 v042 v013 v152 v332 h342 h442 h532 h402",
-            "10 h201 h033 v233 v243 v112 v452 v422 h123 v222 v252",
-            "11 h201 v213 h112 h502 h342 v142 h022 v132 v422 h442 h542 h042 v222",
-            "12 h201 v012 h502 v343 v212 v222 h132 v353 h413",
-            "13 h201 v112 h022 h403 h432 h502 h342 v042 v132 v452 h002",
-            "14 h201 v113 v342 h533 h322 h032 h402 v142 h012 v422",
-            "15 h201 h133 h413 v112 v222 v352 v243 h512 h042 h012 h542",
-            "16 h201 h322 h003 v113 v452 h502 h412 v132 v243 v152 h532 h032",
-            "17 h201 v242 h303 v022 v133 h442 h512 v052 h002 h412 v112 h032",
-            "18 h201 h003 v232 v053 v212 h522 v412 h542 h432 h102 v123 v142",
-            "20 h201 h032 v353 h132 v342 h403 v023 v332 v112 h312",
-            "21 h201 v143 h012 v212 v152 v452 h032 h102 v412 h422 v132 h532 v122",
-            "24 h201 v452 h032 v052 h522 v113 v243 v232 v322 h402 h003 h502 h132"};
-
-    static int floors() {
-        return FLOORS.length;
-    }
 
     private final int n;
     private final boolean[] across;
@@ -61,8 +40,13 @@ final class Crates {
     // laid out last: the floor's corner and a cell's side; the way back, the arrow back
     private int gx, gy, cell, backX, backY, undoX, undoY, skipX, skipY;
 
-    Crates(int floor) {
-        String[] p = FLOORS[Math.max(0, Math.min(FLOORS.length - 1, floor))].split(" ");
+    /** From home's screen: nothing to pass it by. */
+    final boolean solo;
+
+    /** A floor in the words CrateFloors writes it in: the fewest moves, then the pieces, her first. */
+    Crates(String floor, boolean solo) {
+        this.solo = solo;
+        String[] p = floor.split(" ");
         fewest = Integer.parseInt(p[0]);
         n = p.length - 1;
         across = new boolean[n];
@@ -123,7 +107,7 @@ final class Crates {
                 undo(host);
                 return;
             }
-            if (Math.abs(x - skipX) < 18 && Math.abs(y - skipY) < 18) {
+            if (!solo && Math.abs(x - skipX) < 18 && Math.abs(y - skipY) < 18) {
                 skipped = true;
                 done = true;
                 return;
@@ -258,7 +242,7 @@ final class Crates {
         skipY = backY;
         button(f, backX, backY, 0);
         button(f, undoX, undoY, 1);
-        button(f, skipX, skipY, 2);
+        if (!solo) button(f, skipX, skipY, 2);
         PixelFont.draw(f, title, w / 2 - PixelFont.width(title, 1) / 2 + 8, backY - 9, 1, CREAM);
         String m = moves + " / " + fewest;
         PixelFont.draw(f, m, w / 2 - PixelFont.width(m, 1) / 2 + 8, backY + 3, 1, 0xFFB8B0A4);

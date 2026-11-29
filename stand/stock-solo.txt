@@ -1,0 +1,46 @@
+# The stock from home's list: the delivery done, its crates have a line of their own under the panel.
+# Picked, a floor grown for this time opens over the room, no way to pass it by; cleared in its
+# fewest moves, the report on home's screen; picked again, another floor, the next on the ladder.
+# Left by the way back, home's screen again. Then all jobs won: the line still in the list. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 14
+keep paid 14
+keep crates.floor 6
+keep crates.made 9
+keep where 0
+restart
+free
+sofa
+wait 7
+listsign
+wait 3
+shot s0
+pick 93
+wait 1.5
+crates
+shot s1
+crates solve
+wait 3
+shot s2
+wait 3
+tap 548 1280
+wait 4
+listsign
+wait 3
+pick 93
+wait 1.5
+crates
+shot s3
+tap 20 153
+wait 1.5
+shot s4
+keep kinds 32766
+restart
+free
+sofa
+wait 7
+listsign
+wait 3
+shot s5

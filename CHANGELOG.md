@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.54
+
+- The stock's crates are grown in the game, not written beforehand: each time a new floor, laid at
+  random and changed a crate at a time till its fewest moves come to what is wanted, every floor
+  measured by a search of every way it can go, so none can fail to clear. The ladder is kept, six
+  moves at first up to twenty-four, a step each floor cleared (one passed by gives a new floor of
+  the same step); past the ladder, the hard ones, sixteen to twenty-four. The next floor grows
+  aside from the start of the game, so a hard one never keeps her waiting.
+- The stock on its own: once the delivery is done, home's list has its crates under the panel.
+  Picked, the next floor opens over the room, with no way to pass it by, only out or through;
+  cleared, the moves and the fewest on home's screen, and likes, every time. Out by the way back,
+  home's screen again.
+
 ## 1.4.53
 
 - The dispatcher's room shows the set's scene the way the scene faces, not the way she does: the

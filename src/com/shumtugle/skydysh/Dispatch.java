@@ -217,6 +217,9 @@ final class Dispatch {
     /** A pick that takes the containers in the port, no way to go: the crane over the field. */
     static final int YARD = 97;
 
+    /** A pick that takes the stock's crates on their own, no way to go: a new floor over the room. */
+    static final int STOCK = 93;
+
     /** A pick that opens the stories done, each to be played again. */
     static final int STORIES = 96;
     /** A pick that goes back from the stories done to the list. */
@@ -310,6 +313,8 @@ final class Dispatch {
     static final int[] LIKES = { 0, 20000, 200000, 50000, 60000, 70000, 30000, 40000, 50000, 50000, 10000, 80000, 90000, 100000, 30000 };
     /** The panel on its own, put right from home's list: every time. */
     static final int PANEL_LIKES = 5000;
+    /** Likes for a floor of the stock cleared from home's screen. */
+    static final int CRATES_LIKES = 5000;
 
     /** The likes a job of round's kind brings now: a game's every time, a story's the first time only. */
     static int due(int round) {
@@ -421,6 +426,11 @@ final class Dispatch {
     /** The panel on its own put right: the time. */
     static String[] panelDone(String time) {
         return Lang.lines("report.panel", 0, time);
+    }
+
+    /** The stock cleared from home's screen: in how many moves, and the fewest it could take. */
+    static String[] stocked(int moves, int fewest) {
+        return Lang.lines(moves <= fewest ? "report.crates.clean" : "report.crates", moves, String.valueOf(fewest));
     }
 
     /** The brum's pickup brought to the workshop: the time. */
