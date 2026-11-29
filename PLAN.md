@@ -170,6 +170,7 @@ release, each seen on the stand before the phone.
 - 1.4.57 The island: a coast round all of it, beaches and cliffs, the sea out to the haze; the far island in rows. Next: the volcano in the north, then the sound by genres.
 - 1.4.58 The volcano in the north: asleep, no smoke, no fire; a crater with a dry floor. Next: the mine past the village, then the sound by genres.
 - 1.4.59 The mine's surface by the village: headframes, buildings, track and tubs; the cages shut. Waiting for a story: the tubs-and-switches puzzle, the jumps along a running train. Next: the sound by genres.
+- 1.4.60 Lounge at the café on the market square (live synth, 92 swung). Next genres: the mall (114), jazz-rave (134), nostalgic house (121).
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

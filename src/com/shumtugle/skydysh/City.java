@@ -912,7 +912,10 @@ final class City implements Ground {
                 c.wall(px - 0.12f, pz - 0.12f, px + 0.12f, pz + 0.12f, WALK_TOP + 0.9f);
             }
         }
-        if (market) marketHall(c, x0 + mid, z0 + mid);
+        if (market) {
+            marketHall(c, x0 + mid, z0 + mid);
+            cafe(c, x0 + mid, z0 + mid + CAFE_DZ);
+        }
         // a lamp in the lanes' crossing, a bench or two along them
         if (!market) {
             float lx = x0 + mid + LANE_HALF - 0.4f, lz = z0 + mid + LANE_HALF - 0.4f;
@@ -955,6 +958,57 @@ final class City implements Ground {
         }
         d.box(tx, WALK_TOP + th + 3.1f, tz, 1.4f, 0.7f, 1.4f, null, 0xB24A36, DrawList.TILES);
         c.wall(tx - 1.6f, tz - 1.6f, tx + 1.6f, tz + 1.6f, WALK_TOP + th + 2.4f);
+    }
+
+    /** The café's terrace: its middle, off the market's middle (south of the market roof). */
+    static final float CAFE_DZ = -9.2f;
+
+    /**
+     * The café on the market square's south side: four little tables under parasols of cream and
+     * teal, two chairs to a table, a chalk board on its legs by the lane; the lane down the middle
+     * left free. Its music (see Lounge) is heard from here.
+     */
+    private void cafe(Cell c, float cx, float cz) {
+        DrawList d = c.boxes;
+        for (int k = 0; k < 4; k++) {
+            float tx = cx + (k % 2 == 0 ? -5.6f : 5.6f), tz = cz + (k < 2 ? -1.9f : 1.9f);
+            // the table: a foot, a stem, a round-ish top
+            d.box(tx, WALK_TOP + 0.02f, tz, 0.26f, 0.02f, 0.26f, null, 0x2E2B28, DrawList.PLAIN);
+            d.box(tx, WALK_TOP + 0.37f, tz, 0.04f, 0.35f, 0.04f, null, 0x2E2B28, DrawList.PLAIN);
+            d.box(tx, WALK_TOP + 0.74f, tz, 0.4f, 0.02f, 0.4f, null, 0xF1ECE2, DrawList.POLISHED);
+            // a cup on most of them
+            if (k != 2) c.detail.box(tx + 0.12f, WALK_TOP + 0.8f, tz - 0.08f, 0.04f, 0.04f, 0.04f, null, 0xFFFFFF, DrawList.POLISHED);
+            // the chairs, one each side across the square
+            for (int e = -1; e <= 1; e += 2) {
+                float sx = tx + e * 0.75f;
+                c.detail.box(sx, WALK_TOP + 0.45f, tz, 0.22f, 0.025f, 0.22f, null, 0x6E8C7A, DrawList.PAINT);
+                c.detail.box(sx + e * 0.21f, WALK_TOP + 0.7f, tz, 0.02f, 0.24f, 0.21f, null, 0x6E8C7A, DrawList.PAINT);
+                for (int l = 0; l < 4; l++)
+                    c.detail.box(sx + (l % 2 == 0 ? -0.18f : 0.18f), WALK_TOP + 0.22f, tz + (l < 2 ? -0.18f : 0.18f), 0.015f, 0.22f, 0.015f,
+                            null, 0x3B3A36, DrawList.PLAIN);
+            }
+            c.wall(tx - 1f, tz - 0.45f, tx + 1f, tz + 0.45f, WALK_TOP + 0.9f);
+            // the parasol: a pole out of the table, a canopy of four sloping cloths, a fringe
+            float top = WALK_TOP + 2.45f;
+            d.box(tx, WALK_TOP + 1.6f, tz, 0.03f, 0.85f, 0.03f, null, 0xD8D2C4, DrawList.PLAIN);
+            int cloth = k % 3 == 1 ? 0x3E8E8A : 0xF2E6CE;
+            for (int e = 0; e < 4; e++) {
+                float t = 0.3f, ct = (float) Math.cos(t), st = (float) Math.sin(t);
+                float fx = e == 0 ? 1f : e == 1 ? -1f : 0f, fz = e == 2 ? 1f : e == 3 ? -1f : 0f;
+                float[] r = fx != 0f ? new float[]{ct, st * fx, 0f, -st * fx, ct, 0f, 0f, 0f, 1f}
+                        : new float[]{1f, 0f, 0f, 0f, ct, -st * fz, 0f, st * fz, ct};
+                d.box(tx + fx * 0.62f, top - 0.18f, tz + fz * 0.62f, fx != 0f ? 0.66f : 1.25f, 0.02f, fz != 0f ? 0.66f : 1.25f, r, cloth, DrawList.MATTE);
+            }
+            d.box(tx, top + 0.04f, tz, 0.07f, 0.06f, 0.07f, null, 0xD8D2C4, DrawList.PLAIN);
+        }
+        // the chalk board on its legs, by the lane's west side, facing the lane
+        float bx = cx - 3.1f, bz = cz - 3.4f;
+        d.box(bx, WALK_TOP + 0.5f, bz, 0.03f, 0.5f, 0.3f, null, 0x6A4A33, DrawList.WOOD);
+        c.detail.box(bx + 0.035f, WALK_TOP + 0.55f, bz, 0.005f, 0.38f, 0.24f, null, 0x2C302C, DrawList.MATTE);
+        for (int l = 0; l < 3; l++)
+            c.detail.box(bx + 0.042f, WALK_TOP + 0.78f - l * 0.16f, bz + (l == 1 ? -0.03f : 0f), 0.003f, 0.012f, 0.15f - l * 0.03f,
+                    null, 0xEDEAE0, DrawList.MATTE);
+        c.wall(bx - 0.08f, bz - 0.32f, bx + 0.08f, bz + 0.32f, WALK_TOP + 1f);
     }
 
     /** The water tower in the park: four iron legs braced across, a tank of pale blue on them, a ladder; 30 m to its top. */

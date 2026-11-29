@@ -5,7 +5,8 @@ with the story (each story its own hour: dusk, morning, noon, afternoon, the low
 morning, sunset), the town heard as a brum hears it, as a score (see Ambience and World.listen: a ground of the sea
 or the traffic, one accent of a fountain, a busker, the bars or the wind, now and then one voice
 of life, birds, gulls, cicadas or crickets; her footsteps; and over it, free, at the wheel,
-in the air or on a chase, the game's own beat, written as it plays, see Groove),
+in the air or on a chase, the game's own beat, written as it plays, see Groove; by the café on
+the old town's market square, by day and into the evening, its lounge instead, see Lounge),
 seen as town games were drawn early in the century,
 its streets grown from a seed as they are come to, along the shore from x = -512 to 640, and
 past its ends, west and east, woods of firs and broad trees down to a wild shore (the world goes

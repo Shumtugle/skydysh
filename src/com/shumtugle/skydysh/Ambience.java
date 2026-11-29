@@ -14,6 +14,7 @@ import java.util.Random;
  *  - cicadas in the heat, crickets at night;
  *  - music: a busker's guitar, or an electric piano out of a bar's door, playing what the seed
  *    bank writes, piece after piece;
+ *  - the café's lounge on the market square (see Lounge), played as it goes;
  *  - the wind, high up;
  *  - and over it all, not of the town but of the game, the beat (see Groove), when the world
  *    wants it: never through the walls, never under a puzzle.
@@ -23,7 +24,8 @@ import java.util.Random;
  */
 final class Ambience {
     static final int SEA = 0, ROUGH = 1, TRAFFIC = 2, FOUNTAIN = 3, BIRDS = 4, GULLS = 5, CICADAS = 6,
-            CRICKETS = 7, MUSIC = 8, MUSIC_KIND = 9, WIND = 10, MUFFLE = 11, MASTER = 12, GROOVE = 13, DRIVE = 14, COUNT = 15;
+            CRICKETS = 7, MUSIC = 8, MUSIC_KIND = 9, WIND = 10, MUFFLE = 11, MASTER = 12, GROOVE = 13, DRIVE = 14,
+            LOUNGE = 15, COUNT = 16;
     /** The music: a busker's guitar, or an electric piano. */
     static final int GUITAR = 0, PIANO = 1;
 
@@ -48,6 +50,7 @@ final class Ambience {
     }
 
     private final Groove groove = new Groove(System.nanoTime());
+    private final Lounge lounge = new Lounge(System.nanoTime() ^ 0x5DEECE66DL);
 
     Ambience(Composer composer) {
         this.composer = composer;
@@ -80,6 +83,7 @@ final class Ambience {
         if (now[CICADAS] > 0.002f) s += cicadas() * now[CICADAS] * 0.05f;
         if (now[CRICKETS] > 0.002f) s += crickets() * now[CRICKETS];
         if (now[MUSIC] > 0.002f && composer != null) s += music() * now[MUSIC] * (now[MUSIC_KIND] < 0.5f ? 1.7f : 0.75f);
+        if (now[LOUNGE] > 0.002f) s += lounge.next() * now[LOUNGE] * 0.55f;
         if (now[WIND] > 0.002f) s += wind() * now[WIND] * 0.3f;
         // through the walls: the highs gone, the rest low
         float m = now[MUFFLE];

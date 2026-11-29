@@ -1,0 +1,22 @@
+# The café's terrace on the market square, by day and by night.
+screen 1096 2560
+wait 0.4
+lang en
+keep kinds 2046
+keep where 0
+restart
+free
+hour 40
+at -96 136 0
+wait 1
+shot c0
+lookat -96 1 150.8 5 26 3.14
+wait 0.2
+shot c1
+lookat -90.4 1 150.8 5 1.6 2.59
+wait 0.2
+shot c2
+hour 92
+lookat -96 1 150.8 5 26 3.14
+wait 0.2
+shot c3

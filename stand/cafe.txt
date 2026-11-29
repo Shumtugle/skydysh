@@ -1,0 +1,19 @@
+# The café on the market square (sound.wav): the beat in the lanes, giving way to the lounge at the tables; the terrace seen.
+screen 1096 2560
+wait 0.4
+lang en
+keep kinds 2046
+keep where 0
+restart
+free
+hour 40
+at -96 100 0
+wait 6
+at -96 138 0
+wait 6
+at -99 146 0
+wait 18
+lookat -96 1 150.8 9 4 0
+wait 1
+at -96 172 3.14
+wait 6

@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.59";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.60";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -128,14 +128,18 @@ final class World {
      * The ground is the sea or the traffic, whichever is nearer: the sea by how far the water's
      * edge is, rougher at night; the traffic by the cars about, how near and how fast; the other of
      * the two kept low under it. The accent is the strongest of what is in one place: the nearest
-     * square's fountain, a busker's guitar at the old town's market, a piano out of the bars in the
-     * stacks, the wind high up and out of town; held a while, and given up only to one clearly
+     * square's fountain, a busker's guitar at the old town's market (at night, when the café there
+     * is shut; by day the café's lounge plays, and the beat gives way to it near it), a piano out of
+     * the bars in the stacks, the wind high up and out of town; held a while, and given up only to one clearly
      * stronger. The voice of life comes and goes in turns, a quarter of a minute or so on, longer
      * off, and only while no music plays: gulls by the sea by day, crickets at night, cicadas in the
      * heat of the day away from the stacks, birds otherwise by day. Every change eases over seconds
      * (see Ambience). Indoors all of it through the walls; under a screen over the frame, quieter.
      * And her footsteps, as she walks or runs on the ground.
      */
+    /** How dark it is when the café shuts (see nightness). */
+    private static final float CAFE_NIGHT = 0.6f;
+
     private void listen(float dt) {
         steps(dt);
         if (wall - heardLast < HEAR_EVERY) return;
@@ -182,7 +186,11 @@ final class World {
             }
         could[Ambience.FOUNTAIN] = 0.55f / (1f + square / 81f);
         float mx = (City.MARKET_I + 0.5f) * City.CELL - x, mz = (City.MARKET_J + 0.5f) * City.CELL - z;
-        float busker = 0.7f / (1f + (mx * mx + mz * mz) / 196f);
+        // the café on the square plays by day and into the evening; at night, closed, the busker has the square
+        float lz = mz + City.CAFE_DZ;
+        float lounge = n < CAFE_NIGHT ? 0.8f / (1f + (mx * mx + lz * lz) / 400f) : 0f;
+        if (lounge < 0.03f) lounge = 0f;
+        float busker = lounge > 0f ? 0f : 0.7f / (1f + (mx * mx + mz * mz) / 196f);
         float bar = 0f;
         for (int j = cj - 1; j <= cj + 1; j++)
             for (int i = ci - 1; i <= ci + 1; i++) {
@@ -217,7 +225,7 @@ final class World {
             lifeOn = !lifeOn;
             lifeFor = lifeOn ? 12f + (float) Math.random() * 14f : 15f + (float) Math.random() * 30f;
         }
-        if (lifeOn && accent != Ambience.MUSIC && !stacks) {
+        if (lifeOn && accent != Ambience.MUSIC && !stacks && lounge < 0.2f) {
             float morning = hour > 112f && hour < 136f ? 1.4f : 1f;
             heard[life] = life == Ambience.CRICKETS ? 0.45f * n : life == Ambience.GULLS ? 0.8f * (1f - 0.8f * n)
                     : life == Ambience.CICADAS ? 0.25f : 0.5f * (1f - n) * morning;
@@ -228,7 +236,9 @@ final class World {
         boolean beat = indoors == null && crates == null && solo == null && !craning && show == null && !paused
                 && dispatch == null && story == null && book == null && opening == null
                 && (free || driving != null || piloting() || aboard() || chaseOn);
-        heard[Ambience.GROOVE] = beat ? 1f : 0f;
+        // near the café its lounge has the air, and the beat gives way to it
+        heard[Ambience.LOUNGE] = lounge;
+        heard[Ambience.GROOVE] = beat ? Math.max(0f, 1f - lounge * 1.6f) : 0f;
         float fast = driving != null ? Math.min(1f, Math.abs(driving.speed) / Pickup.VMAX) : piloting() || aboard() ? 0.7f : 0f;
         heard[Ambience.DRIVE] = Math.max(chaseOn ? 0.9f : 0f, fast);
         // with the beat on, no busker or bar music to clash with it

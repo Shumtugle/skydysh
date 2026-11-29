@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.60
+
+- The sound by genres, the first of them: lounge. A café on the old town's market square, on its
+  south side: four little tables under parasols of cream and teal, chairs, a chalk board by the
+  lane. Its music is made as it plays (see Lounge): about ninety-two beats a minute, swung; an
+  electric piano comping chords with their sevenths and ninths, smooth from one to the next; an
+  upright bass walking under it; brushes and a soft hat; the turns and keys change as it goes,
+  the drums rest now and then. Heard by day and into the evening, near the café; the town's beat
+  gives way to it there. At night the café is shut and the busker has the square again.
+
 ## 1.4.59
 
 - The mine's surface, on the plain east of the village, between it and the volcano: two headframes
