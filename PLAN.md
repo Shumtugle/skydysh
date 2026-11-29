@@ -177,6 +177,7 @@ release, each seen on the stand before the phone.
 - 1.4.64 Cop-show synth-pop by day at the wheel (117). The author: enough for now; back to music when the yachts come. Later genres: the mall (114), jazz-rave (134), nostalgic house (121).
 - 1.4.65 Led by a sign, she plans her way round trees, hedges and benches (grid search, corner to corner) instead of circling.
 - 1.4.66 Her own scooter at two million likes, by home's door: old town lanes, footbridge stairs, flights paid in likes. Open: how a scooter's flight feels on the phone; a scooter's own engine sound.
+- 1.4.67 The navigator's line back in the hot brums' job while the knots are gathered. Next: the scooter's secret episode (the dispatcher's reward at home, a night drive test over the roofs, the leap against the moon).
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

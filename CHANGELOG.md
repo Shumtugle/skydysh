@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.67
+
+- The hot brums' job: while the knots are still to be gathered (the orange balls over them), the
+  navigator draws its line again, to the next knot in order. It is a help, not a rule: any knot
+  may be taken first, and the line finds the next one still waiting. (Since the balls came in, the
+  navigator had been left with no place to lead to, though the dispatcher promised its help.)
+
 ## 1.4.66
 
 - Her own scooter. Once the town has liked her two million times all told, it stands one

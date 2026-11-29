@@ -1287,6 +1287,9 @@ public final class Stand implements World.Host {
                     Runner.standNoPlan ? " (no plan)" : "", got, tries, got > 0 ? spent / got : 0f, Runner.standPlanNanos / 1e6, Runner.standPlanWorst / 1e6));
             Runner.standPlanNanos = Runner.standPlanWorst = 0;
             Runner.standNoPlan = false;
+        } else if (c.equals("navline")) {
+            // navline: whether the navigator has a way drawn to a place now
+            System.out.println(String.format("%7.2fs  navigator %s", time, world.nav.led() ? "leads (a line to the place)" : "has no line"));
         } else if (c.equals("tapsign")) {
             // tapsign lift|ladder|up|wheel|copter|book|enter|home|seat: a tap on the nearest sign of the kind on the glass, told
             int which = p[1].equals("ladder") ? Badges.LADDER : p[1].equals("up") ? Badges.UP : p[1].equals("wheel") ? Badges.WHEEL

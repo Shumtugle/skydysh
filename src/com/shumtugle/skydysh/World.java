@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.66";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.67";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -7547,8 +7547,10 @@ final class World {
         }
         if (!aimed) return;
         wordAtTop(f, hd.goalWord(), mission.round, green, ink);
-        // the knots are shown by their balls; the places after them by their marks
+        // the knots are shown by their balls; the places after them by their marks; the navigator's
+        // line leads to the next either way (a help, not a rule: any knot may be taken first)
         if (hd.step != Herd.GATHER) placeMark(d, f, goal[0], goal[1], goal[2], hd.mark(), Marks.OPEN);
+        else nav.aim(goal[0], goal[2]);
     }
 
     // a knot's ball: so high over its heads, how big near and far
