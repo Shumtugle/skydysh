@@ -186,6 +186,8 @@ release, each seen on the stand before the phone.
 - 1.4.73 A walk on home's list fixed (its pick shared a number with the way back to the list).
 - 1.4.74 Black Cherry as three rounds at the detector's plate (a black hole, a cloud chamber, a nucleus), the particles struck back with the mallet; the reactor cooled, home.
 - 1.4.75 The time machine in a room of its own past the secret hall's inner door, a corridor between; the scooter's reward on the sofa too; a walk and a flight on the list only.
+- 1.4.76 Stars for the town's places on the navigator's map; the scooter's wheel not drawn.
+- Next: the night drive test as an episode of its own (see the canon): footbridge, village, the moto club's track and loop, the canal jump, the round building's goods lift, the parachute against the moon, home.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

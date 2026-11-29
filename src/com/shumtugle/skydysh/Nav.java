@@ -525,6 +525,13 @@ final class Nav {
             disc(f, x0, y0, ux, uy, 2.4f, EDGE);
             disc(f, x0, y0, ux, uy, 1.7f, OTHER);
         }
+        // the town's places, each a star of its own colour where it is on the map
+        for (int k = 0; k < STAR_X.length; k++) {
+            float ox = STAR_X[k] - x, oz = STAR_Z[k] - z;
+            float ux = cx + (ox * c - oz * s) / scale, uy = cy - (ox * s + oz * c) / scale;
+            if (ux < 4f || uy < 4f || ux > SIDE - 4f || uy > SIDE - 4f) continue;
+            star(f, x0, y0, ux, uy, STAR_C[k]);
+        }
         // the place: a dot, kept at the edge when it is off the map
         if (aimed) {
             float gx = goalX - x, gz = goalZ - z;
@@ -539,6 +546,37 @@ final class Nav {
         disc(f, x0, y0, cx, cy, 4.5f, ME);
         float rel = heading - yaw, hx = (float) Math.sin(rel), hy = -(float) Math.cos(rel);
         point(f, x0, y0, cx + hx * 1.5f, cy + hy * 1.5f, hx, hy, 4f, ME_RIM);
+    }
+
+    // the places shown as stars, by their blocks' middles (home by its door): home, the town hall,
+    // the factory, the archive, the concert hall, the workshop, the clinic, the shop, the port
+    private static float mid(int i) {
+        return (i + 0.5f) * City.CELL;
+    }
+
+    static final float[] STAR_X = {City.HOME_DOOR_X, mid(City.TOWNHALL_I), mid(City.FACTORY_I), mid(City.ARCHIVE_I), mid(City.CONCERT_I),
+        mid(City.WORKSHOP_I), mid(City.CLINIC_I), mid(City.SHOP_I), mid(City.PORT_I)};
+    static final float[] STAR_Z = {City.HOME_DOOR_Z + 6f, mid(City.TOWNHALL_J), mid(City.SHORE), mid(City.ARCHIVE_J), mid(City.CONCERT_J),
+        mid(City.WORKSHOP_J), mid(City.CLINIC_J), mid(City.SHOP_J), mid(City.PORT_J)};
+    static final int[] STAR_C = {0xFF6BE08A, 0xFFFFD54A, 0xFFFF8A3A, 0xFFC08AFF, 0xFFFF6FB0, 0xFF4FE0C8, 0xFFF4F8FF, 0xFFFFB2A0, 0xFF7FB8FF};
+
+    // a star in pixels, 7 by 7, its middle the middle
+    private static final String[] STAR = {"...#...", "..###..", "#######", ".#####.", "..###..", ".##.##.", ".#...#."};
+
+    /** A star at (cx, cy), outlined dark. */
+    private static void star(Px f, int x0, int y0, float cx, float cy, int color) {
+        int ox = Math.round(cx) - 3, oy = Math.round(cy) - 3;
+        for (int pass = 0; pass < 2; pass++)
+            for (int j = 0; j < 7; j++)
+                for (int i = 0; i < 7; i++) {
+                    if (STAR[j].charAt(i) != '#') continue;
+                    if (pass == 0) {
+                        for (int e = 0; e < 4; e++) {
+                            int px = ox + i + (e == 0 ? -1 : e == 1 ? 1 : 0), py = oy + j + (e == 2 ? -1 : e == 3 ? 1 : 0);
+                            if (inside(px, py)) f.set(x0 + px, y0 + py, EDGE);
+                        }
+                    } else if (inside(ox + i, oy + j)) f.set(x0 + ox + i, y0 + oy + j, color);
+                }
     }
 
     /** The strip under the map: the next turn (or the place ahead) and how far it is. */

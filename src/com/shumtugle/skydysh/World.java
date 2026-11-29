@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.75";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.76";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -3310,8 +3310,9 @@ final class World {
             // drawn turned the way the pickup turns: the thumb right, its top to the right (the badge
             // turns the other way round for a positive angle, so the sign is taken off)
             float turn = -driving.steer * WHEEL_TURNS;
-            // the leap against the moon: nothing over the picture
-            if (leapK > 0.3f) {
+            // the leap against the moon: nothing over the picture; on her scooter the wheel is there
+            // under the thumb but not drawn, the street seen whole
+            if (leapK > 0.3f || driving.scooter) {
             } else if (wheelFinger >= 0) {
                 float pull = pullAxis();
                 int tint = pull > 0f ? DrawList.TINT_GREEN : pull < 0f ? DrawList.TINT_CORAL : ringTint();

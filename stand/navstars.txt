@@ -1,0 +1,17 @@
+# The navigator's stars: the town's places on its map, each a star of its colour (home, the town
+# hall, the factory, the archive, the concert hall, the workshop, the clinic, the shop, the port).
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep where 0
+restart
+free
+navon
+at 150 150 -1.2
+wait 1
+shot n0
+at 60 40 1.57
+wait 1
+shot n1

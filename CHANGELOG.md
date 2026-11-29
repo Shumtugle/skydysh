@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.76
+
+- The navigator's map shows the town's places as stars, each of its own colour: home green, the
+  town hall gold, the factory orange, the archive violet, the concert hall pink, the workshop
+  teal, the clinic white, the shop coral, the port blue.
+- On her scooter the steering wheel is not drawn: it is there under the thumb, the street seen whole.
+
 ## 1.4.75
 
 - The time machine has a room of its own. In the secret hall's end wall, left of the mallet's

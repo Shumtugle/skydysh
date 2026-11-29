@@ -1553,6 +1553,14 @@ public final class Stand implements World.Host {
             String said = p.length < 2 ? world.standCherryState() : p[1].equals("in") ? world.standCherry(-1) : world.standCherry(Integer.parseInt(p[2]));
             System.out.println(String.format("%7.2fs  %s", time, said));
             step();
+        } else if (c.equals("genecells")) {
+            // genecells G: the town's cells built from gene G, and the middle of each
+            int g = Integer.parseInt(p[1]);
+            for (int i = -14; i <= 16; i++)
+                for (int j = -2; j <= 14; j++)
+                    if (world.city.gene(i, j) == g)
+                        System.out.println(String.format("cell %d %d, middle %.0f %.0f", i, j, (i + 0.5f) * City.CELL, (j + 0.5f) * City.CELL));
+            step();
         } else if (c.equals("volleyround")) {
             // volleyround N: the plate's round N at once (0 the hole, 1 the chamber, 2 the nucleus)
             Volley v = world.cherry.volley;
