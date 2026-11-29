@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.69
+
+- The leap against the moon. Off the high roof's top in the night drive test, as she flies over
+  the courtyard, the world slows to under a third, the eye eases aside across the courtyard and
+  takes a longer lens, the night air clears, and a great pale moon stands over the roofs behind
+  her path: she and the scooter cross it as a shape. Nothing over the picture while it lasts (no
+  wheel, no speed, no word); down on the roof across, all of it comes back.
+
 ## 1.4.68
 
 - The scooter is now the town's thanks, told: once she has two million likes all told, the next

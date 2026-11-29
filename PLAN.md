@@ -179,6 +179,7 @@ release, each seen on the stand before the phone.
 - 1.4.66 Her own scooter at two million likes, by home's door: old town lanes, footbridge stairs, flights paid in likes. Open: how a scooter's flight feels on the phone; a scooter's own engine sound.
 - 1.4.67 The navigator's line back in the hot brums' job while the knots are gathered. Next: the scooter's secret episode (the dispatcher's reward at home, a night drive test over the roofs, the leap against the moon).
 - 1.4.68 The scooter told by the dispatcher; the night drive test over home's roof and the courtyard (Course). Next: the moon behind the leap, slowed, the eye aside.
+- 1.4.69 The leap against the moon. Next: the hot brums along the shore and under the helicopter, round the roofs; the island's brums awake again if she comes back (caught: the hot heads from the start). Then the time machine: a door in the secret hall, a booth; the mallet on its console, a destination chosen on it (not by chance), and she is there by a faceted cube; back on her own (LAB inc.'s hall, the archive's far office, the town hall's upper floor by the wide stair, the quay by the green brum's house, home, the mine, the footbridge…).
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

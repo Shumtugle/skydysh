@@ -1,0 +1,13 @@
+# The leap against the moon: the drive test at full throttle; off the high roof's top the world slows, the eye goes aside across the courtyard and the moon fills the sky behind her.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep likes 2100000
+keep where 0
+restart
+free
+drivetest auto 1
+testwhere 5.2 0
+testwhere 6 0.3 m

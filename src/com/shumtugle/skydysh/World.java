@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.68";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.69";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -2398,7 +2398,7 @@ final class World {
 
     /** At the wheel, up on the left under the pause, out from under the thumb: how fast, in kilometers an hour. */
     private void speedFlat(Px f) {
-        if (driving == null || dispatch != null) return;
+        if (driving == null || dispatch != null || leapK > 0.3f) return;
         String v = String.valueOf(Math.round(Math.abs(driving.speed) * 3.6f));
         int ink = 0xFF232A4A, y = Math.round(pauseY() + PAUSE_HALF + 12f);
         shadowed(f, v, 12, y, 3, driving.speed > Pickup.VMAX * 0.8f ? 0xFFFFD45A : 0xFFF4E8D2, ink);
@@ -2546,6 +2546,10 @@ final class World {
 
     void update(float dt) {
         wall += dt;
+        // the leap in the drive test: the world slowed while the moon is behind her; the eye eased aside
+        boolean leap = leaping();
+        leapK += ((leap ? 1f : 0f) - leapK) * Math.min(1f, dt * (leap ? 6f : 3f));
+        dt *= 1f - (1f - LEAP_SLOW) * leapK;
         if (trials != null) {
             trials.update(dt);
             return;
@@ -3277,7 +3281,9 @@ final class World {
             // drawn turned the way the pickup turns: the thumb right, its top to the right (the badge
             // turns the other way round for a positive angle, so the sign is taken off)
             float turn = -driving.steer * WHEEL_TURNS;
-            if (wheelFinger >= 0) {
+            // the leap against the moon: nothing over the picture
+            if (leapK > 0.3f) {
+            } else if (wheelFinger >= 0) {
                 float pull = pullAxis();
                 int tint = pull > 0f ? DrawList.TINT_GREEN : pull < 0f ? DrawList.TINT_CORAL : ringTint();
                 d.badge(wheelDrawX(carCX), wheelDrawY(carCY), WHEEL_HALF, Badges.STEER, WHEEL_SEEN, pull != 0f ? 0.6f : 0.1f, tint, turn);
@@ -3617,6 +3623,8 @@ final class World {
     /** Over the frame in the test: its clock, the word at the top, the next checkpoint's mark (or the landing's). */
     private void testFlat(DrawList d, Px f) {
         int ink = 0xFF232A4A, cream = 0xFFF4E8D2, green = 0xFF46D27E;
+        // the leap against the moon: nothing over the picture
+        if (leapK > 0.3f) return;
         String c = clock(testClock);
         shadowed(f, c, W - PixelFont.width(c, 2) - 8, 14, 2, cream, ink);
         if (driving == null || !driving.scooter) {
@@ -3630,6 +3638,16 @@ final class World {
             float[] g = Course.GATES[testGate];
             placeMark(d, f, g[0], g[1] + 1.5f, g[2], Marks.PASS, Marks.OPEN);
         } else placeMark(d, f, (Course.LAND_X0 + Course.LAND_X1) * 0.5f, Course.LAND_Y + 2.5f, (Course.LAND_Z0 + Course.LAND_Z1) * 0.5f, Marks.PIN, Marks.OPEN);
+    }
+
+    /** How far the leap's slowing and its eye have come in, 0 to 1; how slow the world goes at its fullest. */
+    float leapK;
+    static final float LEAP_SLOW = 0.3f, LEAP_CLEAR = 240f;
+
+    /** Her scooter in the air over the courtyard, the test's last leap. */
+    private boolean leaping() {
+        if (!testing || testGate < Course.GATES.length || driving == null || !driving.scooter || !driving.flying()) return false;
+        return driving.z > Course.LEAP_FROM && driving.z < Course.LEAP_TO;
     }
 
     /** For the stand: a rider of its own in the drive test, so hard on the throttle. */
@@ -8948,6 +8966,8 @@ final class World {
         }
         d.fogStart = 8f;
         d.fogScale = 150f;
+        // the leap: the night air cleared, the moon full bright behind her
+        if (leapK > 0.01f) d.fogStart += LEAP_CLEAR * leapK;
         tunnelDark(d);
         // the sun's depth map laid round the ground she is heading into
         float fx = (float) Math.sin(r.heading), fz = (float) Math.cos(r.heading);
@@ -9018,6 +9038,18 @@ final class World {
             eyeYaw = towerEye[3];
             eyePitch = towerEye[4];
         }
+        // the leap in the drive test: the eye aside, across the courtyard, the moon behind her
+        if (leapK > 0.01f) {
+            float k = leapK * leapK * (3f - 2f * leapK);
+            eyeX += (Course.LEAP_EYE_X - eyeX) * k;
+            eyeY += (Course.LEAP_EYE_Y - eyeY) * k;
+            eyeZ += (Course.LEAP_EYE_Z - eyeZ) * k;
+            float turn = Course.LEAP_EYE_YAW - eyeYaw;
+            while (turn > Math.PI) turn -= 2f * (float) Math.PI;
+            while (turn < -Math.PI) turn += 2f * (float) Math.PI;
+            eyeYaw += turn * k;
+            eyePitch += (Course.LEAP_EYE_PITCH - eyePitch) * k;
+        }
         // the desktop stand's own eye, put where a shot wants it
         if (standEye != null) {
             eyeX = standEye[0];
@@ -9029,6 +9061,8 @@ final class World {
         // at the crane, a long lens from far off: the field nearly as drawn on a plan, the stacks' sides showing
         float focal = craning && dispatch == null ? W * CRANE_LENS : seat ? W * Cockpit.LENS : W * 1.6f;
         if (standLens > 0f) focal = W * standLens;
+        // the leap: a longer lens, her and the moon brought close
+        if (leapK > 0.01f) focal += (W * Course.LEAP_LENS - focal) * leapK * leapK * (3f - 2f * leapK);
         // the drive's scene: her lens in the cab, the wider one out of it, eased between
         if (Cockpit.ON && roadT >= 0f && driving != null && driving.truck()) focal = W * (Cockpit.LENS + (1.6f - Cockpit.LENS) * roadW);
         // far enough for the mountain over the town
@@ -9097,6 +9131,7 @@ final class World {
         // in her head, the pickup she sits in is not seen (its lamp would be in the room)
         duty.draw(d, eyeX, eyeZ, ex, ez, time, dispatch != null && !dispatch.showsHer() ? driving : null);
         Course.draw(d, city);
+        if (leapK > 0.01f) Course.moon(d, leapK);
         walkers.draw(d, eyeX, eyeZ, ex, ez);
         pets.draw(d, eyeX, eyeZ, ex, ez, walkers);
         if (cab) Cockpit.draw(d, driving);

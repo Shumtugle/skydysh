@@ -38,8 +38,30 @@ final class Course {
     static final float START_X = 288f, START_Z = 247f, START_H = 0f;
     /** The landing: the roof across the courtyard (x0, z0, x1, z1), no lower than so. */
     static final float LAND_X0 = 285.6f, LAND_Z0 = 363.4f, LAND_X1 = 297.4f, LAND_Z1 = 375.6f, LAND_Y = 13.5f;
-    /** The leap's middle, where the eye stands aside to see her across the sky (see World). */
-    static final float LEAP_X = 288f, LEAP_Z = 352f;
+    /** The leap: from so far along to so far, the world slowed (see World). */
+    static final float LEAP_FROM = 338f, LEAP_TO = 366f;
+    /**
+     * The eye for the leap: aside of her way, on the east, a little under her, looking west across
+     * her path and up a little; the moon behind her, low over the roofs, filling half the sky.
+     */
+    static final float LEAP_EYE_X = 322f, LEAP_EYE_Y = 17f, LEAP_EYE_Z = 355f, LEAP_EYE_YAW = (float) (-Math.PI / 2), LEAP_EYE_PITCH = 0.17f;
+    static final float MOON_FAR = 140f, MOON_R = 22f, LEAP_LENS = 2.4f;
+    static final int MOON = 0xF6F8FF;
+    private static final float[] ROUND = {1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f};
+
+    /**
+     * The moon for the leap: a great pale disc behind her path as the eye sees it, clean, so that
+     * she crosses it as a shape; coming in as the leap does (k), so it is not there before or after.
+     */
+    static void moon(DrawList d, float k) {
+        // along the leap eye's line through her path's middle, far off
+        float dx = (float) Math.sin(LEAP_EYE_YAW) * (float) Math.cos(LEAP_EYE_PITCH), dy = (float) Math.sin(LEAP_EYE_PITCH),
+                dz = (float) Math.cos(LEAP_EYE_YAW) * (float) Math.cos(LEAP_EYE_PITCH);
+        float cx = LEAP_EYE_X + dx * MOON_FAR, cy = LEAP_EYE_Y + dy * MOON_FAR, cz = LEAP_EYE_Z + dz * MOON_FAR;
+        float r = MOON_R * (0.6f + 0.4f * k);
+        d.ellipsoid(cx, cy, cz, r * 0.05f, r, r, ROUND, Street.mix(0x1C2638, MOON, k), DrawList.GLOW);
+    }
+
     /** How near a checkpoint counts as through it. */
     static final float GATE_R = 3.2f, GATE_UP = 2.5f;
 
