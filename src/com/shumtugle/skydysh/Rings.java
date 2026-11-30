@@ -145,6 +145,16 @@ final class Rings {
 
     private final int[] turnDir = new int[N];
 
+    /** Gone past: every ring off at once, the knot let go. */
+    void skip() {
+        for (int k = 0; k < N; k++)
+            if (k != KNOT && !off[k]) {
+                off[k] = true;
+                leaving[k] = 0.0001f;
+            }
+        picked = -1;
+    }
+
     /** The board laid again as it was. */
     int again() {
         if (cleared()) return NONE;

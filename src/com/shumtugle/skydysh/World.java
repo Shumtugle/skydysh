@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.92";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.93";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -6457,6 +6457,18 @@ final class World {
     /** A finger down over the rings: a ring, an arrow, or laying it again. */
     private void ringsTouch(float x, float y) {
         Rings rg = arcade.rings;
+        // the pause over them, as anywhere; and the way past them, high on the right
+        if (onButton(x, y, pauseX(), pauseY())) {
+            paused = true;
+            letGo();
+            return;
+        }
+        if (Math.abs(x - compassX()) < Panel.SKIP_NEAR && Math.abs(y - pauseY()) < Panel.SKIP_NEAR && !rg.cleared()) {
+            rg.skip();
+            host.sound(Synth.WHOOSH, 0.35f, 1.4f);
+            host.buzz(20);
+            return;
+        }
         float by = ringBtnY();
         int got = Rings.NONE;
         if (Math.hypot(x - RING_AGAIN_X, y - by) < RING_BTN + 6f) got = rg.again();
@@ -6509,6 +6521,7 @@ final class World {
         if (d.project(x0 + rg.bax * rg.bstep, y0, z0 + rg.baz * rg.bstep, at) && ringAt[0] >= 0f)
             ringR = Math.max(8f, Math.abs(at[0] - ringAt[0]) * 0.5f);
         wordAtTop(f, "goal.rings", mission.round, green, ink);
+        if (!rg.cleared()) Panel.skipButton(f, Math.round(compassX()), Math.round(pauseY()));
         // the clicks left: a screwdriver each, the ones used dim
         for (int q = 0; q < Rings.CLICKS; q++)
             d.badge(W * 0.5f + (q - (Rings.CLICKS - 1) * 0.5f) * 28f, 52f, 12f, Badges.SCREWDRIVER, q < rg.clicks ? 0.95f : 0.3f, 0f);
@@ -7884,6 +7897,7 @@ final class World {
             @Override
             public void run() {
                 boxMade = new Bolts(seed, step);
+                boxMade.skippable = false;
             }
         }, "box");
         boxMaker.start();
@@ -9084,7 +9098,14 @@ final class World {
         Lab lb = lab;
         float x = driving != null ? driving.x : runner.x, z = driving != null ? driving.z : runner.z;
         if (lb.step >= Lab.CARRY && labCar == null) labCar = labPickup();
-        float cx = labCar != null ? labCar.x : 0f, cz = labCar != null ? labCar.z : 0f;
+        // carrying the box: it goes into whichever duty pickup she comes to, the laboratory's or
+        // another (flown off with it, she may come back to the town on foot); one taken in, it is not hers
+        if (lb.step == Lab.CARRY) {
+            Pickup near = nearestTruck(runner.x, runner.z);
+            if (near != null) labCar = near;
+        }
+        if (labCar != null && !duty.all.contains(labCar) && lb.step >= Lab.UNPACK) labCar = null;
+        float cx = labCar != null ? labCar.x : 1e9f, cz = labCar != null ? labCar.z : 1e9f;
         boolean wasHanding = lb.handing(), wasUnpacking = lb.unpacking();
         int got = lb.update(dt, x, z, driving != null, nav.led() ? nav.left : -1f, indoors, cx, cz);
         if (lb.handing()) handOver(wasHanding);
@@ -9119,6 +9140,21 @@ final class World {
         } else if (got == Lab.OPENING) {
             host.sound(Synth.TEAR, 0.45f, 1.1f);
         }
+    }
+
+    /** The duty pickup nearest (x, z), a truck (not the yacht, not her scooter); none if there is none out. */
+    private Pickup nearestTruck(float x, float z) {
+        Pickup best = null;
+        float bd = Float.MAX_VALUE;
+        for (Pickup p : duty.all) {
+            if (!p.truck()) continue;
+            float dx = p.x - x, dz = p.z - z, dd = dx * dx + dz * dz;
+            if (dd < bd) {
+                bd = dd;
+                best = p;
+            }
+        }
+        return best;
     }
 
     /** The pickup for the box: the one nearest the deck, if she left one there or near; else one of the laboratory's, put in a free space. */

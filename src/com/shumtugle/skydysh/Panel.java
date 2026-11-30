@@ -19,6 +19,19 @@ import java.util.Random;
  * and each tree as many ways of being turned: the same panel does not come twice.
  */
 final class Panel {
+    /**
+     * The button to go past a puzzle in a job, high on the right of its frame: a dark disc in a
+     * cyan ring, two cream chevrons. How near a finger is to be.
+     */
+    static void skipButton(Px f, int x, int y) {
+        f.disc(x, y, 14f, 0xFF4FE8EE);
+        f.disc(x, y, 12.5f, 0xFF16242E);
+        for (int e = 0; e < 2; e++)
+            for (int k = 0; k < 5; k++) f.rect(x - 6 + e * 6 + k, y - 5 + k, x - 4 + e * 6 + k, y + 5 - k, 0xFFF0E6CC);
+    }
+
+    static final float SKIP_NEAR = 18f;
+
     // a piece's wires, a bit each: up, right, down, left
     static final int UP = 1, RIGHT = 2, DOWN = 4, LEFT = 8;
     static final int LAMPS = 3;

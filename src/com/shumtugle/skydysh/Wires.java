@@ -147,13 +147,21 @@ final class Wires {
     private final int[] found = new int[2];
 
     // ---- the touch ----
-    private int gx, gy, cell, backX, backY;
+    private int gx, gy, cell, backX, backY, skipX = -100, skipY;
+    /** Gone past, not mended by hand. */
+    boolean skipped;
 
     /** A finger down, moved or lifted at (x, y) over the frame: World.DOWN, MOVE or UP. */
     void touch(int type, float x, float y, World.Host host) {
         if (doneAt >= 0f) return;
         if (type == World.DOWN && Math.abs(x - backX) < 18 && Math.abs(y - backY) < 18) {
             left = true;
+            return;
+        }
+        if (type == World.DOWN && Math.abs(x - skipX) < Panel.SKIP_NEAR && Math.abs(y - skipY) < Panel.SKIP_NEAR) {
+            skipped = true;
+            doneAt = t;
+            host.sound(Synth.LATCH, 0.4f, 1.2f);
             return;
         }
         if (type == World.UP) {
@@ -364,6 +372,9 @@ final class Wires {
         // the way back, high on the left: a dark button in a bronze ring, a cream arrow
         backX = margin + 10;
         backY = Math.max(12, boxY - 108);
+        skipX = w - margin - 14;
+        skipY = backY;
+        Panel.skipButton(f, skipX, skipY);
         f.disc(backX, backY, 12f, BRONZE);
         f.disc(backX, backY, 10f, 0xFF1E2024);
         f.rect(backX - 5, backY - 1, backX + 6, backY + 1, CREAM);

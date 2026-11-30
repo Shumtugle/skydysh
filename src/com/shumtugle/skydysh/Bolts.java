@@ -326,7 +326,9 @@ final class Bolts {
     }
 
     // ---- the touch ----
-    private int gx, gy, cell, backX, backY, held = -1, heldFrom;
+    private int gx, gy, cell, backX, backY, skipX = -100, skipY, held = -1, heldFrom;
+    /** Whether it may be gone past (in a job, not on its own); gone past. */
+    boolean skippable = true, skipped;
     private float heldX, heldY;
 
     /** A finger down, moved or lifted at (x, y) over the frame: World.DOWN, MOVE or UP. */
@@ -334,6 +336,13 @@ final class Bolts {
         if (doneAt >= 0f || cell == 0) return;
         if (type == World.DOWN && Math.abs(x - backX) < 18 && Math.abs(y - backY) < 18) {
             left = true;
+            return;
+        }
+        if (type == World.DOWN && skippable && Math.abs(x - skipX) < Panel.SKIP_NEAR && Math.abs(y - skipY) < Panel.SKIP_NEAR) {
+            skipped = true;
+            doneAt = t;
+            held = -1;
+            host.sound(Synth.LATCH, 0.5f, 0.9f);
             return;
         }
         if (type == World.UP) {
@@ -528,6 +537,11 @@ final class Bolts {
         // the way back, high on the left: a dark button in a bronze ring, a cream arrow
         backX = margin + 12;
         backY = Math.max(12, py0 - 30);
+        if (skippable && !done) {
+            skipX = w - margin - 14;
+            skipY = backY;
+            Panel.skipButton(f, skipX, skipY);
+        }
         f.disc(backX, backY, 12f, BRONZE);
         f.disc(backX, backY, 10f, 0xFF1E2024);
         f.rect(backX - 5, backY - 1, backX + 6, backY + 1, CREAM);

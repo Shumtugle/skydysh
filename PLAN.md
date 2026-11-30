@@ -203,6 +203,7 @@ release, each seen on the stand before the phone.
 - 1.4.90 The box of four bolts on its own from home's list: a new box each time, made and checked by a solver, three steps. Next: the big quarry (1.4.91); the tow with the brum tying the rope (1.4.92).
 - 1.4.91 The big quarry: a hill cut open, five benches round a gravel floor, a haul road in switchbacks, the machines at work, a cut in from the road. Next: the tow with the brum tying the rope himself (1.4.92).
 - 1.4.92 The tow: she pulls up end to end; the brum gets out with his own rope, ties both pickups and gets back in, seen from beside; a touch skips it.
+- 1.4.93 The navigator's box into any pickup she comes to; every puzzle in a job may be gone past; the pause over the rings. Next: the rings to be made over or replaced (the arcade's puzzle).
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.93
+
+- The navigator's box goes into whichever duty pickup she comes to with it, not only the one left
+  at the laboratory. Before, flown off with the box (or gone far from that pickup, which the town
+  then took in), she could get into no pickup at all, the box being hers to put in first, and at
+  the laboratory it was unpacked into a pickup no longer there: the box left on the asphalt, the
+  navigator in the air. Now she carries it to any pickup, in the town as well, and unpacks it there.
+  A pickup taken in after the unpacking takes its box and navigator with it.
+- Every puzzle in a job can be gone past: a button with two chevrons high on the right of the
+  rings, of the box of four bolts and of a light's wires. The job goes on as if done by hand.
+  (The box on its own from home's list has none: it has its way back.)
+- Over the rings the pause works again (it had been taken by the rings' own touches): the job can
+  be put by from under it, as anywhere.
+
 ## 1.4.92
 
 - The tow without any ring or rope of hers: she drives up to the brum's pickup in the quarry and
