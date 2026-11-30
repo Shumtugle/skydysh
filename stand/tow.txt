@@ -1,6 +1,6 @@
 # The tow: the big quarry past the pass, east of the road to the village, in at its cut, the brum's pickup sunk in its mud on its floor, the brum (slate
-# grey) at its wheel; a pickup stopped by it; out of it, at its bed's back the rope taken by
-# herself, carried coiled to the brum's pickup and tied on with a tap; back at the wheel, towed out, the brum's pickup following
+# grey) at its wheel; a pickup stopped by it, end to end; the brum out of his cab, his coil from his
+# bed, the rope tied to his pickup's end and to hers, him back at his wheel, seen from beside; towed out, the brum's pickup following
 # on the rope; at the workshop by the road out, in the bay before its gates; done. In Russian.
 screen 1096 2560
 wait 0.4
@@ -14,26 +14,25 @@ at 150 1058 1.5708
 wait 1
 shot w1
 drivein 190 1052 3.1416
-wait 1.5
-shot w2
-getout
-at 190 1054.9 0
-wait 0.6
-wait 0.4
-shot w2a
-wait 0.3
-shot w2b
-at 190 1057.6 0
-wait 0.3
-wait 0.2
 wait 0.4
 where2
-tap 137 420
-wait 0.2
-shot w2c
-at 191.5 1052 -1.5708
+shot w2
+wait 1.4
+shot w2a
 wait 1.6
-wait 0.5
+shot w2b
+wait 1.6
+shot w2c
+wait 1.6
+shot w2d
+wait 1.6
+shot w2e
+wait 1.6
+shot w2f
+wait 1.6
+where2
+shot w2g
+wait 1.5
 where2
 pedal 3 0 0 0.25 wa
 wait 0.3

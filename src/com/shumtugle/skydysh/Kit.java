@@ -6,26 +6,21 @@ package com.shumtugle.skydysh;
  * herself, and does the work with it; not used (she takes the wheel, the job is over), it goes back
  * of itself.
  *
- * The rope: carried coiled in her hand; a tap by the pickup to be towed ties it, from the pickup it
- * came out of to that one (see Tow).
  * The charge: on a call out, for the heap in the pass, in a box locked by four bolts in the bed
  * (see Bolts); carried in her hand, set against the heap (see Rescue), it does not come back.
  */
 final class Kit {
-    static final int NONE = 0, ROPE = 2, CHARGE = 3;
+    static final int NONE = 0, CHARGE = 3;
 
     /** What is in her hands, and the pickup it came out of. */
     int held = NONE;
     Pickup from;
-    /** The rope tied between two pickups, for the tow (put back once the tow is over). */
-    boolean tied;
-    Pickup tiedFrom;
     /** The charge's box in the bed opened (its bolts drawn) this job, and the pickup it is in. */
     Pickup boxOpen;
 
     /** Whether thing k of pickup p is out of its bed now. */
     boolean outOf(Pickup p, int k) {
-        return held == k && from == p || k == ROPE && tied && tiedFrom == p;
+        return held == k && from == p;
     }
 
     /** Thing k out of pickup p's bed into her hands (anything else she held back first). */
@@ -34,18 +29,16 @@ final class Kit {
         from = p;
     }
 
-    /** What she holds back in its bed; the rope, while it tows, left on. */
+    /** What she holds back in its bed. */
     void putBackHands(City city) {
         held = NONE;
         from = null;
     }
 
-    /** Everything out back in its bed: what she holds, the rope untied, the box shut. */
+    /** Everything out back in its bed: what she holds, the box shut. */
     void putBack(City city) {
         held = NONE;
         from = null;
-        tied = false;
-        tiedFrom = null;
         boxOpen = null;
     }
 
@@ -56,10 +49,7 @@ final class Kit {
 
     /** What she holds, in her hands. */
     void draw(DrawList d, Runner r) {
-        if (held == ROPE) {
-            r.bone("hand_l", hand);
-            coil(d, hand[0], hand[1] - 0.25f, hand[2], r.heading);
-        } else if (held == CHARGE) {
+        if (held == CHARGE) {
             r.bone("hand_l", hand);
             charge(d, hand[0], hand[1] - 0.2f, hand[2], r.heading, -1f);
         }
@@ -98,9 +88,9 @@ final class Kit {
 
     /**
      * The things in a pickup's bed: on a call out, the charge's box by the bed's front, shut by its
-     * bolts or, opened, its lid up and the charge in it till taken; the rope coiled at its back.
+     * bolts or, opened, its lid up and the charge in it till taken.
      */
-    void inBed(DrawList d, Pickup p, boolean towing, boolean blasting) {
+    void inBed(DrawList d, Pickup p, boolean blasting) {
         float fx = (float) Math.sin(p.heading), fz = (float) Math.cos(p.heading), sx = fz, sz = -fx;
         float bx = p.x - fx * 1.55f, by = p.y + 0.95f, bz = p.z - fz * 1.55f;
         if (blasting) {
@@ -125,15 +115,6 @@ final class Kit {
                         BOX_DARK, DrawList.POLISHED);
                 if (!outOf(p, CHARGE) && held != CHARGE)
                     charge(d, cx, by + 0.18f, cz, p.heading + 1.5708f, -1f);
-            }
-        }
-        if (towing && !outOf(p, ROPE)) {
-            // a ring lying flat at the bed's back corner
-            float cx = bx - sx * 0.45f - fx * 0.8f, cz = bz - sz * 0.45f - fz * 0.8f;
-            for (int k = 0; k < 10; k++) {
-                float u = k * (float) Math.PI / 5f, cu = (float) Math.cos(u) * 0.3f, su = (float) Math.sin(u) * 0.3f;
-                d.box(cx + fx * cu + sx * su, by - 0.1f, cz + fz * cu + sz * su, 0.07f, 0.06f, 0.07f, null, k % 2 == 0 ? HEMP : HEMP_DARK,
-                        DrawList.PAINT);
             }
         }
     }

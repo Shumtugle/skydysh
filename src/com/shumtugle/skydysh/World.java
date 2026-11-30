@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.91";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.92";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1540,6 +1540,11 @@ final class World {
             if (type == DOWN) torchShown();
             return;
         }
+        // the brum tying the rope: a touch sees it done
+        if (tow != null && tow.tying() && type == DOWN && !paused && dispatch == null && story == null) {
+            tow.skipTying();
+            return;
+        }
         // the navigator touched: folded or opened, wherever she is
         if (type == DOWN && !paused && onNav(x, y)) {
             navShut = !navShut;
@@ -2124,20 +2129,19 @@ final class World {
     /** Gone back from the box: not opened again till she has stepped away from the bed. */
     private boolean boltsLeft;
 
-    /** At the back of a pickup's bed, on foot, her hands free: what the job wants out of it, or the box first. */
+    /** At the back of a pickup's bed, on foot, her hands free: the charge the call out wants, the box first. */
     private void bedStep() {
         boolean charge = rescue != null && rescue.heapSaid && rescue.wanting();
-        boolean rope = tow != null && tow.wantsRope() && !kit.tied;
-        if (!charge && !rope || bolts != null) return;
+        if (!charge || bolts != null) return;
         Pickup p = null;
         for (Pickup q : duty.all)
-            if (q.truck() && (tow == null || q != tow.stuck) && behindBed(q)) p = q;
+            if (q.truck() && behindBed(q)) p = q;
         if (p == null) {
             boltsLeft = false;
             return;
         }
         if (kit.held != Kit.NONE || driving != null || runner.inAir() || toss.state != Toss.HELD || dispatch != null || boltsLeft) return;
-        if (charge && kit.boxOpen != p) {
+        if (kit.boxOpen != p) {
             bolts = new Bolts();
             boltsOf = p;
             errand = NO_ERRAND;
@@ -2146,8 +2150,8 @@ final class World {
             host.sound(Synth.LATCH, 0.35f, 0.8f);
             return;
         }
-        kit.take(charge ? Kit.CHARGE : Kit.ROPE, p);
-        host.sound(Synth.WOOD, 0.4f, charge ? 1.2f : 0.8f);
+        kit.take(Kit.CHARGE, p);
+        host.sound(Synth.WOOD, 0.4f, 1.2f);
         host.buzz(15);
     }
 
@@ -2264,9 +2268,8 @@ final class World {
     static final float KIT_STAND = 0.5f;
     private float kitStood;
 
-    /** Whether the thing in her hands is where it goes: the rope by the brum's pickup, the charge at the heap. */
+    /** Whether the thing in her hands is where it goes: the charge at the heap. */
     private boolean kitReady() {
-        if (kit.held == Kit.ROPE) return tow != null && tow.nearTie(runner);
         if (kit.held == Kit.CHARGE) {
             chargeAt();
             return rescue != null && rescue.wanting() && rescue.fall.atFace(chargeAt[0], chargeAt[1]);
@@ -2283,7 +2286,7 @@ final class World {
     static final float CHARGE_AHEAD = 1.1f;
     private final float[] chargeAt = new float[2];
 
-    /** A tap with a thing of a bed in her hands (or brought up to its place): the charge set at the heap, the rope tied on. */
+    /** A tap with a thing of a bed in her hands (or brought up to its place): the charge set at the heap. */
     private void kitUse() {
         if (kit.held == Kit.CHARGE) {
             chargeAt();
@@ -2294,13 +2297,6 @@ final class World {
                 host.sound(Synth.LATCH, 0.5f, 0.9f);
                 host.sound(Synth.WHOOSH, 0.3f, 2f);
                 host.buzz(40);
-            } else host.sound(Synth.TOCK, 0.3f, 0.6f);
-        } else if (kit.held == Kit.ROPE) {
-            if (tow != null && tow.tie(kit.from, runner, host)) {
-                kit.tied = true;
-                kit.tiedFrom = kit.from;
-                kit.held = Kit.NONE;
-                kit.from = null;
             } else host.sound(Synth.TOCK, 0.3f, 0.6f);
         }
     }
@@ -3018,6 +3014,32 @@ final class World {
         if (mend != null && mend.scene()) mendEye();
         else if (mend != null && boardShow && mend.step == Mend.BOARD) boardEye();
         if (puppy != null && puppy.entering()) clinicEye();
+        if (tow != null && tow.tying()) towEye();
+    }
+
+    // the brum tying the rope, seen from beside both pickups: so far out across them, so far along, so high
+    static final float TOW_EYE_OUT = 10f, TOW_EYE_ALONG = 9f, TOW_EYE_UP = 5f;
+    private final float[] towAt = new float[4];
+
+    /** The eye beside the two pickups while the brum ties them, out on the side she was on, looking down a little at them. */
+    private void towEye() {
+        tow.tyingMiddle(towAt);
+        float tx = towAt[0], tz = towAt[1], ty = 1.1f;
+        float sx = towAt[2], sz = towAt[3];
+        // on the side of the line between them away from the quarry's north face, so that the face is behind them
+        if (sz > 0f) {
+            sx = -sx;
+            sz = -sz;
+        }
+        // and a way along the line between them, so that both stand in the tall frame, one behind the other a little
+        float ex = tx + sx * TOW_EYE_OUT + sz * TOW_EYE_ALONG, ez = tz + sz * TOW_EYE_OUT - sx * TOW_EYE_ALONG, ey = city.ground(tx, tz) + TOW_EYE_UP;
+        float dx = tx - ex, dz = tz - ez;
+        sceneEyeNow[0] = ex;
+        sceneEyeNow[1] = ey;
+        sceneEyeNow[2] = ez;
+        sceneEyeNow[3] = (float) Math.atan2(dx, dz);
+        sceneEyeNow[4] = (float) Math.atan2(ty - ey + city.ground(tx, tz), Math.sqrt(dx * dx + dz * dz));
+        runner.eyeAt(sceneEyeNow);
     }
 
     /**
@@ -4392,7 +4414,7 @@ final class World {
         else if (debris != null) debris.ram(p, dt);
         int ramsWere = cars.rams;
         // the skid being put in its bed at the workshop: it stands
-        boolean kept = mend != null && mend.holdsVan();
+        boolean kept = mend != null && mend.holdsVan() || tow != null && tow.holds(p);
         if (kept) p.speed = 0f;
         p.drive(dt, go && !kept, kept ? 0f : wheel, kept ? 1f : brakeIn, false, city, cars, walkers);
         // a scooter down again after flying: the jolt, and for a long enough flight, likes
@@ -4444,7 +4466,7 @@ final class World {
 
     /** The eye is in her head at the wheel now: a pickup, not the yacht, and no dispatch's screen over it. */
     boolean fromSeat() {
-        return Cockpit.ON && dispatch == null && driving != null && driving.truck() && standEye == null && roadT < 0f;
+        return Cockpit.ON && dispatch == null && driving != null && driving.truck() && standEye == null && roadT < 0f && !(tow != null && tow.tying());
     }
 
     // ---- the mountain road by car, shown as a scene: the road so long, seconds; the pickup rolls
@@ -9453,7 +9475,11 @@ final class World {
         String clock = clock(tw.over() ? tw.doneAt : tw.clock);
         shadowed(f, clock, W - PixelFont.width(clock, 2) - 8, 14, 2, cream, ink);
         if (tw.over() || !tw.goal(duty, truck(), runner, goal)) return;
-        wordAtTop(f, tw.goalWord(truck(), runner, kit.held == Kit.ROPE), mission.round, green, ink);
+        if (tw.tying()) {
+            wordAtTop(f, "goal.tying", mission.round, green, ink);
+            return;
+        }
+        wordAtTop(f, tw.goalWord(truck(), runner), mission.round, green, ink);
         placeMark(d, f, goal[0], goal[1], goal[2], tw.mark(driving), Marks.OPEN);
     }
 
@@ -10163,7 +10189,7 @@ final class World {
         // what the beds of the pickups near her hold
         if (duty != null) for (Pickup p : duty.all) {
             float dx = p.x - runner.x, dz = p.z - runner.z;
-            if (p.truck() && dx * dx + dz * dz < 45f * 45f) kit.inBed(d, p, tow != null, rescue != null && rescue.wanting());
+            if (p.truck() && dx * dx + dz * dz < 45f * 45f) kit.inBed(d, p, rescue != null && rescue.wanting());
         }
         shore.draw(d, city, eyeX, eyeZ, time);
         if (archive != null) archive.draw(d, r);

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.92
+
+- The tow without any ring or rope of hers: she drives up to the brum's pickup in the quarry and
+  stops, an end of hers to an end of his, a few meters at most. The brum does the rest, seen from
+  beside both pickups: he gets out of his cab, takes his own coil of rope from his bed, ties it
+  to his pickup's end, walks it over to hers and ties it there, and gets back in at his wheel. A
+  touch sees it done at once. Then she tows him to the workshop as before.
+- Her pickup is kept standing while he ties; her cab's view gives way to the scene and comes back.
+- The rope is gone from the duty pickups' beds; the box with the charge is all they carry now.
+- The texts say so: pull up close, end to end; the brum ties the rope.
+
 ## 1.4.91
 
 - The quarry, made anew and big. From the road to the village it is a long low hill in the fields,
