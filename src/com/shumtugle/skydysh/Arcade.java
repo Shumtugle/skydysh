@@ -20,8 +20,9 @@ final class Arcade {
         return World.kindOf(n) == 15;
     }
 
-    // the steps: to the hall, in it, the back cover open on the rings
-    static final int GO = 0, INSIDE = 1, OPEN = 2, DONE = 3;
+    // the steps: to the hall, in it, the back cover open on the rings, the rings off and the knot
+    // out (the machine comes on), done
+    static final int GO = 0, INSIDE = 1, OPEN = 2, SOLVED = 3, DONE = 4;
 
     // the hall: half its width, its depth, its height
     static final float HALF = 7.5f, DEEP = 16f, HIGH = 4.4f;
@@ -79,6 +80,8 @@ final class Arcade {
     int step = GO;
     float clock, doneAt = -1f;
     private float stood;
+    /** When the machine came on, by the job's clock. */
+    float solvedAt = -1f;
     /** The rings inside the broken machine. */
     final Rings rings = new Rings();
 
@@ -98,8 +101,8 @@ final class Arcade {
         return step >= OPEN;
     }
 
-    // what happened in a frame: nothing, the cover came open
-    static final int NOTHING = 0, OPENED = 1;
+    // what happened in a frame: nothing, the cover came open, the knot out and the machine on
+    static final int NOTHING = 0, OPENED = 1, CAME_ON = 2;
 
     /** A frame of the job: in the hall or not; behind the broken machine long enough, its cover opens. */
     int update(float dt, boolean inHall, Indoors in, Runner r) {
@@ -113,6 +116,14 @@ final class Arcade {
                 return OPENED;
             }
         } else stood = 0f;
+        if (step == OPEN) {
+            rings.update(dt);
+            if (rings.done()) {
+                step = SOLVED;
+                solvedAt = clock;
+                return CAME_ON;
+            }
+        }
         return NOTHING;
     }
 
@@ -225,7 +236,7 @@ final class Arcade {
     void draw(DrawList d, Indoors in, float time) {
         float f = Indoors.FLOOR, sa = CAB_DEEP + 0.009f, fa = CAB_DEEP + 0.013f;
         for (int k = 0; k < CU.length; k++) {
-            if (k == BROKEN && step < DONE) continue;
+            if (k == BROKEN && step < SOLVED) continue;
             int c = COLOR[k];
             part(d, in, k, sa, 0f, f + SCREEN_Y, 0.003f, SCREEN_HW, SCREEN_HH, Street.scale(c, 0.22f), DrawList.GLOW);
             // three figures: each across and up and down at its own pace
@@ -238,7 +249,7 @@ final class Arcade {
             // the score along the top: a row of little lit bars
             part(d, in, k, fa, -SCREEN_HW * 0.45f, f + SCREEN_Y + SCREEN_HH * 0.85f, 0.002f, SCREEN_HW * 0.4f, 0.012f, Street.scale(c, 0.9f), DrawList.GLOW);
         }
-        if (step < DONE) {
+        if (step < SOLVED) {
             // the broken one: grey bands, rolling, flickering
             int bands = 7;
             float hh = SCREEN_HH / bands, roll = (time * 1.7f) % 1f;
@@ -267,12 +278,28 @@ final class Arcade {
         }
     }
 
-    /** The board's across, in the town's terms: to the right as she looks at the machine's back. */
+    /** How far back from the board the eye is while she works on the rings; how much above its middle. */
+    static final float EYE_BACK = 0.92f, EYE_UP = 0.05f;
+
+    /** The eye on the rings: behind the open machine, square to its board (x, y, z, yaw, pitch into e). */
+    static void eye(Indoors in, float[] e) {
+        float along = BOARD_A - EYE_BACK, bu = CU[BROKEN] + FU[BROKEN] * along, bv = CV[BROKEN] + FV[BROKEN] * along;
+        e[0] = in.wx(bu, bv);
+        e[1] = Indoors.FLOOR + 1.12f + EYE_UP;
+        e[2] = in.wz(bu, bv);
+        // looking along the way the machine faces
+        e[3] = in.heading(FU[BROKEN], FV[BROKEN]);
+        e[4] = 0f;
+    }
+
+    /** The board's across, in the town's terms: to the right as she looks at the machine's back (across the way it faces, turned). */
     private static float boardAcrossX(Indoors in) {
-        return in.wx(1f, 0f) - in.wx(0f, 0f);
+        float pu = -FV[BROKEN], pv = FU[BROKEN];
+        return in.wx(pu, pv) - in.wx(0f, 0f);
     }
 
     private static float boardAcrossZ(Indoors in) {
-        return in.wz(1f, 0f) - in.wz(0f, 0f);
+        float pu = -FV[BROKEN], pv = FU[BROKEN];
+        return in.wz(pu, pv) - in.wz(0f, 0f);
     }
 }

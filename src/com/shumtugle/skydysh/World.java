@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.85";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.86";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -567,7 +567,7 @@ final class World {
         towerIn = -1f;
         railOn = -1;
         cherry = null;
-        arcade = null;
+        dropArcade();
         dropFault();
         kit.putBack(city);
         flying = false;
@@ -1314,7 +1314,7 @@ final class World {
         lab = null;
         herd = null;
         cherry = null;
-        arcade = null;
+        dropArcade();
         dropFault();
         if (concert != null) concert.stop();
         concert = null;
@@ -1572,6 +1572,10 @@ final class World {
         }
         if (faultWires() != null) {
             faultWires().touch(type, x, y, host);
+            return;
+        }
+        if (ringsOn()) {
+            if (type == DOWN) ringsTouch(x, y);
             return;
         }
         if (opening != null) {
@@ -2820,7 +2824,7 @@ final class World {
             lab = null;
             herd = null;
             cherry = null;
-            arcade = null;
+            dropArcade();
             fault = null;
             kit.putBack(city);
             settleIsland();
@@ -2987,13 +2991,25 @@ final class World {
             }
         } else if (arcade != null) {
             boolean in = indoors != null && indoors.arcade;
-            if (arcade.update(dt, in, indoors, runner) == Arcade.OPENED) {
-                // round behind the broken machine: its back cover comes open
+            int got = arcade.update(dt, in, indoors, runner);
+            if (got == Arcade.OPENED) {
+                // round behind the broken machine: its back cover comes open, the eye on the rings
                 errand = NO_ERRAND;
                 runner.stopLead();
                 letGo();
                 host.sound(Synth.LATCH, 0.5f, 1.2f);
                 host.buzz(25);
+            } else if (got == Arcade.CAME_ON) {
+                // the knot out: the cover shut, the machine on
+                host.sound(Synth.LATCH, 0.45f, 1.0f);
+                host.sound(Synth.CHIME, 0.45f, 1.1f);
+                host.buzz(60);
+            }
+            // at the rings she stands aside, out of the eye's way
+            boolean atRings = in && arcade.step == Arcade.OPEN;
+            if (atRings != arcadeHid) {
+                runner.hidden = atRings;
+                arcadeHid = atRings;
             }
             // at the arcade's door, on foot, she goes in
             if (!in && swapT < 0f && driving == null && arcadeDoor(dt)) {
@@ -6412,6 +6428,127 @@ final class World {
     }
 
     private float arcadeWait;
+    /** Whether she is hidden while the eye is on the rings. */
+    private boolean arcadeHid;
+
+    /** The arcade's job let go of: she seen again, if she was hidden at the rings. */
+    private void dropArcade() {
+        arcade = null;
+        if (arcadeHid) {
+            runner.hidden = false;
+            arcadeHid = false;
+        }
+    }
+
+    /** For the desktop stand: a finger on ring k where it is on the screen (-1: the left arrow, -2: the right, -3: lay again); what the rings are now. */
+    String standRing(int k) {
+        if (!ringsOn()) return "no rings now";
+        float x, y;
+        if (k >= 0) {
+            x = ringAt[k * 2];
+            y = ringAt[k * 2 + 1];
+        } else {
+            y = ringBtnY();
+            x = k == -1 ? RING_LEFT_X : k == -2 ? RING_RIGHT_X : RING_AGAIN_X;
+        }
+        touch(DOWN, x, y);
+        touch(UP, x, y);
+        Rings rg = arcade.rings;
+        StringBuilder b = new StringBuilder("rings: clicks " + rg.clicks + ", picked " + rg.picked + ", off");
+        for (int q = 0; q < Rings.N; q++) if (rg.off[q]) b.append(' ').append(q);
+        return b.toString();
+    }
+
+    /** Whether the eye is on the rings in the broken machine, and the touches theirs. */
+    private boolean ringsOn() {
+        return arcade != null && arcade.step == Arcade.OPEN && indoors != null && indoors.arcade && dispatch == null && !paused;
+    }
+
+    // the rings' buttons over the frame: turn left, turn right, lay again; how big
+    private float ringBtnY() {
+        return h * 0.8f;
+    }
+
+    static final float RING_BTN = 17f, RING_LEFT_X = 64f, RING_RIGHT_X = 210f, RING_AGAIN_X = 137f;
+    /** Where each ring is on the screen, as last drawn (x, y), and how big; -1 x: not on it. */
+    private final float[] ringAt = new float[Rings.N * 2];
+    private float ringR = 20f;
+
+    /** A finger down over the rings: a ring, an arrow, or laying it again. */
+    private void ringsTouch(float x, float y) {
+        Rings rg = arcade.rings;
+        float by = ringBtnY();
+        int got = Rings.NONE;
+        if (Math.hypot(x - RING_AGAIN_X, y - by) < RING_BTN + 6f) got = rg.again();
+        else if (rg.picked >= 0 && Math.hypot(x - RING_LEFT_X, y - by) < RING_BTN + 6f) got = rg.turn(1);
+        else if (rg.picked >= 0 && Math.hypot(x - RING_RIGHT_X, y - by) < RING_BTN + 6f) got = rg.turn(-1);
+        else {
+            int best = -1;
+            float bd = ringR * 1.15f;
+            for (int k = 0; k < Rings.N; k++) {
+                if (k == Rings.KNOT || rg.off[k] || ringAt[k * 2] < 0f) continue;
+                float dd = (float) Math.hypot(x - ringAt[k * 2], y - ringAt[k * 2 + 1]);
+                if (dd < bd) {
+                    bd = dd;
+                    best = k;
+                }
+            }
+            got = rg.tap(best);
+        }
+        if (got == Rings.WENT) {
+            host.sound(Synth.WHOOSH, 0.3f, 1.8f);
+            host.sound(Synth.CLANG, 0.18f, 1.9f);
+            host.buzz(15);
+        } else if (got == Rings.STUCK || got == Rings.NO_TURN) {
+            host.sound(Synth.CLANG, 0.25f, 1.4f);
+            host.buzz(30);
+        } else if (got == Rings.TURNED) {
+            host.sound(Synth.LATCH, 0.4f, 1.6f);
+            host.buzz(15);
+        } else if (got == Rings.AGAIN) {
+            host.sound(Synth.WOOD, 0.35f, 1.3f);
+            host.buzz(20);
+        }
+    }
+
+    /** Over the frame at the rings: where each ring is, the picked one ringed, the clicks left, the arrows, laying it again, the words on how. */
+    private void ringsFlat(DrawList d, Px f) {
+        int ink = 0xFF232A4A, cream = 0xFFF4E8D2, green = 0xFF46D27E;
+        Rings rg = arcade.rings;
+        // where the rings are now, for the fingers
+        float[] c = new float[3];
+        for (int k = 0; k < Rings.N; k++) {
+            rg.centre(k, c);
+            if (d.project(c[0], c[1], c[2], at)) {
+                ringAt[k * 2] = at[0];
+                ringAt[k * 2 + 1] = at[1];
+            } else ringAt[k * 2] = -1f;
+        }
+        rg.centre(0, c);
+        float x0 = c[0], y0 = c[1], z0 = c[2];
+        if (d.project(x0 + rg.bax * rg.bstep, y0, z0 + rg.baz * rg.bstep, at) && ringAt[0] >= 0f)
+            ringR = Math.max(8f, Math.abs(at[0] - ringAt[0]) * 0.5f);
+        wordAtTop(f, "goal.rings", mission.round, green, ink);
+        // the clicks left: a screwdriver each, the ones used dim
+        for (int q = 0; q < Rings.CLICKS; q++)
+            d.badge(W * 0.5f + (q - (Rings.CLICKS - 1) * 0.5f) * 28f, 52f, 12f, Badges.SCREWDRIVER, q < rg.clicks ? 0.95f : 0.3f, 0f);
+        // the picked ring: ringed in its colour, the arrows shown if it turns
+        if (rg.picked >= 0 && !rg.off[rg.picked] && ringAt[rg.picked * 2] >= 0f) {
+            boolean turns = !Rings.SLEEVED[rg.picked];
+            ring(f, ringAt[rg.picked * 2], ringAt[rg.picked * 2 + 1], ringR * 1.35f, ringR * 1.35f - 1.6f, turns ? 0xFF46D27E : 0xFFF0583C);
+            if (turns) {
+                float lit = rg.clicks > 0 ? 0.4f + 0.3f * (float) Math.sin(time * 5f) : 0f;
+                d.badge(RING_LEFT_X, ringBtnY(), RING_BTN, Badges.LEFT, rg.clicks > 0 ? 0.95f : 0.35f, lit);
+                d.badge(RING_RIGHT_X, ringBtnY(), RING_BTN, Badges.RIGHT, rg.clicks > 0 ? 0.95f : 0.35f, lit);
+            }
+        }
+        d.badge(RING_AGAIN_X, ringBtnY(), RING_BTN, Badges.AGAIN, 0.9f, rg.stuck() ? 0.4f + 0.4f * (float) Math.sin(time * 6f) : 0f);
+        // the words: how to play till the first touch; then what the picked ring can do
+        String key = !rg.touched ? "rings.how" : rg.stuck() ? "rings.stuck"
+                : rg.picked >= 0 && Rings.SLEEVED[rg.picked] ? "rings.sleeve" : rg.picked >= 0 ? "rings.turn" : null;
+        if (rg.cleared()) key = "rings.knot";
+        if (key != null) caption(f, Lang.lines(key, mission.round, null), 0.66f);
+    }
 
     /** Whether she goes in at the arcade's door now: on the pavement before it, walking toward it, or standing there a moment. */
     private boolean arcadeDoor(float dt) {
@@ -6449,7 +6586,8 @@ final class World {
             placeMark(d, f, goal[0], Indoors.FLOOR + 2.4f, goal[1], Marks.ARCADE, Marks.OPEN);
             return;
         }
-        if (ar.step == Arcade.OPEN) caption(f, Lang.lines("arcade.rings.soon", mission.round, null), 0.66f);
+        if (ar.step == Arcade.OPEN && ringsOn()) ringsFlat(d, f);
+        if (ar.step == Arcade.SOLVED) caption(f, Lang.lines("arcade.test.soon", mission.round, null), 0.66f);
     }
 
     /** A stick's answer along one way: -1 to 1, nothing near its middle. */
@@ -7144,7 +7282,7 @@ final class World {
         lab = null;
         herd = null;
         cherry = null;
-        arcade = null;
+        dropArcade();
         putBackAside(false);
         settleIsland();
         saveCopter();
@@ -9622,7 +9760,10 @@ final class World {
         if (scene) setDrawn(d);
         else if (dispatch != null) {
         } else if (standEye != null) camIn(d, standEye, W * 1.2f, inHome);
-        else if (indoors.shot(eyeNow)) camIn(d, eyeNow, W * 1.25f, inHome);
+        else if (ringsOn()) {
+            Arcade.eye(indoors, eyeNow);
+            camIn(d, eyeNow, W * 1.2f, false);
+        } else if (indoors.shot(eyeNow)) camIn(d, eyeNow, W * 1.25f, inHome);
         else {
             eyeHere[0] = r.eyeX;
             eyeHere[1] = r.eyeY;

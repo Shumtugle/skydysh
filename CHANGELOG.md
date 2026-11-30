@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.86
+
+- The rings: with the arcade machine's back cover open, the eye goes in close on its board. Nine
+  open rings in a triangle, a gold knot in the middle. A ring touched slides off the way its gap
+  faces if the way to the board's edge is clear (no ring, not the knot); if not, it shudders and
+  is picked: the arrows turn it a sixth of the way, a click of the screwdriver each, three clicks
+  in all; rings in a brass sleeve do not turn. The round arrow lays the rings out again. Every ring
+  off, the knot lifts out, the cover shuts and the machine comes on.
+- The words on how to play under the board till the first touch; then what the picked ring can do.
+
 ## 1.4.85
 
 - A new story, «Arcade», the night after the navigator, before the hot heads: the dispatcher

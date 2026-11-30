@@ -58,6 +58,16 @@ final class Rings {
     final int[] way = new int[N];
     final boolean[] off = new boolean[N];
     int clicks;
+    /** The ring picked (touched while it could not go): the arrows turn it; -1: none. */
+    int picked = -1;
+    // what moves: each ring on its way off (0 to 1), shuddering (seconds left), turning (seconds
+    // left); the knot lifting off the board once the rings are off (0 to 1)
+    final float[] leaving = new float[N], shudder = new float[N], turning = new float[N];
+    float knot;
+    /** Whether anything has been touched yet (the words on how to play shown till then). */
+    boolean touched;
+
+    static final float LEAVE = 0.45f, SHUDDER = 0.32f, TURN = 0.2f, KNOT_LIFT = 1.4f;
 
     Rings() {
         reset();
@@ -67,7 +77,12 @@ final class Rings {
     void reset() {
         System.arraycopy(START, 0, way, 0, N);
         java.util.Arrays.fill(off, false);
+        java.util.Arrays.fill(leaving, 0f);
+        java.util.Arrays.fill(shudder, 0f);
+        java.util.Arrays.fill(turning, 0f);
         clicks = CLICKS;
+        picked = -1;
+        knot = 0f;
     }
 
     /** Whether ring k can slide off now: the line its way to the edge clear. */
@@ -89,10 +104,96 @@ final class Rings {
         return true;
     }
 
+    /** Whether the knot has lifted off the board and gone. */
+    boolean done() {
+        return knot >= 1f;
+    }
+
+    // what a touch did: nothing, a ring went, a ring shuddered (and is picked now), a ring turned, a
+    // turn refused (in a sleeve, or no clicks left), the board laid again
+    static final int NONE = 0, WENT = 1, STUCK = 2, TURNED = 3, NO_TURN = 4, AGAIN = 5;
+
+    /** Ring k touched: off it goes if it can; else it shudders, and is picked for the arrows. */
+    int tap(int k) {
+        if (k < 0 || k == KNOT || off[k] || cleared()) return NONE;
+        touched = true;
+        if (free(k)) {
+            off[k] = true;
+            leaving[k] = 0.0001f;
+            if (picked == k) picked = -1;
+            return WENT;
+        }
+        shudder[k] = SHUDDER;
+        picked = k;
+        return STUCK;
+    }
+
+    /** The picked ring turned a sixth of the way round, one way (+1: counterclockwise as the board is seen) or the other. */
+    int turn(int dir) {
+        int k = picked;
+        if (k < 0 || off[k]) return NONE;
+        if (SLEEVED[k] || clicks <= 0) {
+            shudder[k] = SHUDDER;
+            return NO_TURN;
+        }
+        clicks--;
+        way[k] = (way[k] + dir + 6) % 6;
+        turnDir[k] = dir;
+        turning[k] = TURN;
+        return TURNED;
+    }
+
+    private final int[] turnDir = new int[N];
+
+    /** The board laid again as it was. */
+    int again() {
+        if (cleared()) return NONE;
+        reset();
+        return AGAIN;
+    }
+
+    /** Whether no ring can go and no click is left: only laying it again helps. */
+    boolean stuck() {
+        if (cleared() || clicks > 0) return false;
+        for (int k = 0; k < N; k++) if (free(k)) return false;
+        return true;
+    }
+
+    /** What moves, a frame on. */
+    void update(float dt) {
+        for (int k = 0; k < N; k++) {
+            if (leaving[k] > 0f && leaving[k] < 1f) leaving[k] = Math.min(1f, leaving[k] + dt / LEAVE);
+            if (shudder[k] > 0f) shudder[k] = Math.max(0f, shudder[k] - dt);
+            if (turning[k] > 0f) turning[k] = Math.max(0f, turning[k] - dt);
+        }
+        boolean still = true;
+        for (int k = 0; k < N; k++) if (leaving[k] > 0f && leaving[k] < 1f) still = false;
+        if (cleared() && still) knot = Math.min(1f, knot + dt / KNOT_LIFT);
+    }
+
+    /** How far round ring k's gap is drawn now: where it is, or on its way there. */
+    float angle(int k) {
+        float to = (float) (Math.PI / 3 * way[k]);
+        if (turning[k] <= 0f) return to;
+        float t = 1f - turning[k] / TURN, from = to - turnDir[k] * (float) (Math.PI / 3);
+        float a = from + (to - from) * t, round = (float) (2 * Math.PI);
+        return ((a % round) + round) % round;
+    }
+
+    // the board as last drawn: its middle, its across, its step; for where a ring is on the screen
+    float bx, by, bz, bax, baz, bstep;
+
+    /** Where ring k's middle is in the town, as the board was last drawn, into out (x, y, z). */
+    void centre(int k, float[] out) {
+        out[0] = bx + bax * x(k) * bstep;
+        out[1] = by + y(k) * bstep;
+        out[2] = bz + baz * x(k) * bstep;
+    }
+
     // ---- drawn ----
 
-    // the rings' look: silver, a gap of an eighth; the sleeves grey; the knot gold
-    static final int SILVER = 0xC8CCD4, SLEEVE = 0x7C7F88, KNOTTED = 0xD9A93A;
+    // the rings' look: silver, a gap of an eighth; the sleeves brass; the knot gold
+    static final int SILVER = 0xE2E6EE, SLEEVE = 0xB08A4A, KNOTTED = 0xD9A93A;
     static final int SEGMENTS = 16;
     private static final float[] frame = new float[9];
 
@@ -105,37 +206,69 @@ final class Rings {
         float al = (float) Math.sqrt(ax * ax + az * az);
         ax /= al;
         az /= al;
+        if (now != null) {
+            now.bx = x;
+            now.by = y;
+            now.bz = z;
+            now.bax = ax;
+            now.baz = az;
+            now.bstep = step;
+        }
         float rr = step * 0.42f, thick = step * 0.055f;
         for (int k = 0; k < N; k++) {
             float px = x + ax * x(k) * step, py = y + y(k) * step, pz = z + az * x(k) * step;
             if (k == KNOT) {
-                // the knot: three small rings round its middle, overlapping
+                // the knot: three small rings round its middle, overlapping; once free, lifting off toward the eye
+                float lift = now != null ? now.knot : 0f;
+                if (lift >= 1f) continue;
+                float out = lift * lift * step * 4f, up = lift * step * 1.5f;
                 for (int q = 0; q < 3; q++) {
-                    double a = Math.PI / 2 + q * 2 * Math.PI / 3;
+                    double a = Math.PI / 2 + q * 2 * Math.PI / 3 + lift * 3.0;
                     float ox = (float) Math.cos(a) * rr * 0.32f, oy = (float) Math.sin(a) * rr * 0.32f;
-                    ring(d, px + ax * ox, py + oy, pz + az * ox, ax, az, rr * 0.5f, thick * 1.1f, -1, KNOTTED, DrawList.GOLD, q * 0.004f);
+                    ring(d, px + ax * ox, py + oy + up, pz + az * ox, ax, az, rr * 0.5f, thick * 1.1f, -1f, KNOTTED, DrawList.GOLD, q * 0.004f + out);
                 }
                 continue;
             }
-            if (now != null && now.off[k]) continue;
-            int way = now != null ? now.way[k] : START[k];
-            ring(d, px, py, pz, ax, az, rr, thick, way, SILVER, DrawList.POLISHED, 0f);
+            float gap = (float) (Math.PI / 3 * START[k]), out = 0f;
+            if (now != null) {
+                if (now.off[k] && now.leaving[k] >= 1f) continue;
+                gap = now.angle(k);
+                // on its way off: out along its way, a little toward the eye
+                if (now.leaving[k] > 0f) {
+                    float t = now.leaving[k], go = t * t * step * 4.5f;
+                    float wx = (float) Math.cos(Math.PI / 3 * now.way[k]), wy = (float) Math.sin(Math.PI / 3 * now.way[k]);
+                    px += ax * wx * go;
+                    py += wy * go;
+                    pz += az * wx * go;
+                    out = t * step * 0.6f;
+                }
+                // shuddering: a quick shake along its way
+                if (now.shudder[k] > 0f) {
+                    float sh = (float) Math.sin(now.shudder[k] * 60f) * step * 0.05f * now.shudder[k] / SHUDDER;
+                    float wx = (float) Math.cos(Math.PI / 3 * now.way[k]), wy = (float) Math.sin(Math.PI / 3 * now.way[k]);
+                    px += ax * wx * sh;
+                    py += wy * sh;
+                    pz += az * wx * sh;
+                }
+            }
+            ring(d, px, py, pz, ax, az, rr, thick, gap, SILVER, DrawList.POLISHED, out);
             if (SLEEVED[k]) {
-                // the sleeve: a short grey cylinder over the ring, across from its gap
-                double a = Math.PI / 3 * ((way + 3) % 6);
+                // the sleeve: a short brass cylinder over the ring, across from its gap
+                double a = gap + Math.PI;
                 float c = (float) Math.cos(a), s = (float) Math.sin(a);
-                segment(d, px + ax * c * rr, py + s * rr, pz + az * c * rr, ax, az, c, s, thick * 2.2f, thick * 1.9f, thick * 1.9f, SLEEVE, DrawList.POLISHED, 0f);
+                segment(d, px + ax * c * rr, py + s * rr, pz + az * c * rr, ax, az, c, s, thick * 3.2f, thick * 2.3f, thick * 2.3f, SLEEVE, DrawList.GOLD, out);
             }
         }
     }
 
-    /** One ring: its middle, the board's across, its radius and thickness; open the way given (-1: whole). */
-    private static void ring(DrawList d, float x, float y, float z, float ax, float az, float rr, float thick, int way, int color, int mat, float out) {
-        double gap = Math.PI / 3 * way, seg = 2 * Math.PI / SEGMENTS;
+    /** One ring: its middle, the board's across, its radius and thickness; open at the angle given (negative: whole). */
+    private static void ring(DrawList d, float x, float y, float z, float ax, float az, float rr, float thick, float gap, int color, int mat, float out) {
+        double seg = 2 * Math.PI / SEGMENTS;
+        boolean open = gap >= 0f;
         float half = rr * (float) Math.sin(seg / 2) * 1.08f;
         for (int q = 0; q < SEGMENTS; q++) {
             double a = (q + 0.5) * seg;
-            if (way >= 0) {
+            if (open) {
                 double dd = Math.abs(Math.IEEEremainder(a - gap, 2 * Math.PI));
                 if (dd < seg * 0.75) continue;
             }

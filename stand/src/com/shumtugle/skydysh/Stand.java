@@ -1462,6 +1462,11 @@ public final class Stand implements World.Host {
             world.runner.put(l[8] - l[2] * back, l[5], l[9] - l[3] * back, (float) Math.atan2(l[2], l[3]));
             world.runner.recenter();
             step();
+        } else if (c.equals("ring")) {
+            // ring K: a finger on ring K of the arcade's rings; ring left / right / again: on that button
+            int k = p[1].equals("left") ? -1 : p[1].equals("right") ? -2 : p[1].equals("again") ? -3 : Integer.parseInt(p[1]);
+            System.out.println(String.format("%7.2fs  %s", time, world.standRing(k)));
+            step();
         } else if (c.equals("onhallhut")) {
             // onhallhut [METERS]: her on the town hall's roof, at its hut's door or so far back, facing it
             float dx = (City.TOWNHALL_I + 0.5f) * City.CELL, dz = City.TOWNHALL_J * City.CELL + City.FRONT - 1.5f;
