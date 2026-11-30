@@ -28,6 +28,14 @@ final class Frida {
      * Drawn as a rival is, not on fire: a brum of violet brick where hers is red, the plate on the
      * brow whole and cool. Set round a draw, and cleared after it.
      */
+    /**
+     * A turn of the whole figure about a point, over its own (a world turn as rows, and its pivot):
+     * a rider going round a loop with her scooter. Null, none.
+     */
+    static float[] tilt;
+    static final float[] tiltAt = new float[3];
+    private static final float[] tilted = new float[9];
+
     static boolean violet;
     static final int VIOLET = 0x7B48B0, VIOLET_DARK = 0x5A3488;
 
@@ -429,6 +437,17 @@ final class Frida {
             rot[3] = r10; rot[4] = r11; rot[5] = r12;
             rot[6] = -sy * r00 + cy * r20; rot[7] = -sy * r01 + cy * r21; rot[8] = -sy * r02 + cy * r22;
             float wx = x + cy * px + sy * pz, wz = z - sy * px + cy * pz;
+            if (tilt != null) {
+                // turned with the scooter about its pivot: the place, and the part's own turn
+                float[] tm = tilt;
+                float ox = wx - tiltAt[0], oy = y + py - tiltAt[1], oz = wz - tiltAt[2];
+                wx = tiltAt[0] + tm[0] * ox + tm[1] * oy + tm[2] * oz;
+                py = tiltAt[1] + tm[3] * ox + tm[4] * oy + tm[5] * oz - y;
+                wz = tiltAt[2] + tm[6] * ox + tm[7] * oy + tm[8] * oz;
+                for (int r = 0; r < 3; r++)
+                    for (int c = 0; c < 3; c++) tilted[r * 3 + c] = tm[r * 3] * rot[c] + tm[r * 3 + 1] * rot[3 + c] + tm[r * 3 + 2] * rot[6 + c];
+                System.arraycopy(tilted, 0, rot, 0, 9);
+            }
             boolean plate = COL[i] == SHEM || COL[i] == SIGN;
             if (plate && !fire && !violet && !slate && !black && !hot) continue;
             if (capPos != null) {

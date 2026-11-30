@@ -189,7 +189,8 @@ release, each seen on the stand before the phone.
 - 1.4.76 Stars for the town's places on the navigator's map; the scooter's wheel not drawn.
 - 1.4.77 The night drive test an episode: due at two million, out of turn; its briefing; legs with the navigator to the footbridge, over it, to the village; its own music; the boards gone.
 - 1.4.78 The moto club past the village: its yard, its track (start mound, berms, bumps, whoops, hollow, puddles, surfaces), floodlights; the drive test round its lap.
-- Next: the loop on the straight under the clay cut (with its lights and the scripted arc), the club's rider showing it first; the hills and the grove to the canal, the jump; the round building (gene 93, cell 3 7) with its goods lift; the parachute against the moon; home, the scooter hers.
+- 1.4.79 The loop: its lights, carried round it (too slow, rolled back), the eye turning with her, the music; the club's rider showing it.
+- Next: the hills and the grove to the canal, the jump; the round building (gene 93, cell 3 7) with its goods lift; the parachute against the moon; home, the scooter hers.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

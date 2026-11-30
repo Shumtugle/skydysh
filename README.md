@@ -51,9 +51,9 @@ her a scooter, by the door, but first the test. Night is set for it and it has i
 Ride). From home's forecourt on the scooter, the navigator leading leg by leg: to the footbridge
 over the canal, up its stair, over its deck, down the other; by the road out through the pass to
 the village; out of its square to the moto club (see Club), up onto the start mound and round its
-lap turn by turn to the finish line. Fallen into the canal, she is put back at the stair's foot on
-her side. For now the finish ends it, not won: the loop, the canal jump, the round building's goods
-lift and the parachute against the moon are still to come.
+lap turn by turn, round its loop, to the finish line. Fallen into the canal, she is put back at
+the stair's foot on her side. For now the finish ends it, not won: the canal jump, the round
+building's goods lift and the parachute against the moon are still to come.
 
 The moto club (see Club), past the village on the plain to its north-west, a gravel road to it out
 of the square: a yard of concrete by the gate (the workshop, a van, tyres, a bench facing the
@@ -63,6 +63,15 @@ three bumps, whoops, a hollow and a last kicker; gravel, clay, hard orange earth
 sand at the berms' feet, puddles, each slowing a scooter its own way. Its ground is worked out once
 into a grid of heights and drawn from it in tilted tiles; at night the floodlights' light is kept in
 each tile (the DIRT material).
+
+The loop (see Club's loop, World's loop steps): on the straight under the clay cut, in on the
+lane's near side, out on its far side; three lights before it, the middle one green when her speed
+will take her round (five times the loop's pull times its radius, its root). Round it she is not
+driven but carried, her speed from what she came in with less the height; the eye goes in behind
+her near the ring's middle and turns with her (DrawList.cameraLook), the scooter and she turned
+together about its wheels (Pickup.tilt, Frida.tilt). Too slow, up only so far, back down and off.
+While she is on her way to the start in the drive test, the club's rider (a dark one) goes round it
+again and again.
 
 The time machine (see Rooms.timeRoom, World's machine): in the secret hall's end wall, left of the
 mallet's board, a white door; past it a corridor (in, a turn, in again; Indoors.lanes keep the eye

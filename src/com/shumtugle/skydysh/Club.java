@@ -199,6 +199,58 @@ final class Club {
         return CLAY;
     }
 
+    // ---- the loop, on the straight under the clay cut ----
+    /**
+     * Its foot (u, v: the lane's middle under it), its radius to the deck, how far across the way
+     * drifts going round (in on the lane's near side, out on its far side), the deck's half width.
+     */
+    static final float LOOP_U = 14f, LOOP_V = 63.5f, LOOP_R = 6f, LOOP_DRIFT = 3.2f, LOOP_DECK = 1.45f;
+    /** The pull round it (lighter than a fall's), and the least speed in at its foot to come round over its top. */
+    static final float LOOP_G = 8f;
+    static final float LOOP_MIN = (float) Math.sqrt(5.0 * LOOP_G * LOOP_R) + 0.3f;
+    /** The three lights before it: how far before its foot, how far aside of the lane. */
+    static final float LIGHTS_BEFORE = 24f, LIGHTS_ASIDE = 4.6f;
+
+    /** Across the way at so far round the loop (radians): in on the near side, out on the far. */
+    static float loopV(float round) {
+        return LOOP_V - LOOP_DRIFT * 0.5f + LOOP_DRIFT * round / (2f * (float) Math.PI);
+    }
+
+    /** Whether one at (x, z) heading h is at the loop's foot on its way in. */
+    static boolean atLoop(float x, float z, float h) {
+        float u = x - CX, v = z - CZ;
+        if (u < LOOP_U - 1.2f || u > LOOP_U + 0.3f || Math.abs(v - loopV(0f)) > 1.3f) return false;
+        return Math.sin(h) > 0.8f;
+    }
+
+    /** Where one is so far round the loop, in the world (x, y, z) into out. */
+    static void onLoop(float round, float[] out) {
+        out[0] = CX + LOOP_U + LOOP_R * (float) Math.sin(round);
+        out[1] = LOOP_R * (1f - (float) Math.cos(round));
+        out[2] = CZ + loopV(round);
+    }
+
+    /** The loop's middle in the world (x, y, z) into out (on the lane's middle across). */
+    static void loopMiddle(float[] out) {
+        out[0] = CX + LOOP_U;
+        out[1] = LOOP_R;
+        out[2] = CZ + LOOP_V;
+    }
+
+    /**
+     * The loop's three lights before it, drawn as they are now: red above and below; the middle
+     * green when the one coming has speed enough to come round, dark when not, none coming.
+     */
+    static void lights(DrawList d, float speed, boolean coming) {
+        float x = CX + LOOP_U - LIGHTS_BEFORE, z = CZ + loopV(0f) - LIGHTS_ASIDE;
+        d.box(x, 1.4f, z, 0.08f, 1.4f, 0.08f, null, 0x2A2F33, DrawList.PAINT);
+        d.box(x, 2.6f, z, 0.22f, 0.55f, 0.12f, null, 0x1E2226, DrawList.PAINT);
+        boolean go = coming && speed >= LOOP_MIN;
+        d.box(x - 0.13f, 3.0f, z, 0.02f, 0.11f, 0.08f, null, coming ? 0xFF3A2E : 0x4A1A16, coming ? DrawList.GLOW : DrawList.PAINT);
+        d.box(x - 0.13f, 2.6f, z, 0.02f, 0.11f, 0.08f, null, go ? 0x4AFF7A : 0x1E3A26, go ? DrawList.GLOW : DrawList.PAINT);
+        d.box(x - 0.13f, 2.2f, z, 0.02f, 0.11f, 0.08f, null, coming ? 0xFF3A2E : 0x4A1A16, coming ? DrawList.GLOW : DrawList.PAINT);
+    }
+
     /** The puddles: leg, metre along, how far across (outward +), radius. */
     static final float[][] PUDDLES = {{0f, 38f, -1.5f, 1.4f}, {2f, 8f, -1.8f, 1.3f}, {7f, 9f, 0.3f, 1.6f}, {9f, 16f, -1f, 1.2f}};
 
@@ -545,9 +597,56 @@ final class Club {
         d.box(CX + cu - nx * thick, hm - ny * thick, CZ + cv - nz * thick, half, thick, half, f, color, mat);
     }
 
+    /**
+     * The loop: a ring of worn panels, grainy, polished in a band down the middle where the tyres
+     * go; dark steel ribs outside it, rails along its edges, legs down to the ground on both
+     * sides; amber lamps low on its legs, a drain under it.
+     */
+    private static void loop(DrawList d) {
+        int n = 56, steel = 0x2E3438, panel = 0x8C8A84, worn = 0xB4B0A6, amber = 0xFFB24A;
+        float[] at = new float[3], f = new float[9];
+        float lx = CX + LOOP_U;
+        for (int k = 0; k < n; k++) {
+            float a = (k + 0.5f) * 2f * (float) Math.PI / n;
+            float ca = (float) Math.cos(a), sa = (float) Math.sin(a);
+            float v = CZ + loopV(a);
+            // the panel's frame: its x across (world z), its y toward the middle, its z along the ring
+            f[0] = 0f; f[1] = -sa; f[2] = ca;
+            f[3] = 0f; f[4] = ca; f[5] = sa;
+            f[6] = -1f; f[7] = 0f; f[8] = 0f;
+            float half = LOOP_R * (float) Math.PI / n * 1.08f;
+            float r = LOOP_R + 0.12f;
+            float px = lx + r * sa, py = LOOP_R - r * ca;
+            d.box(px, py, v, LOOP_DECK, 0.12f, half, f, panel, DrawList.material(DrawList.DIRT, 150));
+            float rr = LOOP_R + 0.005f;
+            d.box(lx + rr * sa, LOOP_R - rr * ca, v, 0.5f, 0.01f, half, f, worn, DrawList.PAINT);
+            for (int e = -1; e <= 1; e += 2) {
+                float rail = LOOP_R - 0.25f;
+                d.box(lx + rail * sa, LOOP_R - rail * ca, v + e * (LOOP_DECK + 0.03f), 0.04f, 0.25f, half, f, steel, DrawList.PAINT);
+            }
+            if ((k & 1) == 0) {
+                float rib = LOOP_R + 0.45f;
+                d.box(lx + rib * sa, LOOP_R - rib * ca, v, LOOP_DECK + 0.1f, 0.3f, 0.07f, f, steel, DrawList.PAINT);
+            }
+        }
+        // the legs from the ring's sides down to the ground, either side, two each
+        for (int e = -1; e <= 1; e += 2)
+            for (int q = -1; q <= 1; q += 2) {
+                float a = (float) Math.PI * (q < 0 ? 0.6f : 1.4f);
+                onLoop(a, at);
+                float side = at[2] + e * (LOOP_DECK + 0.6f), top = at[1] + 0.4f;
+                float x = at[0] + (float) Math.sin(a) * 0.6f;
+                d.box(x, top * 0.5f, side, 0.14f, top * 0.5f, 0.14f, null, steel, DrawList.PAINT);
+                d.box(x, 0.9f, side + e * 0.16f, 0.07f, 0.12f, 0.03f, null, amber, DrawList.GLOW);
+            }
+        // the drain under it, a dark slot with water in it
+        d.box(lx, 0.01f, CZ + LOOP_V, 0.5f, 0.02f, LOOP_DECK + 1.5f, null, 0x23303A, DrawList.GLASS);
+    }
+
     /** The yard and what stands about the field. */
     private static void furnish(DrawList d) {
         int steel = 0x3C444A, white = 0xE8E4DA, timber = 0x6A4A33;
+        loop(d);
         // the floodlight towers: a lattice pole, a head of lamps aglow, angled down to the track
         for (float[] t : TOWERS) {
             float x = CX + t[0], z = CZ + t[1], g = ground(x, z);
@@ -638,6 +737,18 @@ final class Club {
         for (float[] q : w) {
             float mx = (q[0] + q[2]) * 0.5f, mz = (q[1] + q[3]) * 0.5f;
             if (mx >= x0 && mx < x1 && mz >= z0 && mz < z1) c.wall(q[0], q[1], q[2], q[3], q[4]);
+        }
+        // the loop where its ring rises off the ground on either side of its foot: not to be passed under
+        float[] at = new float[3];
+        for (int q = 0; q < 2; q++) {
+            float a0 = q == 0 ? 0.45f : 2f * (float) Math.PI - 1.3f, a1 = a0 + 0.85f;
+            onLoop(a0, at);
+            float ua = at[0], va = at[2];
+            onLoop(a1, at);
+            float ub = at[0], vb = at[2];
+            float mx = (ua + ub) * 0.5f, mz = (va + vb) * 0.5f;
+            if (mx >= x0 && mx < x1 && mz >= z0 && mz < z1)
+                c.wall(Math.min(ua, ub), Math.min(va, vb) - LOOP_DECK, Math.max(ua, ub), Math.max(va, vb) + LOOP_DECK, LOOP_R * 2f);
         }
     }
 }

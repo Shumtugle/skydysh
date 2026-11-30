@@ -36,13 +36,16 @@ final class Course {
         {Club.CX + Club.GATE_U, 0f, Club.CZ - Club.HZ + 1f, 6f, 0f},
         {Club.CX + Club.LEAD[2][0], Club.MOUND, Club.CZ + Club.LEAD[2][1], 3.5f, 2f},
         {Club.CX + Club.LAP[3][0], 0f, Club.CZ + Club.LAP[3][1], Club.W + 2.5f, 3f},
+        {Club.CX + Club.LOOP_U, Club.LOOP_R * 2f, Club.CZ + Club.LOOP_V, 0f, 4f},
         {Club.CX + Club.LAP[6][0], 0f, Club.CZ + Club.LAP[6][1], Club.W + 2.5f, 3f},
         {Club.CX + Club.LAP[8][0], 0f, Club.CZ + Club.LAP[8][1], Club.W + 2.5f, 3f},
         {Club.CX + Club.LAP[10][0], 0f, Club.CZ + Club.LAP[10][1], Club.W + 2.5f, 3f},
         {Club.CX + Club.LAP[0][0], 0f, Club.CZ + Club.LAP[0][1], Club.W + 2.5f, 3f},
     };
     /** The legs: the footbridge's near foot, its deck, its far foot, the village; the club's gate, its start, the lap's turns, the finish. */
-    static final int TO_BRIDGE = 0, ON_DECK = 1, OTHER_BANK = 2, VILLAGE = 3, CLUB = 4, START = 5, FIRST_TURN = 6, FINISH = 10;
+    static final int TO_BRIDGE = 0, ON_DECK = 1, OTHER_BANK = 2, VILLAGE = 3, CLUB = 4, START = 5, FIRST_TURN = 6, LOOP = 7, FINISH = 11;
+    /** Round the loop this time, over its top. */
+    static boolean looped;
 
     /** Whether (x, y, z) is through leg k. */
     static boolean through(int k, float x, float y, float z) {
@@ -51,6 +54,7 @@ final class Course {
         float dx = x - g[0], dz = z - g[2];
         if (g[4] == 2f) return dx * dx + dz * dz < g[3] * g[3] && y > g[1] - 0.8f;
         if (g[4] == 3f) return dx * dx + dz * dz < g[3] * g[3];
+        if (g[4] == 4f) return looped;
         return dx * dx + dz * dz < g[3] * g[3] && y < 3f;
     }
 
@@ -94,6 +98,15 @@ final class Course {
                 out[1] = bv - 6f;
             } else Club.leadAhead(x, z, 6f, out);
             out[2] = 0.6f;
+        } else if (k == LOOP) {
+            // down the lane's near side to the loop's foot, flat out
+            float lu = Club.CX + Club.LOOP_U, lv = Club.CZ + Club.loopV(0f);
+            if (x < lu - 30f || x > lu + 1f) Club.ahead(x, z, 9f, out);
+            else {
+                out[0] = lu + 6f;
+                out[1] = lv;
+            }
+            out[2] = 1f;
         } else if (k >= FIRST_TURN && k <= FINISH) {
             // down the lead first, then along the lap
             float lu = Club.CX + Club.LEAD[3][0], lv = Club.CZ + Club.LEAD[3][1];

@@ -347,6 +347,33 @@ final class DrawList {
     }
 
     /**
+     * The camera put by its look: where it is, the way it looks, which way is up for it (need not
+     * be square to the look); then as camera.
+     */
+    void cameraLook(float x, float y, float z, float fx, float fy, float fz, float hx, float hy, float hz, float focal, float near, float far) {
+        float fl = (float) Math.sqrt(fx * fx + fy * fy + fz * fz);
+        fx /= fl; fy /= fl; fz /= fl;
+        // right = up's hint x ahead, up = ahead x right
+        float rx = hy * fz - hz * fy, ry = hz * fx - hx * fz, rz = hx * fy - hy * fx;
+        float rl = (float) Math.sqrt(rx * rx + ry * ry + rz * rz);
+        rx /= rl; ry /= rl; rz /= rl;
+        float ux = fy * rz - fz * ry, uy = fz * rx - fx * rz, uz = fx * ry - fy * rx;
+        eye[0] = x; eye[1] = y; eye[2] = z;
+        right[0] = rx; right[1] = ry; right[2] = rz;
+        up[0] = ux; up[1] = uy; up[2] = uz;
+        ahead[0] = fx; ahead[1] = fy; ahead[2] = fz;
+        this.focal = focal;
+        float sx = 2f * focal / w, sy = 2f * focal / h;
+        float a = (far + near) / (far - near), b = -2f * far * near / (far - near);
+        float tx = -(rx * x + ry * y + rz * z), ty = -(ux * x + uy * y + uz * z), tz = -(fx * x + fy * y + fz * z);
+        float[] m = viewProj;
+        m[0] = sx * rx; m[4] = sx * ry; m[8] = sx * rz; m[12] = sx * tx;
+        m[1] = sy * ux; m[5] = sy * uy; m[9] = sy * uz; m[13] = sy * ty;
+        m[2] = a * fx; m[6] = a * fy; m[10] = a * fz; m[14] = a * tz + b;
+        m[3] = fx; m[7] = fy; m[11] = fz; m[15] = tz;
+    }
+
+    /**
      * The sun: its direction (toward it), and the stretch its shadows are worked out over,
      * around a middle point: so many meters across the sun's beams level with the ground,
      * so many up and down them, so many deep along them.

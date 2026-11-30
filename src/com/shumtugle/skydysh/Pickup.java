@@ -86,6 +86,19 @@ final class Pickup {
         this(x, z, heading, home, boat, false);
     }
 
+    /** A scooter round a loop: how far round (0, none), nose up about its own across. */
+    float tilt;
+
+    /** The world turn of its tilt, as rows (for the rider turned with it), into out. */
+    void tiltTurn(float[] out) {
+        // about the across axis (cos h, 0, -sin h), by -tilt
+        float ax = (float) Math.cos(heading), az = -(float) Math.sin(heading), a = -tilt;
+        float c = (float) Math.cos(a), s = (float) Math.sin(a), t = 1f - c;
+        out[0] = t * ax * ax + c; out[1] = -s * az; out[2] = t * ax * az;
+        out[3] = s * az; out[4] = c; out[5] = -s * ax;
+        out[6] = t * ax * az; out[7] = s * ax; out[8] = t * az * az + c;
+    }
+
     Pickup(float x, float z, float heading, long home, boolean boat, boolean scooter) {
         this.scooter = scooter;
         this.x = x;
@@ -669,6 +682,15 @@ final class Pickup {
         frame[0] = cy * cl; frame[1] = -cy * sl; frame[2] = sy;
         frame[3] = sl; frame[4] = cl; frame[5] = 0f;
         frame[6] = -sy * cl; frame[7] = sy * sl; frame[8] = cy;
+        if (tilt != 0f) {
+            // round a loop: turned nose up about its own across, about where its wheels touch
+            float ct = (float) Math.cos(-tilt), st = (float) Math.sin(-tilt);
+            for (int r = 0; r < 3; r++) {
+                float a = frame[r * 3 + 1], b = frame[r * 3 + 2];
+                frame[r * 3 + 1] = a * ct + b * st;
+                frame[r * 3 + 2] = -a * st + b * ct;
+            }
+        }
         float plain = DrawList.PLAIN;
         Cars.wheel(d, px, py, pz, frame, 0f, 0.24f, 0.64f, 0.07f, 0.24f);
         Cars.wheel(d, px, py, pz, frame, 0f, 0.24f, -0.6f, 0.08f, 0.24f);

@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.78";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.79";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -259,6 +259,10 @@ final class World {
         boolean cruise = !neon && !chaseOn && driving != null;
         heard[neon ? Ambience.NEON : cruise ? Ambience.CRUISE : Ambience.GROOVE] = beatLevel * (1f - iron) * (1f - port);
         if (testing) {
+            // before the loop only the bass and the pads; round it, all of it
+            Pickup lp = driving;
+            float lu = lp != null ? lp.x - Club.CX - Club.LOOP_U : 999f, lv = lp != null ? lp.z - Club.CZ - Club.LOOP_V : 999f;
+            Ride.want = loopRound >= 0f ? 1f : lu > -45f && lu < 0f && Math.abs(lv) < 8f ? 0.08f : 0.5f;
             // the night drive test has its own music, and nothing else of the beat's
             heard[Ambience.NEON] = heard[Ambience.CRUISE] = heard[Ambience.GROOVE] = heard[Ambience.IRON] = heard[Ambience.SWAGGER] = 0f;
             heard[Ambience.RIDE] = indoors == null ? 0.9f : 0f;
@@ -3588,12 +3592,16 @@ final class World {
         testGate = 0;
         testClock = 0f;
         testFallFor = 0f;
+        Course.looped = false;
+        loopRound = -1f;
+        clubT = 0f;
         letGo();
     }
 
     /** A step of the test: the legs passed in order; fallen into the canal, put back; off her scooter far, or indoors, over. */
     private void testStep(float dt) {
         testClock += dt;
+        clubT += dt;
         Pickup p = driving != null && driving.scooter ? driving : null;
         if (p == null) {
             Pickup sc = duty.scooter();
@@ -3632,6 +3640,7 @@ final class World {
     /** The test over: the hour back; won, the scooter hers, the dispatcher's word and her at home's door. */
     private void endTest(boolean done) {
         testing = false;
+        Ride.want = 0.5f;
         Course.up = false;
         hourHeld = false;
         hour = hourBefore;
@@ -3923,6 +3932,169 @@ final class World {
     private float standStuck;
     float standAutoPull = 1f;
 
+    // ---- the club's loop ----
+    /** How far round the loop (radians; negative, not on it); the speed in at its foot; going back down; how far she can come up. */
+    float loopRound = -1f;
+    private float loopIn, loopTop;
+    private boolean loopBack;
+    private final float[] loopAt = new float[3], loopTurn = new float[9];
+    static final int LOOP_LIKES = 1500;
+
+    /** At the loop's foot on the way in: on it, the speed in kept; too slow, how far up she will come. */
+    private void startLoop(Pickup p) {
+        loopRound = 0f;
+        loopIn = p.speed;
+        loopBack = false;
+        float g = Club.LOOP_G, r = Club.LOOP_R;
+        if (loopIn >= Club.LOOP_MIN) loopTop = 9f;
+        else loopTop = Math.min(1.9f, (float) Math.acos(Math.max(-1f, 1f - loopIn * loopIn / (2f * g * r))));
+        p.heading = (float) Math.PI * 0.5f;
+        p.steer = 0f;
+        host.sound(Synth.WHOOSH, 0.5f, 0.6f);
+    }
+
+    /** A step round the loop: up, over, down and out on; too slow, back down it and rolled back off. */
+    private void loopStep(float dt, Pickup p) {
+        float g = Club.LOOP_G, r = Club.LOOP_R;
+        float v2 = loopIn * loopIn - 2f * g * r * (1f - (float) Math.cos(loopRound));
+        float v = Math.max(1.4f, (float) Math.sqrt(Math.max(0f, v2)));
+        if (!loopBack && loopRound >= loopTop) {
+            loopBack = true;
+            host.sound(Synth.SAND, 0.4f, 0.7f);
+        }
+        loopRound += (loopBack ? -1f : 1f) * v / r * dt;
+        float two = 2f * (float) Math.PI;
+        if (!loopBack && loopRound >= two) {
+            // round and out on the lane's far side, on along the straight
+            Club.onLoop(two, loopAt);
+            loopRound = -1f;
+            p.tilt = 0f;
+            p.putAt(loopAt[0] + 0.3f, loopAt[2], (float) Math.PI * 0.5f);
+            p.y = city.ground(p.x, p.z, 0.5f, 0.5f);
+            p.speed = loopIn * 0.95f;
+            if (testing) Course.looped = true;
+            like(LOOP_LIKES, WIN_HEARTS);
+            host.sound(Synth.CHIME, 0.6f, 1.2f);
+            host.buzz(40);
+            return;
+        }
+        if (loopBack && loopRound <= 0f) {
+            // back down to its foot, rolling back off it the way she came
+            Club.onLoop(0f, loopAt);
+            loopRound = -1f;
+            p.tilt = 0f;
+            p.putAt(loopAt[0] - 0.8f, loopAt[2], (float) Math.PI * 0.5f);
+            p.y = city.ground(p.x, p.z, 0.5f, 0.5f);
+            p.speed = -loopIn * 0.45f;
+            host.sound(Synth.GROUND, 0.5f, 0.7f);
+            return;
+        }
+        Club.onLoop(loopRound, loopAt);
+        p.x = loopAt[0];
+        p.y = loopAt[1];
+        p.z = loopAt[2];
+        p.tilt = loopRound;
+        p.speed = loopBack ? -v : v;
+    }
+
+    /** The eye round the loop: behind her on the ring's inside, up with her, eased in and out of the chase. */
+    private void loopEye(float[] e) {
+        float a = loopRound, r = Club.LOOP_R;
+        Club.loopMiddle(loopAt);
+        float cx = loopAt[0], cy = loopAt[1];
+        // a little behind her round the ring, near its middle, out past the deck's near edge
+        float back = loopBack ? -0.7f : 0.7f, rc = r * 0.35f;
+        float ex = cx + rc * (float) Math.sin(a - back), ey = cy - rc * (float) Math.cos(a - back), ez = Club.CZ + Club.loopV(a) - LOOP_EYE_ASIDE;
+        Club.onLoop(a, loopAt);
+        // looking at her, a little in from the deck
+        float tx = loopAt[0] - (float) Math.sin(a) * 0.9f, ty = loopAt[1] + (float) Math.cos(a) * 0.9f, tz = loopAt[2];
+        e[0] = ex; e[1] = ey; e[2] = ez;
+        e[3] = tx - ex; e[4] = ty - ey; e[5] = tz - ez;
+        e[6] = -(float) Math.sin(a); e[7] = (float) Math.cos(a); e[8] = 0f;
+    }
+
+    static final float LOOP_EYE_ASIDE = 4.5f;
+
+    private final float[] loopEyeAt = new float[9];
+
+    // the club's rider showing the loop before her start: on its lane at this speed, round, on; so long between
+    private Pickup clubBike;
+    private float clubT;
+    static final float CLUB_RIDE_SPEED = 19f, CLUB_RIDE_FROM = 34f, CLUB_RIDE_ON = 30f, CLUB_RIDE_REST = 3f;
+    private final float[] clubAt = new float[3], clubTurn = new float[9];
+
+    /**
+     * What lives at the club: the loop's lights (the middle one green for her when her speed will
+     * take her round); while she is on her way to the start in the test, the club's rider going
+     * round the loop again and again, to be watched first.
+     */
+    private void clubLive(DrawList d) {
+        Pickup p = driving != null && driving.scooter ? driving : null;
+        boolean coming = false;
+        if (p != null && loopRound < 0f) {
+            float u = p.x - Club.CX - Club.LOOP_U, v = p.z - Club.CZ - Club.loopV(0f);
+            coming = u > -Club.LIGHTS_BEFORE - 25f && u < 0f && Math.abs(v) < 6f && Math.sin(p.heading) > 0.5f;
+        }
+        Club.lights(d, p != null ? p.speed : 0f, coming);
+        if (!testing || testGate < Course.CLUB || testGate > Course.START) return;
+        if (clubBike == null) clubBike = new Pickup(0f, 0f, (float) Math.PI * 0.5f, 0L, false, true);
+        // the run: up the lane, round, on, out of sight a moment; again
+        float g = Club.LOOP_G, r = Club.LOOP_R, v0 = CLUB_RIDE_SPEED;
+        float tIn = CLUB_RIDE_FROM / v0, tOn = CLUB_RIDE_ON / v0;
+        // the time round the loop, worked out by steps once
+        if (clubRound <= 0f) {
+            float a = 0f;
+            while (a < 2f * Math.PI) {
+                float vv = (float) Math.sqrt(Math.max(1f, v0 * v0 - 2f * g * r * (1f - (float) Math.cos(a))));
+                a += vv / r * 0.01f;
+                clubRound += 0.01f;
+            }
+        }
+        float all = tIn + clubRound + tOn + CLUB_RIDE_REST, t = clubT % all;
+        Pickup b = clubBike;
+        b.tilt = 0f;
+        if (t < tIn) {
+            Club.onLoop(0f, clubAt);
+            b.x = clubAt[0] - CLUB_RIDE_FROM + t * v0;
+            b.z = clubAt[2];
+            b.y = Club.ground(b.x, b.z);
+        } else if (t < tIn + clubRound) {
+            // round: how far, found from the time by the same steps
+            float a = 0f, left = t - tIn;
+            while (left > 0f && a < 2f * Math.PI) {
+                float vv = (float) Math.sqrt(Math.max(1f, v0 * v0 - 2f * g * r * (1f - (float) Math.cos(a))));
+                a += vv / r * Math.min(0.01f, left);
+                left -= 0.01f;
+            }
+            Club.onLoop(a, clubAt);
+            b.x = clubAt[0];
+            b.y = clubAt[1];
+            b.z = clubAt[2];
+            b.tilt = a;
+        } else if (t < tIn + clubRound + tOn) {
+            Club.onLoop(2f * (float) Math.PI, clubAt);
+            b.x = clubAt[0] + (t - tIn - clubRound) * v0;
+            b.z = clubAt[2];
+            b.y = Club.ground(b.x, b.z);
+        } else return;
+        b.heading = (float) Math.PI * 0.5f;
+        b.draw(d, time);
+        b.seat(clubAt);
+        if (b.tilt != 0f) {
+            b.tiltTurn(clubTurn);
+            Frida.tilt = clubTurn;
+            Frida.tiltAt[0] = b.x;
+            Frida.tiltAt[1] = b.y;
+            Frida.tiltAt[2] = b.z;
+        }
+        Frida.black = true;
+        Frida.draw(d, clubAt[0], clubAt[1] - Runner.SEAT_DROP, clubAt[2], b.heading + (float) Math.PI, Runner.SIZE, Frida.SIT, 0f);
+        Frida.black = false;
+        Frida.tilt = null;
+    }
+
+    private float clubRound;
+
     /** For the stand: the drive test on its leg k, her scooter put at (x, z) heading h. */
     void standTestAt(int k, float x, float z, float h) {
         testGate = k;
@@ -4045,6 +4217,14 @@ final class World {
      */
     private void drive(float dt) {
         Pickup p = driving;
+        // round the club's loop: carried round it, not driven
+        if (p.scooter && loopRound < 0f && !p.flying() && p.speed > 2f && Club.near(p.x, p.z, 0f) && Club.atLoop(p.x, p.z, p.heading)) startLoop(p);
+        if (p.scooter && loopRound >= 0f) {
+            loopStep(dt, p);
+            p.seat(seatAt);
+            runner.ride(dt, city, p.x, p.y, p.z, p.heading, p.speed, seatAt[0], seatAt[1], seatAt[2], 0f);
+            return;
+        }
         boolean held = wheelFinger >= 0;
         float wheel = held ? wheelAxis() : 0f, pull = held ? pullAxis() : 0f;
         if (standAuto && testing) {
@@ -9472,8 +9652,29 @@ final class World {
         if (Cockpit.ON && roadT >= 0f && driving != null && driving.truck()) focal = W * (Cockpit.LENS + (1.6f - Cockpit.LENS) * roadW);
         // far enough for the mountain over the town
         eyeShot[0] = eyeX; eyeShot[1] = eyeY; eyeShot[2] = eyeZ; eyeShot[3] = eyeYaw; eyeShot[4] = eyePitch;
+        // round the club's loop: the eye eased in behind her on the ring's inside, up with her
+        boolean looping = driving != null && driving.scooter && loopRound >= 0f && standEye == null;
+        float loopK = 0f, cp0 = (float) Math.cos(eyePitch);
+        float f0x = (float) Math.sin(eyeYaw) * cp0, f0y = (float) Math.sin(eyePitch), f0z = (float) Math.cos(eyeYaw) * cp0;
+        if (looping) {
+            loopEye(loopEyeAt);
+            float edge = Math.min(loopRound, 2f * (float) Math.PI - loopRound), lt = Math.min(1f, edge / 0.7f);
+            loopK = lt * lt * (3f - 2f * lt);
+            eyeX += (loopEyeAt[0] - eyeX) * loopK;
+            eyeY += (loopEyeAt[1] - eyeY) * loopK;
+            eyeZ += (loopEyeAt[2] - eyeZ) * loopK;
+        }
         // far enough to see the volcano in the island's north from the town's shore
         d.camera(eyeX, eyeY, eyeZ, eyeYaw, eyePitch, dispatch != null ? dispatch.focal(W * 1.6f, W) : focal, 0.05f, FAR);
+        if (looping) {
+            float al = (float) Math.sqrt(loopEyeAt[3] * loopEyeAt[3] + loopEyeAt[4] * loopEyeAt[4] + loopEyeAt[5] * loopEyeAt[5]);
+            float lfx = f0x + (loopEyeAt[3] / al - f0x) * loopK, lfy = f0y + (loopEyeAt[4] / al - f0y) * loopK, lfz = f0z + (loopEyeAt[5] / al - f0z) * loopK;
+            float ux = loopEyeAt[6] * loopK, uy = 1f + (loopEyeAt[7] - 1f) * loopK, uz = 0f;
+            if (ux * ux + uy * uy < 0.01f) uy = 0.1f;
+            d.cameraLook(eyeX, eyeY, eyeZ, lfx, lfy, lfz, ux, uy, uz, focal, 0.05f, FAR);
+            // what is drawn is chosen by where the eye looks across the ground
+            if (lfx * lfx + lfz * lfz > 0.04f) eyeYaw = (float) Math.atan2(lfx, lfz);
+        }
         fliers.strokes(d);
         float ex = (float) Math.sin(eyeYaw), ez = (float) Math.cos(eyeYaw);
         city.draw(d, eyeX, eyeZ, ex, ez);
@@ -9536,13 +9737,23 @@ final class World {
         // in her head, the pickup she sits in is not seen (its lamp would be in the room)
         duty.draw(d, eyeX, eyeZ, ex, ez, time, dispatch != null && !dispatch.showsHer() ? driving : null);
         Course.draw(d, city);
+        if (Club.near(eyeX, eyeZ, 400f)) clubLive(d);
         cubes(d);
         if (leapK > 0.01f) Course.moon(d, leapK);
         walkers.draw(d, eyeX, eyeZ, ex, ez);
         pets.draw(d, eyeX, eyeZ, ex, ez, walkers);
         if (cab) Cockpit.draw(d, driving);
         else if ((dispatch == null || dispatch.showsHer()) && !r.hidden) {
+            // round the loop, turned with her scooter
+            if (driving != null && driving.tilt != 0f) {
+                driving.tiltTurn(loopTurn);
+                Frida.tilt = loopTurn;
+                Frida.tiltAt[0] = driving.x;
+                Frida.tiltAt[1] = driving.y;
+                Frida.tiltAt[2] = driving.z;
+            }
             r.draw(d);
+            Frida.tilt = null;
             toss.draw(d, r);
             kit.draw(d, r);
         }

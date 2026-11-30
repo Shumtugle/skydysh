@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.4.79
+
+- The loop at the moto club, on the straight under the clay cut: a ring of worn panels with a band
+  polished by tyres down its middle, dark steel ribs outside, rails along its edges, legs either
+  side with amber lamps low on them, a drain under it. The way in is on the lane's near side, out
+  on its far side; it cannot be passed under.
+- Three lights before it: red above and below, the middle one green when the speed she comes with
+  will take her round (about 57 km/h and up).
+- Round it she is carried: up, over its top, down and on, her speed falling as she climbs and
+  coming back as she drops. The eye goes in behind her near the ring's middle and turns with her:
+  over the top the field is upside down. Too slow, she comes up the ring only so far and rolls back
+  down and off it, to try again. Round it, likes.
+- The music before the loop drops to the bass and the pads; round it, all of it with the lead.
+- While she is on her way to the start in the drive test, the club's rider goes round the loop
+  again and again: to be watched first.
+- The drive test: the loop is a leg of the lap now (the finish still ends it, not won).
+
 ## 1.4.78
 
 - The moto club past the village, on the plain to its north-west, a gravel road to it out of the

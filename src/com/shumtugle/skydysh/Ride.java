@@ -26,8 +26,10 @@ final class Ride {
 
     private static final int OPEN = 0, DRIVE = 1, LEAD = 2, BELL = 3;
     private int section = OPEN;
-    /** How hard it goes now, as asked: 0 to 1. */
+    /** How hard it goes now, coming to what is asked (want): 0 to 1. */
     float lift = 0.5f;
+    /** How hard it is asked to go: low before the loop, all of it round it. */
+    static volatile float want = 0.5f;
     private static final int[] KEYS = {9, 4, 2, 7};
     private int key;
     /** Four-bar turns as degrees over the key (minor: i, VI, III, VII and the like). */
@@ -102,7 +104,7 @@ final class Ride {
     }
 
     private boolean drums() {
-        return section != OPEN || lift > 0.8f;
+        return section != OPEN && lift > 0.25f || lift > 0.8f;
     }
 
     private void onStep() {
@@ -154,6 +156,7 @@ final class Ride {
 
     /** One sample of the night ride. */
     float next() {
+        lift += (want - lift) * 0.00004f;
         if (step < 0 || ++inStep >= perStep) {
             inStep = 0;
             onStep();

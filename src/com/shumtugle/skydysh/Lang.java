@@ -163,10 +163,11 @@ final class Lang {
         EN.put("drivetest.leg.4", "TO THE MOTO CLUB");
         EN.put("drivetest.leg.5", "TO THE START");
         EN.put("drivetest.leg.6", "THE LAP");
-        EN.put("drivetest.leg.7", "THE LAP");
+        EN.put("drivetest.leg.7", "THE LOOP");
         EN.put("drivetest.leg.8", "THE LAP");
         EN.put("drivetest.leg.9", "THE LAP");
-        EN.put("drivetest.leg.10", "THE FINISH");
+        EN.put("drivetest.leg.10", "THE LAP");
+        EN.put("drivetest.leg.11", "THE FINISH");
         EN.put("drivetest.lap", "Dispatch \u2014 drive test||Lap done: {time}.|The rest of the club is still being built.|Go home:|the test will wait.");
         EN.put("report.crates", "The factory's stock||The way to the door is clear.||Moves: {n}. It could be done in {time}.||Touch to go on");
         EN.put("report.crates.clean", "The factory's stock||The way to the door is clear.||Moves: {n}. None could do it in fewer.||Touch to go on");
