@@ -53,9 +53,17 @@ over the canal, up its stair, over its deck, down the other; by the road out thr
 the village; out of its square to the moto club (see Club), up onto the start mound and round its
 lap turn by turn, round its loop, to the finish line; out of its gate down the trail (see Trail):
 over three mounds, over the ridge's crest, through a grove, over the canal off a kicker at its
-coping. Fallen into the canal, she is put back at the stair's foot on her side, or up the trail
-before the kicker. For now the landing ends it, not won: the round building's goods lift and the
-parachute against the moon are still to come.
+coping; into the town to the round building, up its goods lift to the roof, off the roof's kicker
+on the parachute across the moon, down in home's street; home's forecourt wins it, the scooter
+hers. Fallen into the canal, she is put back at the stair's foot on her side, or up the trail
+before the kicker.
+
+The round building (see Tower): a gene's drum by the tall ones, some twenty-eight metres across and
+eight storeys, its goods lift an open cage outside on its west face in a lattice shaft, grille
+gates either end; ridden into, it shuts and climbs, at the top its far gate opens; left empty a
+while, it comes down (on foot too). On the roof a strip of planks to a kicker at the east edge.
+Off it, the glide: a way of corners, the parachute filling; along it the leap's slowing and its
+eye (low in the cross street, the moon behind her, see Course.moon), down in home's street.
 
 The trail (see Trail): from the moto club's gate south to the canal behind the town, a strip of
 worked earth laid on the ground as it goes; three mounds on the plain; on it a scooter may climb

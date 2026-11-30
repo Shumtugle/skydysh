@@ -653,6 +653,8 @@ final class City implements Ground {
             }
         // the drive test's boards, while they stand
         if (Course.up) g = Course.ground(x, z, feet, reach, g);
+        // the round building's goods lift and the strip on its roof
+        g = Tower.ground(x, z, feet, reach, g);
         return g;
     }
 
@@ -769,7 +771,7 @@ final class City implements Ground {
 
     // ---- growing a cell ----
 
-    private long hash(int i, int j, int salt) {
+    long hash(int i, int j, int salt) {
         long h = seed * 0x9E3779B97F4A7C15L + i * 0xC2B2AE3D27D4EB4FL + j * 0x165667B19E3779F9L + salt * 0x27D4EB2F165667C5L;
         h ^= h >>> 29;
         h *= 0xBF58476D1CE4E5B9L;

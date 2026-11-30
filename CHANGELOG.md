@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.81
+
+- The night drive test is whole. Past the canal, into the town to the round building by the tall
+  ones: its goods lift, an open cage outside on its west face in a lattice shaft of steel, striped
+  yellow and black, grille gates, an amber lamp turning on top. Ride into it from the street: the
+  gate shuts, it climbs the face; at the roof the far gate opens.
+- Across the roof on a strip of planks to a kicker at its east edge; off it, the parachute fills
+  (a wing of cells in her colours, its lines down to her scooter). Down over the street east of
+  the building and along the long street south; on the way the world slows and the eye is low in
+  a cross street, looking up: she crosses the full moon. Round the corner, down in home's street.
+- Home's forecourt: the test won, the dispatcher's word, the scooter hers by the door.
+- The goods lift works any time, on foot too; left empty at the top a while, it comes down.
+
 ## 1.4.80
 
 - The trail from the moto club toward the town: out of the club's gate south across the plain, a

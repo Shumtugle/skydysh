@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.80";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.81";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -262,7 +262,7 @@ final class World {
             // before the loop only the bass and the pads; round it, all of it
             Pickup lp = driving;
             float lu = lp != null ? lp.x - Club.CX - Club.LOOP_U : 999f, lv = lp != null ? lp.z - Club.CZ - Club.LOOP_V : 999f;
-            Ride.want = loopRound >= 0f ? 1f : lu > -45f && lu < 0f && Math.abs(lv) < 8f ? 0.08f : 0.5f;
+            Ride.want = loopRound >= 0f ? 1f : glideS >= 0f ? 0.12f : lu > -45f && lu < 0f && Math.abs(lv) < 8f ? 0.08f : 0.5f;
             // the night drive test has its own music, and nothing else of the beat's
             heard[Ambience.NEON] = heard[Ambience.CRUISE] = heard[Ambience.GROOVE] = heard[Ambience.IRON] = heard[Ambience.SWAGGER] = 0f;
             heard[Ambience.RIDE] = indoors == null ? 0.9f : 0f;
@@ -2834,6 +2834,7 @@ final class World {
         if (roadT >= 0f) roadStep(dt);
         else if (driving != null) drive(dt);
         if (testing) testStep(dt);
+        towerStep(dt);
         if (Island.shut && free && herd == null && dispatch == null && !testing) islandBrums(dt);
         // the way out waiting: she gets out once the pickup stands
         if (exitWaiting && (driving == null || Math.abs(driving.speed) <= STOPPED)) {
@@ -3593,6 +3594,8 @@ final class World {
         testClock = 0f;
         testFallFor = 0f;
         Course.looped = false;
+        Course.glided = false;
+        glideS = -1f;
         loopRound = -1f;
         clubT = 0f;
         letGo();
@@ -3614,13 +3617,8 @@ final class World {
             host.sound(Synth.TOCK, 0.5f, 1.4f);
             host.buzz(15);
             if (testGate == Course.LEGS.length) {
-                // the lap done: the loop is not up yet; for now the test ends here, not won
-                String time = clock(testClock);
-                endTest(false);
-                String[] l = Lang.lines("drivetest.lap", 0, null);
-                for (int q = 0; q < l.length; q++) l[q] = l[q].replace("{time}", time);
-                dispatch = new Dispatch(host, l);
-                letGo();
+                // home: the test won, the scooter hers
+                endTest(true);
                 return;
             }
         }
@@ -3696,7 +3694,7 @@ final class World {
 
     /** Her scooter in the air against the moon, the test's last leap (to come with the parachute). */
     private boolean leaping() {
-        return false;
+        return glideS >= Tower.MOON_FROM && glideS <= Tower.MOON_TO && driving != null;
     }
 
     /**
@@ -3932,6 +3930,78 @@ final class World {
     private boolean inPuddle;
     private float standStuck;
     float standAutoPull = 1f;
+
+    // ---- the round building's goods lift; off its roof on the parachute ----
+    /** How far along the glide (metres; negative, not gliding); how long since it began. */
+    float glideS = -1f;
+    private float glideT;
+    private final float[] glideAt = new float[4];
+    static final int GLIDE_LIKES = 3000;
+
+    /** The lift, whoever is in it: its gates, its climb, its sounds. */
+    private void towerStep(float dt) {
+        Pickup p = driving;
+        float x = p != null ? p.x : runner.x, z = p != null ? p.z : runner.z;
+        boolean near = Math.abs(x - Tower.CX) < 60f && Math.abs(z - Tower.CZ) < 60f;
+        if (!near && Tower.state == Tower.DOWN) return;
+        int was = Tower.state;
+        int e = Tower.step(dt, near, x, z);
+        if (e == Tower.SHUTTING) host.sound(Synth.CLANG, 0.5f, 0.8f);
+        if (e == Tower.UP_GOING) host.sound(Synth.HUM, 0.5f, 0.6f);
+        if (e == Tower.AT_TOP) {
+            host.sound(Synth.CLANG, 0.5f, 1.1f);
+            host.buzz(30);
+        }
+        // the gates shut: kept in the cage on its floor's side that is shut
+        if (p != null && Tower.inCage(p.x, p.z, 0.2f)) {
+            if (Tower.state != Tower.DOWN && p.x < Tower.CAGE_X0 + 0.6f) p.x = Tower.CAGE_X0 + 0.6f;
+        }
+        if (was != Tower.state && Tower.state == Tower.DOWN_GOING) host.sound(Synth.HUM, 0.3f, 0.5f);
+    }
+
+    /** Off the kicker: the parachute; the eye for the moon set across her way, the moon behind her. */
+    private void startGlide(Pickup p) {
+        glideS = 0f;
+        glideT = 0f;
+        host.sound(Synth.WHOOSH, 0.7f, 0.5f);
+        // the eye low by the long street, looking up at where she will be mid-way along the moon's leg
+        Tower.glideAt((Tower.MOON_FROM + Tower.MOON_TO) * 0.5f, glideAt);
+        float tx = glideAt[0], ty = glideAt[1] + 1.2f, tz = glideAt[2];
+        // in the middle of the cross street south-west of her, clear of the palms on the pavements
+        float ex = 226f, ey = 3f, ez = 384f;
+        Course.LEAP_EYE_X = ex;
+        Course.LEAP_EYE_Y = ey;
+        Course.LEAP_EYE_Z = ez;
+        Course.LEAP_EYE_YAW = (float) Math.atan2(tx - ex, tz - ez);
+        Course.LEAP_EYE_PITCH = (float) Math.atan2(ty - ey, Math.hypot(tx - ex, tz - ez));
+    }
+
+    /** A step of the glide: along its way at its speed; down in home's street, the scooter on the ground again. */
+    private void glideStep(float dt, Pickup p) {
+        glideT += dt;
+        glideS += Tower.GLIDE_SPEED * dt;
+        if (glideS >= Tower.glideLength) {
+            Tower.glideAt(Tower.glideLength - 0.01f, glideAt);
+            glideS = -1f;
+            p.putAt(glideAt[0], glideAt[2], glideAt[3]);
+            p.y = city.ground(p.x, p.z);
+            p.speed = 4f;
+            if (testing) Course.glided = true;
+            like(GLIDE_LIKES, WIN_HEARTS);
+            host.sound(Synth.GROUND, 0.6f, 0.8f);
+            host.buzz(40);
+            return;
+        }
+        Tower.glideAt(glideS, glideAt);
+        p.x = glideAt[0];
+        p.y = glideAt[1];
+        p.z = glideAt[2];
+        float turn = glideAt[3] - p.heading;
+        while (turn > Math.PI) turn -= 2f * (float) Math.PI;
+        while (turn < -Math.PI) turn += 2f * (float) Math.PI;
+        p.heading += turn * Math.min(1f, dt * 2.5f);
+        p.speed = Tower.GLIDE_SPEED;
+    }
 
     // ---- the club's loop ----
     /** How far round the loop (radians; negative, not on it); the speed in at its foot; going back down; how far she can come up. */
@@ -4218,6 +4288,24 @@ final class World {
      */
     private void drive(float dt) {
         Pickup p = driving;
+        // off the round building's roof: on the parachute, carried down
+        if (p.scooter && glideS < 0f && p.flying() && p.x > Tower.KICK_X1 - 0.5f && p.x < Tower.KICK_X1 + 6f
+                && Math.abs(p.z - Tower.CZ) < 3f && p.y > Tower.ROOF) startGlide(p);
+        if (p.scooter && glideS >= 0f) {
+            glideStep(dt, p);
+            p.seat(seatAt);
+            runner.ride(dt, city, p.x, p.y, p.z, p.heading, p.speed, seatAt[0], seatAt[1], seatAt[2], 0f);
+            return;
+        }
+        // in the goods lift while it goes: held on its floor
+        if (Tower.moving() && Tower.inCage(p.x, p.z, 0.3f)) {
+            p.putAt(p.x, p.z, p.heading);
+            p.speed = 0f;
+            p.y = Tower.floor;
+            p.seat(seatAt);
+            runner.ride(dt, city, p.x, p.y, p.z, p.heading, 0f, seatAt[0], seatAt[1], seatAt[2], 0f);
+            return;
+        }
         // round the club's loop: carried round it, not driven
         if (p.scooter && loopRound < 0f && !p.flying() && p.speed > 2f && Club.near(p.x, p.z, 0f) && Club.atLoop(p.x, p.z, p.heading)) startLoop(p);
         if (p.scooter && loopRound >= 0f) {
@@ -4233,7 +4321,7 @@ final class World {
             Course.steer(testGate, p.x, p.y, p.z, testAt);
             float tx = testAt[0], tz = testAt[1];
             float lx = tx - p.x, lz = tz - p.z;
-            if (testGate < Course.CLUB && lx * lx + lz * lz > 40f * 40f && nav.ahead(p.x, p.z, 7f, testAt)) {
+            if ((testGate < Course.CLUB || testGate == Course.TOWER && p.z < City.EDGE_J * City.CELL + 8f || testGate == Course.HOME) && lx * lx + lz * lz > 40f * 40f && nav.ahead(p.x, p.z, 7f, testAt)) {
                 tx = testAt[0];
                 tz = testAt[1];
             }
@@ -9738,6 +9826,8 @@ final class World {
         // in her head, the pickup she sits in is not seen (its lamp would be in the room)
         duty.draw(d, eyeX, eyeZ, ex, ez, time, dispatch != null && !dispatch.showsHer() ? driving : null);
         Course.draw(d, city);
+        Tower.draw(d, time, eyeX, eyeZ);
+        if (driving != null && glideS >= 0f) Tower.canopy(d, driving.x, driving.y, driving.z, driving.heading, Math.min(1f, glideT / Tower.CANOPY_S));
         if (Club.near(eyeX, eyeZ, 400f)) clubLive(d);
         if (Trail.near(eyeX, eyeZ, 300f)) {
             // the lights before the kicker: green for her when her speed will carry her over the water

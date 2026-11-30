@@ -45,10 +45,16 @@ final class Course {
         {Trail.WAY[4][0], 0f, City.ridgeMid(Trail.WAY[4][0]), 7f, 3f},
         {Trail.WAY[7][0], 0f, Trail.WAY[7][1] + 30f, 8f, 3f},
         {Trail.JUMP_X, 0f, Trail.LAND_FOOT, 6f, 5f},
+        {Tower.CAGE_X0 - 6f, 0f, Tower.CAGE_Z, 6f, 0f},
+        {Tower.CX, Tower.ROOF, Tower.CZ, Tower.R, 2f},
+        {Tower.KICK_X1, Tower.ROOF + Tower.KICK_HIGH, Tower.CZ, 0f, 6f},
+        {City.HOME_DOOR_X, 0f, City.HOME_DOOR_Z - 4f, 7f, 0f},
     };
     /** The legs: the footbridge's near foot, its deck, its far foot, the village; the club's gate, its start, the lap's turns, the finish. */
     static final int TO_BRIDGE = 0, ON_DECK = 1, OTHER_BANK = 2, VILLAGE = 3, CLUB = 4, START = 5, FIRST_TURN = 6, LOOP = 7, FINISH = 11,
-            TRAIL = 12, RIDGE = 13, GROVE = 14, OVER_CANAL = 15;
+            TRAIL = 12, RIDGE = 13, GROVE = 14, OVER_CANAL = 15, TOWER = 16, ROOF = 17, GLIDE = 18, HOME = 19;
+    /** Off the roof on the parachute this time, down in home's street. */
+    static boolean glided;
     /** Round the loop this time, over its top. */
     static boolean looped;
 
@@ -60,6 +66,7 @@ final class Course {
         if (g[4] == 2f) return dx * dx + dz * dz < g[3] * g[3] && y > g[1] - 0.8f;
         if (g[4] == 3f) return dx * dx + dz * dz < g[3] * g[3];
         if (g[4] == 4f) return looped;
+        if (g[4] == 6f) return glided;
         // over the canal: down on the landing or past it, on the south side
         if (g[4] == 5f) return Math.abs(x - g[0]) < g[3] && z < Trail.LAND_TOP - 1f && z > Trail.LAND_FOOT - 25f && y < Trail.LAND_HIGH + 0.3f;
         return dx * dx + dz * dz < g[3] * g[3] && y < 3f;
@@ -114,6 +121,31 @@ final class Course {
                 out[1] = lv;
             }
             out[2] = 1f;
+        } else if (k == TOWER && z > City.EDGE_J * City.CELL + 8f) {
+            // off the landing down the rest of the trail to the town's street
+            Trail.ahead(x, z, 9f, out);
+            out[2] = 0.8f;
+        } else if (k == TOWER || k == ROOF && y < Tower.ROOF - 1f) {
+            // along the street to the cage's mouth, then straight in, east
+            float mx = Tower.CAGE_X0 - 7f;
+            if (Math.abs(z - Tower.CAGE_Z) > 1f && Math.hypot(x - mx, z - Tower.CAGE_Z) > 2f) {
+                out[0] = mx;
+                out[1] = Tower.CAGE_Z;
+                out[2] = 0.5f;
+            } else {
+                out[0] = Tower.CAGE_X1;
+                out[1] = Tower.CAGE_Z;
+                out[2] = 0.35f;
+            }
+        } else if (k == ROOF || k == GLIDE) {
+            // across the roof to the kicker, flat out
+            out[0] = Tower.KICK_X1 + 5f;
+            out[1] = Tower.CZ;
+            out[2] = y > Tower.ROOF - 1f ? 1f : 0f;
+        } else if (k == HOME) {
+            out[0] = City.HOME_DOOR_X;
+            out[1] = City.HOME_DOOR_Z - 4f;
+            out[2] = 0.5f;
         } else if (k >= TRAIL) {
             // out of the club's field into the yard and through its gate, then down the trail
             float gx = Club.CX + Club.GATE_U, gz = Club.CZ - Club.HZ + 1f;
@@ -158,7 +190,7 @@ final class Course {
      * little under her, looking across her path and up a little; the moon behind her, filling half
      * the sky.
      */
-    static final float LEAP_EYE_X = 322f, LEAP_EYE_Y = 17f, LEAP_EYE_Z = 355f, LEAP_EYE_YAW = (float) (-Math.PI / 2), LEAP_EYE_PITCH = 0.17f;
+    static float LEAP_EYE_X = 322f, LEAP_EYE_Y = 17f, LEAP_EYE_Z = 355f, LEAP_EYE_YAW = (float) (-Math.PI / 2), LEAP_EYE_PITCH = 0.17f;
     static final float MOON_FAR = 140f, MOON_R = 22f, LEAP_LENS = 2.4f;
     static final int MOON = 0xF6F8FF;
     private static final float[] ROUND = {1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f};
@@ -172,7 +204,10 @@ final class Course {
                 dz = (float) Math.cos(LEAP_EYE_YAW) * (float) Math.cos(LEAP_EYE_PITCH);
         float cx = LEAP_EYE_X + dx * MOON_FAR, cy = LEAP_EYE_Y + dy * MOON_FAR, cz = LEAP_EYE_Z + dz * MOON_FAR;
         float r = MOON_R * (0.6f + 0.4f * k);
-        d.ellipsoid(cx, cy, cz, r * 0.05f, r, r, ROUND, Street.mix(0x1C2638, MOON, k), DrawList.GLOW);
+        // its thin side toward the eye
+        float sy = (float) Math.sin(LEAP_EYE_YAW), cyw = (float) Math.cos(LEAP_EYE_YAW);
+        float[] face = {sy, 0f, -cyw, 0f, 1f, 0f, cyw, 0f, sy};
+        d.ellipsoid(cx, cy, cz, r * 0.05f, r, r, face, Street.mix(0x1C2638, MOON, k), DrawList.GLOW);
     }
 
     /** The highest board under (x, z) no higher than feet + reach, or below (none: below). */

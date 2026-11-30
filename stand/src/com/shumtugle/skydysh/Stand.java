@@ -1571,6 +1571,24 @@ public final class Stand implements World.Host {
             String said = p.length < 2 ? world.standCherryState() : p[1].equals("in") ? world.standCherry(-1) : world.standCherry(Integer.parseInt(p[2]));
             System.out.println(String.format("%7.2fs  %s", time, said));
             step();
+        } else if (c.equals("genebox")) {
+            // genebox I J: the buildings of the gene laid in cell (i, j): each one's bounds and height
+            int i = Integer.parseInt(p[1]), j = Integer.parseInt(p[2]), g = world.city.gene(i, j);
+            long h = world.city.hash(i, j, 13);
+            int turns = (int) (h & 3);
+            boolean mirror = ((h >>> 2) & 1) == 0;
+            float bx0 = i * City.CELL + City.FRONT, bz0 = j * City.CELL + City.FRONT;
+            int nb = Genes.heights[g].length;
+            float[][] box = new float[nb][];
+            float[] q = new float[4];
+            for (int k = 0; k < Genes.rects(g); k++) {
+                int b = Genes.rect(g, k, turns, mirror, bx0, bz0, q);
+                if (box[b] == null) box[b] = new float[] {q[0], q[1], q[2], q[3]};
+                else box[b] = new float[] {Math.min(box[b][0], q[0]), Math.min(box[b][1], q[1]), Math.max(box[b][2], q[2]), Math.max(box[b][3], q[3])};
+            }
+            for (int b = 0; b < nb; b++)
+                if (box[b] != null) System.out.println(String.format("gene %d building %d: x %.1f..%.1f z %.1f..%.1f high %.1f", g, b, box[b][0], box[b][2], box[b][1], box[b][3], Stacks.height(Genes.heights[g][b], City.GENE_LO, City.GENE_HI)));
+            step();
         } else if (c.equals("genecells")) {
             // genecells G: the town's cells built from gene G, and the middle of each
             int g = Integer.parseInt(p[1]);

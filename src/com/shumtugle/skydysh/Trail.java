@@ -20,7 +20,8 @@ final class Trail {
     /** Its corners (x, z) from the club's gate to the fields past the canal; its half width. */
     static final float[][] WAY = {
         {-190f, 1232f}, {-182f, 1160f}, {-170f, 1080f}, {-160f, 1010f}, {-156f, 960f}, {-154f, 900f},
-        {-151f, 850f}, {-150f, 800f}, {-150f, 782f}, {-150f, 759f}, {-150f, 735f}, {-140f, 690f},
+        {-151f, 850f}, {-150f, 800f}, {-150f, 782f}, {-150f, 759f}, {-150f, 735f}, {-138f, 700f},
+        {-128f, 672f}, {-128f, 646f},
     };
     static final float W = 2.6f;
 
@@ -40,7 +41,7 @@ final class Trail {
     static final float LIGHTS_BEFORE = 22f, LIGHTS_ASIDE = 3.6f;
 
     static boolean near(float x, float z, float more) {
-        return x > -200f - more && x < -130f + more && z > 680f - more && z < 1240f + more;
+        return x > -200f - more && x < -120f + more && z > 640f - more && z < 1240f + more;
     }
 
     /** Whether (x, z) is on the trail's strip (with so much more round it). */
