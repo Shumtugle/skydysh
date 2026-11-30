@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.83
+
+- The moto club's track runs smooth along its curves: its ground drawn in strips that follow the
+  lap and the start, cut across at the track's edges, the sand at the berms' feet and where the
+  shoulders turn from hard earth to clay, so the edges and the colours run with the turns instead
+  of stepping across them square by square.
+- The start mound is the shape it was meant to be: its top as wide as the track, its sides even;
+  it had come out skewed and too broad. The heights along the lap and the mound rise smoothly
+  between their marks instead of in small steps.
+- The puddles are level pools; the track's earth stands a little over the field's, so from afar
+  the two no longer flicker into each other.
+
 ## 1.4.82
 
 - Her scooter has an engine: a little two-stroke, ragged at idle, its revs rising with the speed

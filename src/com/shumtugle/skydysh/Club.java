@@ -16,7 +16,9 @@ package com.shumtugle.skydysh;
  * What it is made of shows by its colour: pale gravel, chocolate clay down low, hard orange earth
  * on what is raised, sand at the berms' feet, dark water in the puddles; and each slows a scooter
  * its own way (see grip). The ground of it all is worked out once into a grid of heights (see
- * build) and drawn from it in tilted tiles, the floodlights' light kept in each tile.
+ * build); the lap and the start are drawn in strips along them, cut across at their edges and
+ * where what they are made of changes, so those run with the curves; the banks in tilted tiles;
+ * the floodlights' light kept in each piece.
  */
 final class Club {
     private Club() {
@@ -270,6 +272,8 @@ final class Club {
     }
 
     private static final float[] leadCorner = new float[4];
+    /** Which way each leg of the lap turns: its outer side, +1 right of the way, -1 left. */
+    private static final float[] legOuter = new float[LAP.length];
     /** Where the start gate stands, (u, v), and the lap's finish line's (u, v), and the way the lap goes there. */
     static float gateU, gateV, finishU, finishV;
 
@@ -299,6 +303,8 @@ final class Club {
             leadU[k] = lead[k][0];
             leadV[k] = lead[k][1];
             leadS[k] = lead[k][2];
+        }
+        for (int k = 0; k < nd; k++) {
             int a = Math.max(0, k - 1), b = Math.min(nd - 1, k + 1);
             float du = leadU[b] - leadU[a], dv = leadV[b] - leadV[a], l = (float) Math.hypot(du, dv);
             leadDU[k] = du / l;
@@ -320,7 +326,7 @@ final class Club {
         finishU = LAP[0][0];
         finishV = LAP[0][1];
         // which way each leg of the lap turns: its outer side, +1 left of the way, -1 right
-        float[] outer = new float[LAP.length];
+        float[] outer = legOuter;
         for (int k = 0; k < LAP.length; k++) {
             float[] p0 = LAP[(k + LAP.length - 1) % LAP.length], p1 = LAP[k], p2 = LAP[(k + 1) % LAP.length], p3 = LAP[(k + 2) % LAP.length];
             float ax = p2[0] - p0[0], az = p2[1] - p0[1], bx = p3[0] - p1[0], bz = p3[1] - p1[1];
@@ -371,8 +377,10 @@ final class Club {
                     }
                 }
                 if (bd < 15f * 15f) {
+                    // how far along: the sample's metre, and on from it to the point square across from (u, v)
                     int seg = lapSeg[best];
-                    float m = lapS[best] - segS[seg], len = segS[seg + 1] - segS[seg];
+                    float on = Math.max(-0.45f, Math.min(0.45f, (u - lapU[best]) * lapDU[best] + (v - lapV[best]) * lapDV[best]));
+                    float len = segS[seg + 1] - segS[seg], m = Math.max(0f, Math.min(len, lapS[best] + on - segS[seg]));
                     float side = (u - lapU[best]) * lapDV[best] - (v - lapV[best]) * lapDU[best];
                     // across: positive to the right of the way; outward on the turn's outer side
                     float out = side * outer[seg];
@@ -420,7 +428,8 @@ final class Club {
                 }
                 if (ld < 10f * 10f) {
                     float side = (u - leadU[lb]) * leadDV[lb] - (v - leadV[lb]) * leadDU[lb], d = Math.abs(side);
-                    float mid = leadRise(leadS[lb], leadCorner), th;
+                    float on = Math.max(-0.45f, Math.min(0.45f, (u - leadU[lb]) * leadDU[lb] + (v - leadV[lb]) * leadDV[lb]));
+                    float mid = leadRise(leadS[lb] + on, leadCorner), th;
                     int tw = leadS[lb] < leadCorner[1] ? YARD : GRAVEL;
                     if (d <= W) th = mid;
                     else th = mid * Math.max(0f, 1f - (d - W) / Math.max(1.6f, 1.4f * mid));
@@ -539,34 +548,280 @@ final class Club {
 
     private static void build(DrawList d) {
         // the field under it all, worked earth, level; the yard's concrete over it
-        d.box(CX, -0.02f, CZ, HX, 0.03f, HZ, null, colour(NONE), DrawList.material(DrawList.DIRT, 40));
+        d.box(CX, 0f, CZ, HX, 0.03f, HZ, null, colour(NONE), DrawList.material(DrawList.DIRT, 40));
         d.box(CX + (YARD_U0 + YARD_U1) * 0.5f, 0.06f, CZ + (-HZ + YARD_V) * 0.5f, (YARD_U1 - YARD_U0) * 0.5f, 0.06f, (YARD_V + HZ) * 0.5f, null, colour(YARD), DrawList.PAVING);
         // the road in from the village square's west side to the gate, pale gravel
         float ax = roadAX(), az = roadAZ(), bx = CX + GATE_U, bz = CZ - HZ - 1f;
         float len = (float) Math.hypot(bx - ax, bz - az);
         float yaw = (float) Math.atan2(bx - ax, bz - az), cy = (float) Math.cos(yaw), sy = (float) Math.sin(yaw);
         d.box((ax + bx) * 0.5f, 0.02f, (az + bz) * 0.5f, ROAD_HALF, 0.03f, len * 0.5f, new float[] {cy, 0f, sy, 0f, 1f, 0f, -sy, 0f, cy}, 0xCDBB98, DrawList.GRAVEL);
-        // tiles where the ground is not the field's: two metres across, or one on the track
-        boolean[] done = new boolean[NU * NV];
-        for (int j = 0; j < NV - 1; j++)
-            for (int i = 0; i < NU - 1; i++) {
+        // the lap and the lead in strips along them, so their edges run with their curves
+        strips(d);
+        // the banks round the field and the clay cut: tiles two metres across
+        for (int j = 0; j < NV - 2; j += 2)
+            for (int i = 0; i < NU - 2; i += 2) {
                 int what = made[j * NU + i];
-                float h00 = h(i, j), h10 = h(i + 1, j), h01 = h(i, j + 1), h11 = h(i + 1, j + 1);
-                if (what == NONE && Math.max(Math.max(h00, h10), Math.max(h01, h11)) < 0.03f) continue;
-                if (what == YARD) continue;
-                boolean fine = what != BANK && what != CUT;
-                if (!fine) {
-                    // a coarser tile: two cells, every other one
-                    if ((i & 1) == 1 || (j & 1) == 1) continue;
-                    h10 = h(i + 2, j);
-                    h01 = h(i, j + 2);
-                    h11 = h(i + 2, j + 2);
-                }
-                float size = fine ? G : 2f * G;
-                tile(d, -HX + i * G, -HZ + j * G, size, h00, h10, h01, h11, colour(what), what == PUDDLE ? DrawList.GLASS
-                        : DrawList.material(DrawList.DIRT, lit(-HX + i * G, -HZ + j * G)));
+                if (what != BANK && what != CUT) continue;
+                tile(d, -HX + i * G, -HZ + j * G, 2f * G, h(i, j), h(i + 2, j), h(i, j + 2), h(i + 2, j + 2), colour(what),
+                        DrawList.material(DrawList.DIRT, lit(-HX + i * G, -HZ + j * G)));
             }
         furnish(d);
+    }
+
+    // ---- the strips: the lap's and the lead's ground drawn along them ----
+
+    /** Across the lap at its sample k, so far to the right of the way (c): how high; its kind into kind[0]. */
+    private static float lapAt(int k, float c, int[] kind) {
+        int seg = lapSeg[k];
+        float m = lapS[k] - segS[seg], len = segS[seg + 1] - segS[seg];
+        float mid = lapRise(seg, m, len), berm = lapBerm(seg), out = c * legOuter[seg], d = Math.abs(c), th;
+        int tw;
+        if (d <= W) {
+            float b = berm > 0f ? berm * (float) Math.pow(Math.max(0f, Math.min(1f, (out + W) / (2f * W))), 2.0) : 0f;
+            th = mid + b;
+            tw = mid > 0.9f ? HARD : lapMade(seg, m);
+            if (berm > 0f && out > W - 1.3f) tw = SAND;
+        } else if (berm > 0f && out > 0f) {
+            float crest = mid + berm + 0.35f, x = d - W;
+            th = x < 1.2f ? crest : crest * Math.max(0f, 1f - (x - 1.2f) / 3.5f);
+            tw = th > 0.02f ? HARD : NONE;
+        } else {
+            float x = d - W;
+            th = mid * Math.max(0f, 1f - x / Math.max(1.6f, 1.4f * mid)) + 0.05f * Math.max(0f, 1f - x / 1.2f);
+            tw = th > 0.9f ? HARD : th > 0.02f ? CLAY : NONE;
+        }
+        kind[0] = tw;
+        return th;
+    }
+
+    /**
+     * The cuts across the lap's shoulder at its sample k, to the right (side > 0) or the left, out
+     * from its edge into sh: where its earth turns hard and where it comes down to the field among
+     * them, so what it is made of changes along a line.
+     */
+    private static void lapShoulder(int k, float side, float[] sh) {
+        int seg = lapSeg[k];
+        if (lapBerm(seg) > 0f && side * legOuter[seg] > 0f) {
+            // the berm's crest and its back
+            sh[0] = 0.6f; sh[1] = 1.2f; sh[2] = 2.35f; sh[3] = 3.5f; sh[4] = 4.7f;
+            return;
+        }
+        float mid = lapRise(seg, lapS[k] - segS[seg], segS[seg + 1] - segS[seg]), s = Math.max(1.6f, 1.4f * mid);
+        split(sh, mid > 0.9f ? s * (1f - 0.9f / mid) : 0f, Math.max(0.72f, mid > 0.02f ? s * (1f - 0.02f / mid) : 0f));
+    }
+
+    /** The cuts across the lead's shoulder at its sample k, out from its edge, into sh. */
+    private static void leadShoulder(int k, float[] sh) {
+        float mid = leadRise(leadS[k], leadCorner), s = Math.max(1.6f, 1.4f * mid);
+        split(sh, mid > 0.9f ? s * (1f - 0.9f / mid) : 0f, mid > 0.02f ? s * (1f - 0.02f / mid) : 0f);
+    }
+
+    /** A shoulder's cuts: hard earth out to a, the rest out to b. */
+    private static void split(float[] sh, float a, float b) {
+        if (a > 0.05f) {
+            sh[0] = a * 0.5f;
+            sh[1] = a;
+            for (int q = 2; q < SHOULDER; q++) sh[q] = a + (b - a) * (q - 1) / (SHOULDER - 2f);
+        } else for (int q = 0; q < SHOULDER; q++) sh[q] = b * (q + 1) / SHOULDER;
+    }
+
+    /** Across the lead at its sample k, so far from its middle: how high; its kind into kind[0]. */
+    private static float leadAt(int k, float c, int[] kind) {
+        float mid = leadRise(leadS[k], leadCorner), d = Math.abs(c), th;
+        if (d <= W) {
+            th = mid;
+            kind[0] = leadS[k] < leadCorner[1] ? YARD : GRAVEL;
+        } else {
+            th = mid * Math.max(0f, 1f - (d - W) / Math.max(1.6f, 1.4f * mid));
+            kind[0] = th > 0.9f ? HARD : th > 0.02f ? CLAY : NONE;
+        }
+        return th;
+    }
+
+    private static int nearest(float[] us, float[] vs, float u, float v) {
+        int best = 0;
+        float bd = 1e9f;
+        for (int k = 0; k < us.length; k++) {
+            float du = u - us[k], dv = v - vs[k], dd = du * du + dv * dv;
+            if (dd < bd) {
+                bd = dd;
+                best = k;
+            }
+        }
+        return best;
+    }
+
+    /** Across a way at its sample k (middle u, v; way du, dv), how far (u, v) is to its right. */
+    private static float across(float u, float v, float mu, float mv, float du, float dv) {
+        return (u - mu) * dv - (v - mv) * du;
+    }
+
+    /**
+     * Who has the ground at (u, v), as the grid's heights were worked out: the lead where it is as
+     * high as the lap there or higher (+1), the lap (-1), neither (0).
+     */
+    private static int owner(float u, float v, int[] kind) {
+        int k = nearest(lapU, lapV, u, v);
+        float c = across(u, v, lapU[k], lapV[k], lapDU[k], lapDV[k]);
+        float lap = -1f;
+        if (Math.hypot(u - lapU[k], v - lapV[k]) < 15f) {
+            float th = lapAt(k, c, kind);
+            if (Math.abs(c) <= W || th > 0.02f) lap = th;
+        }
+        int q = nearest(leadU, leadV, u, v);
+        float e = across(u, v, leadU[q], leadV[q], leadDU[q], leadDV[q]);
+        if (q > 0 && q < leadU.length - 1 && Math.hypot(u - leadU[q], v - leadV[q]) < 10f) {
+            float th = leadAt(q, e, kind);
+            if ((Math.abs(e) <= W || th > 0.02f) && th > lap - 0.01f) return 1;
+        }
+        return lap >= 0f ? -1 : 0;
+    }
+
+    /** The lap's ground and the lead's, in pieces across them a sample long. */
+    private static void strips(DrawList d) {
+        int[] kind = new int[1];
+        float[] ca = new float[24], cb = new float[24], sl = new float[SHOULDER], sr = new float[SHOULDER];
+        // the lap: round it, a sample at a time; its cuts across at each sample its own, so neighbours meet
+        int n = lapU.length;
+        for (int k = 0; k < n; k++) {
+            int k1 = (k + 1) % n;
+            lapShoulder(k, -1f, sl);
+            lapShoulder(k, 1f, sr);
+            int m = cuts(ca, sl, sr);
+            lapShoulder(k1, -1f, sl);
+            lapShoulder(k1, 1f, sr);
+            cuts(cb, sl, sr);
+            for (int p = 0; p < m - 1; p++) {
+                float cm = (ca[p] + ca[p + 1] + cb[p] + cb[p + 1]) * 0.25f;
+                float um = (lapU[k] + lapU[k1]) * 0.5f + (lapDV[k] + lapDV[k1]) * 0.5f * cm;
+                float vm = (lapV[k] + lapV[k1]) * 0.5f - (lapDU[k] + lapDU[k1]) * 0.5f * cm;
+                if (owner(um, vm, kind) != -1) continue;
+                int what = made(CX + um, CZ + vm);
+                if (what == BANK || what == CUT) continue;
+                lapAt(k, (ca[p] + ca[p + 1]) * 0.5f, kind);
+                piece(d, lapU, lapV, lapDU, lapDV, k, k1, ca[p], ca[p + 1], cb[p], cb[p + 1], kind[0]);
+            }
+        }
+        // the lead: from the yard up the mound and down into the lap
+        for (int k = 0; k < leadU.length - 1; k++) {
+            int k1 = k + 1;
+            leadShoulder(k, sl);
+            int m = cuts(ca, sl, sl);
+            leadShoulder(k1, sl);
+            cuts(cb, sl, sl);
+            for (int p = 0; p < m - 1; p++) {
+                float cm = (ca[p] + ca[p + 1] + cb[p] + cb[p + 1]) * 0.25f;
+                float um = (leadU[k] + leadU[k1]) * 0.5f + (leadDV[k] + leadDV[k1]) * 0.5f * cm;
+                float vm = (leadV[k] + leadV[k1]) * 0.5f - (leadDU[k] + leadDU[k1]) * 0.5f * cm;
+                if (owner(um, vm, kind) != 1) continue;
+                int what = made(CX + um, CZ + vm);
+                if (what == BANK || what == CUT) continue;
+                leadAt(k, (ca[p] + ca[p + 1]) * 0.5f, kind);
+                piece(d, leadU, leadV, leadDU, leadDV, k, k1, ca[p], ca[p + 1], cb[p], cb[p + 1], kind[0]);
+            }
+        }
+        // the puddles, level water in the ruts: a twelve-sided pool each, of six crossed planks
+        float[] at = new float[2];
+        for (float[] pd : PUDDLES) {
+            int seg = (int) pd[0];
+            float s = segS[seg] + pd[1];
+            int k = 0;
+            while (k < n - 1 && lapS[k + 1] <= s) k++;
+            float c = pd[2] * legOuter[seg], r = pd[3] * 1.15f;
+            float pu = lapU[k] + lapDV[k] * c, pv = lapV[k] - lapDU[k] * c;
+            float w = r * (float) Math.tan(Math.PI / 12.0);
+            for (int q = 0; q < 6; q++) {
+                float a = q * (float) Math.PI / 6f, au = (float) Math.cos(a), av = (float) Math.sin(a);
+                float[] u4 = new float[4], v4 = new float[4], h4 = new float[4];
+                for (int e = 0; e < 4; e++) {
+                    float sa = (e & 1) == 0 ? -r : r, sb = (e & 2) == 0 ? -w : w;
+                    u4[e] = pu + au * sa - av * sb;
+                    v4[e] = pv + av * sa + au * sb;
+                    h4[e] = ground(CX + u4[e], CZ + v4[e]) + 0.03f;
+                }
+                quad(d, u4, v4, h4, 0.04f, colour(PUDDLE), DrawList.GLASS);
+            }
+        }
+    }
+
+    private static final int SHOULDER = 5;
+    /** How far the drawn ground stands over the worked one: over the field's top, the wheels a little in it. */
+    private static final float LIFT = 0.07f;
+    private static final float[] IN = {-W, -(W - 1.3f), -1.15f, 0f, 1.15f, W - 1.3f, W};
+
+    /** The cuts across a way: its left shoulder's, its own (its edges and the sand's exactly), its right shoulder's. */
+    private static int cuts(float[] cs, float[] left, float[] right) {
+        int m = 0;
+        for (int q = SHOULDER - 1; q >= 0; q--) cs[m++] = -W - left[q];
+        for (float c : IN) cs[m++] = c;
+        for (int q = 0; q < SHOULDER; q++) cs[m++] = W + right[q];
+        return m;
+    }
+
+    /** A piece of a way between its samples k and k1, across it from a0 to a1 at k, b0 to b1 at k1, of the kind what. */
+    private static void piece(DrawList d, float[] us, float[] vs, float[] dus, float[] dvs, int k, int k1, float a0, float a1, float b0, float b1, int what) {
+        float[] u4 = new float[4], v4 = new float[4], h4 = new float[4];
+        for (int e = 0; e < 4; e++) {
+            int s = (e & 2) == 0 ? k : k1;
+            float c = (e & 2) == 0 ? ((e & 1) == 0 ? a0 : a1) : ((e & 1) == 0 ? b0 : b1);
+            u4[e] = us[s] + dvs[s] * c;
+            v4[e] = vs[s] - dus[s] * c;
+            h4[e] = ground(CX + u4[e], CZ + v4[e]);
+        }
+        // the field's own ground is the field's
+        if (what == NONE) return;
+        // where it comes down to the yard, the yard's concrete is its ground
+        float top = Math.max(Math.max(h4[0], h4[1]), Math.max(h4[2], h4[3]));
+        if ((what == YARD || made(CX + (u4[0] + u4[3]) * 0.5f, CZ + (v4[0] + v4[3]) * 0.5f) == YARD) && top < 0.2f) return;
+        float cu = (u4[0] + u4[1] + u4[2] + u4[3]) * 0.25f, cv = (v4[0] + v4[1] + v4[2] + v4[3]) * 0.25f;
+        quad(d, u4, v4, h4, 0.35f, colour(what), what == YARD ? DrawList.PAVING
+                : DrawList.material(DrawList.DIRT, lit(cu, cv)));
+    }
+
+    /**
+     * A box laid on four corners (u, v, how high): 0 and 1 one edge across, 2 and 3 the next; its
+     * top through their middle, tilted to them, a little over them to close the seams.
+     */
+    private static void quad(DrawList d, float[] u, float[] v, float[] h, float thick, int color, float mat) {
+        float mx = (u[0] + u[1] + u[2] + u[3]) * 0.25f, my = (h[0] + h[1] + h[2] + h[3]) * 0.25f, mz = (v[0] + v[1] + v[2] + v[3]) * 0.25f;
+        // across (x, y, z in the world) and along
+        float cx = (u[1] + u[3] - u[0] - u[2]) * 0.5f, cy = (h[1] + h[3] - h[0] - h[2]) * 0.5f, cz = (v[1] + v[3] - v[0] - v[2]) * 0.5f;
+        float ax = (u[2] + u[3] - u[0] - u[1]) * 0.5f, ay = (h[2] + h[3] - h[0] - h[1]) * 0.5f, az = (v[2] + v[3] - v[0] - v[1]) * 0.5f;
+        // up: across cross along, or the other way, whichever is up
+        float nx = cy * az - cz * ay, ny = cz * ax - cx * az, nz = cx * ay - cy * ax;
+        if (ny < 0f) {
+            nx = -nx;
+            ny = -ny;
+            nz = -nz;
+        }
+        float nl = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+        if (nl < 1e-6f) return;
+        nx /= nl;
+        ny /= nl;
+        nz /= nl;
+        // z: along, square to up; x: up cross along, so x, y, z turn as the world's do
+        float dot = ax * nx + ay * ny + az * nz;
+        float zx = ax - dot * nx, zy = ay - dot * ny, zz = az - dot * nz;
+        float zl = (float) Math.sqrt(zx * zx + zy * zy + zz * zz);
+        if (zl < 0.01f) return;
+        zx /= zl;
+        zy /= zl;
+        zz /= zl;
+        float xx = ny * zz - nz * zy, xy = nz * zx - nx * zz, xz = nx * zy - ny * zx;
+        // half sizes: across square to its sides; along by the longer side and the slant of its ends,
+        // the ends running on under the next piece of the same band
+        float e0 = (float) Math.sqrt(sq(u[2] - u[0]) + sq(h[2] - h[0]) + sq(v[2] - v[0]));
+        float e1 = (float) Math.sqrt(sq(u[3] - u[1]) + sq(h[3] - h[1]) + sq(v[3] - v[1]));
+        float across = Math.abs(cx * xx + cy * xy + cz * xz), slant = Math.abs(cx * zx + cy * zy + cz * zz);
+        if (across < 0.01f) return;
+        float hx = across * 0.5f + 0.03f, hz = (Math.max(e0, e1) + slant) * 0.5f + 0.03f;
+        float[] f = {xx, nx, zx, xy, ny, zy, xz, nz, zz};
+        my += LIFT;
+        d.box(CX + mx - nx * thick, my - ny * thick, CZ + mz - nz * thick, hx, thick, hz, f, color, mat);
+    }
+
+    private static float sq(float a) {
+        return a * a;
     }
 
     private static final float[] frame = new float[9];
@@ -574,7 +829,7 @@ final class Club {
     /** A tile from (u, v) so big, its corners so high, tilted to them, thick enough to close the seams. */
     private static void tile(DrawList d, float u, float v, float size, float h00, float h10, float h01, float h11, int color, float mat) {
         float gx = (h10 + h11 - h00 - h01) * 0.5f / size, gz = (h01 + h11 - h00 - h10) * 0.5f / size;
-        float hm = (h00 + h10 + h01 + h11) * 0.25f;
+        float hm = (h00 + h10 + h01 + h11) * 0.25f + LIFT;
         // its y up its slope's normal, its x along u tilted, its z along v
         float ny = 1f / (float) Math.sqrt(1f + gx * gx + gz * gz), nx = -gx * ny, nz = -gz * ny;
         float ex = 1f, ey = gx, ez = 0f, el = (float) Math.sqrt(1f + gx * gx);
@@ -670,7 +925,7 @@ final class Club {
             for (int r = 0; r < 2; r++) {
                 float a = (q + 0.5f) * 0.9f, b = (r - 0.5f) * 0.9f;
                 float x = CX + fu + dv * a + du * b, z = CZ + fv - du * a + dv * b;
-                d.box(x, ground(x, z) + 0.02f, z, 0.45f, 0.02f, 0.45f, null, ((q + r) & 1) == 0 ? 0xF2F2F2 : 0x1C1C1C, DrawList.PAINT);
+                d.box(x, ground(x, z) + LIFT + 0.02f, z, 0.45f, 0.02f, 0.45f, null, ((q + r) & 1) == 0 ? 0xF2F2F2 : 0x1C1C1C, DrawList.PAINT);
             }
         for (int e = -1; e <= 1; e += 2) {
             float x = CX + fu + dv * e * (W + 0.8f), z = CZ + fv - du * e * (W + 0.8f);
