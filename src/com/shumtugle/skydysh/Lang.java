@@ -151,6 +151,7 @@ final class Lang {
         EN.put("jump.3", "The quay");
         EN.put("jump.4", "The footbridge");
         EN.put("jump.5", "The mine");
+        EN.put("jump.6", "Town hall, upper floor");
         EN.put("herd.again", "Dispatch||The island has not forgotten you.|The hot heads are back in town.|From the start.");
         EN.put("kind.flight", "Free flight");
         EN.put("drivetest.back", "TO THE SCOOTER");

@@ -36,6 +36,8 @@ final class Rooms {
     // the stairs: the foot of the middle flight, its top and the landing's back; the side
     // flights' inner and outer edges; the galleries' inner edge across, and where they begin
     static final float STAIR_V0 = 13.5f, STAIR_V1 = 18f, LANDING_V = 21f, MID_HALF = 1.8f, SIDE_IN = 3.4f, SIDE_OUT = 5.4f, GALLERY_V0 = 11.5f;
+    /** Across, the middle of the gallery's side away from the lift (where the time machine sets her down). */
+    static final float TH_GALLERY_U = (SIDE_OUT + TH_HALF) * 0.5f;
 
     /**
      * The town hall's hall, behind its middle door: two storeys high, its walls cream over a
@@ -131,7 +133,19 @@ final class Rooms {
             in.box(d, pu, f + 1.5f, STAIR_V0 + 0.15f, 0.04f, 0.3f, 0.04f, gold, DrawList.GOLD);
             in.box(d, pu, f + 1.9f, STAIR_V0 + 0.15f, 0.2f, 0.2f, 0.2f, 0xFFE9BE, DrawList.GLOW);
         }
-        in.solid(-SIDE_OUT, STAIR_V0, SIDE_OUT, LANDING_V, tall);
+        // the stair to be climbed: its steps, its landing, the side flights' steps; the galleries' floors
+        for (int k = 0; k < steps; k++)
+            in.solid(-MID_HALF, STAIR_V0 + run * k, MID_HALF, STAIR_V0 + run * (k + 1), f + rise * (k + 1));
+        in.solid(-SIDE_OUT, STAIR_V1, SIDE_OUT, LANDING_V, land);
+        for (int e = -1; e <= 1; e += 2)
+            for (int k = 0; k < steps; k++)
+                in.solid(Math.min(e * SIDE_IN, e * SIDE_OUT), STAIR_V1 - run * (k + 1), Math.max(e * SIDE_IN, e * SIDE_OUT), STAIR_V1 - run * k, land + rise * (k + 1));
+        in.solid(-SIDE_OUT, LANDING_V, SIDE_OUT, deep, g);
+        for (int e = -1; e <= 1; e += 2) {
+            in.solid(Math.min(e * SIDE_OUT, e * half), GALLERY_V0, Math.max(e * SIDE_OUT, e * half), deep, g);
+            // the gallery's balustrade over the hall, before the stair
+            in.solid(Math.min(e * (SIDE_OUT - 0.05f), e * (SIDE_OUT + 0.25f)), GALLERY_V0, Math.max(e * (SIDE_OUT - 0.05f), e * (SIDE_OUT + 0.25f)), STAIR_V0 - 0.1f, g + 1f);
+        }
         in.solid(-MID_HALF - 0.4f, STAIR_V0 - 0.4f, -MID_HALF + 0.1f, STAIR_V0 + 0.1f, tall);
         in.solid(MID_HALF - 0.1f, STAIR_V0 - 0.4f, MID_HALF + 0.4f, STAIR_V0 + 0.1f, tall);
         // the gallery round the upper floor: its floor at either side and at the back, its front

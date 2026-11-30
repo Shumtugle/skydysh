@@ -28,7 +28,7 @@ import java.util.Random;
 final class Ambience {
     static final int SEA = 0, ROUGH = 1, TRAFFIC = 2, FOUNTAIN = 3, BIRDS = 4, GULLS = 5, CICADAS = 6,
             CRICKETS = 7, MUSIC = 8, MUSIC_KIND = 9, WIND = 10, MUFFLE = 11, MASTER = 12, GROOVE = 13, DRIVE = 14,
-            LOUNGE = 15, NEON = 16, IRON = 17, SWAGGER = 18, CRUISE = 19, RIDE = 20, COUNT = 21;
+            LOUNGE = 15, NEON = 16, IRON = 17, SWAGGER = 18, CRUISE = 19, RIDE = 20, ENGINE = 21, REVS = 22, COUNT = 23;
     /** The music: a busker's guitar, or an electric piano. */
     static final int GUITAR = 0, PIANO = 1;
 
@@ -107,7 +107,33 @@ final class Ambience {
         if (now[SWAGGER] > 0.002f) s += swagger.next() * now[SWAGGER] * 0.24f;
         if (now[CRUISE] > 0.002f) s += cruise.next() * now[CRUISE] * 0.24f;
         if (now[RIDE] > 0.002f) s += ride.next() * now[RIDE] * 0.26f;
+        if (now[ENGINE] > 0.002f) s += engine() * now[ENGINE] * 0.2f;
         return s * now[MASTER] * 1.3f;
+    }
+
+    // ---- her scooter's engine: a little two-stroke, its firing a narrow pulse through the
+    // exhaust's ring, a thump under it, ragged at idle; its revs as asked, quick to follow ----
+    private float enPh, enRevs, enBand, enLow, enThump, enJit = 1f;
+
+    private float engine() {
+        enRevs += (want[REVS] - enRevs) * (1f / (0.12f * RATE));
+        float r = Math.max(0f, Math.min(1.2f, enRevs));
+        float f = (30f + 112f * r) * enJit;
+        enPh += f / RATE;
+        if (enPh >= 1f) {
+            enPh -= 1f;
+            // each firing a little off the last, more so at idle
+            enJit = 1f + (noise() * 0.5f) * (0.09f - 0.06f * Math.min(1f, r));
+        }
+        float pulse = enPh < 0.16f ? 1f - enPh / 0.16f : 0f;
+        float x = pulse * 2f - 0.3f + noise() * 0.05f;
+        // the exhaust's ring: a band round so high, the higher the faster
+        float c = 380f + 820f * r, q = 0.32f;
+        float fc = Math.min(0.9f, 2f * (float) Math.sin(Math.PI * c / RATE));
+        enLow += fc * enBand;
+        enBand += fc * (x - enLow - q * enBand);
+        enThump += (pulse - enThump) * 0.02f;
+        return enBand * 0.55f + enThump * 0.9f;
     }
 
     // ---- the sea ----

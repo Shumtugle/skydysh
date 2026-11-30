@@ -17,3 +17,7 @@ herdnear 4 1
 at 70 -62 1.5708
 herdnear 6 1
 where
+herdnear 8 2
+lookwading 9 2.5 0
+wait 0.2
+shot s0

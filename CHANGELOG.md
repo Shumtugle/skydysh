@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.82
+
+- Her scooter has an engine: a little two-stroke, ragged at idle, its revs rising with the speed
+  and the throttle; idling in the goods lift and on the parachute; loudest round the loop.
+- The hot heads steam where they stand in the water: wisps off the surface round each, rising and
+  thinning, and a hiss now and then.
+- The town hall's grand stair can be climbed now: the middle flight, the landing, the side flights
+  up to the gallery; the gallery round the upper floor is a floor to walk, its balustrade over the
+  hall before the stair.
+- The time machine has a seventh place: the town hall's upper floor, on the gallery by the top of
+  the grand stair.
+
 ## 1.4.81
 
 - The night drive test is whole. Past the canal, into the town to the round building by the tall

@@ -1335,8 +1335,8 @@ public final class Stand implements World.Host {
                 step();
                 if (i * DT >= next && world.herd != null) {
                     Runner r = world.runner;
-                    System.out.println(String.format("%7.2fs  her %.1f %.1f %.1f%s; nearest of them %.1f m, after her %d",
-                            time, r.x, r.y, r.z, r.swimming() ? " swimming" : "", world.herd.nearest(r.x, r.z), world.herd.coming()));
+                    System.out.println(String.format("%7.2fs  her %.1f %.1f %.1f%s; nearest of them %.1f m, after her %d, in the water %d",
+                            time, r.x, r.y, r.z, r.swimming() ? " swimming" : "", world.herd.nearest(r.x, r.z), world.herd.coming(), world.herd.wading));
                     next += every;
                 }
             }
@@ -1570,6 +1570,22 @@ public final class Stand implements World.Host {
             // lift's doors; cherry set N: its first N magnets set
             String said = p.length < 2 ? world.standCherryState() : p[1].equals("in") ? world.standCherry(-1) : world.standCherry(Integer.parseInt(p[2]));
             System.out.println(String.format("%7.2fs  %s", time, said));
+            step();
+        } else if (c.equals("lookwading")) {
+            // lookwading DIST UP YAW: the eye on the first of the hot heads standing in the water
+            float[] w = new float[3];
+            if (world.herd != null && world.herd.firstWading(w, world.city)) {
+                System.out.println(String.format("wading at %.1f %.1f %.1f", w[0], w[1], w[2]));
+                float dd = f(p[1]), up = f(p[2]), yaw = f(p[3]);
+                float ex = w[0] - (float) Math.sin(yaw) * dd, ez = w[2] - (float) Math.cos(yaw) * dd, ey = w[1] + up;
+                world.standEye = new float[] {ex, ey, ez, yaw, (float) -Math.atan2(up - 1f, dd)};
+            }
+            step();
+        } else if (c.equals("housenear")) {
+            // housenear X Z R: the house (or lift) found near (x, z) within r, told
+            float[] l = new float[11], h = new float[8];
+            boolean got = world.city.liftNear(f(p[1]), f(p[2]), 0f, f(p[3]), l, h, true);
+            System.out.println("house " + got + " " + java.util.Arrays.toString(h) + " townhall " + City.townHall(h[0], h[1]));
             step();
         } else if (c.equals("genebox")) {
             // genebox I J: the buildings of the gene laid in cell (i, j): each one's bounds and height

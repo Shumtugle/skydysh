@@ -187,6 +187,7 @@ final class Herd {
     int update(float dt, float hx, float hy, float hz, boolean out, City city) {
         if (step == DONE) return NONE;
         clock += dt;
+        steam(dt, city);
         keep(hx, hy, hz, out);
         int got = NONE;
         for (int k = 0; k < ALL; k++) {
@@ -292,6 +293,25 @@ final class Herd {
     /** Her way kept: a point each time she is so far on from the last. */
     private void keep(float hx, float hy, float hz) {
         keep(hx, hy, hz, true);
+    }
+
+    /** How many of them stand in the water now, burning: steam off it round each. */
+    int wading;
+    private final float[] steamDue = new float[ALL];
+    static final float STEAM_EVERY = 0.16f;
+
+    private void steam(float dt, City city) {
+        Steam.step(dt);
+        wading = 0;
+        for (int k = 0; k < ALL; k++) {
+            if (state[k] == GONE || y[k] > City.WATER + 0.7f || city.ground(x[k], z[k]) > City.WATER + 0.25f) continue;
+            wading++;
+            steamDue[k] -= dt;
+            while (steamDue[k] < 0f) {
+                steamDue[k] += STEAM_EVERY;
+                Steam.puff(x[k], z[k], 0.7f);
+            }
+        }
     }
 
     private void keep(float hx, float hy, float hz, boolean out) {
@@ -873,6 +893,18 @@ final class Herd {
     }
 
     /** The nearest of them to (px, pz), how far; MAX_VALUE with none about. */
+    /** For the stand: where the first of them standing in the water is, (x, y, z) into out; false if none. */
+    boolean firstWading(float[] out, City city) {
+        for (int k = 0; k < ALL; k++) {
+            if (state[k] == GONE || y[k] > City.WATER + 0.7f || city.ground(x[k], z[k]) > City.WATER + 0.25f) continue;
+            out[0] = x[k];
+            out[1] = y[k];
+            out[2] = z[k];
+            return true;
+        }
+        return false;
+    }
+
     float nearest(float px, float pz) {
         float best = Float.MAX_VALUE;
         for (int k = 0; k < ALL; k++) {
@@ -890,6 +922,7 @@ final class Herd {
     void draw(DrawList d, float time, float ex, float ez) {
         if (step == DONE) return;
         wreck.draw(d);
+        Steam.draw(d, ex, ez);
         Frida.hot = true;
         for (int k = 0; k < ALL; k++) {
             float dx = x[k] - ex, dz = z[k] - ez;

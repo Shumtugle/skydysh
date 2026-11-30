@@ -192,6 +192,7 @@ release, each seen on the stand before the phone.
 - 1.4.79 The loop: its lights, carried round it (too slow, rolled back), the eye turning with her, the music; the club's rider showing it.
 - 1.4.80 The trail from the club: mounds, over the ridge, the grove, the canal jump with its lights.
 - 1.4.81 The drive test whole: the round building's goods lift, the roof's kicker, the parachute against the moon, home; the scooter hers.
+- 1.4.82 The scooter's engine; steam off the hot heads in the water; the town hall's stair climbable and its gallery a floor; the time machine to the town hall's upper floor.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

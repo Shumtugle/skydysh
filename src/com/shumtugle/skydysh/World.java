@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.81";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.82";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -258,6 +258,15 @@ final class World {
         // by day at the wheel of the pickup (not on a chase), cop-show synth-pop
         boolean cruise = !neon && !chaseOn && driving != null;
         heard[neon ? Ambience.NEON : cruise ? Ambience.CRUISE : Ambience.GROOVE] = beatLevel * (1f - iron) * (1f - port);
+        // her scooter's engine, its revs with its speed and the throttle; idling on the parachute and in the lift
+        if (driving != null && driving.scooter && indoors == null) {
+            float sp = Math.abs(driving.speed) / Pickup.S_TOP;
+            boolean idle = glideS >= 0f || Tower.moving() && Tower.inCage(driving.x, driving.z, 0.3f);
+            heard[Ambience.ENGINE] = idle ? 0.35f : 0.75f;
+            heard[Ambience.REVS] = idle ? 0.05f : 0.08f + 0.85f * sp + (wheelFinger >= 0 && pullAxis() > 0.2f ? 0.12f : 0f);
+            // round the loop, the ring all round it: louder, a hollow ring to it
+            if (loopRound >= 0f) heard[Ambience.ENGINE] = 1f;
+        }
         if (testing) {
             // before the loop only the bass and the pads; round it, all of it
             Pickup lp = driving;
@@ -2835,6 +2844,14 @@ final class World {
         else if (driving != null) drive(dt);
         if (testing) testStep(dt);
         towerStep(dt);
+        // the hot heads in the water: a hiss off it now and then
+        if (herd != null && herd.wading > 0 && indoors == null) {
+            hissDue -= dt;
+            if (hissDue < 0f) {
+                hissDue = HISS_EVERY;
+                host.sound(Synth.WHOOSH, Math.min(0.45f, 0.12f + 0.05f * herd.wading), 1.9f);
+            }
+        }
         if (Island.shut && free && herd == null && dispatch == null && !testing) islandBrums(dt);
         // the way out waiting: she gets out once the pickup stands
         if (exitWaiting && (driving == null || Math.abs(driving.speed) <= STOPPED)) {
@@ -3749,6 +3766,7 @@ final class World {
         {City.OLD_DOOR_X, 0f, -9f, 0f, 0f},
         {-301f, 9.6f, 191.6f, (float) (Math.PI / 2), 0f},
         {Mine.MX - Mine.HX + 14f, 0f, Mine.MZ - 10f, (float) (Math.PI / 2), 0f},
+        {0f, 0f, 0f, 0f, 3f},
     };
     /** The places it has set her down, a bit each, kept: their cubes stand there from then on. */
     int jumpsSeen;
@@ -3837,6 +3855,17 @@ final class World {
         if (how == 1) {
             indoors = Rooms.lobby(Mountain.MX, Mountain.DOOR_Z, colliderOpen());
             indoors.enter(r, false);
+        } else if (how == 3) {
+            // the town hall's upper floor: on the gallery by the top of the grand stair, looking down the hall
+            float dx = (City.TOWNHALL_I + 0.5f) * City.CELL, dz = City.TOWNHALL_J * City.CELL + City.FRONT - 1.5f;
+            if (city.liftNear(dx, dz, 0f, 10f, liftOf, houseOf, true) && City.townHall(houseOf[0], houseOf[1])) {
+                indoors = Rooms.townHall(houseOf);
+                indoors.enter(r, false);
+                float u = Rooms.TH_GALLERY_U, v = Rooms.STAIR_V0 - 1f;
+                r.put(indoors.wx(u, v), Indoors.FLOOR + Rooms.GALLERY, indoors.wz(u, v), indoors.heading(0f, -1f));
+            } else {
+                r.put(dx, City.WALK_TOP, dz - 3f, (float) Math.PI);
+            }
         } else if (how == 2) {
             indoors = Rooms.archive(City.archiveDoorX(), City.archiveWallZ());
             indoors.enter(r, false);
@@ -3930,6 +3959,9 @@ final class World {
     private boolean inPuddle;
     private float standStuck;
     float standAutoPull = 1f;
+
+    private float hissDue;
+    static final float HISS_EVERY = 0.35f;
 
     // ---- the round building's goods lift; off its roof on the parachute ----
     /** How far along the glide (metres; negative, not gliding); how long since it began. */
