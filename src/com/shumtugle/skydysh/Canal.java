@@ -658,7 +658,7 @@ final class Canal {
             float x = px + fx * m + ox * off, z = pz + fz * m + oz * off;
             // none on a bridge for cars, nor where the beach is lower than the quay (the mouths' piers keep
             // theirs); open over a ladder and along a slipway's landing
-            if (deck(x, z) || nearLadder(x, z, (float) Math.hypot(COPING - RAIL_IN, LADDER_GAP)) || slipGap(x, z, 0.2f)) continue;
+            if (deck(x, z) || nearLadder(x, z, (float) Math.hypot(COPING - RAIL_IN, LADDER_GAP)) || slipGap(x, z, 0.2f) || Trail.gap(x, z)) continue;
             float hb = (b - a) * 0.5f;
             small.box(x, TOP + RAIL_HIGH - 0.04f, z, 0.04f, 0.04f, hb, t, IRON, DrawList.PAINT);
             small.box(x, TOP + RAIL_HIGH * 0.5f, z, 0.025f, 0.025f, hb, t, IRON, DrawList.PAINT);

@@ -168,7 +168,11 @@ final class Lang {
         EN.put("drivetest.leg.9", "THE LAP");
         EN.put("drivetest.leg.10", "THE LAP");
         EN.put("drivetest.leg.11", "THE FINISH");
-        EN.put("drivetest.lap", "Dispatch \u2014 drive test||Lap done: {time}.|The rest of the club is still being built.|Go home:|the test will wait.");
+        EN.put("drivetest.leg.12", "TO THE MOUNDS");
+        EN.put("drivetest.leg.13", "OVER THE RIDGE");
+        EN.put("drivetest.leg.14", "THROUGH THE GROVE");
+        EN.put("drivetest.leg.15", "OVER THE CANAL");
+        EN.put("drivetest.lap", "Dispatch \u2014 drive test||The canal behind you: {time}.|The rest in town is still being built.|Go home:|the test will wait.");
         EN.put("report.crates", "The factory's stock||The way to the door is clear.||Moves: {n}. It could be done in {time}.||Touch to go on");
         EN.put("report.crates.clean", "The factory's stock||The way to the door is clear.||Moves: {n}. None could do it in fewer.||Touch to go on");
         EN.put("kind.8", "Documents to the archive");

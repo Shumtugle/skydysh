@@ -1,0 +1,30 @@
+# The trail from the moto club toward the town, at night in the drive test: the mounds on the
+# plain; over the ridge's crest; through the grove; the lights before the kicker (the middle one
+# green); the kicker at the canal's coping, the railing opened; across the water in the air, seen
+# from aside; down on the landing.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep likes 2100000
+keep where 0
+restart
+free
+drivetest auto 1
+testat 12 -186 1200 3.0
+testwhere 3.2 3.2
+shot t0
+testwhere 9.6 9.6
+shot t1
+testwhere 4.4 4.4
+shot t2
+testwhere 3.3 3.3
+shot t3
+eye -128 4 771 -1.5708 0.02
+wait 0.35
+shot t4
+wait 0.3
+shot t5
+wait 0.4
+shot t6

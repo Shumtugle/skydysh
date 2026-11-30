@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.80
+
+- The trail from the moto club toward the town: out of the club's gate south across the plain, a
+  strip of worked earth with white marker posts; three earth mounds in a row (taken fast, she
+  flies off them); up the ridge's slope and over its crest (on the trail a scooter may climb it,
+  and goes off its top into the air); down through a grove of trees to the canal.
+- The canal jump: a kicker of planks on a frame right at the north coping, the railing opened for
+  it; three lights before it, the middle one green when her speed will carry her over the water
+  (about 58 km/h and up); across on the south quay a landing ramp down to the fields. Short of it,
+  a splash, and she is put back up the trail to come at it again.
+- The drive test goes on past the club: out of the gate, over the mounds and the ridge, through
+  the grove, over the canal. For now the landing ends it, not won; the town part is to come.
+- A scooter in the air is no longer stopped at the water's edge under it.
+
 ## 1.4.79
 
 - The loop at the moto club, on the straight under the clay cut: a ring of worn panels with a band

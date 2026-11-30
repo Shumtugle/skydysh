@@ -41,9 +41,14 @@ final class Course {
         {Club.CX + Club.LAP[8][0], 0f, Club.CZ + Club.LAP[8][1], Club.W + 2.5f, 3f},
         {Club.CX + Club.LAP[10][0], 0f, Club.CZ + Club.LAP[10][1], Club.W + 2.5f, 3f},
         {Club.CX + Club.LAP[0][0], 0f, Club.CZ + Club.LAP[0][1], Club.W + 2.5f, 3f},
+        {Trail.WAY[1][0], 0f, Trail.WAY[1][1], 9f, 3f},
+        {Trail.WAY[4][0], 0f, City.ridgeMid(Trail.WAY[4][0]), 7f, 3f},
+        {Trail.WAY[7][0], 0f, Trail.WAY[7][1] + 30f, 8f, 3f},
+        {Trail.JUMP_X, 0f, Trail.LAND_FOOT, 6f, 5f},
     };
     /** The legs: the footbridge's near foot, its deck, its far foot, the village; the club's gate, its start, the lap's turns, the finish. */
-    static final int TO_BRIDGE = 0, ON_DECK = 1, OTHER_BANK = 2, VILLAGE = 3, CLUB = 4, START = 5, FIRST_TURN = 6, LOOP = 7, FINISH = 11;
+    static final int TO_BRIDGE = 0, ON_DECK = 1, OTHER_BANK = 2, VILLAGE = 3, CLUB = 4, START = 5, FIRST_TURN = 6, LOOP = 7, FINISH = 11,
+            TRAIL = 12, RIDGE = 13, GROVE = 14, OVER_CANAL = 15;
     /** Round the loop this time, over its top. */
     static boolean looped;
 
@@ -55,6 +60,8 @@ final class Course {
         if (g[4] == 2f) return dx * dx + dz * dz < g[3] * g[3] && y > g[1] - 0.8f;
         if (g[4] == 3f) return dx * dx + dz * dz < g[3] * g[3];
         if (g[4] == 4f) return looped;
+        // over the canal: down on the landing or past it, on the south side
+        if (g[4] == 5f) return Math.abs(x - g[0]) < g[3] && z < Trail.LAND_TOP - 1f && z > Trail.LAND_FOOT - 25f && y < Trail.LAND_HIGH + 0.3f;
         return dx * dx + dz * dz < g[3] * g[3] && y < 3f;
     }
 
@@ -107,6 +114,22 @@ final class Course {
                 out[1] = lv;
             }
             out[2] = 1f;
+        } else if (k >= TRAIL) {
+            // out of the club's field into the yard and through its gate, then down the trail
+            float gx = Club.CX + Club.GATE_U, gz = Club.CZ - Club.HZ + 1f;
+            if (Club.near(x, z, 0f) && z > gz + 2f) {
+                if (z > Club.CZ + Club.YARD_V - 2f) {
+                    out[0] = gx;
+                    out[1] = Club.CZ + Club.YARD_V - 8f;
+                } else {
+                    out[0] = gx;
+                    out[1] = gz - 6f;
+                }
+                out[2] = 0.6f;
+            } else {
+                Trail.ahead(x, z, 9f, out);
+                out[2] = 1f;
+            }
         } else if (k >= FIRST_TURN && k <= FINISH) {
             // down the lead first, then along the lap
             float lu = Club.CX + Club.LEAD[3][0], lv = Club.CZ + Club.LEAD[3][1];
@@ -120,9 +143,14 @@ final class Course {
     static void back(int leg, float[] out) {
         out[0] = leg <= ON_DECK ? FOOT_EAST : FOOT_WEST;
         out[1] = FOOT_Z + 2f;
+        // short of the canal on the trail: back up it, before the lights, to come at the kicker again
+        if (leg >= GROVE) {
+            out[0] = Trail.JUMP_X;
+            out[1] = Trail.KICK_FOOT + Trail.LIGHTS_BEFORE + 30f;
+        }
     }
 
-    /** The heading back at the stair's foot: up the stair, south. */
+    /** The heading back: up the stair, south; on the trail, south too. */
     static final float BACK_H = (float) Math.PI;
 
     /**

@@ -51,9 +51,17 @@ her a scooter, by the door, but first the test. Night is set for it and it has i
 Ride). From home's forecourt on the scooter, the navigator leading leg by leg: to the footbridge
 over the canal, up its stair, over its deck, down the other; by the road out through the pass to
 the village; out of its square to the moto club (see Club), up onto the start mound and round its
-lap turn by turn, round its loop, to the finish line. Fallen into the canal, she is put back at
-the stair's foot on her side. For now the finish ends it, not won: the canal jump, the round
-building's goods lift and the parachute against the moon are still to come.
+lap turn by turn, round its loop, to the finish line; out of its gate down the trail (see Trail):
+over three mounds, over the ridge's crest, through a grove, over the canal off a kicker at its
+coping. Fallen into the canal, she is put back at the stair's foot on her side, or up the trail
+before the kicker. For now the landing ends it, not won: the round building's goods lift and the
+parachute against the moon are still to come.
+
+The trail (see Trail): from the moto club's gate south to the canal behind the town, a strip of
+worked earth laid on the ground as it goes; three mounds on the plain; on it a scooter may climb
+the ridge (it is let up there, see City.ridgeHolds); a grove of trees before the canal; a kicker
+of planks at the north coping (the railing opened there) and a landing ramp from the south one,
+both ground; three lights before the kicker, the middle green at speed enough.
 
 The moto club (see Club), past the village on the plain to its north-west, a gravel road to it out
 of the square: a yard of concrete by the gate (the workshop, a van, tyres, a bench facing the

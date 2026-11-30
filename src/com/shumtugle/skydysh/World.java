@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.79";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.80";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -3626,6 +3626,7 @@ final class World {
         }
         // in the canal: lying there a moment, put back at the stair's foot on her side
         if (p.y < City.WATER + 0.4f && City.overWater(p.x, p.z)) {
+            if (testFallFor == 0f) host.sound(Synth.SPLASH, 0.9f, 0.7f);
             if ((testFallFor += dt) > TEST_FALLEN) {
                 Course.back(testGate, testAt);
                 p.putAt(testAt[0], testAt[1], Course.BACK_H);
@@ -9738,6 +9739,13 @@ final class World {
         duty.draw(d, eyeX, eyeZ, ex, ez, time, dispatch != null && !dispatch.showsHer() ? driving : null);
         Course.draw(d, city);
         if (Club.near(eyeX, eyeZ, 400f)) clubLive(d);
+        if (Trail.near(eyeX, eyeZ, 300f)) {
+            // the lights before the kicker: green for her when her speed will carry her over the water
+            Pickup tp = driving != null && driving.scooter ? driving : null;
+            boolean coming = tp != null && Math.abs(tp.x - Trail.JUMP_X) < 6f && tp.z > Trail.KICK_FOOT && tp.z < Trail.KICK_FOOT + Trail.LIGHTS_BEFORE + 40f
+                    && Math.cos(tp.heading) < -0.6f;
+            Trail.lights(d, city, tp != null ? tp.speed : 0f, coming);
+        }
         cubes(d);
         if (leapK > 0.01f) Course.moon(d, leapK);
         walkers.draw(d, eyeX, eyeZ, ex, ez);

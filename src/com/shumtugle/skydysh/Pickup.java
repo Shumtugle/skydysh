@@ -429,7 +429,7 @@ final class Pickup {
             } else speed = 0f;
         }
         // not into the sea, nor the canal: it stops at the water's edge (a bridge over it is no water)
-        if (City.overWater(x, z) && (scooter ? city.ground(x, z, y, 0.6f) : city.ground(x, z)) < City.WATER + 0.5f) {
+        if (!(scooter && air) && City.overWater(x, z) && (scooter ? city.ground(x, z, y, 0.6f) : city.ground(x, z)) < City.WATER + 0.5f) {
             x -= fx * speed * dt;
             z -= fz * speed * dt;
             speed = 0f;
