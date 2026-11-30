@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.4.89
+
+- No more rings of things: neither her own (the button over her mallet) nor a bed's (the button
+  over the heap, over the brum's pickup). What a job wants out of a pickup's bed she takes by
+  herself, standing at the bed's back. The ladder is gone from the beds altogether.
+- The torch: in a dark room it is in her hand by itself, as in the island's tunnel; the first time
+  it is still seen close, with its click.
+- The call out: the charge lies in a steel box in the bed, its lid held by four bolts. At the bed's
+  back the lid comes up over the frame: six squares by six, each bolt in its groove, its outer
+  end through an eye on the box's rim. A finger draws a bolt along its groove till something
+  stops it; the box opens once all four are out of their eyes. The bolts are in each other's
+  way, a rivet holds one back, and a brass turntable lets a bolt over it only along its slot (a
+  touch turns it, if no bolt lies on it). Seven moves at the fewest. Opened, the charge is in her
+  hand; the box stays open for the rest of the job. The call out's clock runs while the lid is up.
+- The tow: the rope is taken the same way, at her own pickup's bed (the brum doing it himself
+  comes in 1.4.91).
+- Standing at a bed's back, or with its rope or charge in her hands, she no longer gets into the
+  pickup by standing by it; walking into its door still does.
+- The texts say so (the box, the bolts, the torch by itself).
+
 ## 1.4.88
 
 - The red folders are never in the people's hands any more. In the secretariat the clerk stands

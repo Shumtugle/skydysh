@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.88";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.89";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -573,6 +573,7 @@ final class World {
         dropArcade();
         dropFault();
         kit.putBack(city);
+        bolts = null;
         flying = false;
         if (concert != null) concert.stop();
         concert = null;
@@ -1539,8 +1540,6 @@ final class World {
             if (type == DOWN) torchShown();
             return;
         }
-        // the ring of her tools, out of its button over her mallet: the finger is its own till lifted
-        if (pieTouch(type, id, x, y)) return;
         // the navigator touched: folded or opened, wherever she is
         if (type == DOWN && !paused && onNav(x, y)) {
             navShut = !navShut;
@@ -1588,6 +1587,11 @@ final class World {
         }
         if (faultWires() != null) {
             faultWires().touch(type, x, y, host);
+            return;
+        }
+        if (bolts != null) {
+            if (type == BACK) bolts.left = true;
+            else if (id == 0) bolts.touch(type, x, y, host);
             return;
         }
         if (ringsOn()) {
@@ -1984,21 +1988,18 @@ final class World {
     // A bed's ring: what the bed holds, as the job has it (see Kit) ----
     static final String SAVE_TOOL = "tool";
 
-    // ---- the torch: in her ring from the first. In a dark room its light goes out ahead of her
-    // hand, a cone; without it, all but a glimmer round her is gone. There, while it is not in her
-    // hand, her button pulses and a finger shows the way to it in the ring. The first time she
-    // takes it up in the dark it is seen close, once: the eye beside her, the click, the light ----
+    // ---- the torch: in a dark room it is in her hand by itself, its light going out ahead of her,
+    // a cone; out of the dark, the mallet again. The first time it is seen close, once: the eye
+    // beside her, the click, the light ----
     static final String SAVE_TORCH = "torch.seen";
     // the light: how far it reaches, the cosine of half its cone, how dark the rest; without it, how far her glimmer goes
     static final float TORCH_REACH = 26f, TORCH_CONE = 0.9f, TORCH_DARK = 0.93f, GLIMMER = 2.6f, GLIMMER_DARK = 0.95f;
-    // the lesson: how long it goes round; when the finger is down, the ring out, the finger slid, lifted
-    static final float LESSON = 3.2f, LESSON_DOWN = 0.35f, LESSON_RING = 0.6f, LESSON_SLID = 1.5f, LESSON_UP = 2f;
     // seen close: how long; when the click comes; the eye before her: so far ahead, so far to her right, so high; what it
     // looks at, her hand: so far ahead of her, so far to her right, so high
     static final float TORCH_SHOW = 2.4f, TORCH_CLICK = 0.75f, SHOW_AHEAD = 2.1f, SHOW_SIDE = 0.9f, SHOW_UP = 3f,
             SHOW_LOOK = 0.5f, SHOW_LOOK_SIDE = 0.3f, SHOW_LOOK_UP = 1.35f;
     private float torchShowT = -1f;
-    private final float[] beam = new float[6], torchEye = new float[5], lessonAt = new float[2];
+    private final float[] beam = new float[6], torchEye = new float[5];
 
     /** Whether the torch's light is on: in her hand, nothing of a bed instead, and (seen close) clicked on. */
     private boolean torchOn() {
@@ -2028,37 +2029,6 @@ final class World {
             d.spot[4] = GLIMMER_DARK;
             d.spot[8] = 0f;
         }
-    }
-
-    /**
-     * A ring's way shown (its things laid as pieItems has them): its button at (bx, by) pulsing; a
-     * finger down on it, the ring out faint, the finger slid onto the thing aimed at and lifted, round again.
-     */
-    private void ringLesson(DrawList d, float bx, float by, float half, int sign, int thing) {
-        float t = time % LESSON;
-        d.badge(bx, by, half, sign, 0.85f, 0.4f + 0.4f * (float) Math.sin(time * 6f));
-        float cx = Math.max(PIE_R + PIE_ITEM + 4f, Math.min(W - PIE_R - PIE_ITEM - 4f, bx));
-        float cy = Math.max(PIE_R + PIE_ITEM + 60f, Math.min(h - PIE_R - PIE_ITEM - 10f, by));
-        int aim = 0;
-        for (int k = 0; k < pieN; k++) if (pieItems[k] == thing) aim = k;
-        float ring = t < LESSON_DOWN ? 0f : t < LESSON_RING ? (t - LESSON_DOWN) / (LESSON_RING - LESSON_DOWN) : t < LESSON_UP ? 1f : Math.max(0f, 1f - (t - LESSON_UP) / 0.3f);
-        boolean there = t >= LESSON_SLID && t < LESSON_UP + 0.3f;
-        for (int k = 0; k < pieN && ring > 0f; k++) {
-            float a = pieAngle(k);
-            float sx = cx + (float) Math.sin(a) * PIE_R, sy = cy - (float) Math.cos(a) * PIE_R;
-            boolean hot = k == aim && there;
-            d.badge(sx, sy, hot ? PIE_ITEM * 1.25f : PIE_ITEM, pieSign(pieItems[k]), (hot ? 0.95f : 0.5f) * ring, hot ? 0.45f : 0f);
-        }
-        // the finger: from the button to the thing, eased; there a moment, then gone
-        if (t >= LESSON_UP + 0.3f) return;
-        float a = pieAngle(aim);
-        float tx = cx + (float) Math.sin(a) * PIE_R, ty = cy - (float) Math.cos(a) * PIE_R;
-        float go = t < LESSON_RING ? 0f : Math.min(1f, (t - LESSON_RING) / (LESSON_SLID - LESSON_RING));
-        go = go * go * (3f - 2f * go);
-        float shown = Math.min(1f, t / 0.2f) * (t < LESSON_UP ? 1f : Math.max(0f, 1f - (t - LESSON_UP) / 0.3f));
-        lessonAt[0] = bx + (tx - bx) * go;
-        lessonAt[1] = by + (ty - by) * go;
-        d.badge(lessonAt[0] + 5f, lessonAt[1] + 12f, 15f, Badges.ONE_FINGER, 0.95f * shown, t >= LESSON_DOWN && t < LESSON_UP ? 0.35f : 0f);
     }
 
     /** The torch taken up for the first time in the dark: she stands, seen close from beside her. */
@@ -2102,120 +2072,16 @@ final class World {
         runner.held = false;
         runner.recenter();
     }
-    // the buttons: half their size; the ring: how far out its things are, how big; the middle that
-    // means no; how long the finger stays before the ring is drawn
-    static final float PIE_HALF = 11f, BED_HALF = 17f, PIE_R = 48f, PIE_ITEM = 17f, PIE_DEAD = 16f, PIE_REVEAL = 0.26f;
-    // what a ring holds: her tools, back to the bed, a bed's things (KIT + the thing)
-    static final int PIE_MALLET = 0, PIE_SCREWDRIVER = 1, PIE_BACK = 2, PIE_TORCH = 3, PIE_KIT = 10;
-    private int pieFinger = -1, pieHot = -1, pieN;
-    float pieX, pieY;
-    private float pieCx, pieCy, pieAt;
-    float bedX, bedY;
-    private boolean pieSeen, bedSeen, pieBed;
-    private final int[] pieItems = new int[8], bedThings = new int[4];
-    private final float[] pieAnchor = new float[3];
-    /** The pickup whose bed's button is up now (she stands by its back), if any. */
-    Pickup bedNow;
 
-    /** The sign of each thing in a ring. */
-    private static int pieSign(int k) {
-        if (k >= PIE_KIT) return Kit.sign(k - PIE_KIT);
-        return k == PIE_SCREWDRIVER ? Badges.SCREWDRIVER : k == PIE_TORCH ? Badges.TORCH : k == PIE_BACK ? Badges.BED : Badges.MALLET;
-    }
-
-    /**
-     * Where ring thing k (its place in the ring now) stands, as an angle clockwise from up: her own
-     * ring keeps each in its place (the mallet up, the screwdriver down, the torch left, back to the
-     * bed right); a bed's ring, its things evenly round.
-     */
-    private float pieAngle(int k) {
-        if (!pieBed && pieItems[k] < PIE_KIT) {
-            int t = pieItems[k];
-            return (float) Math.PI * (t == PIE_SCREWDRIVER ? 1f : t == PIE_TORCH ? 1.5f : t == PIE_BACK ? 0.5f : 0f);
-        }
-        return k * 2f * (float) Math.PI / pieN;
-    }
-
-    /** The sign on her button: what is in her hands. */
-    private int handSign() {
-        return kit.held != Kit.NONE ? Kit.sign(kit.held) : pieSign(pieOf(toss.tool));
-    }
-
-    /** The ring's thing for a tool of hers. */
-    private static int pieOf(int tool) {
-        return tool == Toss.SCREWDRIVER ? PIE_SCREWDRIVER : tool == Toss.TORCH ? PIE_TORCH : PIE_MALLET;
-    }
-
-    /** Whether the buttons are there: on foot, her hands free to choose (not at a wheel, a seat, a ladder, the water, a screen). */
-    private boolean pieOffered() {
-        Runner r = runner;
-        return driving == null && !paused && !aboard() && !piloting() && !seated() && !inChair() && dispatch == null && story == null
-                && opening == null && !r.climbing() && !r.swimming() && !r.hidden && !craning && solo == null && faultWires() == null
-                && !(concert != null && concert.panelOpen) && toss.state == Toss.HELD && torchShowT < 0f
-                && !(puppy != null && puppy.entering());
-    }
-
-    /** Whether she stands at the back of pickup p, near enough to take a thing out of its bed. */
-    private boolean atBed(Pickup p) {
-        float bx = p.x - (float) Math.sin(p.heading) * 2.4f, bz = p.z - (float) Math.cos(p.heading) * 2.4f;
-        float dx = bx - runner.x, dz = bz - runner.z;
-        return dx * dx + dz * dz < Kit.BED_NEAR * Kit.BED_NEAR;
-    }
-
-    // ---- the ring over a thing: where a job wants something used (the heap in the pass, the brum's
-    // pickup in the quarry, a light's box), a button over it; held, the ring of what may be used on
-    // it: her own things, and with a pickup near, what its bed holds. Chosen, a thing of a bed she goes
-    // to the bed for; a tool of her own is in her hand at once. In the dark, the torch's button by
-    // her, a touch: on ----
-    static final int OBJ_NONE = 0, OBJ_HEAP = 1, OBJ_STUCK = 2, OBJ_BOX = 3;
-    // how far off the button over a thing shows; how near her a pickup is for its bed to be offered
-    static final float OBJ_FAR = 36f, PICKUP_NEAR = 45f;
-    private int objKind;
-    private final float[] objAt = new float[3];
-
-    /** What wants a thing used on it now, near her, and where (into objAt): none, the heap, the brum's pickup, a light's box. */
-    private int objWanted() {
-        Runner r = runner;
-        if (rescue != null && rescue.heapSaid && rescue.wanting() && kit.held != Kit.CHARGE) {
-            rescue.face(r.x, r.z, objAt);
-            objAt[1] = Rockfall.WALL_HIGH + 0.6f;
-            return near(objAt) ? OBJ_HEAP : OBJ_NONE;
-        }
-        if (tow != null && tow.step == Tow.QUARRY && !kit.tied && kit.held != Kit.ROPE) {
-            objAt[0] = tow.stuck.x;
-            objAt[1] = tow.stuck.y + 2.6f;
-            objAt[2] = tow.stuck.z;
-            return near(objAt) ? OBJ_STUCK : OBJ_NONE;
-        }
-        return OBJ_NONE;
-    }
-
-    private boolean near(float[] at) {
-        float dx = at[0] - runner.x, dz = at[2] - runner.z;
-        return dx * dx + dz * dz < OBJ_FAR * OBJ_FAR;
-    }
-
-    /** What the thing over which the button is wants: the one right for it. */
-    private int objRight(int kind) {
-        return kind == OBJ_HEAP ? PIE_KIT + Kit.CHARGE : kind == OBJ_STUCK ? PIE_KIT + Kit.ROPE : PIE_SCREWDRIVER;
-    }
-
-    /** The ring over a thing: with a pickup near, its bed's things; her own tools always. */
-    private void objRing() {
-        pieN = 0;
-        bedNow = nearestPickup(runner.x, runner.z);
-        if (bedNow != null && bedNow.apart(runner.x, runner.z) > PICKUP_NEAR) bedNow = null;
-        if (bedNow != null) {
-            pieItems[pieN++] = PIE_KIT + Kit.CHARGE;
-            pieItems[pieN++] = PIE_KIT + Kit.ROPE;
-            pieItems[pieN++] = PIE_KIT + Kit.LADDER;
-        }
-        pieItems[pieN++] = PIE_SCREWDRIVER;
-    }
-
-    /** Whether the torch's button is up: in the dark, on foot, the torch not in her hand. */
+    /** Whether the torch is wanted in her hand: in a dark room, on foot, her hands free, not yet there. */
     private boolean torchWanted() {
-        return indoors != null && indoors.dark && toss.tool != Toss.TORCH && kit.held == Kit.NONE && torchShowT < 0f;
+        return indoors != null && indoors.dark && toss.tool != Toss.TORCH && kit.held == Kit.NONE && torchShowT < 0f
+                && driving == null && toss.state == Toss.HELD && dispatch == null && story == null && opening == null && !paused;
+    }
+
+    /** In a dark room: the torch in her hand by itself, its light on (seen close the first time). */
+    private void roomTorch() {
+        if (torchWanted()) takeTorch();
     }
 
     /** The torch in her hand, its light on (seen close, the first time in the dark). */
@@ -2240,6 +2106,98 @@ final class World {
         host.buzz(15);
     }
 
+    // ---- a pickup's bed: what the job wants out of it, taken by herself at its back. The charge is
+    // in a box shut by four bolts (see Bolts): the first time, its lid over the frame; drawn, it opens ----
+    /** The charge's box being opened, its lid over the frame; null if none is. */
+    Bolts bolts;
+    private Pickup boltsOf;
+    /** Gone back from the box: not opened again till she has stepped away from the bed. */
+    private boolean boltsLeft;
+
+    /** At the back of a pickup's bed, on foot, her hands free: what the job wants out of it, or the box first. */
+    private void bedStep() {
+        boolean charge = rescue != null && rescue.heapSaid && rescue.wanting();
+        boolean rope = tow != null && tow.wantsRope() && !kit.tied;
+        if (!charge && !rope || bolts != null) return;
+        Pickup p = null;
+        for (Pickup q : duty.all)
+            if (q.truck() && (tow == null || q != tow.stuck) && behindBed(q)) p = q;
+        if (p == null) {
+            boltsLeft = false;
+            return;
+        }
+        if (kit.held != Kit.NONE || driving != null || runner.inAir() || toss.state != Toss.HELD || dispatch != null || boltsLeft) return;
+        if (charge && kit.boxOpen != p) {
+            bolts = new Bolts();
+            boltsOf = p;
+            errand = NO_ERRAND;
+            runner.stopLead();
+            letGo();
+            host.sound(Synth.LATCH, 0.35f, 0.8f);
+            return;
+        }
+        kit.take(charge ? Kit.CHARGE : Kit.ROPE, p);
+        host.sound(Synth.WOOD, 0.4f, charge ? 1.2f : 0.8f);
+        host.buzz(15);
+    }
+
+    /**
+     * For the desktop stand: step k of the box's way at the fewest (see Bolts.WAY_BOLT) played by a
+     * finger on the glass, a bolt drawn along its groove or the turntable touched; k below zero: back.
+     * What stands so now.
+     */
+    String standBolts(int k) {
+        if (bolts == null) return "no box open";
+        float[] xy = new float[2];
+        if (k < 0) {
+            touch(BACK, 0, 0f, 0f);
+        } else if (k < Bolts.WAY_BOLT.length) {
+            int b = Bolts.WAY_BOLT[k];
+            if (b < 0) {
+                bolts.turnAt(xy);
+                touch(DOWN, 0, xy[0], xy[1]);
+                touch(UP, 0, xy[0], xy[1]);
+            } else {
+                bolts.boltAt(b, xy);
+                float[] in = bolts.inward(b);
+                int by = Bolts.WAY_TO[k] - bolts.at[b];
+                touch(DOWN, 0, xy[0], xy[1]);
+                for (int q = 1; q <= Math.abs(by) * 4; q++) {
+                    float f = Math.signum(by) * q / 4f;
+                    touch(MOVE, 0, xy[0] + in[0] * f, xy[1] + in[1] * f);
+                }
+                touch(UP, 0, xy[0] + in[0] * by, xy[1] + in[1] * by);
+            }
+        }
+        if (bolts == null) return "box shut";
+        return String.format("bolts %d %d %d %d, disc %s%s", bolts.at[0], bolts.at[1], bolts.at[2], bolts.at[3], bolts.across ? "across" : "up-down",
+                bolts.free() ? ", free" : "");
+    }
+
+    /** Whether she stands behind pickup p's bed, at its back, near: not at its door getting out. */
+    private boolean behindBed(Pickup p) {
+        float fx = (float) Math.sin(p.heading), fz = (float) Math.cos(p.heading);
+        float dx = runner.x - p.x, dz = runner.z - p.z;
+        float along = dx * fx + dz * fz, across = dx * fz - dz * fx;
+        return along < -2.1f && along > -4.6f && Math.abs(across) < 1.5f;
+    }
+
+    /** The box's lid over the frame a step on: opened, the charge in her hands; gone back from, shut. */
+    private void boltsStep(float dt) {
+        bolts.update(dt);
+        if (bolts.open()) {
+            kit.boxOpen = boltsOf;
+            kit.take(Kit.CHARGE, boltsOf);
+            host.sound(Synth.WOOD, 0.4f, 1.2f);
+            bolts = null;
+            letGo();
+        } else if (bolts.left) {
+            bolts = null;
+            boltsLeft = true;
+            letGo();
+        }
+    }
+
     // near so much to the tunnel, its dark is drawn (the dark is held to it: the day outside as it is)
     static final float TUNNEL_DARK_NEAR = 60f;
 
@@ -2259,183 +2217,21 @@ final class World {
         d.hold[7] = t.y1 - t.y0;
     }
 
-    /** Her own tools back to the mallet once nothing about her wants them: the screwdriver past the box, the torch out of the dark. */
+    /** Her hand back to the mallet once nothing about her wants anything else: the torch out of the dark. */
     private void toolsBack() {
         boolean dark = indoors != null && indoors.dark || inTunnel();
-        Fault fl = fault != null ? fault : stray;
-        boolean box = fl != null && (fl.step == Fault.GO || fl.step == Fault.OPEN);
-        // a light gone wrong between jobs keeps it in her hand only while she is about its box
-        if (box && fl == stray && fl.step == Fault.GO) {
-            float dx = fl.boxX() - runner.x, dz = fl.boxZ() - runner.z;
-            box = dx * dx + dz * dz < (SIGN_FAR + 6f) * (SIGN_FAR + 6f);
-        }
-        if (toss.tool == Toss.TORCH && !dark || toss.tool == Toss.SCREWDRIVER && !box) {
+        if (toss.tool == Toss.TORCH && !dark || toss.tool == Toss.SCREWDRIVER) {
             toss.tool = Toss.MALLET;
             host.saveInt(SAVE_TOOL, Toss.MALLET);
         }
-    }
-
-    /** The torch's button by her in the dark, and the button over a thing that wants something; the ring while it is held. */
-    private void pieButton(DrawList d) {
-        pieSeen = false;
-        bedSeen = false;
-        if (!pieOffered() && pieFinger < 0) return;
-        Runner r = runner;
-        if (torchWanted()) {
-            float rx = (float) Math.cos(r.heading), rz = -(float) Math.sin(r.heading);
-            // beside her right hip, and up over it
-            if (d.project(r.x + rx * 0.75f, r.y + 1.85f, r.z + rz * 0.75f, pieAnchor)) {
-                float tx = Math.max(BED_HALF + 4f, Math.min(W - BED_HALF - 4f, pieAnchor[0]));
-                float ty = Math.max(pauseY() + PAUSE_HALF + BED_HALF + 8f, Math.min(h - BED_HALF - 40f, pieAnchor[1]));
-                // eased after her, so that it does not shake with her stride
-                pieX += (tx - pieX) * 0.35f;
-                pieY += (ty - pieY) * 0.35f;
-                if (Math.abs(pieX - tx) > 80f || Math.abs(pieY - ty) > 80f) {
-                    pieX = tx;
-                    pieY = ty;
-                }
-                pieSeen = true;
-            }
-        }
-        if (pieFinger < 0) objKind = objWanted();
-        if (objKind != OBJ_NONE && pieFinger < 0 && d.project(objAt[0], objAt[1], objAt[2], pieAnchor) && pieAnchor[2] > 0.5f) {
-            bedX = Math.max(BED_HALF + 4f, Math.min(W - BED_HALF - 4f, pieAnchor[0]));
-            bedY = Math.max(pauseY() + PAUSE_HALF + BED_HALF + 8f, Math.min(h - BED_HALF - 40f, pieAnchor[1]));
-            bedSeen = true;
-        }
-        if (pieFinger < 0) {
-            if (pieSeen) torchButton(d);
-            if (bedSeen) {
-                pieBed = true;
-                objRing();
-                ringLesson(d, bedX, bedY, BED_HALF, Badges.BED, objRight(objKind));
-            }
-            return;
-        }
-        // held: the ring, once the finger has stayed or gone out of the middle
-        boolean shown = time - pieAt > PIE_REVEAL || pieHot >= 0;
-        d.badge(pieCx, pieCy, BED_HALF, Badges.BED, 0.5f, 0f);
-        if (!shown) return;
-        for (int k = 0; k < pieN; k++) {
-            float a = pieAngle(k);
-            float sx = pieCx + (float) Math.sin(a) * PIE_R, sy = pieCy - (float) Math.cos(a) * PIE_R;
-            boolean hot = k == pieHot, now = pieNow(pieItems[k]);
-            d.badge(sx, sy, hot ? PIE_ITEM * 1.25f : PIE_ITEM, pieSign(pieItems[k]), hot ? 1f : 0.7f, hot ? 0.45f : now ? 0.15f : 0f);
-        }
-    }
-
-    /** The torch's button by her: pulsing, a finger coming down on it now and then. */
-    private void torchButton(DrawList d) {
-        d.badge(pieX, pieY, BED_HALF * 0.85f, Badges.TORCH, 0.9f, 0.4f + 0.4f * (float) Math.sin(time * 6f));
-        float t = time % LESSON;
-        if (t < LESSON_UP) {
-            float press = t < LESSON_DOWN ? 1f - t / LESSON_DOWN : t > LESSON_UP - 0.3f ? (t - (LESSON_UP - 0.3f)) / 0.3f : 0f;
-            d.badge(pieX + 5f, pieY + 12f + press * 10f, 15f, Badges.ONE_FINGER, 0.95f * Math.min(1f, t / 0.2f), press < 0.05f ? 0.35f : 0f);
-        }
-    }
-
-    /** Whether ring thing k is what she holds now (lit a little in the ring). */
-    private boolean pieNow(int k) {
-        if (k >= PIE_KIT) return kit.held == k - PIE_KIT;
-        if (kit.held != Kit.NONE) return false;
-        return k == pieOf(toss.tool);
-    }
-
-    /** Ring thing k chosen. */
-    private void pieChoose(int k) {
-        if (k >= PIE_KIT) {
-            int thing = k - PIE_KIT;
-            if (bedNow == null) return;
-            if (kit.held == thing && kit.from == bedNow) return;
-            // the ladder still up somewhere, of this bed: taken down first
-            if (thing == Kit.LADDER && kit.set && kit.setFrom == bedNow) {
-                city.unsetLadder();
-                kit.set = false;
-                kit.setFrom = null;
-            }
-            if (thing == Kit.ROPE && kit.tied) return;
-            if (toss.tool != Toss.MALLET) {
-                toss.tool = Toss.MALLET;
-                host.saveInt(SAVE_TOOL, Toss.MALLET);
-            }
-            if (!atBed(bedNow)) {
-                // from far off: she goes to the bed's back by herself, and takes it there
-                Pickup p = bedNow;
-                float bx = p.x - (float) Math.sin(p.heading) * 2.4f, bz = p.z - (float) Math.cos(p.heading) * 2.4f;
-                errand = ERRAND_BED;
-                errandFor = 0f;
-                errandPickup = p;
-                errandThing = thing;
-                runner.lead(bx, bz, p.heading);
-                host.buzz(15);
-                return;
-            }
-            kit.take(thing, bedNow);
-            host.sound(Synth.WOOD, 0.4f, thing == Kit.ROPE ? 0.8f : 1.2f);
-        } else {
-            // a tool of her own: anything of a bed in her hands goes back of itself
-            kit.held = Kit.NONE;
-            kit.from = null;
-            int tool = k == PIE_SCREWDRIVER ? Toss.SCREWDRIVER : Toss.MALLET;
-            toss.tool = tool;
-            host.saveInt(SAVE_TOOL, tool);
-            host.sound(Synth.TOCK, 0.4f, tool == Toss.SCREWDRIVER ? 1.6f : 1.1f);
-        }
-        host.buzz(15);
-    }
-
-    /** A finger on the torch's button or a ring's, or the finger holding a ring: true if it is theirs. */
-    private boolean pieTouch(int type, int id, float x, float y) {
-        if (pieFinger >= 0) {
-            if (id != pieFinger) return false;
-            float dx = x - pieCx, dy = y - pieCy;
-            if (Math.sqrt(dx * dx + dy * dy) < PIE_DEAD) pieHot = -1;
-            else {
-                float a = (float) Math.atan2(dx, -dy), best = 9f;
-                pieHot = -1;
-                for (int k = 0; k < pieN; k++) {
-                    float off = Math.abs(a - pieAngle(k)) % (2f * (float) Math.PI);
-                    off = Math.min(off, 2f * (float) Math.PI - off);
-                    if (off < best) {
-                        best = off;
-                        pieHot = k;
-                    }
-                }
-            }
-            if (type == UP) {
-                if (pieHot >= 0) pieChoose(pieItems[pieHot]);
-                pieFinger = -1;
-                pieHot = -1;
-            }
-            return true;
-        }
-        if (type != DOWN || !pieOffered()) return false;
-        if (pieSeen && Math.abs(x - pieX) <= BED_HALF + 7f && Math.abs(y - pieY) <= BED_HALF + 7f) {
-            takeTorch();
-            letGo();
-            return true;
-        }
-        if (!bedSeen || Math.abs(x - bedX) > BED_HALF + 7f || Math.abs(y - bedY) > BED_HALF + 7f) return false;
-        pieBed = true;
-        objRing();
-        pieFinger = id;
-        pieHot = -1;
-        pieAt = time;
-        // the ring's middle where the button is, kept in from the frame's edges
-        pieCx = Math.max(PIE_R + PIE_ITEM + 4f, Math.min(W - PIE_R - PIE_ITEM - 4f, bedX));
-        pieCy = Math.max(PIE_R + PIE_ITEM + 60f, Math.min(h - PIE_R - PIE_ITEM - 10f, bedY));
-        letGo();
-        host.buzz(10);
-        return true;
     }
 
     // a thing of a bed brought up to where it goes: held there so long, it is used as a tap would
     static final float KIT_STAND = 0.5f;
     private float kitStood;
 
-    /** Whether the thing in her hands is where it goes: the ladder at a wall before her, the rope by the brum's pickup. */
+    /** Whether the thing in her hands is where it goes: the rope by the brum's pickup, the charge at the heap. */
     private boolean kitReady() {
-        if (kit.held == Kit.LADDER) return kit.wallBefore(runner, city);
         if (kit.held == Kit.ROPE) return tow != null && tow.nearTie(runner);
         if (kit.held == Kit.CHARGE) {
             chargeAt();
@@ -2444,7 +2240,6 @@ final class World {
         return false;
     }
 
-    /** A tap with a thing of a bed in her hands: the ladder set up against the wall before her, the rope tied on. */
     /** Where a charge in her hands is set: a step before her, on the ground. */
     private void chargeAt() {
         chargeAt[0] = runner.x + (float) Math.sin(runner.heading) * CHARGE_AHEAD;
@@ -2454,13 +2249,9 @@ final class World {
     static final float CHARGE_AHEAD = 1.1f;
     private final float[] chargeAt = new float[2];
 
+    /** A tap with a thing of a bed in her hands (or brought up to its place): the charge set at the heap, the rope tied on. */
     private void kitUse() {
-        if (kit.held == Kit.LADDER) {
-            if (kit.setLadder(runner, city)) {
-                host.sound(Synth.CLANG, 0.45f, 1.2f);
-                host.buzz(30);
-            } else host.sound(Synth.TOCK, 0.3f, 0.6f);
-        } else if (kit.held == Kit.CHARGE) {
+        if (kit.held == Kit.CHARGE) {
             chargeAt();
             if (rescue != null && rescue.setCharge(chargeAt[0], city.ground(chargeAt[0], chargeAt[1]), chargeAt[1], runner.heading)) {
                 // set against the heap, its fuse lit: it does not go back to the bed
@@ -2686,6 +2477,12 @@ final class World {
             if (!fault.open()) letGo();
             return;
         }
+        if (bolts != null) {
+            // the charge's box, its lid over everything; the call out's clock goes on
+            boltsStep(dt);
+            if (rescue != null) rescue.clock += dt;
+            return;
+        }
         if (crates != null && crates.solo) {
             // the stock from home's screen, over everything; the room stands still
             stockStep(dt);
@@ -2835,6 +2632,7 @@ final class World {
             dropArcade();
             fault = null;
             kit.putBack(city);
+            bolts = null;
             settleIsland();
             saveCopter();
             // after the concert the dark has come down: she wakes at home, on her sofa, in the morning
@@ -3125,6 +2923,8 @@ final class World {
         }
         points();
         tunnelTorch();
+        roomTorch();
+        bedStep();
         toolsBack();
         torchStep(dt);
         debrisStep(dt);
@@ -3437,7 +3237,6 @@ final class World {
         d.badge(pauseX(), pauseY(), PAUSE_HALF, Badges.PAUSE, 0.75f, 0f);
         pointBadge(d);
         compassButton(d);
-        pieButton(d);
         if (piloting()) {
             sticks(d);
             return;
@@ -4373,7 +4172,9 @@ final class World {
                 float tx = p.x - r.x, tz = p.z - r.z, tm = (float) Math.sqrt(tx * tx + tz * tz);
                 boolean into = r.speed > 0.4f && p.apart(r.x, r.z) < BY_TOUCH
                         && ((float) Math.sin(r.heading) * tx + (float) Math.cos(r.heading) * tz) > 0.45f * tm;
-                if (doorArmed && (into || r.speed <= 1f && (doorWait += dt) > GET_IN_STAND)) getIn(p);
+                // at the bed's back, or with a thing of a bed in her hands: only walked into, not stood by
+                boolean bed = kit.held != Kit.NONE || behindBed(p);
+                if (doorArmed && (into && !behindBed(p) || !bed && r.speed <= 1f && (doorWait += dt) > GET_IN_STAND)) getIn(p);
                 return;
             }
         }
@@ -4972,10 +4773,8 @@ final class World {
     }
 
     // ---- errands: a sign touched, she goes where it says by herself ----
-    static final int NO_ERRAND = 0, ERRAND_CLIMB = 1, ERRAND_UP = 2, ERRAND_DOWN = 3, ERRAND_DRIVE = 4, ERRAND_THROUGH = 5, ERRAND_SOFA = 6, ERRAND_BED = 7,
+    static final int NO_ERRAND = 0, ERRAND_CLIMB = 1, ERRAND_UP = 2, ERRAND_DOWN = 3, ERRAND_DRIVE = 4, ERRAND_THROUGH = 5, ERRAND_SOFA = 6,
             ERRAND_FLY = 8, ERRAND_SEAT = 9, ERRAND_PASSENGER = 10, ERRAND_BOX = 11;
-    /** The thing of a bed she goes for (see ERRAND_BED). */
-    private int errandThing;
     private boolean errandIn;                  // through a house: she has been inside
     static final int MARK_PICKUP = 4;          // a sign's kind beside the town's (see City.marks)
     static final int MARK_SOFA = 7;            // the sign over home's sofa
@@ -5329,16 +5128,6 @@ final class World {
                     float[] l = errandLadder;
                     r.climb(l[0], l[1], l[2], l[3], l[4], l[5]);
                     host.sound(Synth.CLANG, 0.25f, 1.5f);
-                    errand = NO_ERRAND;
-                } else if (!r.led()) errand = NO_ERRAND;
-                break;
-            case ERRAND_BED:
-                // at the bed's back: the thing out of it into her hands
-                if (errandPickup != null && (arrived || atBed(errandPickup))) {
-                    r.stopLead();
-                    kit.take(errandThing, errandPickup);
-                    host.sound(Synth.WOOD, 0.4f, errandThing == Kit.ROPE ? 0.8f : 1.2f);
-                    host.buzz(15);
                     errand = NO_ERRAND;
                 } else if (!r.led()) errand = NO_ERRAND;
                 break;
@@ -8345,6 +8134,12 @@ final class World {
 
     /** The panel over the frame, while it is open: nothing of the frame's own buttons shows through it. */
     private void panelFlat(DrawList d, Px f) {
+        if (bolts != null) {
+            bolts.draw(f, Lang.lines("box.lid", 0, null)[0], Lang.lines("box.open", 0, null)[0], Lang.lines("box.hint", 0, null)[0]);
+            d.badgeN = 0;
+            d.tube[0] = d.tube[2] = 0f;
+            return;
+        }
         Wires wires = faultWires();
         if (wires != null) {
             wires.draw(f, Lang.lines("fault.plate", 0, null)[0], Lang.lines("fault.works", 0, null)[0], Lang.lines("fault.fill", 0, null)[0]);
@@ -9654,7 +9449,7 @@ final class World {
                 goal[1] = p.y + 2.2f;
                 goal[2] = p.z - (float) Math.cos(p.heading) * 2.4f;
                 wordAtTop(f, "goal.charge", mission.round, green, ink);
-                if (!bedSeen) placeMark(d, f, goal[0], goal[1], goal[2], Marks.TRUCK, Marks.OPEN);
+                placeMark(d, f, goal[0], goal[1], goal[2], Marks.TRUCK, Marks.OPEN);
                 return;
             }
         }

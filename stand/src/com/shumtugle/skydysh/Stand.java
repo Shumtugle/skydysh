@@ -1136,20 +1136,11 @@ public final class Stand implements World.Host {
             String[] says = {"green", "amber", "red"};
             System.out.println(String.format("%7.2fs  crossing %d %d: %s; along x %s, along z %s", time, li, lj,
                     Crossings.lit(li, lj) ? "lights" : "no lights", says[Crossings.light(li, lj, true)], says[Crossings.light(li, lj, false)]));
-        } else if (c.equals("pie")) {
-            // pie down|move DX DY|up: a finger (number 5) on the ring's button, slid so far from it, lifted
-            if (p[1].equals("down") || p[1].equals("bed")) {
-                // down on her button, or on the bed's
-                boolean bed = p[1].equals("bed");
-                pieFrom[0] = bed ? world.bedX : world.pieX;
-                pieFrom[1] = bed ? world.bedY : world.pieY;
-                world.touch(World.DOWN, 5, pieFrom[0], pieFrom[1]);
-            } else if (p[1].equals("move")) world.touch(World.MOVE, 5, pieFrom[0] + f(p[2]), pieFrom[1] + f(p[3]));
-            else world.touch(World.UP, 5, pieFrom[0] + (p.length > 3 ? f(p[2]) : 0f), pieFrom[1] + (p.length > 3 ? f(p[3]) : 0f));
+        } else if (c.equals("bolts")) {
+            // bolts K: step K of the charge's box's way played by a finger; bolts back: the way back; bolts: how it stands
+            int k = p.length < 2 ? Integer.MAX_VALUE : p[1].equals("back") ? -1 : Integer.parseInt(p[1]);
+            System.out.println(String.format("%7.2fs  %s, in hand %d", time, world.standBolts(k), world.kit.held));
             step();
-            System.out.println(String.format("%7.2fs  ring button at %.0f %.0f, bed's %s, tool %d, in hand %d, ladder up %b, rope tied %b", time,
-                    world.pieX, world.pieY, world.bedNow != null ? String.format("at %.0f %.0f", world.bedX, world.bedY) : "none", world.toss.tool,
-                    world.kit.held, world.kit.set, world.kit.tied));
         } else if (c.equals("tool")) {
             // tool N: in her hand the mallet (0) or the screwdriver (1)
             world.toss.tool = Math.round(f(p[1]));
@@ -1195,6 +1186,18 @@ public final class Stand implements World.Host {
         } else if (c.equals("oncoming")) {
             // oncoming METERS: at the wheel, car 0 coming at the pickup head on down the street, so far ahead
             if (world.driving != null) world.cars.standComing(world.driving, f(p[1]));
+        } else if (c.equals("bedback")) {
+            // bedback: her at the back of the nearest duty pickup's bed, facing it
+            Pickup best = null;
+            Runner r = world.runner;
+            for (Pickup q : world.duty.all)
+                if (q.truck() && (best == null || Math.hypot(q.x - r.x, q.z - r.z) < Math.hypot(best.x - r.x, best.z - r.z))) best = q;
+            if (best != null) {
+                float fx = (float) Math.sin(best.heading), fz = (float) Math.cos(best.heading);
+                r.put(best.x - fx * 3.1f, world.city.ground(best.x - fx * 3.1f, best.z - fz * 3.1f), best.z - fz * 3.1f, best.heading);
+                r.recenter();
+            }
+            step();
         } else if (c.equals("pickups")) {
             // pickups: the duty pickups out now, where each stands
             StringBuilder b = new StringBuilder();
@@ -1841,7 +1844,6 @@ public final class Stand implements World.Host {
     }
 
     // the bot's finger: where it is on the glass, and whether it is down
-    private final float[] pieFrom = new float[2];
     private float bx = World.W * 0.5f, by = 600f;
     private boolean bdown;
 

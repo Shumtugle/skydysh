@@ -1,4 +1,4 @@
-# The call out with the charge: the dispatcher near the heap; at the wheel it stops at the heap, wedged fast; out, from a way back, the bed's button large over it, pulsing, and the finger showing the way to the charge; the bed's ring held, the charge in it lit; she goes to the bed by herself and takes it; the charge in hand, set at the heap, its fuse burning, the word to stand clear; the blast: before it, the flash, the way open; the report and the tow's briefing on one screen; at the wheel past the pass, the quarry and the brum's pickup in it, then from above. In Russian.
+# The call out with the charge: the dispatcher near the heap; at the wheel it stops at the heap, wedged fast; out, at the bed's back the box with the four bolts over the frame, drawn out one by one, the lid opened, the charge in her hand; the charge in hand, set at the heap, its fuse burning, the word to stand clear; the blast: before it, the flash, the way open; the report and the tow's briefing on one screen; at the wheel past the pass, the quarry and the brum's pickup in it, then from above. In Russian.
 screen 1096 2560
 wait 0.4
 lang ru
@@ -27,15 +27,38 @@ shot b1
 at -11 905 0
 wait 0.8
 shot b2
-pie bed
-wait 0.4
-pie move 0 -48
+lookat -14.4 1.3 921.3 2.4 1.7 0.7
+wait 0.1
+shot k0
+eye off
+bedback
 wait 0.3
 shot b2r
-pie up 0 -48
-wait 2.5
+bolts 0
+wait 0.4
+bolts 1
+wait 0.3
+shot b2s
+bolts 2
+wait 0.4
+bolts 3
+wait 0.4
+bolts 4
+wait 0.3
+bolts 5
+wait 0.4
+shot b2u
+bolts 6
+wait 0.5
+shot b2v
+wait 1.5
+bolts
 where
 shot b2t
+lookat -14.4 1.3 921.3 2.4 1.7 0.7
+wait 0.1
+shot k1
+eye off
 at -11.5 922.4 0
 wait 0.9
 shot b3
