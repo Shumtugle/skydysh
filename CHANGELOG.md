@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.94
+
+- The arcade's puzzle is new: the rings and their knot are gone. Behind the broken machine's back
+  cover is its coin chute, a token stuck at its slot; the machine will not come on till it drops
+  to the counter. Under the slot, twelve washers in four rows of three, each with a groove across
+  its face, straight or bent round a corner, or none. A touch turns a washer a quarter of the
+  clock's way. Some washers are gears, in pairs, each pair its own metal (brass, copper), their
+  teeth meeting across the gap: turn one, and the other turns the other way. The way already open
+  from the slot is lit; once it reaches the counter, the token rolls along it and drops in, the
+  counter clicks over, and the machine comes on. Seven touches at the fewest.
+- The chute's own buttons: back (the cover shuts, to be opened again from behind), past it (high
+  on the right), and laying it out again (under it). Words under it say how.
+- The chute is laid and checked by a solver of its own (it can lay others for later).
+- The texts say so (the story, the job's words).
+
 ## 1.4.93
 
 - The navigator's box goes into whichever duty pickup she comes to with it, not only the one left

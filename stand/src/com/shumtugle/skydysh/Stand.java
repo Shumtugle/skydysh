@@ -1480,10 +1480,18 @@ public final class Stand implements World.Host {
             world.runner.put(l[8] - l[2] * back, l[5], l[9] - l[3] * back, (float) Math.atan2(l[2], l[3]));
             world.runner.recenter();
             step();
-        } else if (c.equals("ring")) {
-            // ring K: a finger on ring K of the arcade's rings; ring left / right / again: on that button
-            int k = p[1].equals("left") ? -1 : p[1].equals("right") ? -2 : p[1].equals("again") ? -3 : Integer.parseInt(p[1]);
-            System.out.println(String.format("%7.2fs  %s", time, world.standRing(k)));
+        } else if (c.equals("chute")) {
+            // chute K: a finger on washer K of the arcade's chute; chute skip / back / again; chute way: the whole way, a touch at a time
+            if (p[1].equals("way")) {
+                int[] way = world.arcade != null ? world.arcade.chute.way.clone() : new int[0];
+                for (int k : way) {
+                    System.out.println(String.format("%7.2fs  %s", time, world.standChute(k)));
+                    for (int q = 0; q < 8; q++) step();
+                }
+                return;
+            }
+            int k = p[1].equals("skip") ? -1 : p[1].equals("back") ? -2 : p[1].equals("again") ? -3 : Integer.parseInt(p[1]);
+            System.out.println(String.format("%7.2fs  %s", time, world.standChute(k)));
             step();
         } else if (c.equals("machine")) {
             // machine: what the arcade's machine is doing now

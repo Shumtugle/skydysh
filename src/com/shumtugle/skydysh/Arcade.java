@@ -4,7 +4,8 @@ package com.shumtugle.skydysh;
  * The arcade: a hall of game machines in the podium under the stacks' spire, open all night. At the
  * deep of the night the dispatcher sends her there: one of its machines has gone dark, its screen
  * only hissing in grey bands. It stands out in the middle of the hall, its back to the room; she
- * goes round behind it, and its back cover comes open: inside, the rings (see Rings).
+ * goes round behind it, and its back cover comes open: inside, the coin chute, a token stuck in it
+ * (see Chute).
  *
  * As a job, the fifteenth kind, its own story, the night after the navigator. A story: played once.
  *
@@ -20,8 +21,8 @@ final class Arcade {
         return World.kindOf(n) == 15;
     }
 
-    // the steps: to the hall, in it, the back cover open on the rings, the rings off and the knot
-    // out (the machine comes on), done
+    // the steps: to the hall, in it, the back cover open on the chute, the token dropped (the
+    // machine comes on), done
     static final int GO = 0, INSIDE = 1, OPEN = 2, SOLVED = 3, DONE = 4;
 
     // the hall: half its width, its depth, its height
@@ -82,8 +83,10 @@ final class Arcade {
     private float stood;
     /** When the machine came on, by the job's clock. */
     float solvedAt = -1f;
-    /** The rings inside the broken machine. */
-    final Rings rings = new Rings();
+    /** The coin chute inside the broken machine. */
+    final Chute chute = new Chute(STORY);
+    /** The job's chute, laid once and kept (see Chute(String)): seven touches at the fewest, two gear pairs, three touches on gears. */
+    static final String STORY = "2 2 03 20 11 21r 22 22 10 12 20d 12 22 20";
 
     /** The hall as it is once its job is done: every machine going, every back shut. */
     static Arcade fixed() {
@@ -117,8 +120,15 @@ final class Arcade {
             }
         } else stood = 0f;
         if (step == OPEN) {
-            rings.update(dt);
-            if (rings.done()) {
+            chute.update(dt);
+            if (chute.left) {
+                // gone back from it unopened: the cover shut again, to be opened again from behind
+                chute.left = false;
+                step = INSIDE;
+                stood = -1.5f;
+                return NOTHING;
+            }
+            if (chute.done()) {
                 step = SOLVED;
                 solvedAt = clock;
                 return CAME_ON;
@@ -231,7 +241,7 @@ final class Arcade {
     /**
      * The screens: each machine's game going round by itself, a dim field of its colour with a few
      * bright figures crossing it; the broken one's grey bands hissing, rolling, never the same; its
-     * back cover shut, or swung open on its hinge with the rings inside.
+     * back cover shut, or swung open on its hinge with the chute inside.
      */
     void draw(DrawList d, Indoors in, float time) {
         float f = Indoors.FLOOR, sa = CAB_DEEP + 0.009f, fa = CAB_DEEP + 0.013f;
@@ -271,10 +281,12 @@ final class Arcade {
         } else {
             // swung open on its hinge at one side, out square to the back
             part(d, in, BROKEN, -CAB_DEEP - hw, -hw - 0.01f, cy, hw, 0.006f, chh, 0x26242E, DrawList.PAINT);
-            // inside: the board, green, and the rings on it
-            part(d, in, BROKEN, BOARD_A - 0.004f, 0f, cy, 0.004f, hw, chh, 0x1E5A3A, DrawList.PAINT);
-            float along = BOARD_A - 0.02f, bu = CU[BROKEN] + FU[BROKEN] * along, bv = CV[BROKEN] + FV[BROKEN] * along;
-            Rings.drawOn(d, in.wx(bu, bv), f + 1.12f, in.wz(bu, bv), boardAcrossX(in), boardAcrossZ(in), 0.13f, rings, time);
+            // inside: the chute's plate, the washers on it in their rows
+            part(d, in, BROKEN, BOARD_A - 0.004f, 0f, cy, 0.004f, hw, chh, 0x3A3F46, DrawList.PAINT);
+            for (int k = 0; k < Chute.N; k++) {
+                float x = ((k % Chute.COLS) - 1f) * 0.17f, y = cy + 0.3f - (k / Chute.COLS) * 0.17f;
+                part(d, in, BROKEN, BOARD_A - 0.014f, x, y, 0.008f, 0.07f, 0.07f, chute.meshed(k) ? 0xD9B45A : 0xB9C0C6, DrawList.POLISHED);
+            }
         }
     }
 
@@ -288,10 +300,10 @@ final class Arcade {
         out[2] = in.wz(u, v);
     }
 
-    /** How far back from the board the eye is while she works on the rings; how much above its middle. */
+    /** How far back from the board the eye is while the chute is open; how much above its middle. */
     static final float EYE_BACK = 0.92f, EYE_UP = 0.05f;
 
-    /** The eye on the rings: behind the open machine, square to its board (x, y, z, yaw, pitch into e). */
+    /** The eye behind the open machine, square to its board (x, y, z, yaw, pitch into e). */
     static void eye(Indoors in, float[] e) {
         float along = BOARD_A - EYE_BACK, bu = CU[BROKEN] + FU[BROKEN] * along, bv = CV[BROKEN] + FV[BROKEN] * along;
         e[0] = in.wx(bu, bv);
@@ -300,16 +312,5 @@ final class Arcade {
         // looking along the way the machine faces
         e[3] = in.heading(FU[BROKEN], FV[BROKEN]);
         e[4] = 0f;
-    }
-
-    /** The board's across, in the town's terms: to the right as she looks at the machine's back (across the way it faces, turned). */
-    private static float boardAcrossX(Indoors in) {
-        float pu = -FV[BROKEN], pv = FU[BROKEN];
-        return in.wx(pu, pv) - in.wx(0f, 0f);
-    }
-
-    private static float boardAcrossZ(Indoors in) {
-        float pu = -FV[BROKEN], pv = FU[BROKEN];
-        return in.wz(pu, pv) - in.wz(0f, 0f);
     }
 }

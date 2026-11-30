@@ -19,38 +19,23 @@ wait 0.8
 inroom 0 11.7
 wait 1
 shot r0
-ring 7
+chute way
 wait 0.15
 shot r1
-ring 6
 wait 0.2
 shot r2
-ring 1
-ring right
 wait 0.25
 shot r3
-ring 2
-ring right
-ring 3
-ring right
 wait 0.3
 shot r4
-ring 3
 wait 0.5
-ring 7
 wait 0.5
-ring 8
 wait 0.5
-ring 9
 wait 0.5
 shot r5
-ring 1
 wait 0.5
-ring 2
 wait 0.5
-ring 0
 wait 0.5
-ring 5
 wait 3
 machine
 inroom 0 9.3
