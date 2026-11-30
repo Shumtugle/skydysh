@@ -1,0 +1,14 @@
+# After the navigator (and the light), on the sofa: the next job is the arcade, at the deep of the night;
+# picked, its briefing.
+screen 1096 2560
+wait 0.4
+lang ru
+keep mission 12
+keep kinds 20478
+restart
+sofa
+wait 7
+shot n0
+pick 15
+wait 3
+shot n1

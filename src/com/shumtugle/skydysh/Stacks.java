@@ -246,9 +246,52 @@ final class Stacks {
                 if (r.nextInt(3) == 0) continue;
                 bridge(c, d, small, r, t, p * 9, q * 9);
             }
+        // under the spire, in the middle of the podium's south face, the arcade
+        if (i == SPIRE_I && j == SPIRE_J) arcade(small, City.arcadeDoorX(), z0);
         // wires slung over the streets east and north, to the next block if it is the stacks' too
         if (in(i + 1, j)) wires(small, r, true, x1, (i + 1) * City.CELL + a, z0, z1);
         if (in(i, j + 1)) wires(small, r, false, z1, (j + 1) * City.CELL + a, x0, x1);
+    }
+
+    /** Half the width of the arcade's front. */
+    static final float ARCADE_HALF = 3.4f;
+    // a little invader in pixels, eleven by eight, for the arcade's sign
+    private static final String[] INVADER = {"..#.....#..", "...#...#...", "..#######..", ".##.###.##.", "###########", "#.#######.#", "#.#.....#.#", "...##.##..."};
+
+    /**
+     * The arcade's front, over the shops there (at x, on the face at z, facing south): a dark frame,
+     * two glass doors lit from within, a window each side with the machines' screens showing
+     * through, and over the doors a sign: a little invader in lit squares in a neon frame.
+     */
+    private static void arcade(DrawList small, float x, float z) {
+        float hw = ARCADE_HALF, f = z - 0.17f;
+        small.box(x, 2.2f, f, hw + 0.25f, 2.2f, 0.06f, null, 0x15161C, DrawList.PLAIN);
+        // the doors: two leaves of glass, the hall's light through them, a steel bar across each
+        for (int e = -1; e <= 1; e += 2) {
+            small.box(x + e * 0.5f, 1.35f, f - 0.07f, 0.47f, 1.25f, 0.02f, null, 0x7A5AD8, DrawList.GLOW);
+            small.box(x + e * 0.5f, 1.2f, f - 0.1f, 0.36f, 0.025f, 0.02f, null, 0xB8BCC4, DrawList.POLISHED);
+        }
+        small.box(x, 1.35f, f - 0.08f, 0.03f, 1.25f, 0.03f, null, 0x2A2C30, DrawList.PLAIN);
+        // the windows: the hall's dark, screens lit in it
+        for (int e = -1; e <= 1; e += 2) {
+            float wx = x + e * (hw * 0.5f + 0.55f);
+            small.box(wx, 1.5f, f - 0.07f, hw * 0.5f - 0.55f, 1.0f, 0.02f, null, 0x1A1630, DrawList.GLASS);
+            for (int k = 0; k < 3; k++) {
+                float sx = wx + (k - 1) * 0.62f;
+                small.box(sx, 1.45f, f - 0.09f, 0.17f, 0.14f, 0.01f, null, NEON[(k * 2 + (e > 0 ? 1 : 0)) % NEON.length], DrawList.GLOW);
+            }
+        }
+        // the sign over the doors: a neon frame, the invader in it
+        float sy = 3.55f, px = 0.1f;
+        small.box(x, sy, f - 0.08f, 1.0f, 0.55f, 0.03f, null, 0x0C0C12, DrawList.PLAIN);
+        small.box(x, sy + 0.55f, f - 0.12f, 1.0f, 0.03f, 0.02f, null, 0xFF2E9A, DrawList.GLOW);
+        small.box(x, sy - 0.55f, f - 0.12f, 1.0f, 0.03f, 0.02f, null, 0xFF2E9A, DrawList.GLOW);
+        for (int e = -1; e <= 1; e += 2) small.box(x + e * 1.0f, sy, f - 0.12f, 0.03f, 0.55f, 0.02f, null, 0xFF2E9A, DrawList.GLOW);
+        for (int row = 0; row < INVADER.length; row++)
+            for (int col = 0; col < INVADER[row].length(); col++) {
+                if (INVADER[row].charAt(col) != '#') continue;
+                small.box(x + (col - 5f) * px, sy + (3.5f - row) * px, f - 0.12f, px * 0.45f, px * 0.45f, 0.015f, null, 0x9CFF3A, DrawList.GLOW);
+            }
     }
 
     /**

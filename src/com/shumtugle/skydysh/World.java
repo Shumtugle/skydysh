@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.84";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.85";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -75,7 +75,7 @@ final class World {
      * the last, for the town once all are done. From there the clocks run on as it is played.
      */
     static final int[] EPISODE_CLOCK = {20 * 60 + 50, 8 * 60 + 10, 12 * 60 + 20, 15 * 60 + 30, 17 * 60 + 40, 23 * 60 + 40,
-            6 * 60 + 20, 19 * 60 + 25, 20 * 60 + 50};
+            2 * 60 + 10, 6 * 60 + 20, 19 * 60 + 25, 20 * 60 + 50};
     /** The story the town's clocks were last set for (-1: not yet). */
     private int clockEpisode = -1;
 
@@ -284,6 +284,11 @@ final class World {
         if (beat) heard[Ambience.MUSIC] = 0f;
         // indoors: through the walls; in the hall, the music is the phone's own
         heard[Ambience.MUFFLE] = indoors != null ? 0.9f : 0f;
+        // in the arcade: the neon's music in the room itself, as if from the machines
+        if (indoors != null && indoors.arcade) {
+            heard[Ambience.NEON] = 0.5f;
+            heard[Ambience.MUFFLE] = 0.35f;
+        }
         boolean over = paused || dispatch != null || story != null || book != null || opening != null;
         heard[Ambience.MASTER] = (indoors != null && indoors.concert ? 0.3f : 1f) * (over ? 0.5f : 1f);
         host.ambience(heard);
@@ -309,14 +314,16 @@ final class World {
 
     /** Noon, the sun high in the south; the afternoon; the low gold before the sunset; early morning; the sunset. */
     static final float NOON = 140f, AFTERNOON = 20f, GOLDEN = 45f, EARLY = 120f, SUNSET = 64f;
+    /** The deep of the night: the arcade's. */
+    static final float DEEP = 98f;
     /** The stories, as the book tells them: the kinds of job in each, in the order they come (see ORDER). */
-    static final int[][] EPISODES = {{1}, {2}, {3, 10, 7}, {4, 6, 14}, {5, 8, 9}, {11}, {12}, {13}};
+    static final int[][] EPISODES = {{1}, {2}, {3, 10, 7}, {4, 6, 14}, {5, 8, 9}, {11}, {15}, {12}, {13}};
     /**
      * The hour of each story: the plates at dusk, the folder in the morning, the glass and the
-     * hall at noon, the pass in the afternoon, the puppy in the low gold, the navigator at night,
+     * hall at noon, the pass in the afternoon, the puppy in the low gold, the navigator at night, the arcade in the deep of it,
      * the hotheads in the early morning, the black cherry at sunset; after them all, dusk again.
      */
-    static final float[] EPISODE_HOUR = {DUSK, MORNING, NOON, AFTERNOON, GOLDEN, NIGHT, EARLY, SUNSET};
+    static final float[] EPISODE_HOUR = {DUSK, MORNING, NOON, AFTERNOON, GOLDEN, NIGHT, DEEP, EARLY, SUNSET};
     /** The sandbox this world is played in, for testing; null when it is the real game. */
     final Trial trial;
     /** The trials' screen, while it is open over the frame. */
@@ -393,6 +400,9 @@ final class World {
     private boolean morning;
     private final float[] handsAt = new float[3];
     Concert concert;                         // the mission now, when it is the concert
+    Arcade arcade;                           // the mission now, when it is the arcade
+    /** The arcade's hall as it is once its job is done: every machine going (see Arcade). */
+    private final Arcade arcadeOpen = Arcade.fixed();
     /** The hall come back to after the job is done (lit, her chair kept), while she stays in it. */
     private Concert stayed;
     /** The panel taken from home's screen on its own, no way to go: open over everything, or null. */
@@ -476,6 +486,8 @@ final class World {
         if (FolkPack.town == null) FolkPack.town = FolkPack.read(host.asset("folk.bin"));
         if (Rooms.globe == null) Rooms.globe = host.asset("globe.bin");
         Lang.use(host, langCode());
+        // a game kept when there were fewer kinds: its numbers counted again for as many as there are now
+        renumber();
         // where the last game left off: the mission to play next, and what has been won
         int next = host.loadInt(SAVE_MISSION);
         if (next > 1) mission.round = next - 1;
@@ -555,6 +567,7 @@ final class World {
         towerIn = -1f;
         railOn = -1;
         cherry = null;
+        arcade = null;
         dropFault();
         kit.putBack(city);
         flying = false;
@@ -571,6 +584,11 @@ final class World {
                 faultAt[1] = City.HOME_J;
             }
             fault = new Fault(faultAt[0], faultAt[1], 0xFA17L + host.loadInt(SAVE_PANELS) * 0x9E3779B97F4A7C15L);
+            chase = nobody;
+        } else if (Arcade.its(n)) {
+            mission.round = n;
+            folder = null;
+            arcade = new Arcade();
             chase = nobody;
         } else if (Cherry.its(n)) {
             mission.round = n;
@@ -800,6 +818,7 @@ final class World {
         if (lab != null) return lab.doneAt;
         if (herd != null) return herd.doneAt;
         if (cherry != null) return cherry.doneAt;
+        if (arcade != null) return arcade.doneAt;
         if (fault != null) return fault.doneAt;
         if (concert != null) return concert.doneAt;
         if (tow != null) return tow.doneAt;
@@ -825,9 +844,40 @@ final class World {
      * when what one plays changes (its targets, its way, where it begins), so that a time kept
      * before is not set against one that is no longer the same task.
      */
-    static final int[] REVISION = {0, 4, 4, 3, 4, 2, 2, 4, 2, 2, 1, 3, 2, 1, 1};
+    static final int[] REVISION = {0, 4, 4, 3, 4, 2, 2, 4, 2, 2, 1, 3, 2, 1, 1, 1};
     /** How many kinds of mission there are; they come in turn, round and round. */
-    static final int KINDS = 14;
+    static final int KINDS = 15;
+    /** How many kinds there were when the game was kept (none kept: fourteen, as before it was). */
+    static final String SAVE_KINDS_N = "kinds.n";
+
+    /**
+     * A game kept when there were fewer kinds: a mission's number says its kind by its place in the
+     * round, so the numbers kept (the next mission, the point's, the best times) are counted again,
+     * each keeping its kind and its round.
+     */
+    private void renumber() {
+        int was = host.loadInt(SAVE_KINDS_N);
+        if (was == 0) was = 14;
+        if (was == KINDS) return;
+        int next = host.loadInt(SAVE_MISSION);
+        for (int n = 1; n <= Math.max(next, 1) + 2 * was; n++) {
+            int k = (n - 1) % was + 1, m = again(n, was);
+            String old = SAVE_BEST + n + ".k" + k + ".r" + REVISION[k];
+            int best = host.loadInt(old);
+            if (best <= 0) continue;
+            int there = host.loadInt(bestKey(m));
+            if (there <= 0 || best < there) host.saveInt(bestKey(m), best);
+        }
+        if (next > 0) host.saveInt(SAVE_MISSION, again(next, was));
+        int pr = host.loadInt(SAVE_POINT_ROUND);
+        if (pr > 0) host.saveInt(SAVE_POINT_ROUND, again(pr, was));
+        host.saveInt(SAVE_KINDS_N, KINDS);
+    }
+
+    /** Mission n as counted with so many kinds, counted with as many as there are now: the same kind, the same round. */
+    private static int again(int n, int was) {
+        return (n - 1) / was * KINDS + (n - 1) % was + 1;
+    }
 
     /** Mission n's kind: the hunt 1, the folder 2, the delivery 3. */
     static int kindOf(int n) {
@@ -1022,14 +1072,14 @@ final class World {
 
     /** The brums of the mission now. */
     Chase[] brums() {
-        if (free || delivery != null || rescue != null || puppy != null || tow != null || concert != null || archive != null || mend != null || port != null || lab != null || herd != null || cherry != null || fault != null) return NONE;
+        if (free || delivery != null || rescue != null || puppy != null || tow != null || concert != null || archive != null || mend != null || port != null || lab != null || herd != null || cherry != null || fault != null || arcade != null) return NONE;
         return folder != null ? folder.rivals : mission.brums;
     }
 
     /** Whether the mission now is a hunt. */
     boolean hunt() {
         return !free && folder == null && delivery == null && rescue == null && puppy == null && tow == null && concert == null && archive == null && mend == null && port == null
-                && lab == null && herd == null && cherry == null && fault == null;
+                && lab == null && herd == null && cherry == null && fault == null && arcade == null;
     }
 
     /** Whether the mission now is done with, won or not. */
@@ -1040,6 +1090,7 @@ final class World {
         if (lab != null) return lab.over();
         if (herd != null) return herd.over();
         if (cherry != null) return cherry.over();
+        if (arcade != null) return arcade.over();
         if (fault != null) return fault.over();
         if (concert != null) return concert.over();
         if (tow != null) return tow.over();
@@ -1133,7 +1184,7 @@ final class World {
 
     /** Whether the mission just over was lost: the hunt's time out, the folder taken first, the puppy got out by others. */
     private boolean failed() {
-        if (puppy != null || tow != null || concert != null || archive != null || mend != null || port != null || lab != null || herd != null || cherry != null || fault != null) return false;
+        if (puppy != null || tow != null || concert != null || archive != null || mend != null || port != null || lab != null || herd != null || cherry != null || fault != null || arcade != null) return false;
         return hunt() ? mission.late : folder != null && folder.theirs;
     }
 
@@ -1156,6 +1207,7 @@ final class World {
         if (herd != null) return Dispatch.herded(mission.round, clock(herd.doneAt), likes, paidNow);
         if (fault != null) return Dispatch.faulted(mission.round, clock(fault.doneAt));
         if (cherry != null) return Dispatch.sealed(mission.round, clock(cherry.doneAt), likes, paidNow);
+        if (arcade != null) return Dispatch.arcaded(mission.round, clock(arcade.doneAt));
         if (concert != null) return Dispatch.concerted(mission.round, clock(concert.doneAt), likes, paidNow);
         if (tow != null) return Dispatch.towed(mission.round, clock(tow.doneAt));
         if (puppy != null) return Dispatch.puppied(mission.round, clock(puppy.doneAt), likes, paidNow);
@@ -1262,6 +1314,7 @@ final class World {
         lab = null;
         herd = null;
         cherry = null;
+        arcade = null;
         dropFault();
         if (concert != null) concert.stop();
         concert = null;
@@ -2767,6 +2820,7 @@ final class World {
             lab = null;
             herd = null;
             cherry = null;
+            arcade = null;
             fault = null;
             kit.putBack(city);
             settleIsland();
@@ -2867,6 +2921,16 @@ final class World {
                 host.sound(Synth.WHOOSH, Math.min(0.45f, 0.12f + 0.05f * herd.wading), 1.9f);
             }
         }
+        // the arcade's broken machine: its screen's hiss, louder the nearer she is
+        if (arcade != null && arcade.step < Arcade.DONE && indoors != null && indoors.arcade) {
+            float du = indoors.u(runner.x, runner.z) - Arcade.CU[Arcade.BROKEN], dv = indoors.v(runner.x, runner.z) - Arcade.CV[Arcade.BROKEN];
+            float near = Math.max(0f, 1f - (float) Math.sqrt(du * du + dv * dv) / 7f);
+            hissDue -= dt;
+            if (hissDue < 0f && near > 0f) {
+                hissDue = 0.11f;
+                host.sound(Synth.SAND, 0.05f + 0.16f * near * near, 1.6f + 0.4f * (float) Math.random());
+            }
+        }
         if (Island.shut && free && herd == null && dispatch == null && !testing) islandBrums(dt);
         // the way out waiting: she gets out once the pickup stands
         if (exitWaiting && (driving == null || Math.abs(driving.speed) <= STOPPED)) {
@@ -2911,10 +2975,30 @@ final class World {
         if (free) {
             chase = nobody;
             if (dispatch == null) strayStep(dt);
+            // the arcade's job done once: its door is open to her, on foot
+            if ((kindsWon & (1 << 15)) != 0 && indoors == null && swapT < 0f && driving == null && arcadeDoor(dt)) {
+                host.sound(Synth.DOOR, 0.45f, 1.05f);
+                go(TO_ARCADE);
+            }
             // the job at the concert hall done once: its middle door is open to her, on foot
             if ((kindsWon & (1 << 7)) != 0 && indoors == null && swapT < 0f && driving == null && concertDoor(dt)) {
                 host.sound(Synth.DOOR, 0.45f, 0.9f);
                 go(TO_CONCERT);
+            }
+        } else if (arcade != null) {
+            boolean in = indoors != null && indoors.arcade;
+            if (arcade.update(dt, in, indoors, runner) == Arcade.OPENED) {
+                // round behind the broken machine: its back cover comes open
+                errand = NO_ERRAND;
+                runner.stopLead();
+                letGo();
+                host.sound(Synth.LATCH, 0.5f, 1.2f);
+                host.buzz(25);
+            }
+            // at the arcade's door, on foot, she goes in
+            if (!in && swapT < 0f && driving == null && arcadeDoor(dt)) {
+                host.sound(Synth.DOOR, 0.45f, 1.05f);
+                go(TO_ARCADE);
             }
         } else if (concert != null) {
             boolean in = indoors != null && indoors.concert;
@@ -3088,7 +3172,7 @@ final class World {
     static final float SWAP = 0.3f;          // the dark coming down at a door, and lifting again
     static final int TO_HALL = 1, TO_CABIN = 2, TO_ROOF = 3, TO_STREET = 4, TO_YARD = 5, TO_HOME = 6, TO_CONCERT = 7, TO_SECRET = 8, TO_LOBBY = 9, TO_TOWER = 10,
             TO_COLLIDER = 11, TO_LOBBY_UP = 12, TO_OLD = 13, TO_ARCHIVE = 14, TO_STOCK = 15, TO_SHOW = 16, TO_JUMP = 17,
-            TO_MACHINE = 18, TO_SECRET_BACK = 19;
+            TO_MACHINE = 18, TO_SECRET_BACK = 19, TO_ARCADE = 20;
     /** The place indoors she is in; null out of doors. */
     Indoors indoors;
     private float swapT = -1f;
@@ -4720,7 +4804,7 @@ final class World {
         if (rescue != null) return DrawList.TINT_GREEN;
         if (puppy != null) return DrawList.TINT_TURQUOISE;
         if (tow != null) return DrawList.TINT_AMBER;
-        if (archive != null || mend != null || port != null || lab != null || cherry != null) return DrawList.TINT_TURQUOISE;
+        if (archive != null || mend != null || port != null || lab != null || cherry != null || arcade != null) return DrawList.TINT_TURQUOISE;
         if (fault != null) return DrawList.TINT_AMBER;
         if (concert != null) return DrawList.TINT_CREAM;
         if (delivery != null) return DrawList.TINT_AMBER;
@@ -5391,6 +5475,10 @@ final class World {
                 leave();
                 beginShow();
                 break;
+            case TO_ARCADE:
+                indoors = Rooms.arcade(City.arcadeDoorX(), City.arcadeDoorZ());
+                indoors.enter(r, false);
+                break;
             case TO_CONCERT:
                 indoors = Rooms.concert(City.concertDoorX(), City.concertDoorZ());
                 indoors.enter(r, false);
@@ -5470,6 +5558,16 @@ final class World {
                 host.sound(Synth.DOOR, 0.35f, 1.2f);
                 break;
             default: {
+                if (indoors != null && indoors.arcade) {
+                    // out of the arcade's door onto the pavement, facing the street
+                    leave();
+                    float az = City.arcadeDoorZ() - 1.2f;
+                    az -= clearOut(City.arcadeDoorX(), az, 0f, -1f);
+                    r.put(City.arcadeDoorX(), City.WALK_TOP, az, (float) Math.PI);
+                    liftArmed = false;
+                    host.sound(Synth.DOOR, 0.35f, 1.15f);
+                    break;
+                }
                 if (indoors != null && indoors.concert) {
                     // out of the hall's door, down off its portico onto the pavement, facing the street
                     leave();
@@ -6313,6 +6411,47 @@ final class World {
         return true;
     }
 
+    private float arcadeWait;
+
+    /** Whether she goes in at the arcade's door now: on the pavement before it, walking toward it, or standing there a moment. */
+    private boolean arcadeDoor(float dt) {
+        Runner r = runner;
+        if (r.inAir() || r.climbing() || !City.atArcade(r.x, r.z)) {
+            arcadeWait = 0f;
+            return false;
+        }
+        // toward the door: north, up the town's z
+        boolean toward = r.speed > 0.3f && (float) Math.cos(r.heading) > 0.3f;
+        arcadeWait = r.speed < 1f ? arcadeWait + dt : 0f;
+        if (!toward && arcadeWait < LIFT_STAND) return false;
+        arcadeWait = 0f;
+        return true;
+    }
+
+    /**
+     * Over the frame, the arcade: the clock in the corner; out of the hall, its name at the top and
+     * its mark over the door; in it, the back of the broken machine; its cover open, the rings.
+     */
+    private void arcadeFlat(DrawList d, Px f) {
+        int ink = 0xFF232A4A, cream = 0xFFF4E8D2, green = 0xFF46D27E;
+        Arcade ar = arcade;
+        String clock = clock(ar.doneAt >= 0f ? ar.doneAt : ar.clock);
+        shadowed(f, clock, W - PixelFont.width(clock, 2) - 8, 14, 2, cream, ink);
+        boolean in = indoors != null && indoors.arcade;
+        if (!in) {
+            wordAtTop(f, "goal.arcade", mission.round, green, ink);
+            placeMark(d, f, City.arcadeDoorX(), City.WALK_TOP + 3.2f, City.arcadeDoorZ() - 0.6f, Marks.ARCADE, Marks.OPEN);
+            return;
+        }
+        if (ar.step == Arcade.INSIDE) {
+            wordAtTop(f, "goal.arcade.back", mission.round, green, ink);
+            Arcade.goal(indoors, goal);
+            placeMark(d, f, goal[0], Indoors.FLOOR + 2.4f, goal[1], Marks.ARCADE, Marks.OPEN);
+            return;
+        }
+        if (ar.step == Arcade.OPEN) caption(f, Lang.lines("arcade.rings.soon", mission.round, null), 0.66f);
+    }
+
     /** A stick's answer along one way: -1 to 1, nothing near its middle. */
     private static float stickAxis(float t, float c) {
         float v = Math.max(-1f, Math.min(1f, (t - c) / HELI_R)), a = Math.abs(v);
@@ -6591,7 +6730,7 @@ final class World {
      * the concert hall; the pass, the quarry, the light; the puppy, then at once the archive and the
      * landing gear; the navigator, the hot heads, the black cherry.
      */
-    static final int[] ORDER = {1, 2, 3, 10, 7, 4, 6, 14, 5, 8, 9, 11, 12, 13};
+    static final int[] ORDER = {1, 2, 3, 10, 7, 4, 6, 14, 5, 8, 9, 11, 15, 12, 13};
 
     /** The next job to come: the first kind, in order, not yet done (0: none left). */
     int nextKind() {
@@ -7005,6 +7144,7 @@ final class World {
         lab = null;
         herd = null;
         cherry = null;
+        arcade = null;
         putBackAside(false);
         settleIsland();
         saveCopter();
@@ -9511,6 +9651,7 @@ final class World {
             indoors.draw(d);
             Concert on = concert != null ? concert : stayed;
             if (indoors.concert && on != null) on.draw(d, indoors);
+            if (indoors.arcade) (arcade != null ? arcade : arcadeOpen).draw(d, indoors, time);
             if (indoors.townHall) {
                 // the hall's people, and the clerk with the red folder in her hands till she gives it;
                 // handed over, it goes from her hands to the other's, up a little on the way
@@ -9605,6 +9746,7 @@ final class World {
         if (dispatch != null) dispatch.draw(d, f, h);
         else if (free) freeFlat(d, f);
         else if (concert != null) concertFlat(d, f);
+        else if (arcade != null) arcadeFlat(d, f);
         else if (archive != null) archiveFlat(d, f);
         else if (mend != null) mendFlat(d, f);
         else if (port != null) portFlat(d, f);
@@ -9924,6 +10066,7 @@ final class World {
         else if (craning) craneFlat(d, f);
         else if (free) freeFlat(d, f);
         else if (concert != null) concertFlat(d, f);
+        else if (arcade != null) arcadeFlat(d, f);
         else if (archive != null) archiveFlat(d, f);
         else if (mend != null) mendFlat(d, f);
         else if (port != null) portFlat(d, f);

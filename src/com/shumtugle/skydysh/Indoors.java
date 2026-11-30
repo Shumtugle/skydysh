@@ -450,6 +450,8 @@ final class Indoors implements Ground {
     float high = HALL_HIGH;
     /** Whether this is the concert hall's room: its seats, its stage, its piano (see Concert). */
     boolean concert;
+    /** Whether this is the arcade's hall under the stacks' spire: its machines (see Arcade). */
+    boolean arcade;
     /** Whether this is the town hall's hall: the secretariat's counter across from the lift, its front's middle (across, in). */
     boolean townHall;
     float deskU, deskV;

@@ -36,7 +36,7 @@ shot s3
 tap 20 153
 wait 1.5
 shot s4
-keep kinds 32766
+keep kinds 65534
 restart
 free
 sofa

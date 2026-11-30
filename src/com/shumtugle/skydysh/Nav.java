@@ -571,10 +571,10 @@ final class Nav {
     }
 
     static final float[] STAR_X = {City.HOME_DOOR_X, mid(City.TOWNHALL_I), mid(City.FACTORY_I), mid(City.ARCHIVE_I), mid(City.CONCERT_I),
-        mid(City.WORKSHOP_I), mid(City.CLINIC_I), mid(City.SHOP_I), mid(City.PORT_I)};
+        mid(City.WORKSHOP_I), mid(City.CLINIC_I), mid(City.SHOP_I), mid(City.PORT_I), City.arcadeDoorX()};
     static final float[] STAR_Z = {City.HOME_DOOR_Z + 6f, mid(City.TOWNHALL_J), mid(City.SHORE), mid(City.ARCHIVE_J), mid(City.CONCERT_J),
-        mid(City.WORKSHOP_J), mid(City.CLINIC_J), mid(City.SHOP_J), mid(City.PORT_J)};
-    static final int[] STAR_C = {0xFF6BE08A, 0xFFFFD54A, 0xFFFF8A3A, 0xFFC08AFF, 0xFFFF6FB0, 0xFF4FE0C8, 0xFFF4F8FF, 0xFFFFB2A0, 0xFF7FB8FF};
+        mid(City.WORKSHOP_J), mid(City.CLINIC_J), mid(City.SHOP_J), mid(City.PORT_J), City.arcadeDoorZ() - 4f};
+    static final int[] STAR_C = {0xFF6BE08A, 0xFFFFD54A, 0xFFFF8A3A, 0xFFC08AFF, 0xFFFF6FB0, 0xFF4FE0C8, 0xFFF4F8FF, 0xFFFFB2A0, 0xFF7FB8FF, 0xFF9CFF3A};
 
     // a star in pixels, 7 by 7, its middle the middle
     private static final String[] STAR = {"...#...", "..###..", "#######", ".#####.", "..###..", ".##.##.", ".#...#."};

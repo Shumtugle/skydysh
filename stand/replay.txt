@@ -9,7 +9,7 @@
 screen 1096 2560
 wait 0.4
 lang ru
-keep kinds 32766
+keep kinds 65534
 keep paid 32766
 keep likes 500000
 keep where 0

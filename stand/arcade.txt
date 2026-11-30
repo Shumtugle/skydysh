@@ -1,0 +1,41 @@
+# The arcade (1.4.85): the job after the navigator, its briefing; the front under the spire, the
+# invader lit over the glass doors; in at them, the hall: machines along the walls and the back,
+# a row across the middle, the broken one hissing in grey bands; round behind it, its back cover
+# comes open on the rings.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 20478
+keep where 0
+restart
+mission 15
+wait 1
+shot a0
+close
+wait 1
+at 487 451 0
+wait 0.6
+shot a1
+lookat 487 3 456 14 3 0.2
+shot a2
+eye off
+stick 0 -60
+wait 1.6
+stick off
+wait 0.8
+shot a3
+inroom 0 2.2
+wait 0.4
+shot a4
+lookat 487 1.6 467.3 4.5 2.1 3.14
+shot a5
+eye off
+inroom 0 11.7
+wait 1
+shot a6
+lookat 487 1.4 467.4 2.4 1.9 0.25
+shot a7
+inroom 2.5 13
+wait 0.2
+lookat 487 1.3 467.4 1.5 0.3 3.1416
+shot a8

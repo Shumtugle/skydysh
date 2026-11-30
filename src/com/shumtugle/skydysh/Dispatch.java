@@ -373,6 +373,7 @@ final class Dispatch {
         if (Lab.its(round)) return priced(Lang.lines("brief.lab", round, null), round);
         if (Herd.its(round)) return priced(Lang.lines("brief.herd", round, null), round);
         if (Cherry.its(round)) return priced(Lang.lines("brief.cherry", round, null), round);
+        if (Arcade.its(round)) return Lang.lines("brief.arcade", round, null);
         if (Fault.its(round)) return Lang.lines("brief.fault", round, null);
         return Lang.lines(round <= 1 ? "brief.first" : "brief.more", round, null);
     }
@@ -457,6 +458,11 @@ final class Dispatch {
     /** The light gone wrong mended: the time. */
     static String[] faulted(int round, String time) {
         return Lang.lines("report.fault", round, time);
+    }
+
+    /** The arcade's broken machine mended and tried: the time. */
+    static String[] arcaded(int round, String time) {
+        return Lang.lines("report.arcade", round, time);
     }
 
     /** The puppy brought to the vets': the pay, what has been won in all, the time. */

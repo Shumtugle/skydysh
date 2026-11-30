@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.85
+
+- A new story, «Arcade», the night after the navigator, before the hot heads: the dispatcher
+  sends her at the deep of the night to the arcade under the stacks' spire, where one machine has
+  gone dark, its screen hissing in grey bands.
+- The arcade's front on the podium's south face: glass doors lit from within, windows with the
+  screens showing through, a little invader lit over the doors in a neon frame; a star for it on
+  the navigator.
+- The hall: machines along the walls and the back, a row across the middle, each playing its own
+  game by itself; a carpet the colour of the night with bits of colour strewn on it, neon along
+  the ceiling, a change machine and a counter of prizes by the door; the neon's music in the room.
+  The broken one hisses; round behind it, its back cover swings open on a board of rings and a
+  knot (the puzzle comes next).
+- A game kept before: its numbers counted again for the new kind, each job keeping its kind.
+
 ## 1.4.84
 
 - Down the lift from the town hall's roof into the town hall's own hall, not a plain house's.

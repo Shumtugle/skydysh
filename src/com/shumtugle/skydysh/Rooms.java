@@ -492,6 +492,20 @@ final class Rooms {
      * far end a stage of boards a step high, red curtains behind it, a grand piano on it, black,
      * its lid up, and the bench before its keys. The seats' rows and the stage stand in her way.
      */
+    /** The arcade's hall: its door in the podium's south face, the room in behind it (see Arcade). */
+    static Indoors arcade(float doorX, float doorZ) {
+        Indoors in = new Indoors(doorX, doorZ, 0f, -1f, Arcade.HALF, Arcade.DEEP, 1, 4f, 1);
+        in.backDoor = false;
+        in.hasLift = false;
+        in.arcade = true;
+        in.high = Arcade.HIGH;
+        in.frameColor = 0x2EE8FF;
+        in.frameMat = DrawList.GLOW;
+        shell(in, 0x1A1E3E, false, 0x2A2446, 0x1E1A30, DrawList.PAINT);
+        Arcade.furnish(in);
+        return in;
+    }
+
     static Indoors concert(float doorX, float doorZ) {
         Indoors in = new Indoors(doorX, doorZ, 0f, -1f, Concert.HALF, Concert.DEEP, 1, 4f, 1);
         in.backDoor = false;

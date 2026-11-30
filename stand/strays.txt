@@ -8,7 +8,7 @@
 screen 1096 2560
 wait 0.4
 lang ru
-keep kinds 32766
+keep kinds 65534
 keep strays.mended 0
 keep where 0
 restart

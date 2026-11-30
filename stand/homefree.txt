@@ -3,7 +3,7 @@ screen 1096 2560
 wait 0.4
 lang ru
 keep kinds 2046
-keep mission 15
+keep mission 16
 keep where 0
 restart
 free

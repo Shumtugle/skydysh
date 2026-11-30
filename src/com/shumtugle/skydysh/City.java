@@ -355,6 +355,21 @@ final class City implements Ground {
         return ARCHIVE_J * CELL + FRONT + DEPTH + 1.2f;
     }
 
+    /** The arcade's door: near the middle of the south face of the podium under the stacks' spire. */
+    static float arcadeDoorX() {
+        // a bay east of the middle, clear of the lamp before it
+        return Stacks.SPIRE_I * CELL + CELL * 0.5f + 7f;
+    }
+
+    static float arcadeDoorZ() {
+        return Stacks.SPIRE_J * CELL + FRONT;
+    }
+
+    /** Whether (x, z) is on the pavement right before the arcade's door. */
+    static boolean atArcade(float x, float z) {
+        return Math.abs(x - arcadeDoorX()) < Stacks.ARCADE_HALF && z > arcadeDoorZ() - 1.6f && z < arcadeDoorZ() + 0.2f;
+    }
+
     static float concertDoorX() {
         return CONCERT_I * CELL + CELL * 0.5f;
     }

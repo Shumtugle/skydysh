@@ -16,7 +16,7 @@ shot l0
 pick 3
 wait 3
 shot l1
-keep kinds 32766
+keep kinds 65534
 restart
 free
 sofa
