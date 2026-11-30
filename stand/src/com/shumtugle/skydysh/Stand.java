@@ -1136,8 +1136,23 @@ public final class Stand implements World.Host {
             String[] says = {"green", "amber", "red"};
             System.out.println(String.format("%7.2fs  crossing %d %d: %s; along x %s, along z %s", time, li, lj,
                     Crossings.lit(li, lj) ? "lights" : "no lights", says[Crossings.light(li, lj, true)], says[Crossings.light(li, lj, false)]));
+        } else if (c.equals("box")) {
+            // box: a box on its own opened at once, as from home's list (keep boxes N first for its step)
+            long t0 = System.nanoTime();
+            world.standBox();
+            System.out.println(String.format("%7.2fs  a box made in %.0f ms (%d laid, %d solved): %s", time, (System.nanoTime() - t0) / 1e6,
+                    Bolts.laidLast, Bolts.solvedLast, world.standBolts(Integer.MAX_VALUE)));
+            step();
         } else if (c.equals("bolts")) {
             // bolts K: step K of the charge's box's way played by a finger; bolts back: the way back; bolts: how it stands
+            if (p.length > 1 && p[1].equals("all")) {
+                // bolts all: the whole way at the fewest, a move every few frames
+                for (int q = 0; world.bolts != null && q < 40 && !world.standBolts(Integer.MAX_VALUE).contains("free"); q++) {
+                    System.out.println(String.format("%7.2fs  %s", time, world.standBolts(q)));
+                    for (int fr = 0; fr < 6; fr++) step();
+                }
+                return;
+            }
             int k = p.length < 2 ? Integer.MAX_VALUE : p[1].equals("back") ? -1 : Integer.parseInt(p[1]);
             System.out.println(String.format("%7.2fs  %s, in hand %d", time, world.standBolts(k), world.kit.held));
             step();

@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.89";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.90";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1628,6 +1628,10 @@ final class World {
                 } else if (c == Dispatch.SOLO) {
                     // the panel on its own: it opens once the walls have drawn back
                     soloNext = true;
+                } else if (c == Dispatch.BOX) {
+                    // a box on its own: a new lid over the room once the walls have drawn back; made meanwhile
+                    boxNext = true;
+                    makeBox();
                 } else if (c == Dispatch.STOCK) {
                     // the stock on its own: a new floor over the room once the walls have drawn back
                     stockNext = true;
@@ -2110,6 +2114,12 @@ final class World {
     // in a box shut by four bolts (see Bolts): the first time, its lid over the frame; drawn, it opens ----
     /** The charge's box being opened, its lid over the frame; null if none is. */
     Bolts bolts;
+    /** The box is one on its own, from home's list (not the call out's); how long it has been up. */
+    private boolean boltsSolo, boxNext;
+    private float boltsClock;
+    /** How many boxes on their own opened so far (each one's seed, and the step: harder every so many). */
+    static final String SAVE_BOXES = "boxes";
+    static final int BOXES_A_STEP = 3;
     private Pickup boltsOf;
     /** Gone back from the box: not opened again till she has stepped away from the bed. */
     private boolean boltsLeft;
@@ -2142,7 +2152,7 @@ final class World {
     }
 
     /**
-     * For the desktop stand: step k of the box's way at the fewest (see Bolts.WAY_BOLT) played by a
+     * For the desktop stand: step k of the box's way at the fewest (see Bolts.wayBolt) played by a
      * finger on the glass, a bolt drawn along its groove or the turntable touched; k below zero: back.
      * What stands so now.
      */
@@ -2151,8 +2161,8 @@ final class World {
         float[] xy = new float[2];
         if (k < 0) {
             touch(BACK, 0, 0f, 0f);
-        } else if (k < Bolts.WAY_BOLT.length) {
-            int b = Bolts.WAY_BOLT[k];
+        } else if (k < bolts.wayBolt.length) {
+            int b = bolts.wayBolt[k];
             if (b < 0) {
                 bolts.turnAt(xy);
                 touch(DOWN, 0, xy[0], xy[1]);
@@ -2160,7 +2170,7 @@ final class World {
             } else {
                 bolts.boltAt(b, xy);
                 float[] in = bolts.inward(b);
-                int by = Bolts.WAY_TO[k] - bolts.at[b];
+                int by = bolts.wayTo[k] - bolts.at[b];
                 touch(DOWN, 0, xy[0], xy[1]);
                 for (int q = 1; q <= Math.abs(by) * 4; q++) {
                     float f = Math.signum(by) * q / 4f;
@@ -2170,8 +2180,13 @@ final class World {
             }
         }
         if (bolts == null) return "box shut";
-        return String.format("bolts %d %d %d %d, disc %s%s", bolts.at[0], bolts.at[1], bolts.at[2], bolts.at[3], bolts.across ? "across" : "up-down",
-                bolts.free() ? ", free" : "");
+        return String.format("bolts %d %d %d %d, disc %s, %d moves of %d at the fewest (%d turns)%s", bolts.at[0], bolts.at[1], bolts.at[2],
+                bolts.at[3], bolts.across ? "across" : "up-down", bolts.moves, bolts.fewest, bolts.turns, bolts.free() ? ", free" : "");
+    }
+
+    /** For the desktop stand: a box on its own opened at once, as if picked on home's list. */
+    void standBox() {
+        openBox();
     }
 
     /** Whether she stands behind pickup p's bed, at its back, near: not at its door getting out. */
@@ -2185,6 +2200,25 @@ final class World {
     /** The box's lid over the frame a step on: opened, the charge in her hands; gone back from, shut. */
     private void boltsStep(float dt) {
         bolts.update(dt);
+        if (boltsSolo) {
+            boltsClock += dt;
+            if (bolts.open()) {
+                int moves = bolts.moves, fewest = bolts.fewest;
+                host.saveInt(SAVE_BOXES, host.loadInt(SAVE_BOXES) + 1);
+                bolts = null;
+                boltsSolo = false;
+                letGo();
+                like(Dispatch.CRATES_LIKES, WIN_HEARTS / 2);
+                saveLikes();
+                sofaChoice(Dispatch.boxed(moves, fewest, clockOf(boltsClock)));
+            } else if (bolts.left) {
+                bolts = null;
+                boltsSolo = false;
+                letGo();
+                sofaChoice(null);
+            }
+            return;
+        }
         if (bolts.open()) {
             kit.boxOpen = boltsOf;
             kit.take(Kit.CHARGE, boltsOf);
@@ -2543,6 +2577,9 @@ final class World {
                 } else if (stockNext) {
                     stockNext = false;
                     openStock();
+                } else if (boxNext) {
+                    boxNext = false;
+                    openBox();
                 } else if (yardNext) {
                     yardNext = false;
                     startCrane(true);
@@ -7279,7 +7316,7 @@ final class World {
     /**
      * The list, under its head: only what is hers to choose, the newest at the top and the first
      * at the bottom: the next story, if one is left; the panel on its own, once the concert hall
-     * is done; the games she has played (the folder, the hunt). Nothing of what is still to come
+     * is done; the stock's crates and the charge's box on their own, once their jobs are; the games she has played (the folder, the hunt). Nothing of what is still to come
      * after the next.
      */
     private int[] listChoice(String head) {
@@ -7308,7 +7345,7 @@ final class World {
         }
         // the stories won, each to be played again from its beginning: by name in the list while
         // the list has room for them all, the newest at the top; past that, on a screen of their own
-        int won = 0, rest = ((kindsWon & (1 << 7)) != 0 ? 1 : 0) + ((kindsWon & (1 << 3)) != 0 ? 1 : 0);
+        int won = 0, rest = ((kindsWon & (1 << 7)) != 0 ? 1 : 0) + ((kindsWon & (1 << 3)) != 0 ? 1 : 0) + ((kindsWon & (1 << 4)) != 0 ? 1 : 0);
         for (int k = 1; k <= KINDS; k++) {
             if (!game(k) && (kindsWon & (1 << k)) != 0) won++;
             if (game(k) && ((kindsWon & (1 << k)) != 0 || k == next || (kindsSkipped & (1 << k)) != 0)) rest++;
@@ -7336,6 +7373,11 @@ final class World {
         if ((kindsWon & (1 << 3)) != 0) {
             l.add(Lang.lines("kind.crates", 0, null)[0]);
             p.add(Dispatch.STOCK);
+        }
+        // the charge's box, once the pass is opened: a new one each time
+        if ((kindsWon & (1 << 4)) != 0) {
+            l.add(Lang.lines("kind.box", 0, null)[0]);
+            p.add(Dispatch.BOX);
         }
         for (int k = KINDS; k >= 1; k--) {
             boolean by = (kindsSkipped & (1 << k)) != 0;
@@ -7806,6 +7848,43 @@ final class World {
         growFloor();
     }
 
+    /** The next box on its own, being made apart from the frames while the walls draw back; what it made. */
+    private Thread boxMaker;
+    private volatile Bolts boxMade;
+
+    /** A box on its own picked: its making begun apart, so that the frames do not wait for it. */
+    private void makeBox() {
+        int done = host.loadInt(SAVE_BOXES);
+        final long seed = 0xB017L + done * 0x9E3779B97F4A7C15L;
+        final int step = done / BOXES_A_STEP;
+        boxMade = null;
+        boxMaker = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                boxMade = new Bolts(seed, step);
+            }
+        }, "box");
+        boxMaker.start();
+    }
+
+    /** A box on its own from home's screen: a new one each time, harder every few opened. */
+    private void openBox() {
+        if (boxMaker == null) makeBox();
+        try {
+            boxMaker.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        boxMaker = null;
+        bolts = boxMade;
+        if (bolts == null) return;
+        boltsSolo = true;
+        boltsClock = 0f;
+        letGo();
+        host.sound(Synth.LATCH, 0.5f, 1.1f);
+        host.buzz(20);
+    }
+
     /** The stock from home's screen, no way to go: the next floor over the room. */
     private void openStock() {
         crates = new Crates(grownFloor(), true);
@@ -8135,7 +8214,7 @@ final class World {
     /** The panel over the frame, while it is open: nothing of the frame's own buttons shows through it. */
     private void panelFlat(DrawList d, Px f) {
         if (bolts != null) {
-            bolts.draw(f, Lang.lines("box.lid", 0, null)[0], Lang.lines("box.open", 0, null)[0], Lang.lines("box.hint", 0, null)[0]);
+            bolts.draw(f, Lang.lines("box.lid", 0, null)[0] + (boltsSolo ? " " + (host.loadInt(SAVE_BOXES) + 1) : ""), Lang.lines("box.open", 0, null)[0], Lang.lines("box.hint", 0, null)[0]);
             d.badgeN = 0;
             d.tube[0] = d.tube[2] = 0f;
             return;

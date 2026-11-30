@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.90
+
+- The box of four bolts is a game of its own now, on home's list ("The box of four bolts") once
+  the pass has been opened. Each box is new: grooves, lengths, rivets and the turntable laid at
+  random and kept only if a solver finds it opens in the step's number of moves. Three steps,
+  harder every three boxes opened: four or five moves with a turn; six; seven with two turns.
+- A box is made apart from the frames while the dispatcher's walls draw back, so the game never
+  waits for it; past a second and a half it takes the hardest found.
+- The report: the moves made against the fewest ("None fewer" when they match), and the time;
+  likes as for the stock. The lid's plate shows the box's number.
+- The call out's box stays the same one, seven moves at the fewest.
+
 ## 1.4.89
 
 - No more rings of things: neither her own (the button over her mallet) nor a bed's (the button

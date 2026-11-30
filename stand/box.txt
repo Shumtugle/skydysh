@@ -1,0 +1,56 @@
+# The box of four bolts on its own, from home's list: boxes made for each step (easy, middle,
+# hard), each opened by the stand's finger along the way the solver found; the report after it,
+# the moves against the fewest. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 65534
+restart
+sofa
+wait 3
+keep boxes 0
+box
+wait 0.4
+shot x0
+bolts all
+wait 4
+shot x1
+close
+wait 1
+keep boxes 1
+box
+keep boxes 2
+box
+keep boxes 3
+box
+wait 0.4
+shot x2
+bolts all
+wait 1.6
+close
+wait 1
+keep boxes 4
+box
+keep boxes 5
+box
+keep boxes 6
+box
+wait 0.4
+shot x3
+bolts all
+wait 1.6
+shot x4
+close
+wait 1
+keep boxes 7
+box
+keep boxes 8
+box
+keep boxes 9
+box
+keep boxes 12
+box
+keep boxes 20
+box
+keep boxes 31
+box

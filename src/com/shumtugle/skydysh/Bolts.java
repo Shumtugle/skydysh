@@ -9,16 +9,28 @@ package com.shumtugle.skydysh;
  *
  * The turntable: a brass disc in one square with a groove cut through it, up and down or across.
  * A bolt passes over it only along its groove; a touch turns it a quarter, but not while a bolt
- * lies in it. The layout was searched out by a program: seven moves at the fewest, the turntable
- * turned twice, one bolt across it all the way and one back the way it came.
+ * lies in it.
+ *
+ * The call out's box is always the same one (seven moves at the fewest, the turntable turned
+ * twice). Played on its own from home's list, each box is new: grooves, lengths, rivets and the
+ * turntable laid at random, kept only if the box can be opened and the fewest moves (a bolt drawn
+ * as far as it goes in one go, or a turn) fall in the step's range; the solver that tells it also
+ * gives the way, for the stand.
  */
 final class Bolts {
     static final int N = 6, DEEP = 2;
     // each bolt: its side (left, right, top, bottom), its groove (the row or column), its length
     static final int LEFT = 0, RIGHT = 1, TOP = 2, BOTTOM = 3;
-    static final int[] SIDE = {LEFT, RIGHT, TOP, BOTTOM}, LINE = {1, 4, 2, 0}, LEN = {3, 5, 4, 5};
-    // the turntable's square and the rivet's (column, row); the turntable's groove up and down at first
-    static final int TURN_C = 2, TURN_R = 1, RIVET_C = 0, RIVET_R = 0;
+    static final int[] SIDE = {LEFT, RIGHT, TOP, BOTTOM};
+    /** The steps of boxes on their own: the fewest moves each asks, at least and at most; how many turns at least. */
+    static final int[] STEP_LEAST = {4, 6, 7}, STEP_MOST = {5, 6, 9}, STEP_TURNS = {1, 1, 2};
+    static final int RIVETS = 3;
+    /** Each bolt's groove (its row or column) and length; the turntable's square; the rivets' squares. */
+    final int[] line = new int[4], len = new int[4];
+    int turnC, turnR, rivN;
+    final int[] rivC = new int[RIVETS], rivR = new int[RIVETS];
+    /** The fewest moves that open it, and the turns among them. */
+    int fewest, turns;
     /** After the last bolt is out, the lid opens so long after. */
     static final float OPEN_AFTER = 1.4f, TURN_TIME = 0.22f, SLIDE = 14f;
 
@@ -30,8 +42,122 @@ final class Bolts {
     private float turnT = 1f, t, doneAt = -1f;
     /** Left unopened, by the way back. */
     boolean left;
+    /** The moves made so far: bolts drawn (each finger's draw that moved one) and turns. */
+    int moves;
 
+    /** The call out's box: always this one. */
     Bolts() {
+        lay(new int[] {1, 4, 2, 0}, new int[] {3, 5, 4, 5}, 2, 1, false, new int[] {0}, new int[] {0});
+        solve();
+    }
+
+    /**
+     * A new box for step (0 the easiest) out of seed: laid at random till one opens in the step's
+     * range of moves with its turns; failing that in so many tries, the hardest of those found.
+     */
+    Bolts(long seed, int step) {
+        this(seed, step, MAKING);
+    }
+
+    /** How long a new box may be sought, milliseconds: past it, the hardest found so far is taken. */
+    static final long MAKING = 1500;
+    /** For the stand: how many boxes were laid and how many of them solved, making the last one. */
+    static int laidLast, solvedLast;
+
+    /**
+     * A new box for step (0 the easiest) out of seed: laid at random, or, half the time once a
+     * hard one is in hand, the hardest so far with one thing of it changed; kept once one opens in
+     * the step's range of moves with its turns. Past so many milliseconds, the hardest found.
+     */
+    Bolts(long seed, int step, long millis) {
+        int s = Math.max(0, Math.min(STEP_LEAST.length - 1, step));
+        java.util.Random rnd = new java.util.Random(seed);
+        long until = System.nanoTime() + millis * 1000000L;
+        int[] cur = new int[12 + 2 * RIVETS], best = new int[12 + 2 * RIVETS];
+        int bestScore = -1;
+        laidLast = 0;
+        solvedLast = 0;
+        for (int tries = 0; tries < 400000; tries++) {
+            if ((tries & 63) == 63 && System.nanoTime() > until && bestScore >= 0) break;
+            if (bestScore >= 40 && rnd.nextBoolean()) {
+                System.arraycopy(best, 0, cur, 0, cur.length);
+                change(cur, rnd);
+            } else fresh(cur, rnd);
+            laidOut(cur);
+            laidLast++;
+            if (rivetOnTurn() || !fitsAll(at, across) || !solve()) continue;
+            solvedLast++;
+            boolean in = fewest >= STEP_LEAST[s] && fewest <= STEP_MOST[s] && turns >= STEP_TURNS[s];
+            int score = in ? 1000 : Math.min(fewest, STEP_MOST[s]) * 10 + Math.min(turns, STEP_TURNS[s]) - (fewest > STEP_MOST[s] ? 5 : 0);
+            if (score > bestScore) {
+                bestScore = score;
+                System.arraycopy(cur, 0, best, 0, cur.length);
+            }
+            if (in) break;
+        }
+        laidOut(best);
+        solve();
+    }
+
+    // a box as numbers: the grooves (4), the lengths (4), the turntable (2), across (1), the rivets' count (1), their squares
+    private static void fresh(int[] b, java.util.Random rnd) {
+        for (int k = 0; k < 4; k++) {
+            b[k] = rnd.nextInt(N);
+            b[4 + k] = 3 + rnd.nextInt(3);
+        }
+        b[8] = 1 + rnd.nextInt(N - 2);
+        b[9] = 1 + rnd.nextInt(N - 2);
+        b[10] = rnd.nextInt(2);
+        b[11] = rnd.nextInt(RIVETS + 1);
+        for (int q = 0; q < RIVETS; q++) {
+            b[12 + q] = rnd.nextInt(N);
+            b[12 + RIVETS + q] = rnd.nextInt(N);
+        }
+    }
+
+    /** One thing of a box changed: a groove, a length, the turntable, its first way, a rivet. */
+    private static void change(int[] b, java.util.Random rnd) {
+        int k = rnd.nextInt(4);
+        switch (rnd.nextInt(6)) {
+            case 0: b[k] = rnd.nextInt(N); break;
+            case 1: b[4 + k] = 3 + rnd.nextInt(3); break;
+            case 2: b[8] = 1 + rnd.nextInt(N - 2); b[9] = 1 + rnd.nextInt(N - 2); break;
+            case 3: b[10] = 1 - b[10]; break;
+            case 4: b[11] = rnd.nextInt(RIVETS + 1); break;
+            default: {
+                int q = rnd.nextInt(RIVETS);
+                b[12 + q] = rnd.nextInt(N);
+                b[12 + RIVETS + q] = rnd.nextInt(N);
+            }
+        }
+    }
+
+    /** Whether a rivet was laid on the turntable. */
+    private boolean rivetOnTurn() {
+        for (int q = 0; q < rivN; q++) if (rivC[q] == turnC && rivR[q] == turnR) return true;
+        return false;
+    }
+
+    private void laidOut(int[] b) {
+        int rn = b[11];
+        int[] rc = new int[rn], rr = new int[rn];
+        for (int q = 0; q < rn; q++) {
+            rc[q] = b[12 + q];
+            rr[q] = b[12 + RIVETS + q];
+        }
+        lay(java.util.Arrays.copyOfRange(b, 0, 4), java.util.Arrays.copyOfRange(b, 4, 8), b[8], b[9], b[10] == 1, rc, rr);
+    }
+
+    /** The box laid so: every bolt in its eye. */
+    private void lay(int[] lines, int[] lengths, int tc, int tr, boolean acr, int[] rc, int[] rr) {
+        System.arraycopy(lines, 0, line, 0, 4);
+        System.arraycopy(lengths, 0, len, 0, 4);
+        turnC = tc;
+        turnR = tr;
+        across = acr;
+        rivN = rc.length;
+        System.arraycopy(rc, 0, rivC, 0, rivN);
+        System.arraycopy(rr, 0, rivR, 0, rivN);
         for (int k = 0; k < 4; k++) {
             at[k] = -DEEP;
             shown[k] = -DEEP;
@@ -61,8 +187,8 @@ final class Bolts {
     // ---- what is where ----
 
     /** The square bolt k covers d squares in from its side: column, row (into cr). */
-    private static void square(int k, int d, int[] cr) {
-        int line = LINE[k];
+    private void square(int k, int d, int[] cr) {
+        int line = this.line[k];
         switch (SIDE[k]) {
             case LEFT: cr[0] = d; cr[1] = line; break;
             case RIGHT: cr[0] = N - 1 - d; cr[1] = line; break;
@@ -75,7 +201,7 @@ final class Bolts {
 
     /** Whether bolt k, so far in, covers square (c, r) of the lid. */
     private boolean covers(int k, int in, int c, int r) {
-        for (int d = Math.max(0, in); d < in + LEN[k]; d++) {
+        for (int d = Math.max(0, in); d < in + len[k]; d++) {
             square(k, d, sq);
             if (sq[0] == c && sq[1] == r) return true;
         }
@@ -86,23 +212,117 @@ final class Bolts {
         return SIDE[k] == LEFT || SIDE[k] == RIGHT;
     }
 
-    /** Whether bolt k may lie so far in: within its groove, clear of the rivet, the others, the turntable but along its groove. */
+    /** Whether bolt k may lie so far in: within its groove, clear of the rivets, the others, the turntable but along its groove. */
     private boolean fits(int k, int in) {
-        if (in < -DEEP || in > N - LEN[k]) return false;
-        for (int d = Math.max(0, in); d < in + LEN[k]; d++) {
+        return fits(k, in, at, across);
+    }
+
+    /** The same with the bolts at ats and the turntable so. */
+    private boolean fits(int k, int in, int[] ats, boolean acr) {
+        if (in < -DEEP || in > N - len[k]) return false;
+        for (int d = Math.max(0, in); d < in + len[k]; d++) {
             square(k, d, sq);
             int c = sq[0], r = sq[1];
-            if (c == RIVET_C && r == RIVET_R) return false;
-            if (c == TURN_C && r == TURN_R && acrossLid(k) != across) return false;
-            for (int o = 0; o < 4; o++) if (o != k && covers(o, at[o], c, r)) return false;
+            for (int q = 0; q < rivN; q++) if (c == rivC[q] && r == rivR[q]) return false;
+            if (c == turnC && r == turnR && acrossLid(k) != acr) return false;
+            for (int o = 0; o < 4; o++) if (o != k && covers(o, ats[o], c, r)) return false;
         }
         return true;
     }
 
-    /** Whether a bolt lies in the turntable's groove (it cannot turn). */
-    private boolean turnHeld() {
-        for (int k = 0; k < 4; k++) if (covers(k, at[k], TURN_C, TURN_R)) return true;
+    /** Whether every bolt fits where it lies (a box laid at random may not). */
+    private boolean fitsAll(int[] ats, boolean acr) {
+        for (int k = 0; k < 4; k++) if (!fits(k, ats[k], ats, acr)) return false;
+        return true;
+    }
+
+    /** Whether a bolt of ats lies in the turntable's groove (it cannot turn). */
+    private boolean turnHeld(int[] ats) {
+        for (int k = 0; k < 4; k++) if (covers(k, ats[k], turnC, turnR)) return true;
         return false;
+    }
+
+    private boolean turnHeld() {
+        return turnHeld(at);
+    }
+
+    // ---- the solver: every place the bolts and the turntable can come to, a move at a time from
+    // the first, till all are out; the way back from there is the way at the fewest ----
+    private static final int SPAN = N + DEEP;
+    private int[] from, move, queue;
+    /** The way at the fewest, a move each: the bolt (or -1, the turntable) and how far in it is drawn. */
+    int[] wayBolt = new int[0], wayTo = new int[0];
+
+    private int code(int[] ats, boolean acr) {
+        int c = acr ? 1 : 0;
+        for (int k = 0; k < 4; k++) c = c * SPAN + ats[k] + DEEP;
+        return c;
+    }
+
+    private void decode(int c, int[] ats) {
+        for (int k = 3; k >= 0; k--) {
+            ats[k] = c % SPAN - DEEP;
+            c /= SPAN;
+        }
+    }
+
+    /** Solves the box as laid now: true if it opens (fewest, turns and the way then set). */
+    boolean solve() {
+        int size = 2 * SPAN * SPAN * SPAN * SPAN;
+        if (from == null) {
+            from = new int[size];
+            move = new int[size];
+            queue = new int[size];
+        }
+        java.util.Arrays.fill(from, -2);
+        int[] ats = new int[4], nx = new int[4];
+        int start = code(at, across), head = 0, tail = 0, goal = -1;
+        from[start] = -1;
+        queue[tail++] = start;
+        while (head < tail && goal < 0) {
+            int c = queue[head++];
+            decode(c, ats);
+            boolean acr = c >= SPAN * SPAN * SPAN * SPAN;
+            if (ats[0] >= 0 && ats[1] >= 0 && ats[2] >= 0 && ats[3] >= 0) {
+                goal = c;
+                break;
+            }
+            for (int k = 0; k < 4; k++)
+                for (int dir = -1; dir <= 1; dir += 2) {
+                    System.arraycopy(ats, 0, nx, 0, 4);
+                    while (true) {
+                        nx[k] += dir;
+                        if (!fits(k, nx[k], nx, acr)) break;
+                        int n = code(nx, acr);
+                        if (from[n] == -2) {
+                            from[n] = c;
+                            move[n] = k * 16 + nx[k] + DEEP;
+                            queue[tail++] = n;
+                        }
+                    }
+                }
+            if (!turnHeld(ats)) {
+                int n = code(ats, !acr);
+                if (from[n] == -2) {
+                    from[n] = c;
+                    move[n] = -1;
+                    queue[tail++] = n;
+                }
+            }
+        }
+        if (goal < 0) return false;
+        int n = 0;
+        for (int c = goal; from[c] >= 0; c = from[c]) n++;
+        wayBolt = new int[n];
+        wayTo = new int[n];
+        turns = 0;
+        for (int c = goal, q = n - 1; from[c] >= 0; c = from[c], q--) {
+            wayBolt[q] = move[c] < 0 ? -1 : move[c] / 16;
+            wayTo[q] = move[c] < 0 ? 0 : move[c] % 16 - DEEP;
+            if (move[c] < 0) turns++;
+        }
+        fewest = n;
+        return true;
     }
 
     // ---- the touch ----
@@ -117,15 +337,17 @@ final class Bolts {
             return;
         }
         if (type == World.UP) {
+            if (held >= 0 && at[held] != heldFrom) moves++;
             held = -1;
             return;
         }
         if (type == World.DOWN) {
             // on the turntable, no bolt in it: a quarter turn (one in it is the bolt's touch)
-            float tx = gx + (TURN_C + 0.5f) * cell, ty = gy + (TURN_R + 0.5f) * cell;
+            float tx = gx + (turnC + 0.5f) * cell, ty = gy + (turnR + 0.5f) * cell;
             if (Math.abs(x - tx) < cell * 0.5f && Math.abs(y - ty) < cell * 0.5f && !turnHeld()) {
                 across = !across;
                 turnT = 0f;
+                moves++;
                 host.sound(Synth.LATCH, 0.4f, 1.3f);
                 host.buzz(15);
                 return;
@@ -155,6 +377,7 @@ final class Bolts {
             if (was < 0 && at[k] >= 0) host.sound(Synth.LATCH, 0.3f, 1.8f);
             if (free() && doneAt < 0f) {
                 doneAt = t;
+                moves++;
                 held = -1;
                 host.sound(Synth.CHIME, 0.45f, 1.2f);
                 host.sound(Synth.LATCH, 0.5f, 0.9f);
@@ -166,7 +389,7 @@ final class Bolts {
     /** Which bolt is drawn under (x, y), in its groove or its eye; -1 if none. */
     private int held(float x, float y) {
         for (int k = 0; k < 4; k++) {
-            for (int d = at[k]; d < at[k] + LEN[k]; d++) {
+            for (int d = at[k]; d < at[k] + len[k]; d++) {
                 float cx = gx + (col(k, d) + 0.5f) * cell, cy = gy + (row(k, d) + 0.5f) * cell;
                 if (Math.abs(x - cx) < cell * 0.55f && Math.abs(y - cy) < cell * 0.55f) return k;
             }
@@ -175,21 +398,19 @@ final class Bolts {
     }
 
     /** The column and row (unbounded: in the eye beyond the lid's edge) bolt k covers d squares in. */
-    private static float col(int k, float d) {
-        return SIDE[k] == LEFT ? d : SIDE[k] == RIGHT ? N - 1 - d : LINE[k];
+    private float col(int k, float d) {
+        return SIDE[k] == LEFT ? d : SIDE[k] == RIGHT ? N - 1 - d : line[k];
     }
 
-    private static float row(int k, float d) {
-        return SIDE[k] == TOP ? d : SIDE[k] == BOTTOM ? N - 1 - d : LINE[k];
+    private float row(int k, float d) {
+        return SIDE[k] == TOP ? d : SIDE[k] == BOTTOM ? N - 1 - d : line[k];
     }
 
     // ---- for the desktop stand: the bolts drawn by finger, the turntable touched ----
-    // the way at the fewest: each step a bolt (0 to 3) to so far in, or the turntable (-1)
-    static final int[] WAY_BOLT = {2, -1, 0, 3, -1, 2, 1}, WAY_TO = {2, 0, 3, 0, 0, 0, 0};
 
     /** The screen point of bolt k's middle square now (into xy); for the stand. */
     void boltAt(int k, float[] xy) {
-        float d = at[k] + (LEN[k] - 1) * 0.5f;
+        float d = at[k] + (len[k] - 1) * 0.5f;
         xy[0] = gx + (col(k, d) + 0.5f) * cell;
         xy[1] = gy + (row(k, d) + 0.5f) * cell;
     }
@@ -201,8 +422,8 @@ final class Bolts {
 
     /** The turntable's middle on the screen; for the stand. */
     void turnAt(float[] xy) {
-        xy[0] = gx + (TURN_C + 0.5f) * cell;
-        xy[1] = gy + (TURN_R + 0.5f) * cell;
+        xy[0] = gx + (turnC + 0.5f) * cell;
+        xy[1] = gy + (turnR + 0.5f) * cell;
     }
 
     // ---- the lid over the frame ----
@@ -242,14 +463,16 @@ final class Bolts {
             int y0 = (int) (gy + (Math.min(r0, r1) + 0.5f) * cell) - gw / 2, y1 = (int) (gy + (Math.max(r0, r1) + 0.5f) * cell) + gw / 2;
             f.rect(x0, y0, x1, y1, GROOVE);
         }
-        // the rivet: a domed head
-        int rx = gx + RIVET_C * cell + cell / 2, ry = gy + RIVET_R * cell + cell / 2;
-        f.disc(rx, ry, cell * 0.34f, 0xFF15190F);
-        f.disc(rx, ry, cell * 0.3f, STEEL_DARK);
-        f.disc(rx - cell * 0.06f, ry - cell * 0.07f, cell * 0.2f, STEEL);
-        f.disc(rx - cell * 0.1f, ry - cell * 0.11f, cell * 0.07f, STEEL_LIGHT);
+        // the rivets: a domed head each
+        for (int q = 0; q < rivN; q++) {
+            int rx = gx + rivC[q] * cell + cell / 2, ry = gy + rivR[q] * cell + cell / 2;
+            f.disc(rx, ry, cell * 0.34f, 0xFF15190F);
+            f.disc(rx, ry, cell * 0.3f, STEEL_DARK);
+            f.disc(rx - cell * 0.06f, ry - cell * 0.07f, cell * 0.2f, STEEL);
+            f.disc(rx - cell * 0.1f, ry - cell * 0.11f, cell * 0.07f, STEEL_LIGHT);
+        }
         // the turntable: a brass disc, its groove through it, turning
-        float tx = gx + (TURN_C + 0.5f) * cell + 0f, ty = gy + (TURN_R + 0.5f) * cell;
+        float tx = gx + (turnC + 0.5f) * cell, ty = gy + (turnR + 0.5f) * cell;
         f.disc(tx, ty, cell * 0.52f, 0xFF15190F);
         f.disc(tx, ty, cell * 0.48f, BRASS_DARK);
         f.disc(tx, ty, cell * 0.44f, BRASS);
@@ -259,7 +482,7 @@ final class Bolts {
         for (float s = -0.48f; s <= 0.48f; s += 0.04f) f.disc(tx + ca * s * cell, ty + sa * s * cell, gw * 0.5f, GROOVE);
         // the bolts: a steel bar, a light edge along it, a dark foot, a brass knob on its middle
         for (int k = 0; k < 4; k++) {
-            float d0 = shown[k], d1 = shown[k] + LEN[k] - 1;
+            float d0 = shown[k], d1 = shown[k] + len[k] - 1;
             float c0 = col(k, d0), c1 = col(k, d1), r0 = row(k, d0), r1 = row(k, d1);
             int bh = Math.max(8, cell * 3 / 5);
             int x0 = (int) (gx + (Math.min(c0, c1) + 0.5f) * cell) - (acrossLid(k) ? cell / 2 - 2 : bh / 2);

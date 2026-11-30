@@ -142,6 +142,9 @@ final class Lang {
         EN.put("stories.head", "Dispatch \u2014 home||Stories done:");
         EN.put("kind.panel", "Panel");
         EN.put("kind.crates", "Crates in the stock");
+        EN.put("kind.box", "The box of four bolts");
+        EN.put("report.box", "The box of four bolts||The lid is open.||Moves: {n}. It could be done in {time}.|Time: {clock}||Touch to go on");
+        EN.put("report.box.clean", "The box of four bolts||The lid is open.||Moves: {n}. None fewer.|Time: {clock}||Touch to go on");
         EN.put("kind.drivetest", "Night drive test");
         EN.put("kind.walk", "A walk");
         EN.put("jump.head", "Time machine||Where to?");
