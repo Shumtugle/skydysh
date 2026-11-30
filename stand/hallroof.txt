@@ -1,0 +1,15 @@
+# Down from the town hall's roof: her at its hut's door, the button for the lift pressed, down in
+# the cabin, the doors opening onto the town hall's own hall (not a plain house's)
+screen 1096 2560
+lang ru
+mission 8
+close
+onhallhut
+wait 1.0
+shot h0
+tap 230 450
+wait 0.8
+walk 9 0.5 w
+shot h1
+wait 3
+shot h2

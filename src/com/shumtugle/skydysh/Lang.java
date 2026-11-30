@@ -126,7 +126,8 @@ final class Lang {
         EN.put("goal.free", "HOME, FOR A JOB");
         EN.put("controls.one", "ONE FINGER");
         EN.put("controls.two", "TWO THUMBS");
-        EN.put("goal.done", "GO BACK HOME");
+        EN.put("goal.done", "HOME");
+        EN.put("goal.won", "Job done");
         EN.put("kind.7", "Lights in the hall");
         EN.put("goal.concert", "CONCERT HALL");
         EN.put("goal.wings", "TO THE WINGS, THE PANEL");
@@ -326,6 +327,8 @@ final class Lang {
         EN.put("best.new", "New record. Was: {time}|");
         EN.put("best", "Best time: {time}|");
         EN.put("pause.lang", "Language: {x}");
+        EN.put("pause.sound.on", "Sound: on");
+        EN.put("pause.sound.off", "Sound: off");
         EN.put("lang.system", "system");
         EN.put("pause.results", "Results");
         EN.put("results", "Dispatch \u2014 results||{rows}||Touch to go back");

@@ -1,0 +1,19 @@
+# The sound switched off under the pause and on again: the row under the language, its word
+# turning; the music stopped and taken up again.
+screen 1096 2560
+wait 0.4
+lang ru
+free
+wait 1
+down 24 67
+up 24 67
+wait 0.3
+shot m0
+down 137 384
+up 137 384
+wait 0.3
+shot m1
+down 137 384
+up 137 384
+wait 0.3
+shot m2

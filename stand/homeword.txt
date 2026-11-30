@@ -1,0 +1,22 @@
+# A job won, the report waiting at home: the way home said at the top in big green, "job done"
+# under it for the first seconds, then the word alone (the lights job, mended at once).
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 32766
+keep where 0
+restart
+mission 14
+wait 1
+close
+wait 1
+tool 0
+at 519 246.5 3.1416
+wait 1.1
+tool 1
+wait 0.6
+wires
+wait 6
+shot w0
+wait 8
+shot w1

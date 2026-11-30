@@ -17,8 +17,8 @@ down 24 67
 up 24 67
 wait 0.3
 shot p0
-down 137 384
-up 137 384
+down 137 410
+up 137 410
 wait 3
 shot p1
 down 137 300

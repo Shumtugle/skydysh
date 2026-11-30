@@ -1462,6 +1462,15 @@ public final class Stand implements World.Host {
             world.runner.put(l[8] - l[2] * back, l[5], l[9] - l[3] * back, (float) Math.atan2(l[2], l[3]));
             world.runner.recenter();
             step();
+        } else if (c.equals("onhallhut")) {
+            // onhallhut [METERS]: her on the town hall's roof, at its hut's door or so far back, facing it
+            float dx = (City.TOWNHALL_I + 0.5f) * City.CELL, dz = City.TOWNHALL_J * City.CELL + City.FRONT - 1.5f;
+            float[] l = new float[11], h = new float[8];
+            if (!world.city.liftNear(dx, dz, 0f, 10f, l, h, true)) throw new IllegalStateException("no town hall lift");
+            float back = p.length > 1 ? f(p[1]) : 0f;
+            world.runner.put(l[8] - l[2] * back, l[5], l[9] - l[3] * back, (float) Math.atan2(l[2], l[3]));
+            world.runner.recenter();
+            step();
         } else if (c.equals("atlift")) {
             // atlift METERS: her in the street so far out from the door of the lift's house nearest the folder, facing it
             float[] l = doorNearFolder();

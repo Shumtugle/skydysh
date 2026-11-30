@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.83";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.84";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -38,6 +38,8 @@ final class World {
     }
 
     private final Host host;
+    /** The switch on the game's sound (under the pause). */
+    private final Hush hush;
     /**
      * The hour the town is lit for, as Daylight counts it: past the sunset, the sky gone violet
      * over a last glow of pink, the first stars out, the lamps, the windows and the neon lit.
@@ -460,7 +462,8 @@ final class World {
     private Px flatPx;
 
     World(Host host) {
-        this.host = host;
+        this.hush = new Hush(host);
+        this.host = hush;
         // the plans the town's blocks are drawn from, before any cell is built
         Genes.load(host);
         trial = host instanceof Trial ? (Trial) host : null;
@@ -851,8 +854,12 @@ final class World {
         return h * 0.46f + 64f;
     }
 
-    float resultsRowY() {
+    float soundRowY() {
         return langRowY() + 26f;
+    }
+
+    float resultsRowY() {
+        return soundRowY() + 26f;
     }
 
     float storyRowY() {
@@ -900,6 +907,11 @@ final class World {
             host.buzz(20);
             return true;
         }
+        if (Math.abs(y - soundRowY()) < 11f) {
+            hush.set(!hush.off());
+            host.buzz(20);
+            return true;
+        }
         if (Math.abs(y - resultsRowY()) < 11f) {
             dispatch = new Dispatch(host, results());
             resultsOpen = true;
@@ -934,6 +946,8 @@ final class World {
         String r = Lang.lines("pause.results", 0, null)[0];
         int ink = 0xFF232A4A, cream = 0xFFF4E8D2, teal = 0xFF7FE6D2;
         shadowed(f, l, Math.round(W * 0.5f - PixelFont.width(l, 1) * 0.5f), Math.round(langRowY() - 4f), 1, teal, ink);
+        String so = Lang.lines(hush.off() ? "pause.sound.off" : "pause.sound.on", 0, null)[0];
+        shadowed(f, so, Math.round(W * 0.5f - PixelFont.width(so, 1) * 0.5f), Math.round(soundRowY() - 4f), 1, teal, ink);
         shadowed(f, r, Math.round(W * 0.5f - PixelFont.width(r, 1) * 0.5f), Math.round(resultsRowY() - 4f), 1, cream, ink);
         if (trial != null) {
             String tr = Lang.lines("trials.leave", 0, null)[0];
@@ -2764,6 +2778,7 @@ final class World {
             city.extra = null;
             chase = nobody;
             waiting = said;
+            wonAt = wall;
             if (chain) {
                 waiting = null;
                 chooseMission(9);
@@ -5357,7 +5372,9 @@ final class World {
                 indoors.enter(r, l[10] > 0.5f);
                 break;
             case TO_CABIN:
-                indoors = Rooms.hall(houseOf, seed, city.backClear(houseOf, 0), true);
+                // down from the roof into the house's own hall: the town hall's, if it is the town hall
+                indoors = City.townHall(houseOf[0], houseOf[1]) ? Rooms.townHall(houseOf)
+                        : Rooms.hall(houseOf, seed, city.backClear(houseOf, 0), true);
                 indoors.comeDown(r);
                 break;
             case TO_ARCHIVE:
@@ -7216,6 +7233,9 @@ final class World {
     // ---- the way home told after a job: once in a game ----
     static final String SAVE_TOLD = "told.home";
     private boolean told;
+    /** When (by the wall clock) the last job was won; how long "done" is said under the way home. */
+    private float wonAt = -99f;
+    static final float WON_SAID = 6f;
 
     /** The screen let go by the sign of the way back: she gets up once the walls have drawn back. */
     private boolean standAfter;
@@ -7837,11 +7857,14 @@ final class World {
         float gx = City.HOME_DOOR_X - runner.x, gz = City.HOME_DOOR_Z - runner.z;
         float far = (float) Math.sqrt(gx * gx + gz * gz);
         if (far < 12f) return;
-        // nothing urged on her: only after the first job won, its report waiting at home, is the
-        // way home said at the top, once in a game; after that she knows it
-        if (waiting != null && !told) {
-            String w = Lang.lines("goal.done", mission.round, null)[0];
-            shadowed(f, w, (W - PixelFont.width(w, 1)) / 2, 14, 1, cream, ink);
+        // a job won, its report waiting at home: the way home is the goal now, said at the top like
+        // any other (a touch on it says why), the job said done under it a few seconds first
+        if (waiting != null) {
+            wordAtTop(f, "goal.done", mission.round, 0xFF46D27E, ink);
+            if (wall - wonAt < WON_SAID) {
+                String w = Lang.lines("goal.won", mission.round, null)[0];
+                shadowed(f, w, (W - PixelFont.width(w, 1)) / 2, 40, 1, cream, ink);
+            }
         }
         // at the door its own sign is there to touch: no mark over it as well
         if (far > 30f) placeMark(d, f, City.HOME_DOOR_X, City.WALK_TOP + 3.5f, City.HOME_DOOR_Z, Marks.HOUSE, Marks.OPEN);

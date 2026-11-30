@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.84
+
+- Down the lift from the town hall's roof into the town hall's own hall, not a plain house's.
+- The sound can be switched off under the pause (the row under the language), and on again; kept
+  between games. While it is off the music stops and the town is silent; switched on, the music
+  starts again.
+- A job won, its report waiting at home: the way home is said at the top in big green, like any
+  goal ("HOME"; a touch on it says why), "Job done" under it for the first seconds. It used to be
+  said only once in a whole game, small, after the first job.
+
 ## 1.4.83
 
 - The moto club's track runs smooth along its curves: its ground drawn in strips that follow the
