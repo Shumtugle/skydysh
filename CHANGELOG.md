@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.95
+
+- Out of the arcade after its job: she was set on the pavement facing the mountain (for the violet
+  flash), so a thumb still on the stick walked her straight back in at the door, again and again.
+  Now she comes out facing the street, as from any other door, and the door does not take her in
+  again for two seconds. The flash is over the whole sky, wherever she looks.
+- The coin chute is a game of its own on home's list ("The coin chute") once the arcade's machine
+  is mended. Each chute is new, laid and checked by its solver: three steps, harder every three
+  cleared (four or five touches; six or seven; seven to nine). Made apart from the frames while
+  the walls draw back, and the next one made while the report is read. The report counts the
+  touches against the fewest; likes as for the stock. The plate shows the chute's number.
+
 ## 1.4.94
 
 - The arcade's puzzle is new: the rings and their knot are gone. Behind the broken machine's back

@@ -1,0 +1,39 @@
+# The coin chute on its own, from home's list: chutes made for each step (easy, middle, hard),
+# each cleared by the stand's finger along the way the solver found; the report after it. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 65534
+restart
+sofa
+wait 3
+keep chutes 0
+chutesolo
+wait 0.4
+shot y0
+chutesolo all
+wait 5
+shot y1
+close
+wait 1
+keep chutes 3
+chutesolo
+wait 0.4
+shot y2
+chutesolo all
+wait 5
+close
+wait 1
+keep chutes 6
+chutesolo
+wait 0.4
+shot y3
+chutesolo all
+wait 5
+shot y4
+close
+wait 1
+keep chutes 9
+chutesolo
+keep chutes 12
+chutesolo

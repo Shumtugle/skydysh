@@ -65,19 +65,35 @@ final class Chute {
         return b.toString();
     }
 
+    /** The steps of chutes on their own: the fewest touches each asks, at least and at most. */
+    static final int[] STEP_LEAST = {4, 6, 7}, STEP_MOST = {5, 7, 9};
+    /** How long a new chute may be sought, milliseconds: past it, the hardest found so far. */
+    static final long MAKING = 2500;
+
+    /** A chute on its own for step (0 the easiest), out of seed. */
+    static Chute step(long seed, int step) {
+        int s = Math.max(0, Math.min(STEP_LEAST.length - 1, step));
+        Chute c = new Chute(seed, STEP_LEAST[s], STEP_MOST[s]);
+        c.skippable = false;
+        return c;
+    }
+
     /** A chute out of seed that opens in so many touches, from least to most. */
     Chute(long seed, int least, int most) {
         java.util.Random rnd = new java.util.Random(seed);
+        long until = System.nanoTime() + MAKING * 1000000L;
         int[] bt = new int[N], bn = new int[N];
         boolean[] br = new boolean[N], bd = new boolean[N];
         int bs = 0, bc = 0, bestScore = -1;
         for (int tries = 0; tries < 20000; tries++) {
+            if ((tries & 15) == 15 && bestScore >= 0 && System.nanoTime() > until) break;
             lay(rnd);
-            if (!solve()) continue;
+            if (!solve(most)) continue;
             int geared = 0;
             for (int k : way) if (meshed(k)) geared++;
-            boolean in = fewest >= least && fewest <= most && geared >= 2 && routeLength() <= 2;
-            int score = in ? 1000 : Math.min(fewest, most) * 10 + Math.min(geared, 2);
+            boolean in = fewest >= least && fewest <= most && geared >= Math.min(2, least / 3) && routeLength() <= 2;
+            int off = fewest < least ? least - fewest : fewest > most ? fewest - most : 0;
+            int score = in ? 1000 : 100 - off * 10 + Math.min(geared, 2);
             if (score > bestScore) {
                 bestScore = score;
                 System.arraycopy(type, 0, bt, 0, N);
@@ -271,9 +287,16 @@ final class Chute {
     }
 
     // ---- the solver ----
+    private int[] from, move, queue;
+    private byte[] depth;
 
     /** Solves the chute as it is now: true if it opens (fewest and the way then set). */
     boolean solve() {
+        return solve(64);
+    }
+
+    /** The same, looking no further than so many touches. */
+    boolean solve(int limit) {
         // each washer counts only so far round: a groove straight through twice, a bend four times, none once
         int[] period = new int[N], mul = new int[N];
         int size = 1;
@@ -284,8 +307,13 @@ final class Chute {
         }
         if (size > 1 << 18) return false;
         int[] base = turn.clone();
-        int[] from = new int[size], move = new int[size], queue = new int[size];
-        java.util.Arrays.fill(from, -2);
+        if (from == null) {
+            from = new int[1 << 18];
+            move = new int[1 << 18];
+            queue = new int[1 << 18];
+            depth = new byte[1 << 18];
+        }
+        java.util.Arrays.fill(from, 0, size, -2);
         int startC = 0;
         for (int k = 0; k < N; k++) startC += (((turn[k] % period[k]) + period[k]) % period[k]) * mul[k];
         int[][] trains = new int[N][];
@@ -294,6 +322,7 @@ final class Chute {
             trains[k] = dirs.clone();
         }
         from[startC] = -1;
+        depth[startC] = 0;
         int head = 0, tail = 0, goal = -1;
         queue[tail++] = startC;
         while (head < tail) {
@@ -303,6 +332,7 @@ final class Chute {
                 goal = c;
                 break;
             }
+            if (depth[c] >= limit) continue;
             for (int k = 0; k < N; k++) {
                 int[] d = trains[k];
                 int n = 0;
@@ -313,6 +343,7 @@ final class Chute {
                 if (from[n] == -2) {
                     from[n] = c;
                     move[n] = k;
+                    depth[n] = (byte) (depth[c] + 1);
                     queue[tail++] = n;
                 }
             }

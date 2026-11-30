@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.94";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.95";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1594,6 +1594,11 @@ final class World {
             faultWires().touch(type, x, y, host);
             return;
         }
+        if (chuteSolo != null) {
+            if (type == BACK) chuteSolo.left = true;
+            else if (type == DOWN && id == 0) chuteSolo.touch(x, y, host);
+            return;
+        }
         if (bolts != null) {
             if (type == BACK) bolts.left = true;
             else if (id == 0) bolts.touch(type, x, y, host);
@@ -1633,6 +1638,10 @@ final class World {
                 } else if (c == Dispatch.SOLO) {
                     // the panel on its own: it opens once the walls have drawn back
                     soloNext = true;
+                } else if (c == Dispatch.CHUTE) {
+                    // the coin chute on its own: made meanwhile, over the room once the walls have drawn back
+                    chuteNext = true;
+                    if (chuteMaker == null && chuteMade == null) makeChute();
                 } else if (c == Dispatch.BOX) {
                     // a box on its own: a new lid over the room once the walls have drawn back; made meanwhile
                     boxNext = true;
@@ -2513,6 +2522,11 @@ final class World {
             if (rescue != null) rescue.clock += dt;
             return;
         }
+        if (chuteSolo != null) {
+            // the coin chute from home's screen, over everything; the room stands still
+            chuteStep(dt);
+            return;
+        }
         if (crates != null && crates.solo) {
             // the stock from home's screen, over everything; the room stands still
             stockStep(dt);
@@ -2576,6 +2590,9 @@ final class World {
                 } else if (boxNext) {
                     boxNext = false;
                     openBox();
+                } else if (chuteNext) {
+                    chuteNext = false;
+                    openChute();
                 } else if (yardNext) {
                     yardNext = false;
                     startCrane(true);
@@ -5435,18 +5452,18 @@ final class World {
                 break;
             default: {
                 if (indoors != null && indoors.arcade) {
-                    // out of the arcade's door onto the pavement, facing the street; the night of
-                    // its job, facing the mountain, where something flashes violet a moment
+                    // out of the arcade's door onto the pavement, facing the street (turned back to
+                    // the door, a thumb still on the stick would take her straight in again); the
+                    // night of its job, something flashes violet over the sky a moment
                     leave();
                     float az = City.arcadeDoorZ() - 2.2f;
                     az -= clearOut(City.arcadeDoorX(), az, 0f, -1f);
-                    float face = (float) Math.PI;
                     if (violetDue) {
                         violetDue = false;
                         violetT = 0f;
-                        face = (float) Math.atan2(Mountain.MX - City.arcadeDoorX(), Mountain.MZ - az);
                     }
-                    r.put(City.arcadeDoorX(), City.WALK_TOP, az, face);
+                    r.put(City.arcadeDoorX(), City.WALK_TOP, az, (float) Math.PI);
+                    arcadeOutAt = time;
                     liftArmed = false;
                     host.sound(Synth.DOOR, 0.35f, 1.15f);
                     break;
@@ -6445,10 +6462,14 @@ final class World {
         return arcade != null && arcade.step == Arcade.OPEN && indoors != null && indoors.arcade && dispatch == null && !paused;
     }
 
+    /** When she last came out of the arcade's door; not in again so soon after. */
+    private float arcadeOutAt = -100f;
+    static final float ARCADE_AGAIN = 2f;
+
     /** Whether she goes in at the arcade's door now: on the pavement before it, walking toward it, or standing there a moment. */
     private boolean arcadeDoor(float dt) {
         Runner r = runner;
-        if (r.inAir() || r.climbing() || !City.atArcade(r.x, r.z)) {
+        if (r.inAir() || r.climbing() || !City.atArcade(r.x, r.z) || time - arcadeOutAt < ARCADE_AGAIN) {
             arcadeWait = 0f;
             return false;
         }
@@ -7281,7 +7302,8 @@ final class World {
         }
         // the stories won, each to be played again from its beginning: by name in the list while
         // the list has room for them all, the newest at the top; past that, on a screen of their own
-        int won = 0, rest = ((kindsWon & (1 << 7)) != 0 ? 1 : 0) + ((kindsWon & (1 << 3)) != 0 ? 1 : 0) + ((kindsWon & (1 << 4)) != 0 ? 1 : 0);
+        int won = 0, rest = ((kindsWon & (1 << 7)) != 0 ? 1 : 0) + ((kindsWon & (1 << 3)) != 0 ? 1 : 0) + ((kindsWon & (1 << 4)) != 0 ? 1 : 0)
+                + ((kindsWon & (1 << 15)) != 0 ? 1 : 0);
         for (int k = 1; k <= KINDS; k++) {
             if (!game(k) && (kindsWon & (1 << k)) != 0) won++;
             if (game(k) && ((kindsWon & (1 << k)) != 0 || k == next || (kindsSkipped & (1 << k)) != 0)) rest++;
@@ -7314,6 +7336,11 @@ final class World {
         if ((kindsWon & (1 << 4)) != 0) {
             l.add(Lang.lines("kind.box", 0, null)[0]);
             p.add(Dispatch.BOX);
+        }
+        // the arcade's coin chute, once its machine is mended: a new one each time
+        if ((kindsWon & (1 << 15)) != 0) {
+            l.add(Lang.lines("kind.chute", 0, null)[0]);
+            p.add(Dispatch.CHUTE);
         }
         for (int k = KINDS; k >= 1; k--) {
             boolean by = (kindsSkipped & (1 << k)) != 0;
@@ -7822,6 +7849,96 @@ final class World {
         host.buzz(20);
     }
 
+    // ---- the coin chute on its own, from home's screen: a new one each time, made apart from the
+    // frames while the walls draw back; harder every few cleared ----
+    private Chute chuteSolo;
+    private Thread chuteMaker;
+    private volatile Chute chuteMade;
+    private boolean chuteNext;
+    private float chuteClock;
+    static final String SAVE_CHUTES = "chutes";
+    static final int CHUTES_A_STEP = 3;
+
+    private void makeChute() {
+        int done = host.loadInt(SAVE_CHUTES);
+        final long seed = 0xC0175L + done * 0x9E3779B97F4A7C15L;
+        final int step = done / CHUTES_A_STEP;
+        chuteMade = null;
+        chuteMaker = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                chuteMade = Chute.step(seed, step);
+            }
+        }, "chute");
+        chuteMaker.start();
+    }
+
+    private void openChute() {
+        if (chuteMaker == null && chuteMade == null) makeChute();
+        if (chuteMaker != null) {
+            try {
+                chuteMaker.join();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            chuteMaker = null;
+        }
+        chuteSolo = chuteMade;
+        chuteMade = null;
+        if (chuteSolo == null) return;
+        chuteClock = 0f;
+        letGo();
+        host.sound(Synth.LATCH, 0.5f, 1.2f);
+        host.buzz(20);
+    }
+
+    /** The chute on its own a step on: the token dropped, the report; gone back from, the list again. */
+    private void chuteStep(float dt) {
+        Chute c = chuteSolo;
+        c.update(dt);
+        chuteClock += dt;
+        if (c.dropsNow(dt)) {
+            host.sound(Synth.CLANG, 0.35f, 2.1f);
+            host.sound(Synth.CHIME, 0.35f, 1.6f);
+            host.buzz(40);
+        }
+        if (c.done()) {
+            host.saveInt(SAVE_CHUTES, host.loadInt(SAVE_CHUTES) + 1);
+            chuteSolo = null;
+            // the next one made meanwhile, while the report is read
+            makeChute();
+            letGo();
+            like(Dispatch.CRATES_LIKES, WIN_HEARTS / 2);
+            saveLikes();
+            sofaChoice(Dispatch.chuted(c.moves, c.fewest, clockOf(chuteClock)));
+        } else if (c.left) {
+            chuteSolo = null;
+            letGo();
+            sofaChoice(null);
+        }
+    }
+
+    /** For the desktop stand: a chute on its own opened at once, as if picked on home's list; how it stands. */
+    String standChuteSolo() {
+        chuteMade = null;
+        chuteMaker = null;
+        openChute();
+        return chuteSolo == null ? "no chute" : "chute on its own: fewest " + chuteSolo.fewest + ", way " + java.util.Arrays.toString(chuteSolo.way);
+    }
+
+    /** For the desktop stand: the chute on its own played along its way, a touch a step (k), or all of it (-1). */
+    String standChuteSoloTouch(int k) {
+        Chute c = chuteSolo;
+        if (c == null) return "no chute";
+        float[] xy = new float[2];
+        if (k >= 0 && k < c.way.length) {
+            c.at(c.way[k], xy);
+            touch(DOWN, 0, xy[0], xy[1]);
+            touch(UP, 0, xy[0], xy[1]);
+        }
+        return "chute on its own: " + c.moves + " touches, " + (c.open() ? "open" : "shut");
+    }
+
     /** The stock from home's screen, no way to go: the next floor over the room. */
     private void openStock() {
         crates = new Crates(grownFloor(), true);
@@ -8150,6 +8267,13 @@ final class World {
 
     /** The panel over the frame, while it is open: nothing of the frame's own buttons shows through it. */
     private void panelFlat(DrawList d, Px f) {
+        if (chuteSolo != null) {
+            chuteSolo.draw(f, Lang.lines("chute.plate", 0, null)[0] + " " + (host.loadInt(SAVE_CHUTES) + 1), Lang.lines("chute.how", 0, null)[0],
+                    Lang.lines("chute.how", 0, null)[1]);
+            d.badgeN = 0;
+            d.tube[0] = d.tube[2] = 0f;
+            return;
+        }
         if (chuteOn()) {
             arcade.chute.draw(f, Lang.lines("chute.plate", 0, null)[0], Lang.lines("chute.how", 0, null)[0], Lang.lines("chute.how", 0, null)[1]);
             d.badgeN = 0;

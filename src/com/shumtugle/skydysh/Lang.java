@@ -143,6 +143,9 @@ final class Lang {
         EN.put("kind.panel", "Panel");
         EN.put("kind.crates", "Crates in the stock");
         EN.put("kind.box", "The box of four bolts");
+        EN.put("kind.chute", "The coin chute");
+        EN.put("report.chute", "The coin chute||The token is in the counter.||Touches: {n}. It could be done in {time}.|Time: {clock}||Touch to go on");
+        EN.put("report.chute.clean", "The coin chute||The token is in the counter.||Touches: {n}. None fewer.|Time: {clock}||Touch to go on");
         EN.put("report.box", "The box of four bolts||The lid is open.||Moves: {n}. It could be done in {time}.|Time: {clock}||Touch to go on");
         EN.put("report.box.clean", "The box of four bolts||The lid is open.||Moves: {n}. None fewer.|Time: {clock}||Touch to go on");
         EN.put("kind.drivetest", "Night drive test");

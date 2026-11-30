@@ -221,6 +221,8 @@ final class Dispatch {
     static final int STOCK = 93;
     /** A pick that takes the charge's box on its own: a new lid over the room. */
     static final int BOX = 90;
+    /** A pick that takes the arcade's coin chute on its own. */
+    static final int CHUTE = 89;
 
     /** A pick that opens the stories done, each to be played again. */
     static final int STORIES = 96;
@@ -238,7 +240,7 @@ final class Dispatch {
 
     static {
         // every pick its own number: two picks sharing one take the same way (a walk once led back to the list)
-        int[] all = {SOLO, YARD, STOCK, BOX, STORIES, DRIVETEST, WALK, FLIGHT, TO_LIST, REST};
+        int[] all = {SOLO, YARD, STOCK, BOX, CHUTE, STORIES, DRIVETEST, WALK, FLIGHT, TO_LIST, REST};
         for (int a = 0; a < all.length; a++) {
             if (all[a] < JUMP + 8 || all[a] <= World.KINDS) throw new IllegalStateException("pick " + all[a] + " among the jobs or the places");
             for (int b = a + 1; b < all.length; b++)
@@ -445,6 +447,13 @@ final class Dispatch {
     /** The panel on its own put right: the time. */
     static String[] panelDone(String time) {
         return Lang.lines("report.panel", 0, time);
+    }
+
+    /** A chute cleared from home's screen: in how many touches, the fewest it could take, how long. */
+    static String[] chuted(int moves, int fewest, String time) {
+        String[] r = Lang.lines(moves <= fewest ? "report.chute.clean" : "report.chute", moves, String.valueOf(fewest));
+        for (int k = 0; k < r.length; k++) r[k] = r[k].replace("{clock}", time);
+        return r;
     }
 
     /** A box opened from home's screen: in how many moves, the fewest it could take, how long. */

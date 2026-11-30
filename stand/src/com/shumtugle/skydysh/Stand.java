@@ -1480,6 +1480,21 @@ public final class Stand implements World.Host {
             world.runner.put(l[8] - l[2] * back, l[5], l[9] - l[3] * back, (float) Math.atan2(l[2], l[3]));
             world.runner.recenter();
             step();
+        } else if (c.equals("chutesolo")) {
+            // chutesolo: a chute on its own opened at once (keep chutes N first for its step); chutesolo all: its way played, a touch every few frames
+            if (p.length < 2) {
+                long t0 = System.nanoTime();
+                String st = world.standChuteSolo();
+                System.out.println(String.format("%7.2fs  made in %.0f ms: %s", time, (System.nanoTime() - t0) / 1e6, st));
+                step();
+                return;
+            }
+            for (int k = 0; k < 20; k++) {
+                String st = world.standChuteSoloTouch(k);
+                System.out.println(String.format("%7.2fs  %s", time, st));
+                for (int q = 0; q < 8; q++) step();
+                if (st.endsWith("open") || st.startsWith("no")) break;
+            }
         } else if (c.equals("chute")) {
             // chute K: a finger on washer K of the arcade's chute; chute skip / back / again; chute way: the whole way, a touch at a time
             if (p[1].equals("way")) {

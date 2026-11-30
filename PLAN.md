@@ -205,6 +205,7 @@ release, each seen on the stand before the phone.
 - 1.4.92 The tow: she pulls up end to end; the brum gets out with his own rope, ties both pickups and gets back in, seen from beside; a touch skips it.
 - 1.4.93 The navigator's box into any pickup she comes to; every puzzle in a job may be gone past; the pause over the rings. Next: the rings to be made over or replaced (the arcade's puzzle).
 - 1.4.94 The arcade's coin chute instead of the rings: washers with grooves, gear pairs turning each other back, the token rolling down to the counter.
+- 1.4.95 Out of the arcade without walking straight back in; the coin chute on its own from home's list, three steps.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.
