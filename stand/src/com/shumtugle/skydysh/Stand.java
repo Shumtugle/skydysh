@@ -1480,6 +1480,10 @@ public final class Stand implements World.Host {
             world.runner.put(l[8] - l[2] * back, l[5], l[9] - l[3] * back, (float) Math.atan2(l[2], l[3]));
             world.runner.recenter();
             step();
+        } else if (c.equals("encore")) {
+            // encore again / encore home: a puzzle from home's list won, its report up: one more, or out to the list
+            System.out.println(String.format("%7.2fs  %s", time, world.standEncore(p.length > 1 && p[1].equals("again"))));
+            step();
         } else if (c.equals("chutesolo")) {
             // chutesolo: a chute on its own opened at once (keep chutes N first for its step); chutesolo all: its way played, a touch every few frames
             if (p.length < 2) {

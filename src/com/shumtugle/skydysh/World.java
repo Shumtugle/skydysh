@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.95";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.96";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1512,6 +1512,13 @@ final class World {
             }
             return;
         }
+        // a puzzle from home's list won: one more of the same, or out to the list (the way back too)
+        if (encore != null) {
+            int e = type == BACK ? Encore.HOME : type == DOWN && id == 0 ? encore.touch(x, y) : Encore.NONE;
+            if (e == Encore.AGAIN) encoreAgain();
+            else if (e == Encore.HOME) encoreHome();
+            return;
+        }
         // the crates coming down or going up, seen from on high: nothing to touch till it is done
         if (show != null && type != LEFT && type != BACK) return;
         // the stock from above: the fingers are its; the way back leaves it
@@ -2199,6 +2206,7 @@ final class World {
 
     /** For the desktop stand: a box on its own opened at once, as if picked on home's list. */
     void standBox() {
+        if (encore != null) encoreClear();
         openBox();
     }
 
@@ -2218,12 +2226,12 @@ final class World {
             if (bolts.open()) {
                 int moves = bolts.moves, fewest = bolts.fewest;
                 host.saveInt(SAVE_BOXES, host.loadInt(SAVE_BOXES) + 1);
-                bolts = null;
-                boltsSolo = false;
+                // the next one made meanwhile, while the report is read
+                makeBox();
                 letGo();
                 like(Dispatch.CRATES_LIKES, WIN_HEARTS / 2);
                 saveLikes();
-                sofaChoice(Dispatch.boxed(moves, fewest, clockOf(boltsClock)));
+                encore = new Encore(Encore.BOX, Dispatch.boxed(moves, fewest, clockOf(boltsClock)));
             } else if (bolts.left) {
                 bolts = null;
                 boltsSolo = false;
@@ -2516,6 +2524,15 @@ final class World {
             if (!fault.open()) letGo();
             return;
         }
+        if (encore != null) {
+            // a puzzle from home's list won: its board at rest under the report, the room still
+            encore.update(dt);
+            if (chuteSolo != null) chuteSolo.update(dt);
+            else if (bolts != null) bolts.update(dt);
+            else if (crates != null) crates.update(dt);
+            else if (solo != null) solo.update(dt);
+            return;
+        }
         if (bolts != null) {
             // the charge's box, its lid over everything; the call out's clock goes on
             boltsStep(dt);
@@ -2541,13 +2558,12 @@ final class World {
                 letGo();
                 sofaChoice(null);
             } else if (solo.shut()) {
-                solo = null;
                 letGo();
                 int was = host.loadInt(SAVE_PANEL_BEST), now = Math.max(1, Math.round(soloClock * 10f));
                 if (was <= 0 || now < was) host.saveInt(SAVE_PANEL_BEST, now);
                 like(Dispatch.PANEL_LIKES, WIN_HEARTS / 2);
                 saveLikes();
-                sofaChoice(liked(Dispatch.timed(Dispatch.panelDone(clockOf(soloClock)), was / 10f, soloClock), Dispatch.PANEL_LIKES));
+                encore = new Encore(Encore.PANEL, liked(Dispatch.timed(Dispatch.panelDone(clockOf(soloClock)), was / 10f, soloClock), Dispatch.PANEL_LIKES));
             }
             return;
         }
@@ -7173,6 +7189,7 @@ final class World {
             runner.getOut(Quay.TOWER_X - 1.2f, City.WALK_TOP, Quay.TOWER_Z - 4.2f, (float) Math.PI);
         }
         if (solo != null) solo = null;
+        if (encore != null) encoreClear();
         if (indoors != null && !indoors.home) {
             swapTo = TO_STREET;
             swap();
@@ -7852,6 +7869,8 @@ final class World {
     // ---- the coin chute on its own, from home's screen: a new one each time, made apart from the
     // frames while the walls draw back; harder every few cleared ----
     private Chute chuteSolo;
+    /** A puzzle from home's list won: its report over its board, one more or out (see Encore). */
+    private Encore encore;
     private Thread chuteMaker;
     private volatile Chute chuteMade;
     private boolean chuteNext;
@@ -7904,13 +7923,12 @@ final class World {
         }
         if (c.done()) {
             host.saveInt(SAVE_CHUTES, host.loadInt(SAVE_CHUTES) + 1);
-            chuteSolo = null;
             // the next one made meanwhile, while the report is read
             makeChute();
             letGo();
             like(Dispatch.CRATES_LIKES, WIN_HEARTS / 2);
             saveLikes();
-            sofaChoice(Dispatch.chuted(c.moves, c.fewest, clockOf(chuteClock)));
+            encore = new Encore(Encore.CHUTE, Dispatch.chuted(c.moves, c.fewest, clockOf(chuteClock)));
         } else if (c.left) {
             chuteSolo = null;
             letGo();
@@ -7918,8 +7936,52 @@ final class World {
         }
     }
 
+    /** The won puzzle put away. */
+    private void encoreClear() {
+        encore = null;
+        chuteSolo = null;
+        if (boltsSolo) {
+            bolts = null;
+            boltsSolo = false;
+        }
+        if (crates != null && crates.solo) crates = null;
+        solo = null;
+        letGo();
+    }
+
+    /** One more of the same, at once: made meanwhile, while the report was read. */
+    private void encoreAgain() {
+        int k = encore.kind;
+        encoreClear();
+        host.sound(Synth.TOCK, 0.3f, 1.2f);
+        if (k == Encore.CHUTE) openChute();
+        else if (k == Encore.BOX) openBox();
+        else if (k == Encore.STOCK) openStock();
+        else if (k == Encore.PANEL) openSolo();
+    }
+
+    /** Enough: the screen in her head, the list on it. */
+    private void encoreHome() {
+        encoreClear();
+        sofaChoice(null);
+    }
+
+    /** For the desktop stand: the won puzzle's buttons, one more (true) or out; what stands so now. */
+    String standEncore(boolean again) {
+        if (encore == null) return "no report up";
+        encore.update(Encore.WAIT);
+        float[] xy = new float[2];
+        if (again) encore.againAt(xy);
+        else encore.homeAt(xy);
+        touch(DOWN, 0, xy[0], xy[1]);
+        touch(UP, 0, xy[0], xy[1]);
+        return encore != null ? "report still up" : chuteSolo != null ? "next chute, fewest " + chuteSolo.fewest
+                : bolts != null ? "next box, fewest " + bolts.fewest : crates != null ? "next stock" : solo != null ? "next panel" : dispatch != null ? "the list" : "none";
+    }
+
     /** For the desktop stand: a chute on its own opened at once, as if picked on home's list; how it stands. */
     String standChuteSolo() {
+        if (encore != null) encoreClear();
         chuteMade = null;
         chuteMaker = null;
         openChute();
@@ -7957,11 +8019,10 @@ final class World {
         } else if (crates.done) {
             int moves = crates.moves, fewest = crates.fewest;
             floorDone(true);
-            crates = null;
             letGo();
             like(Dispatch.CRATES_LIKES, WIN_HEARTS / 2);
             saveLikes();
-            sofaChoice(Dispatch.stocked(moves, fewest));
+            encore = new Encore(Encore.STOCK, Dispatch.stocked(moves, fewest));
         }
     }
 
@@ -8267,8 +8328,13 @@ final class World {
 
     /** The panel over the frame, while it is open: nothing of the frame's own buttons shows through it. */
     private void panelFlat(DrawList d, Px f) {
+        panelUnder(d, f);
+        if (encore != null) encore.draw(f, Lang.lines("encore.again", 0, null)[0], Lang.lines("encore.home", 0, null)[0]);
+    }
+
+    private void panelUnder(DrawList d, Px f) {
         if (chuteSolo != null) {
-            chuteSolo.draw(f, Lang.lines("chute.plate", 0, null)[0] + " " + (host.loadInt(SAVE_CHUTES) + 1), Lang.lines("chute.how", 0, null)[0],
+            chuteSolo.draw(f, Lang.lines("chute.plate", 0, null)[0] + " " + (host.loadInt(SAVE_CHUTES) + (encore != null ? 0 : 1)), Lang.lines("chute.how", 0, null)[0],
                     Lang.lines("chute.how", 0, null)[1]);
             d.badgeN = 0;
             d.tube[0] = d.tube[2] = 0f;
@@ -8281,7 +8347,7 @@ final class World {
             return;
         }
         if (bolts != null) {
-            bolts.draw(f, Lang.lines("box.lid", 0, null)[0] + (boltsSolo ? " " + (host.loadInt(SAVE_BOXES) + 1) : ""), Lang.lines("box.open", 0, null)[0], Lang.lines("box.hint", 0, null)[0]);
+            bolts.draw(f, Lang.lines("box.lid", 0, null)[0] + (boltsSolo ? " " + (host.loadInt(SAVE_BOXES) + (encore != null ? 0 : 1)) : ""), Lang.lines("box.open", 0, null)[0], Lang.lines("box.hint", 0, null)[0]);
             d.badgeN = 0;
             d.tube[0] = d.tube[2] = 0f;
             return;

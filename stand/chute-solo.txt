@@ -1,5 +1,6 @@
 # The coin chute on its own, from home's list: chutes made for each step (easy, middle, hard),
-# each cleared by the stand's finger along the way the solver found; the report after it. In Russian.
+# each cleared by the stand's finger along the way the solver found. Won, its report over the
+# board with two buttons: one more of the same at once, or out to the list. In Russian.
 screen 1096 2560
 wait 0.4
 lang ru
@@ -14,25 +15,25 @@ shot y0
 chutesolo all
 wait 5
 shot y1
-close
-wait 1
-keep chutes 3
-chutesolo
+encore again
 wait 0.4
 shot y2
 chutesolo all
 wait 5
-close
-wait 1
+encore home
+wait 2
+shot y3
 keep chutes 6
 chutesolo
 wait 0.4
-shot y3
+shot y4
 chutesolo all
 wait 5
-shot y4
-close
-wait 1
+encore again
+wait 0.4
+chutesolo all
+wait 5
+shot y5
 keep chutes 9
 chutesolo
 keep chutes 12

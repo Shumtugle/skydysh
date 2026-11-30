@@ -1,6 +1,7 @@
 # The box of four bolts on its own, from home's list: boxes made for each step (easy, middle,
 # hard), each opened by the stand's finger along the way the solver found; the report after it,
-# the moves against the fewest. In Russian.
+# the moves against the fewest, over the board with its two buttons; one more of the same at once.
+# In Russian.
 screen 1096 2560
 wait 0.4
 lang ru
@@ -15,8 +16,9 @@ shot x0
 bolts all
 wait 4
 shot x1
-close
-wait 1
+encore again
+wait 0.4
+shot x5
 keep boxes 1
 box
 keep boxes 2

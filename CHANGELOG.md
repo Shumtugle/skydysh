@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.96
+
+- The puzzles on home's list go on one after another: the panel, the stock, the box of four bolts
+  and the coin chute. Won, the board stays where it was, dimmed, and the report comes up over it on
+  a plate (moves against the fewest, the time), with two buttons: "More", the next of the same at
+  once (it was made while the report was read), and "Enough", the screen in her head with the
+  list. The way back is "Enough" too. The screen in her head no longer comes between two puzzles.
+- The plate's number on the won board stays the one just won while the report is up.
+
 ## 1.4.95
 
 - Out of the arcade after its job: she was set on the pavement facing the mountain (for the violet
