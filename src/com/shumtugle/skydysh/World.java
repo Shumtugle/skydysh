@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.86";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.87";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -401,6 +401,8 @@ final class World {
     private final float[] handsAt = new float[3];
     Concert concert;                         // the mission now, when it is the concert
     Arcade arcade;                           // the mission now, when it is the arcade
+    /** The arcade's mended machine, played (see Machine). */
+    private Machine machine;
     /** The arcade's hall as it is once its job is done: every machine going (see Arcade). */
     private final Arcade arcadeOpen = Arcade.fixed();
     /** The hall come back to after the job is done (lit, her chair kept), while she stays in it. */
@@ -474,6 +476,7 @@ final class World {
     World(Host host) {
         this.hush = new Hush(host);
         this.host = hush;
+        machine = new Machine(hush);
         // the plans the town's blocks are drawn from, before any cell is built
         Genes.load(host);
         trial = host instanceof Trial ? (Trial) host : null;
@@ -1514,6 +1517,19 @@ final class World {
         if (crates != null) {
             if (type == BACK) crates.left = true;
             else if (id == 0 && (type == DOWN || type == MOVE || type == UP)) crates.touch(type, x, y, host);
+            return;
+        }
+        // the arcade's machine played: the fingers are its; the way back, or its way out, steps back from it
+        if (machine.on() && indoors != null && indoors.arcade && dispatch == null && !paused) {
+            boolean out = type == BACK;
+            if (!out && id == 0 && (type == DOWN || type == MOVE || type == UP)) out = machine.touch(type, x, y, W, h, guestR);
+            if (out) {
+                machine.leave();
+                frontArmed = false;
+                host.sound(Synth.TV_OFF, 0.35f, 1f);
+                host.buzz(20);
+                letGo();
+            }
             return;
         }
         // walked in at the vets' door with the puppy: hers again once the job is done
@@ -2925,6 +2941,8 @@ final class World {
                 host.sound(Synth.WHOOSH, Math.min(0.45f, 0.12f + 0.05f * herd.wading), 1.9f);
             }
         }
+        arcadeHall(dt);
+        if (violetT >= 0f && (violetT += dt) > VIOLET_FROM + VIOLET_FOR) violetT = -1f;
         // the arcade's broken machine: its screen's hiss, louder the nearer she is
         if (arcade != null && arcade.step < Arcade.DONE && indoors != null && indoors.arcade) {
             float du = indoors.u(runner.x, runner.z) - Arcade.CU[Arcade.BROKEN], dv = indoors.v(runner.x, runner.z) - Arcade.CV[Arcade.BROKEN];
@@ -5575,11 +5593,18 @@ final class World {
                 break;
             default: {
                 if (indoors != null && indoors.arcade) {
-                    // out of the arcade's door onto the pavement, facing the street
+                    // out of the arcade's door onto the pavement, facing the street; the night of
+                    // its job, facing the mountain, where something flashes violet a moment
                     leave();
-                    float az = City.arcadeDoorZ() - 1.2f;
+                    float az = City.arcadeDoorZ() - 2.2f;
                     az -= clearOut(City.arcadeDoorX(), az, 0f, -1f);
-                    r.put(City.arcadeDoorX(), City.WALK_TOP, az, (float) Math.PI);
+                    float face = (float) Math.PI;
+                    if (violetDue) {
+                        violetDue = false;
+                        violetT = 0f;
+                        face = (float) Math.atan2(Mountain.MX - City.arcadeDoorX(), Mountain.MZ - az);
+                    }
+                    r.put(City.arcadeDoorX(), City.WALK_TOP, az, face);
                     liftArmed = false;
                     host.sound(Synth.DOOR, 0.35f, 1.15f);
                     break;
@@ -6459,6 +6484,125 @@ final class World {
         return b.toString();
     }
 
+    private final float[] guestR = new float[4];
+    /** The flash over the mountain: due once she leaves the arcade after its job; seconds since it began (-1: none). */
+    private boolean violetDue;
+    private float violetT = -1f;
+    static final float VIOLET_FROM = 1.2f, VIOLET_FOR = 1.6f;
+
+    /** The flash seen in the sky wherever she looks: the top of the frame washed violet a moment, under all else over the frame. */
+    private void violetSky(Px f) {
+        float a = violetNow();
+        if (a <= 0.01f) return;
+        int deep = (int) (h * 0.6f);
+        for (int y = 0; y < deep; y++) {
+            int al = Math.round(a * 185f * (1f - y / (float) deep));
+            if (al <= 0) continue;
+            int c = al << 24 | 0x9A5CFF;
+            for (int x = 0; x < W; x++) f.set(x, y, c);
+        }
+    }
+
+    /** How bright the flash is now, 0 to 1. */
+    private float violetNow() {
+        if (violetT < 0f) return 0f;
+        float t = (violetT - VIOLET_FROM) / VIOLET_FOR;
+        if (t <= 0f || t >= 1f) return 0f;
+        float a = t < 0.15f ? t / 0.15f : (1f - t) / 0.85f;
+        return a * a * (0.8f + 0.2f * (float) Math.sin(violetT * 40f));
+    }
+
+    /**
+     * Over the mountain, a moment after she comes out of the arcade on its night: a thin violet
+     * beam straight up from its top and a glow round its foot, flaring and gone, without a sound.
+     */
+    private void violet(DrawList d) {
+        float a = violetNow();
+        if (a <= 0.01f) return;
+        int beam = Street.scale(0xC69AFF, a), glow = Street.scale(0x8A4AE8, a);
+        float top = Mountain.TOP + 12f;
+        d.box(Mountain.MX, top + 420f, Mountain.MZ, 2.2f, 420f, 2.2f, null, beam, DrawList.GLOW);
+        d.box(Mountain.MX, top + 420f, Mountain.MZ, 6f, 420f, 6f, null, Street.scale(0x6A2AC8, a * 0.6f), DrawList.GLOW);
+        d.box(Mountain.MX, top + 4f, Mountain.MZ, 26f * a + 4f, 4f, 26f * a + 4f, null, glow, DrawList.GLOW);
+    }
+    // in front of the mended machine: how long she has stood there; whether she may strike it (not
+    // till she has left its front, once she has stepped back from it)
+    private float frontStood;
+    private boolean frontArmed = true;
+
+    /** Where the game in the arcade's machine is shown, while it is played: x, y (top left), wide, high in the frame's pixels; else null. */
+    float[] guestRect() {
+        if (machine.state != Machine.PLAY || indoors == null || !indoors.arcade || dispatch != null || paused) return null;
+        machine.rect(W, h, guestR);
+        return guestR;
+    }
+
+    /** The game in the arcade's machine (for the renderer). */
+    com.shumtugle.freedie.Guest guest() {
+        return machine.game;
+    }
+
+    /** Whether the machine in the middle of the arcade is mended now: its job's rings done, or the job done before. */
+    private boolean machineMended() {
+        return arcade != null ? arcade.step >= Arcade.SOLVED : (kindsWon & (1 << 15)) != 0;
+    }
+
+    /**
+     * A frame in the arcade: the machine played, or not; in front of the mended machine a moment
+     * on foot, she strikes its button with her mallet and it comes on; its game's first level
+     * passed on the job, the job done.
+     */
+    private void arcadeHall(float dt) {
+        if (indoors == null || !indoors.arcade) {
+            if (machine.on()) machine.leave();
+            frontStood = 0f;
+            return;
+        }
+        int got = machine.update(dt, h);
+        if (got == Machine.BLOW) {
+            host.sound(Synth.CLANG, 0.4f, 1.5f);
+            host.sound(Synth.TOCK, 0.4f, 1.1f);
+            host.buzz(35);
+        } else if (got == Machine.LINE_UP) host.sound(Synth.TOCK, 0.25f, 1.9f);
+        else if (got == Machine.GAME_ON) {
+            host.sound(Synth.CHIME, 0.4f, 1.3f);
+            host.buzz(30);
+        }
+        if (arcade != null && arcade.step == Arcade.SOLVED && machine.state == Machine.PLAY && machine.game != null
+                && machine.game.level() > machine.levelFrom) {
+            // the first level passed: the machine works, the job done; out of the hall the first
+            // time, a flash over the mountain
+            arcade.step = Arcade.DONE;
+            arcade.doneAt = arcade.clock;
+            if (!replaying()) violetDue = true;
+            host.sound(Synth.CHIME, 0.5f, 0.9f);
+        }
+        if (machine.on() || !machineMended() || dispatch != null || paused) {
+            frontStood = 0f;
+            return;
+        }
+        Runner r = runner;
+        float u = indoors.u(r.x, r.z) - Arcade.CU[Arcade.BROKEN], v = indoors.v(r.x, r.z) - Arcade.CV[Arcade.BROKEN];
+        // the machine faces the door (its front toward -v)
+        boolean front = !r.inAir() && v < -Arcade.CAB_DEEP - 0.1f && v > -Arcade.CAB_DEEP - 1.3f && Math.abs(u) < 0.6f && r.speed < 1.5f;
+        // stepped back from it after playing: she has to go off and come up to it again
+        if (!front) frontArmed = true;
+        frontStood = front && frontArmed ? frontStood + dt : 0f;
+        if (frontStood < 0.35f) return;
+        frontStood = 0f;
+        Arcade.button(indoors, handTo);
+        r.lock(Toss.STRIKE_LOCK, handTo[0], handTo[2]);
+        machine.strike();
+        errand = NO_ERRAND;
+        r.stopLead();
+        letGo();
+    }
+
+    /** For the desktop stand: the arcade's machine now: off or on, the level of its game. */
+    String standMachine() {
+        return "machine " + machine.state + (machine.game != null ? ", level " + machine.game.level() : "") + (arcade != null ? ", job step " + arcade.step : "") + ", violet " + violetDue + " " + violetT;
+    }
+
     /** Whether the eye is on the rings in the broken machine, and the touches theirs. */
     private boolean ringsOn() {
         return arcade != null && arcade.step == Arcade.OPEN && indoors != null && indoors.arcade && dispatch == null && !paused;
@@ -6587,7 +6731,12 @@ final class World {
             return;
         }
         if (ar.step == Arcade.OPEN && ringsOn()) ringsFlat(d, f);
-        if (ar.step == Arcade.SOLVED) caption(f, Lang.lines("arcade.test.soon", mission.round, null), 0.66f);
+        if (ar.step == Arcade.SOLVED && !machine.on()) {
+            // mended: to its front, its button
+            wordAtTop(f, "goal.arcade.button", mission.round, green, ink);
+            Arcade.button(indoors, goal);
+            placeMark(d, f, goal[0], goal[1] + 1.1f, goal[2], Marks.ARCADE, Marks.OPEN);
+        }
     }
 
     /** A stick's answer along one way: -1 to 1, nothing near its middle. */
@@ -9733,6 +9882,7 @@ final class World {
     /** A frame indoors: the place and her in it, the eye behind her or held across the hall; over it, the mission's marks. */
     private void drawIndoors(DrawList d) {
         Runner r = runner;
+        machine.draw();
         indoors.light(d);
         if (indoors.dark) torchLight(d);
         boolean inHome = indoors.home;
@@ -9910,6 +10060,11 @@ final class World {
             roomSign(d);
             buttons(d);
         }
+        // the arcade's machine played: the whole frame its, over everything of the game's own
+        if (machine.on() && indoors.arcade && dispatch == null) {
+            d.badgeN = 0;
+            machine.flat(d, f, W, h, time, waiting != null ? Lang.lines("machine.done", 0, null)[0] : null);
+        }
         if (dispatch == null && paused) pauseFlat(f);
         swapFlat(f);
         nightFlat(f);
@@ -9993,6 +10148,7 @@ final class World {
         if (flatPx == null || flatPx.a != d.flat) flatPx = new Px(d.w, d.h, d.flat);
         Px f = flatPx;
         d.hudRows = 0;
+        violetSky(f);
         // the eye: behind her, or in the room in her head, or on its way between
         float eyeX = r.eyeX, eyeY = r.eyeY, eyeZ = r.eyeZ, eyeYaw = r.eyeYaw, eyePitch = r.eyePitch;
         if (dispatch != null) {
@@ -10105,6 +10261,7 @@ final class World {
         fliers.strokes(d);
         float ex = (float) Math.sin(eyeYaw), ez = (float) Math.cos(eyeYaw);
         city.draw(d, eyeX, eyeZ, ex, ez);
+        violet(d);
         // home: its rooms are its walls
         if (nearHome(eyeX, eyeZ)) {
             homeRoom().draw(d);

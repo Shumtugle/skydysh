@@ -14,6 +14,8 @@ import javax.microedition.khronos.opengles.GL10;
  */
 final class Stage extends GLSurfaceView implements GLSurfaceView.Renderer {
     private World world;
+    /** The game in the arcade's machine, shown in its frame when she plays it. */
+    private final com.shumtugle.freedie.GuestScreen guestScreen = new com.shumtugle.freedie.GuestScreen();
     private final World.Host host;
     private final DrawList list = new DrawList();
     private final Gfx gfx = new Gfx();
@@ -103,6 +105,7 @@ final class Stage extends GLSurfaceView implements GLSurfaceView.Renderer {
     @Override
     public void onSurfaceCreated(GL10 unused, EGLConfig config) {
         gfx.create(getContext().getAssets());
+        guestScreen.lost(getContext().getAssets());
         last = 0;
     }
 
@@ -137,6 +140,14 @@ final class Stage extends GLSurfaceView implements GLSurfaceView.Renderer {
         world.drawScale = q;
         world.draw(list);
         gfx.draw(list, screenW, screenH, q);
+        // the arcade's machine played: its game into its screen's frame
+        float[] gr = world.guestRect();
+        if (gr != null) {
+            float k = screenW / (float) World.W;
+            int gx = Math.round(gr[0] * k), gw = Math.round(gr[2] * k), gh = Math.round(gr[3] * k);
+            int gy = screenH - Math.round(gr[1] * k) - gh;
+            guestScreen.render(world.guest(), gx, gy, gw, gh);
+        }
         // how long a frame takes, frame to frame, shown in the corner while the engine is young
         world.frameMs = world.frameMs * 0.95f + dt * 1000f * 0.05f;
         slowFor = world.frameMs > 20f ? slowFor + dt : 0f;

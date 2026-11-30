@@ -663,6 +663,10 @@ What is to come is in `PLAN.md`.
   graphics chip. The shaders are in `assets/shaders`.
 - The desktop stand (`stand/`) plays scenes against the same Java and writes each frame's
   draw list; `stand/web/index.html` draws it with the same shaders in a browser.
+- The arcade's mended machine plays another game of the author's, Freedie, as a guest: its own
+  Java in `src/com/shumtugle/freedie` (its sources as they are, its renderer able to draw onto a
+  part of the screen), its own shaders and pictures in `assets/freedie`, its saves under names of
+  their own; `Guest` and `GuestScreen` are where the two meet.
 
 ## Build
 

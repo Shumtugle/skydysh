@@ -1,0 +1,95 @@
+# The test (1.4.87): the rings done, at the machine's front she strikes its button; its menu line
+# by line; the game on in its frame (drawn by its own renderer on the phone: the stand shows the
+# frame round it); a throw, its first level passed, the job done; the game goes on after it.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 20478
+keep where 0
+restart
+mission 15
+wait 1
+close
+wait 1
+at 487 451 0
+stick 0 -60
+wait 1.6
+stick off
+wait 0.8
+inroom 0 11.7
+wait 1
+shot r0
+ring 7
+wait 0.15
+shot r1
+ring 6
+wait 0.2
+shot r2
+ring 1
+ring right
+wait 0.25
+shot r3
+ring 2
+ring right
+ring 3
+ring right
+wait 0.3
+shot r4
+ring 3
+wait 0.5
+ring 7
+wait 0.5
+ring 8
+wait 0.5
+ring 9
+wait 0.5
+shot r5
+ring 1
+wait 0.5
+ring 2
+wait 0.5
+ring 0
+wait 0.5
+ring 5
+wait 3
+machine
+inroom 0 9.3
+wait 0.2
+shot m0
+wait 0.5
+machine
+wait 0.4
+shot m1
+wait 1.6
+shot m2
+wait 2.4
+machine
+shot m3
+wait 2
+shot m4
+down 137 330
+wait 0.7
+up 137 330
+wait 1.5
+shot m5
+machine
+wait 6
+machine
+shot m6
+wait 6
+machine
+shot m7
+down 26 614
+up 26 614
+wait 0.4
+machine
+inroom 0 0.6
+wait 0.6
+inroom 0 0.05
+wait 0.3
+machine
+where
+wait 1.5
+shot v0
+wait 0.5
+shot v1

@@ -283,7 +283,13 @@ final class Lang {
         EN.put("rings.sleeve", "This ring is in a sleeve: it does not turn.");
         EN.put("rings.stuck", "No clicks left.|The round arrow lays the rings out again.");
         EN.put("rings.knot", "The knot is free!");
-        EN.put("arcade.test.soon", "The machine is on. The test|comes in the next version.");
+        EN.put("goal.arcade.button", "THE BUTTON");
+        EN.put("now.goal.arcade.button", "The machine is on. Try it: stand in front of it, and Freedie strikes its button with her mallet and it shows its menu. The first level is enough.");
+        EN.put("machine.menu.0", "NAME: FREEDIE");
+        EN.put("machine.menu.1", "HUMAN");
+        EN.put("machine.menu.2", "BRUM");
+        EN.put("machine.menu.3", "START GAME?");
+        EN.put("machine.done", "JOB DONE. HOME");
         EN.put("brief.fault", "Dispatch \u2014 {kind}||The brum from the quarry asks you|to take his job: his pickup is in|for mending, and in the town|a set of lights has gone wrong,|blinking amber on every post.||Find the crossing. On a post there|is a grey box. Take the screwdriver,|open it and join the wires.||Touch to go");
         EN.put("report.fault", "Dispatch \u2014 {kind}||The lights work again.|The brum says thank you.||Time: {time}||Touch to go on");
         EN.put("story.14", "#Traffic Lights|=What happened|The brum Freedie pulled out of the quarry was on his way to a job: a set of lights in the town has gone wrong. His pickup is in the workshop now, and he asks Freedie to take the job on.||Lights gone wrong blink amber on every post at once. The cars go through the crossing slowly, and people cross as at a zebra with no lights.|=The job|Find the crossing: the mark shows it. On the post on the right of the cars going north there is a grey box.||It is opened with the screwdriver. Over the box is a button, what to take to it. Press it and hold: a ring opens round it. Slide your finger to the screwdriver and let go. Let go in the middle, and nothing changes.||With the screwdriver in hand, go right up to the box: inside are the wires of the three lamps, red, amber and green. Join each pair of ends with a wire of its colour, drawing it with your finger from socket to socket. No two wires cross. Once all three pairs are joined, the plate says it works.");

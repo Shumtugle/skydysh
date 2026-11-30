@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.87
+
+- The arcade's story to its end. The rings done, the machine is on: to its front, its button.
+  Standing before it she strikes the button with her mallet, and the screen shows its menu line by
+  line: NAME: FREEDIE; HUMAN, struck out in red; BRUM, a green tick; START GAME?, a green tick.
+- Then the game itself, Freedie, comes on in the machine's screen: the whole phone the machine, its
+  name lit over the screen, its panel under it with the way out. It is Freedie's own code and its
+  own renderer, drawn into the screen's frame; its sounds through the game's own; what it keeps
+  under names of its own.
+- Its first level passed, the job is done ("Job done. Home" on the panel); the game plays on as
+  long as she likes. Out of the hall that night, a violet flash in the sky over the mountain.
+- After the story the arcade stays open: at the machine's front she strikes the button again, and
+  Freedie goes on where it was left.
+
 ## 1.4.86
 
 - The rings: with the arcade machine's back cover open, the eye goes in close on its board. Nine

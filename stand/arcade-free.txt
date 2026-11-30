@@ -1,0 +1,22 @@
+# The arcade after its job: in on foot, every machine going; at the mended one's front she strikes
+# its button, and its game goes on where it was left.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 65534
+keep freedie.level 3
+keep where 0
+restart
+free
+wait 1
+at 487 451 0
+stick 0 -60
+wait 1.6
+stick off
+wait 0.8
+inroom 0 9.3
+wait 1.2
+machine
+wait 4.5
+machine
+shot f0

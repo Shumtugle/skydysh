@@ -278,6 +278,16 @@ final class Arcade {
         }
     }
 
+    /** Where the broken machine's red button is, in the town: x, y, z into out. */
+    static void button(Indoors in, float[] out) {
+        int k = BROKEN;
+        float along = CAB_DEEP + 0.17f, across = 0.06f, pu = FV[k], pv = -FU[k];
+        float u = CU[k] + FU[k] * along + pu * across, v = CV[k] + FV[k] * along + pv * across;
+        out[0] = in.wx(u, v);
+        out[1] = Indoors.FLOOR + 1.07f;
+        out[2] = in.wz(u, v);
+    }
+
     /** How far back from the board the eye is while she works on the rings; how much above its middle. */
     static final float EYE_BACK = 0.92f, EYE_UP = 0.05f;
 

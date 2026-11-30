@@ -1467,6 +1467,9 @@ public final class Stand implements World.Host {
             int k = p[1].equals("left") ? -1 : p[1].equals("right") ? -2 : p[1].equals("again") ? -3 : Integer.parseInt(p[1]);
             System.out.println(String.format("%7.2fs  %s", time, world.standRing(k)));
             step();
+        } else if (c.equals("machine")) {
+            // machine: what the arcade's machine is doing now
+            System.out.println(String.format("%7.2fs  %s", time, world.standMachine()));
         } else if (c.equals("onhallhut")) {
             // onhallhut [METERS]: her on the town hall's roof, at its hut's door or so far back, facing it
             float dx = (City.TOWNHALL_I + 0.5f) * City.CELL, dz = City.TOWNHALL_J * City.CELL + City.FRONT - 1.5f;
@@ -2031,6 +2034,18 @@ public final class Stand implements World.Host {
             BufferedImage hi = new BufferedImage(list.hudW, list.hudH, BufferedImage.TYPE_INT_ARGB);
             hi.setRGB(0, 0, list.hudW, list.hudH, list.hud, 0, list.hudW);
             ImageIO.write(hi, "png", new File(out, name + ".hud.png"));
+        }
+        // the arcade's machine played: its game's own frame beside, for its own renderer (OUT-guest)
+        float[] gr = world.guestRect();
+        if (gr != null && world.guest() != null && world.guest().drawn()) {
+            com.shumtugle.freedie.Guest g = world.guest();
+            File go = new File(out.getPath() + "-guest");
+            go.mkdirs();
+            Files.write(new File(go, name + ".json").toPath(), g.standJson().getBytes(StandardCharsets.UTF_8));
+            BufferedImage gi = new BufferedImage(g.standW(), g.standH(), BufferedImage.TYPE_INT_ARGB);
+            gi.setRGB(0, 0, g.standW(), g.standH(), g.standFlat(), 0, g.standW());
+            ImageIO.write(gi, "png", new File(go, name + ".flat.png"));
+            Files.write(new File(go, name + ".rect").toPath(), (gr[0] + " " + gr[1] + " " + gr[2] + " " + gr[3]).getBytes(StandardCharsets.UTF_8));
         }
         System.out.println(String.format("%7.2fs  %s (%d boxes)", time, name, list.count));
     }
