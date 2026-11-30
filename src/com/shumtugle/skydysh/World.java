@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.87";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.88";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -2187,14 +2187,6 @@ final class World {
             objAt[2] = tow.stuck.z;
             return near(objAt) ? OBJ_STUCK : OBJ_NONE;
         }
-        // the job's light only: one gone wrong between jobs has a sign of its own, the screwdriver
-        Fault fl = fault;
-        if (fl != null && fl.step == Fault.GO && toss.tool != Toss.SCREWDRIVER) {
-            objAt[0] = fl.boxX();
-            objAt[1] = 3.2f;
-            objAt[2] = fl.boxZ();
-            return near(objAt) ? OBJ_BOX : OBJ_NONE;
-        }
         return OBJ_NONE;
     }
 
@@ -2684,13 +2676,13 @@ final class World {
         }
         if (stray != null && stray.open()) {
             // a light gone wrong between jobs, its box open: the panel over everything, the town still
-            stray.update(dt, runner, true, true);
+            stray.update(dt, runner, true);
             if (stray.over()) strayMended();
             else if (!stray.open()) letGo();
             return;
         }
         if (fault != null && fault.open()) {
-            fault.update(dt, runner, true, true);
+            fault.update(dt, runner, true);
             if (!fault.open()) letGo();
             return;
         }
@@ -3089,7 +3081,7 @@ final class World {
             cherryStep(dt);
         } else if (fault != null) {
             boolean was = fault.open();
-            fault.update(dt, runner, driving == null && indoors == null, toss.tool == Toss.SCREWDRIVER);
+            fault.update(dt, runner, driving == null && indoors == null);
             if (fault.open() && !was) {
                 letGo();
                 host.sound(Synth.LATCH, 0.5f, 1.3f);
@@ -3640,7 +3632,7 @@ final class World {
                 signs[o] = markAt[0];
                 signs[o + 1] = markAt[1];
                 signs[o + 2] = Math.max(9f, Math.min(18f, W * 1.6f * 0.75f / markAt[2]));
-                signs[o + 3] = Badges.SCREWDRIVER;
+                signs[o + 3] = Badges.LIGHTS;
                 signs[o + 4] = shown;
                 signs[o + 5] = bx;
                 signs[o + 6] = bz;
@@ -5234,12 +5226,8 @@ final class World {
             return;
         }
         if (kind == MARK_STRAY) {
-            // the screwdriver into her hand, and she to the box: it opens once she stands at it
+            // she to the box: it opens once she stands at it
             if (stray == null || stray.step != Fault.GO) return;
-            kit.held = Kit.NONE;
-            kit.from = null;
-            toss.tool = Toss.SCREWDRIVER;
-            host.saveInt(SAVE_TOOL, Toss.SCREWDRIVER);
             host.sound(Synth.TOCK, 0.4f, 1.6f);
             host.buzz(15);
             r.lead(stray.boxX() + BOX_STAND, stray.boxZ(), (float) -Math.PI * 0.5f);
@@ -8418,6 +8406,12 @@ final class World {
         // between them, and off to the front of the hall and back toward its middle
         float mu = (in.u(r.x, r.z) + in.deskU) * 0.5f, mv = (in.v(r.x, r.z) + in.deskV) * 0.5f;
         float eu = mu - Math.signum(in.deskU) * HAND_EYE_IN, ev = mv - HAND_EYE_SIDE;
+        // in the secretariat: from inside, off along the wall before the table, her coming through
+        // the door on one hand, the clerk behind her table on the other
+        if (in.townHall) {
+            eu = Math.signum(in.deskU) * (Rooms.TABLE_U - 0.1f);
+            ev = in.deskV - 2.9f;
+        }
         // over the archive's counter: from the side, a little toward the corridor
         if (in.archive) {
             eu = mu + HAND_EYE_IN * 1.5f;
@@ -9441,7 +9435,7 @@ final class World {
         }
         if (stray == null) return;
         boolean was = stray.open();
-        stray.update(dt, runner, driving == null && indoors == null && dispatch == null, toss.tool == Toss.SCREWDRIVER);
+        stray.update(dt, runner, driving == null && indoors == null && dispatch == null);
         if (stray.over()) {
             strayMended();
             return;
@@ -9574,8 +9568,7 @@ final class World {
         shadowed(f, clock, W - PixelFont.width(clock, 2) - 8, 14, 2, cream, ink);
         if (fl.over() || fl.open()) return;
         fl.goal(goal);
-        boolean wants = fl.atBox(runner) && toss.tool != Toss.SCREWDRIVER;
-        wordAtTop(f, wants ? "goal.screwdriver" : "goal.light", mission.round, green, ink);
+        wordAtTop(f, "goal.light", mission.round, green, ink);
         placeMark(d, f, goal[0], goal[1], goal[2], Marks.PANEL, Marks.OPEN);
     }
 
@@ -9944,32 +9937,32 @@ final class World {
             if (indoors.concert && on != null) on.draw(d, indoors);
             if (indoors.arcade) (arcade != null ? arcade : arcadeOpen).draw(d, indoors, time);
             if (indoors.townHall) {
-                // the hall's people, and the clerk with the red folder in her hands till she gives it;
-                // handed over, it goes from her hands to the other's, up a little on the way
-                boolean holding = archive != null && archive.giverHolds() || folder != null && folder.clerkHas();
-                Rooms.townHallFolk(d, indoors, time, holding, handsAt);
+                // the hall's people; the red folder lies on the little table till she takes it up,
+                // and the one she brings is laid there; never in the people's hands
+                Rooms.townHallFolk(d, indoors, time, false, handsAt);
                 float face = indoors.heading(indoors.side, 0f) + (float) Math.PI;
-                if (archive != null && archive.waiting()) Archive.folder(d, handsAt[0], handsAt[1], handsAt[2], face);
+                if (archive != null && archive.waiting()) Archive.folderFlat(d, handsAt[0], handsAt[1], handsAt[2], face);
                 else if (folder != null && folder.passing() >= 0f) {
                     // the folder found on the roofs: held out in her hand, then, from the next
-                    // angle, in the clerk's; it does not fly across between them
+                    // angle, lying on the table
                     if (folder.passing() < HAND_CUT) heldOut(d, r);
-                    else Archive.folder(d, handsAt[0], handsAt[1], handsAt[2], face);
+                    else Archive.folderFlat(d, handsAt[0], handsAt[1], handsAt[2], face);
                 }
+                else if (folder != null && folder.delivered()) Archive.folderFlat(d, handsAt[0], handsAt[1], handsAt[2], face);
                 else if (archive != null && archive.giving() >= 0f) {
-                    if (archive.giving() < HAND_CUT) Archive.folder(d, handsAt[0], handsAt[1], handsAt[2], face);
+                    if (archive.giving() < HAND_CUT) Archive.folderFlat(d, handsAt[0], handsAt[1], handsAt[2], face);
                     else heldOut(d, r);
                 }
             }
         }
-        // the archive: its clerks, and the one on duty taking the folders over the counter
+        // the archive: its clerks, and the folders laid on the counter before the one on duty
         if (indoors.archive) {
             Rooms.archiveFolk(d, indoors, time, archive != null && archive.dutyUp(), handsAt);
             float pass = archive != null ? archive.passing() : -1f;
             if (pass >= 0f) {
                 float face = indoors.heading(0f, -1f) + (float) Math.PI;
-                // in her hand, then, cut to, in his
-                if (pass >= HAND_CUT) Archive.folder(d, handsAt[0], handsAt[1], handsAt[2], face);
+                // in her hand, then, cut to, on the counter
+                if (pass >= HAND_CUT) Archive.folderFlat(d, handsAt[0], handsAt[1], handsAt[2], face);
                 else heldOut(d, r);
             }
         }

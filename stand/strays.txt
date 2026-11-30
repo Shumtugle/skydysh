@@ -1,7 +1,6 @@
 # Lights gone wrong between jobs. At the wheel, the pickup run at speed into a light's post: the post
-# stands, the crossing's lights blink amber, a small green mark over the box. Out of the pickup, the
-# screwdriver's sign over the box; touched, the screwdriver in her hand, she goes to the box and it
-# opens: the first board, five by five, three colours. Mended, its likes. Then, many mended, the
+# stands, the crossing's lights blink amber, a small green mark over the box. Out of the pickup, at
+# the box with nothing in hand, it opens: the first board, five by five, three colours. Mended, its likes. Then, many mended, the
 # next light goes wrong (a car of the town's into its post if one is coming, else of itself): the
 # hardest board, seven by seven, five colours, every socket to be used, the rule under the board.
 # In Russian.
@@ -23,8 +22,8 @@ getout
 wait 1.2
 strays
 shot r1
-tapsign screwdriver
-wait 4
+atfault
+wait 1.5
 fault
 strays
 shot r2
@@ -42,7 +41,6 @@ wait 0.2
 shot r4
 eye off
 atfault
-tool 1
 wait 1.5
 fault
 shot r5

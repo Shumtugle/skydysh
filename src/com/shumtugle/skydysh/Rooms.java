@@ -32,7 +32,9 @@ final class Rooms {
     // the secretariat, a room of its own at the front on the left: its wall's place across, its
     // front and back, the doorway in its wall (from, to, in), where the clerk who gives out the
     // folders stands
-    static final float SEC_U = 4.2f, SEC_FRONT = 2f, SEC_BACK = 10.5f, DOOR_V0 = 5.4f, DOOR_V1 = 7.6f, CLERK_U = 5.1f, CLERK_V = 6.5f;
+    static final float SEC_U = 4.2f, SEC_FRONT = 2f, SEC_BACK = 10.5f, DOOR_V0 = 5.4f, DOOR_V1 = 7.6f, CLERK_U = 6.0f, CLERK_V = 6.5f;
+    /** The secretariat's little table before the one who gives out the folders (across: its middle, half; along, half; its top). */
+    static final float TABLE_U = 5.2f, TABLE_HU = 0.3f, TABLE_HV = 0.5f, TABLE_TOP = 0.78f;
     // the stairs: the foot of the middle flight, its top and the landing's back; the side
     // flights' inner and outer edges; the galleries' inner edge across, and where they begin
     static final float STAIR_V0 = 13.5f, STAIR_V1 = 18f, LANDING_V = 21f, MID_HALF = 1.8f, SIDE_IN = 3.4f, SIDE_OUT = 5.4f, GALLERY_V0 = 11.5f;
@@ -294,6 +296,13 @@ final class Rooms {
         in.box(d, side * (half - 0.4f), f + 2.6f, 1.55f, 0.02f, 0.5f, 0.42f, 0x3E5872, DrawList.PAINT);
         in.deskU = l * CLERK_U;
         in.deskV = CLERK_V;
+        // before her a little table, the folder to go lying on it
+        float tu = l * TABLE_U;
+        in.box(d, tu, f + TABLE_TOP - 0.02f, CLERK_V, TABLE_HU + 0.03f, 0.02f, TABLE_HV + 0.03f, 0x6A4A36, DrawList.WOOD);
+        for (int a = -1; a <= 1; a += 2)
+            for (int b = -1; b <= 1; b += 2)
+                in.box(d, tu + a * TABLE_HU, f + (TABLE_TOP - 0.04f) * 0.5f, CLERK_V + b * TABLE_HV, 0.025f, (TABLE_TOP - 0.04f) * 0.5f, 0.025f, wood, DrawList.WOOD);
+        in.solid(Math.min(tu - TABLE_HU, tu + TABLE_HU) - 0.05f, CLERK_V - TABLE_HV - 0.05f, Math.max(tu - TABLE_HU, tu + TABLE_HU) + 0.05f, CLERK_V + TABLE_HV + 0.05f, f + TABLE_TOP);
         in.folkAt = new float[WALKS.length];
         in.folkGo = new float[WALKS.length];
         java.util.Arrays.fill(in.folkGo, 1f);
@@ -409,9 +418,9 @@ final class Rooms {
 
     /**
      * The town hall's people: walking about the hall and the gallery, two on the bench, a clerk
-     * sitting behind the secretariat's counter, and just inside its door the one who gives out
-     * the folders, holding one in both hands while she has it (holding); where her hands are into
-     * hands.
+     * sitting behind the secretariat's counter, and inside its door the one who gives out the
+     * folders, behind her little table; where a folder lies on the table into hands (holding: not
+     * used, the folders are never in the people's hands).
      */
     static void townHallFolk(DrawList d, Indoors in, float time, boolean holding, float[] hands) {
         if (FolkPack.town == null || !Frida.ready() || in.folkAt == null) return;
@@ -444,12 +453,28 @@ final class Rooms {
         float cu = l * (in.half - 0.35f), cv = (SEC_FRONT + SEC_BACK) * 0.5f;
         float y = f + 0.5f - Walkers.HIPS * FolkPack.town.size[c];
         FolkPack.sitter(d, c, in.wx(cu, cv), y, in.wz(cu, cv), in.heading(-l, 0f) + (float) Math.PI, 1f, 0.02f, 0.3f * (float) Math.sin(time * 0.5f));
-        // the one who gives out the folders, just inside the door, facing it
+        // the one who gives out the folders, inside the door behind her little table, facing it;
+        // the folders lie on the table, not in her hands (where one lies into hands)
         int w = FolkPack.womanFrom(6);
         float a = in.heading(-l, 0f) + (float) Math.PI;
         float wx = in.wx(in.deskU, in.deskV), wz = in.wz(in.deskU, in.deskV);
-        if (holding) FolkPack.holder(d, w, wx, f, wz, a, 1f, hands);
-        else FolkPack.walker(d, w, wx, f, wz, a, 1f, Stroll.way(0x5EC1L, true), 0f, 0f);
+        FolkPack.walker(d, w, wx, f, wz, a, 1f, Stroll.way(0x5EC1L, true), 0f, 0f);
+        tableFolder(in, hands);
+    }
+
+    /** Where a folder lies on the secretariat's little table, in the town (x, y, z), into out. */
+    static void tableFolder(Indoors in, float[] out) {
+        float tu = -in.side * TABLE_U;
+        out[0] = in.wx(tu, CLERK_V);
+        out[1] = Indoors.FLOOR + TABLE_TOP + 0.04f;
+        out[2] = in.wz(tu, CLERK_V);
+    }
+
+    /** Where folders lie on the archive's counter, before the clerk on duty, into out. */
+    static void counterFolder(Indoors in, float[] out) {
+        out[0] = in.wx(0.3f, AR_COUNTER_V - 0.05f);
+        out[1] = Indoors.FLOOR + 1.17f + 0.04f;
+        out[2] = in.wz(0.3f, AR_COUNTER_V - 0.05f);
     }
 
     static Indoors hall(float[] house, long seed, boolean backDoor, boolean lift) {
@@ -1675,8 +1700,8 @@ final class Rooms {
 
     /**
      * The archive's people: a clerk at work at the desk of most rooms, and the clerk on duty behind
-     * the counter: sitting at his ledger, or, once she is at the counter, up on his feet, his hands
-     * out for what she brings, then holding it (where the hands are into hands).
+     * the counter at his ledger (up: she is at the counter, his head going quicker); where what she
+     * brings is laid on the counter into hands.
      */
     static void archiveFolk(DrawList d, Indoors in, float time, boolean up, float[] hands) {
         if (FolkPack.town == null || !Frida.ready()) return;
@@ -1694,10 +1719,10 @@ final class Rooms {
         int c = FolkPack.womanFrom(9);
         float a = in.heading(0f, -1f) + (float) Math.PI;
         float x = in.wx(0f, AR_CLERK_V), z = in.wz(0f, AR_CLERK_V);
-        if (!up) {
-            float y = f + 0.5f - Walkers.HIPS * FolkPack.town.size[c];
-            FolkPack.sitter(d, c, x, y, z, a, 1f, 0.05f, 0.3f * (float) Math.sin(time * 0.5f));
-        } else FolkPack.holder(d, c, x, f, z, a, 1f, hands);
+        // at his ledger; what is handed over is laid on the counter before him, not in his hands
+        float y = f + 0.5f - Walkers.HIPS * FolkPack.town.size[c];
+        FolkPack.sitter(d, c, x, y, z, a, 1f, 0.05f, 0.3f * (float) Math.sin(time * (up ? 0.9f : 0.5f)));
+        counterFolder(in, hands);
     }
 
     /**

@@ -74,11 +74,6 @@ final class Archive {
         return Math.min(1f, (handT - PASS_FROM) / (PASS_TO - PASS_FROM));
     }
 
-    /** Whether the clerk holds it out still (her hands out till the cut puts it in the other's). */
-    boolean giverHolds() {
-        return step <= DESK || step == HAND && handT < GIVE_FROM + (GIVE_TO - GIVE_FROM) * World.HAND_CUT;
-    }
-
     /**
      * Whose hands the eye has cut to, the folders handed over: none yet (0), the desk's (the
      * clerk on duty's, World.CUT_TO_DESK), hers (World.CUT_TO_HER).
@@ -349,5 +344,19 @@ final class Archive {
         d.box(x, y, z, w, l, t, turn, 0xB0302A, DrawList.PAINT);
         d.box(x, y, z, w - 0.02f, l - 0.02f, t + 0.012f, turn, 0xEFE6D2, DrawList.PLAIN);
         d.box(x, y, z, 0.03f, l + 0.004f, t + 0.016f, turn, 0x1B1B20, DrawList.PLAIN);
+    }
+
+    /** The red folder lying on a table, its bottom at y, turned to a about the up. */
+    static void folderFlat(DrawList d, float x, float y, float z, float a) {
+        float c = (float) Math.cos(a), s = (float) Math.sin(a);
+        turn[0] = c; turn[1] = -s; turn[2] = 0f;
+        turn[3] = 0f; turn[4] = 0f; turn[5] = 1f;
+        turn[6] = -s; turn[7] = -c; turn[8] = 0f;
+        float w = 0.3f, l = 0.23f, t = 0.02f;
+        y += t;
+        d.box(x, y, z, w, l, t, turn, 0xB0302A, DrawList.PAINT);
+        d.box(x, y + 0.004f, z, w - 0.02f, l - 0.02f, t, turn, 0xEFE6D2, DrawList.PLAIN);
+        d.box(x, y + 0.008f, z, w - 0.03f, l - 0.03f, t, turn, 0xB0302A, DrawList.PAINT);
+        d.box(x - 0.24f * c, y + 0.01f, z + 0.24f * s, 0.012f, l + 0.004f, t, turn, 0x1B1B20, DrawList.PLAIN);
     }
 }

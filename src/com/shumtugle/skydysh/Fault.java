@@ -65,14 +65,14 @@ final class Fault {
      * A step on: her, on foot or not, the screwdriver in her hand or not. True at the moment the
      * box is opened (the wires over everything from then on, till they are joined, or left).
      */
-    boolean update(float dt, Runner r, boolean onFoot, boolean screwdriver) {
+    boolean update(float dt, Runner r, boolean onFoot) {
         if (step == DONE) return false;
         clock += dt;
         if (step == GO) {
             float dx = r.x - boxX(), dz = r.z - boxZ();
             if (onFoot && !r.inAir() && dx * dx + dz * dz < NEAR * NEAR) {
                 stood += dt;
-                if (stood >= STAND && screwdriver) {
+                if (stood >= STAND) {
                     step = OPEN;
                     panel = new Wires(seed + (long) (clock * 1000f), boardN, colours, fill);
                     return true;
@@ -95,7 +95,7 @@ final class Fault {
         return false;
     }
 
-    /** Whether she stands at the box now (the screwdriver wanted to open it). */
+    /** Whether she stands at the box now. */
     boolean atBox(Runner r) {
         float dx = r.x - boxX(), dz = r.z - boxZ();
         return step == GO && dx * dx + dz * dz < NEAR * NEAR;

@@ -44,7 +44,9 @@ final class Badges {
     static final int LOAD = 36, UNLOAD = 37;
     /** A folder of papers: its back with the tab up on the left, the front a little lower, papers' edges between. */
     static final int FOLDER = 38;
-    static final int COUNT = 39, CELLS = 7, SIZE = 160;
+    /** A traffic light: its housing, upright, three lamps in it, a visor over each. */
+    static final int LIGHTS = 39;
+    static final int COUNT = 40, CELLS = 7, SIZE = 160;
     // the pane's edge, and how much of it the sign takes up, as parts of half a cell
     private static final float PANE = 0.8f, SIGN = 0.45f;
 
@@ -235,6 +237,12 @@ final class Badges {
                 float legs = Math.min(box(x, y, -0.6f, -0.5f, 0.07f, 0.12f), box(x, y, 0.6f, -0.5f, 0.07f, 0.12f));
                 float gap = box(x, y, 0f, -0.04f, 0.46f, 0.035f);
                 return Math.min(Math.max(min(back, arms, seat), -gap), legs);
+            }
+            case LIGHTS: {
+                float body = rbox(x, y, 0f, 0f, 0.32f, 0.74f, 0.14f);
+                float lamps = min(circle(x, y, 0f, 0.44f, 0.17f), circle(x, y, 0f, 0f, 0.17f), circle(x, y, 0f, -0.44f, 0.17f));
+                float pole = box(x, y, 0f, -0.86f, 0.06f, 0.12f);
+                return Math.min(Math.max(body, -lamps), pole);
             }
             case FOLDER: {
                 float back = Math.min(rbox(x, y, 0f, -0.04f, 0.74f, 0.5f, 0.07f), rbox(x, y, -0.4f, 0.48f, 0.32f, 0.12f, 0.05f));

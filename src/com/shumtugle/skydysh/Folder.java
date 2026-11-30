@@ -364,11 +364,6 @@ final class Folder {
         return hers && (step == RACE || step == BACK || step == DESK || step == HAND && handT < PASS_FROM);
     }
 
-    /** Whether the clerk reaches for it, or holds it: from the moment she is at the desk. */
-    boolean clerkHas() {
-        return step == HAND || step == DONE;
-    }
-
     /** It on its way from her hands to the clerk's: so far (0 to 1); -1 before; 1 once the clerk's. */
     float passing() {
         if (step == DONE) return 1f;

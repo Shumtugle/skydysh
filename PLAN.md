@@ -198,6 +198,7 @@ release, each seen on the stand before the phone.
 - 1.4.85 The arcade (kind 15), the night after the navigator: the hall under the spire, the broken machine, its back cover open on the rings. Next: the rings (1.4.86), the test and the game in the machine (1.4.87), free play (1.4.88).
 - 1.4.86 The rings: the puzzle in the broken machine, the eye close on its board; solved, the machine comes on. Next: the test and Freedie in the machine (1.4.87).
 - 1.4.87 The test and Freedie in the machine (a guest: its own code, renderer, saves); the first level done, the job done; the violet flash over the mountain; the machine played again after the story.
+- 1.4.88 The folders on tables, never in hands (the secretariat's little table, the archive's counter); the lights with no screwdriver, straight to the wires. Next: no tool wheel (1.4.89), the charge in a box of four bolts; the big quarry (1.4.90); the tow without it (1.4.91).
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

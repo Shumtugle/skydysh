@@ -1,0 +1,51 @@
+# The red folders on the tables: in the secretariat the clerk behind her little table, the folder
+# lying on it; she comes to it, takes it up; then the folder from the roofs brought back and laid
+# on the table, where it stays. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+mission 8
+close
+at 32 135.6 0
+wait 2.5
+inroom 2.6 6.4
+face 1.57
+wait 0.6
+shot t0
+inroom 4.3 6.4
+face 1.57
+wait 0.5
+shot t1
+wait 0.9
+shot t2
+wait 1.2
+shot t3
+wait 2
+shot t4
+restart
+mission 2
+close
+wait 0.5
+onfolder 3 0
+stick 0 -220
+wait 1.5
+stick off
+wait 0.3
+close
+wait 0.6
+at 32 135.6 0
+wait 2.5
+inroom 4.3 6.4
+face 1.57
+wait 0.6
+shot u1
+wait 1
+shot u2
+wait 2.5
+shot u3
+close
+wait 3
+inroom 2.6 6.4
+face 1.57
+wait 0.6
+shot u4

@@ -11,7 +11,7 @@ mission 8
 close
 at 32 135.6 0
 wait 2.5
-inroom 3.5 6.4
+inroom 4.3 6.4
 face -1.57
 wait 4
 where
@@ -31,6 +31,7 @@ wait 0.1
 shot q2
 eye off
 where2
+wait 3
 at 224 598.2 3.1416
 wait 0.2
 where2

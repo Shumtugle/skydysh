@@ -1,8 +1,7 @@
-# The lights gone wrong (1.4.7): the job after the tow, its briefing; the crossing's lights all
-# blinking amber, the grey box on the post; at the box with the mallet in hand the word asks for
-# the screwdriver; with it, the box opens on the wires of the three lamps, joined, and the lights
-# go round again. Then between jobs: a light gone wrong of itself near her,
-# mended, its likes.
+# The lights gone wrong: the job after the tow, its briefing; the crossing's lights all blinking
+# amber, the grey box on the post; at the box, with nothing in hand, it opens on the wires of the
+# three lamps, joined, and the lights go round again. Then between jobs: a light gone wrong of
+# itself near her, mended, its likes.
 screen 1096 2560
 wait 0.4
 lang ru
@@ -23,12 +22,10 @@ shot l1
 wait 0.5
 shot l1b
 eye off
-tool 0
 at 519 246.5 3.1416
 wait 1.1
 fault
 shot l2
-tool 1
 wait 0.6
 fault
 shot l2b
@@ -47,7 +44,6 @@ wait 62
 fault
 likes
 atfault
-tool 1
 wait 1
 fault
 wires

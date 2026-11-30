@@ -15,7 +15,7 @@ tapsign enter
 errand 8 0 x
 where
 shot s1
-inroom 3.5 6.4
+inroom 4.3 6.4
 face -1.57
 wait 8
 inroom 0 8.5

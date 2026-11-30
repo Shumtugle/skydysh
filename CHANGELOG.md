@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.88
+
+- The red folders are never in the people's hands any more. In the secretariat the clerk stands
+  behind a little table of her own, just inside the door; the folder for the archive lies on it,
+  and she takes it up from the table. The folder found on the roofs is laid on the same table and
+  stays there. In the archive the clerk on duty stays at his ledger; the folders are laid on the
+  counter before him. The handover's eye now looks from inside the secretariat, across the table.
+- The lights gone wrong: no screwdriver any more, nor any tool. At the box she opens it straight
+  away, on the wires, as at the concert hall's panel. The signs over lights gone wrong between jobs
+  show a traffic light now.
+- The texts and the briefing say so (the table, the counter; no screwdriver).
+
 ## 1.4.87
 
 - The arcade's story to its end. The rings done, the machine is on: to its front, its button.

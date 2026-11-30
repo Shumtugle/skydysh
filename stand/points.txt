@@ -34,7 +34,7 @@ where
 shot p3
 at 32 135.6 0
 wait 2.5
-inroom 3.5 6.4
+inroom 4.3 6.4
 face -1.57
 wait 4.5
 shot p4
