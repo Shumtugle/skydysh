@@ -81,10 +81,10 @@ close
 wait 1
 heap
 where
-drivein 134 1000 0
+drivein 100 1058 1.5708
 wait 1
 shot b8
-eye 134 120 1041 0 -1.55
+eye 190 170 1058 0 -1.55
 wait 0.1
 shot b9
 eye off

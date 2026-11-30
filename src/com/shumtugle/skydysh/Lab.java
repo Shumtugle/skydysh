@@ -163,7 +163,7 @@ final class Lab {
     // the places of the trial, in turn, round again if the time is not up: where, what is there
     // (its word, as Lang keeps it), its mark
     static final float[][] PLACES = {
-        {City.QUARRY_X + City.QUARRY_HX + 6f, City.QUARRY_Z},
+        {Quarry.CX - Quarry.HX - Quarry.REACH - 8f, Quarry.CZ},
         {City.clinicDoorX(), City.CLINIC_J * City.CELL + 3f},
         {City.concertDoorX(), City.CONCERT_J * City.CELL + 3f},
         {-2f * City.CELL, 2f * City.CELL},

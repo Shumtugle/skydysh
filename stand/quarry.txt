@@ -1,0 +1,45 @@
+# The big quarry: from the road to the village, the long hill with the cut in its west side; at
+# the cut's mouth, the road in; on the floor: the excavator over the haul truck at the north face,
+# the benches round, the haul road up the north wall in switchbacks; the bulldozer, the loader by
+# the stockpiles, the crusher and its conveyor; up the haul road on the north wall; from the rim;
+# from high over it. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+mission 6
+close
+at 20 1040 1.2
+wait 1.5
+shot q0
+at 70 1058 1.5708
+wait 1
+shot q1
+at 150 1058 1.5708
+wait 1
+shot q2
+at 176 1050 0.7
+wait 1
+shot q3
+at 205 1045 -0.4
+wait 1
+shot q4
+at 205 1048 2.8
+wait 1
+shot q5
+at 230 1098 -1.5708
+wait 1
+shot q6
+at 160 1117 2.6
+wait 1
+where
+shot q7
+eye 190 200 1058 0 -1.5
+wait 0.1
+shot q8
+eye 60 70 940 0.8 -0.45
+wait 0.1
+shot q9
+eye 150 28 1125 2.6 -0.38
+wait 0.1
+shot q10
+eye off

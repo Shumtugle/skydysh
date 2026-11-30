@@ -201,6 +201,7 @@ release, each seen on the stand before the phone.
 - 1.4.88 The folders on tables, never in hands (the secretariat's little table, the archive's counter); the lights with no screwdriver, straight to the wires. Next: no tool wheel (1.4.89), the charge in a box of four bolts; the big quarry (1.4.90); the tow without it (1.4.91).
 - 1.4.89 No rings of things (hers, the beds'), no ladder; the torch by itself in the dark; the charge in a box of four bolts (the puzzle searched out: seven moves at the fewest); the rope taken at the bed by herself. Next: the box on its own (1.4.90), the big quarry (1.4.91), the tow with the brum tying the rope (1.4.92).
 - 1.4.90 The box of four bolts on its own from home's list: a new box each time, made and checked by a solver, three steps. Next: the big quarry (1.4.91); the tow with the brum tying the rope (1.4.92).
+- 1.4.91 The big quarry: a hill cut open, five benches round a gravel floor, a haul road in switchbacks, the machines at work, a cut in from the road. Next: the tow with the brum tying the rope himself (1.4.92).
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.4.91
+
+- The quarry, made anew and big. From the road to the village it is a long low hill in the fields,
+  grass going to sand towards its top; a cut in its west side takes a road in at the level of the
+  pit's floor. Inside: a gravel floor ninety meters by sixty-four, its corners rounded, and round
+  it five benches, each four meters higher and seven further back than the one under it, faces of
+  banded rock, outcrops and scree at their feet; the rim twenty meters up.
+- The haul road: up from the floor along the south bench, round the east, then in switchbacks up
+  the north wall to the rim, a bench a leg. She walks up it; up the faces she climbs.
+- At work in it: a great excavator at the north face, its bucket over a loaded haul truck; another
+  haul truck coming down the east leg; a bulldozer at broken rock; a wheel loader by the
+  stockpiles; the crusher with its conveyor up to a cone of gravel; the site office and its fuel
+  tank by the cut; lamp masts at the floor's corners.
+- Pickups drive in by the cut and about the floor; neither up the hill nor up a bench's face.
+- The brum's pickup sits in the mud in the floor's middle, as before; the tow goes out by the cut.
+  The texts say where the way in is.
+
 ## 1.4.90
 
 - The box of four bolts is a game of its own now, on home's list ("The box of four bolts") once

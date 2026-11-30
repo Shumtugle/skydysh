@@ -261,15 +261,12 @@ final class City implements Ground {
         return Math.abs(x - clinicDoorX()) < BAY_HALF && Math.abs(z - clinicBayZ()) < BAY_DEEP;
     }
 
-    /**
-     * The quarry: past the pass, in the fields east of the road to the village, a floor of gravel
-     * open to the south and faces of rock stepped up round it on the other three sides.
-     */
-    static final float QUARRY_X = 134f, QUARRY_Z = 1041f, QUARRY_HX = 22f, QUARRY_HZ = 18f;
+    /** The quarry past the pass, east of the road to the village (see Quarry): its floor's middle. */
+    static final float QUARRY_X = Quarry.CX, QUARRY_Z = Quarry.CZ;
 
-    /** Whether (x, z) is in the quarry, or within so far of it. */
+    /** Whether (x, z) is the quarry's (its hill too), or within so far of it. */
     static boolean inQuarry(float x, float z, float margin) {
-        return Math.abs(x - QUARRY_X) < QUARRY_HX + margin && Math.abs(z - QUARRY_Z) < QUARRY_HZ + margin;
+        return Quarry.near(x, z, margin);
     }
 
     /**
@@ -555,6 +552,7 @@ final class City implements Ground {
         Volcano.draw(d);
         Mine.draw(d, x, z);
         Club.draw(d, x, z);
+        Quarry.draw(d, x, z);
         Trail.draw(d, this, x, z);
         Island.draw(d);
         // the island past the cells in reach, and the sea all round it out to the haze
@@ -597,7 +595,7 @@ final class City implements Ground {
         }
         // past the town's last street, the country: grass, the road out, the village square, all
         // level; but for the mountain and the road up it
-        if (z > EDGE_J * CELL + CURB) return Math.max(Math.max(Mountain.ground(x, z), ridge(x, z)), Math.max(Math.max(Volcano.ground(x, z), Club.ground(x, z)), Trail.ground(x, z)));
+        if (z > EDGE_J * CELL + CURB) return Math.max(Math.max(Mountain.ground(x, z), ridge(x, z)), Math.max(Math.max(Volcano.ground(x, z), Club.ground(x, z)), Math.max(Trail.ground(x, z), Quarry.ground(x, z))));
         // the woods: their grass level with the road
         if (woodsX(x)) return 0f;
         float ox = x - Math.round(x / CELL) * CELL, oz = z - Math.round(z / CELL) * CELL;
@@ -1170,7 +1168,6 @@ final class City implements Ground {
         if (j == RIDGE_J + 1) cliffs(c, x0, (RIDGE_J + 1) * CELL - 5f, (RIDGE_J + 1) * CELL + CLIFF_ON, 1);
         else if (j == EDGE_J + 7 || j == EDGE_J + 8) village(c, rnd, x0, z0, j);
         else fields(c, rnd, x0, z0, j);
-        if (inQuarry(x0 + CELL * 0.5f, z0 + CELL * 0.5f, CELL * 0.5f)) quarry(c, x0, z0);
         // the rails along the road up the mountain, where they stand in this cell
         Mountain.walls(c, i, j);
     }
@@ -1656,6 +1653,7 @@ final class City implements Ground {
         Island.solids(c, i, j);
         Mine.solids(c, i, j);
         Club.solids(c, i, j);
+        Quarry.solids(c, i, j);
         Trail.solids(c, i, j);
         // the canal: what stands where it goes taken away, and it in its place
         if (Canal.crosses(i, j)) {
@@ -2658,47 +2656,6 @@ final class City implements Ground {
         c.wall(x0 + 0.5f, cz - hz * 0.4f, x1 - 0.5f, cz + hz * 0.4f, high + 3.2f, high);
         c.house(cx, cz, hx, hz, high + 0.5f, 0f, -1f, 0f);
         bay(d, cx, SHORE * CELL);
-    }
-
-    /**
-     * The quarry, the part of it in this cell: a gravel floor; to the north, east and west faces of
-     * rock in three steps, each a little further back and higher; a pile of broken stone by a face.
-     */
-    private void quarry(Cell c, float x0, float z0) {
-        DrawList d = c.boxes, small = c.detail;
-        float qx0 = QUARRY_X - QUARRY_HX, qx1 = QUARRY_X + QUARRY_HX, qz0 = QUARRY_Z - QUARRY_HZ, qz1 = QUARRY_Z + QUARRY_HZ;
-        float ax = Math.max(qx0, x0), bx = Math.min(qx1, x0 + CELL), az = Math.max(qz0, z0), bz = Math.min(qz1, z0 + CELL);
-        if (ax >= bx || az >= bz) return;
-        d.box((ax + bx) * 0.5f, 0.02f, (az + bz) * 0.5f, (bx - ax) * 0.5f, 0.02f, (bz - az) * 0.5f, null, 0xA89E8C, DrawList.GRAVEL);
-        int[] rock = {0x8F8576, 0x9E9483, 0x847A6C};
-        for (int k = 0; k < 3; k++) {
-            float th = 2.6f + k * 0.4f, top = 3.2f * (k + 1), back = 3f + k * 3f;
-            int col = rock[k % 3];
-            // the north face, the length of the floor and past it
-            float nz = qz1 + back;
-            clipBox(c, d, qx0 - back - 3f, qx1 + back + 3f, nz - th * 0.5f, nz + th * 0.5f, top, col, x0, z0);
-            // the west and east faces
-            for (int s = -1; s <= 1; s += 2) {
-                float fx = s < 0 ? qx0 - back : qx1 + back;
-                clipBox(c, d, fx - th * 0.5f, fx + th * 0.5f, qz0 + 6f + k * 3f, nz + th * 0.5f, top, col, x0, z0);
-            }
-        }
-        // broken stone heaped by the west face
-        float hx = qx0 + 5f, hz = qz1 - 6f;
-        if (hx > x0 && hx < x0 + CELL && hz > z0 && hz < z0 + CELL)
-            for (int k = 0; k < 5; k++) {
-                float r = 0.6f + k * 0.15f;
-                small.box(hx + (k % 3) * 1.1f, r * 0.5f, hz + (k / 3) * 1.2f, r, r * 0.55f, r * 0.8f, yawFrame(k * 1.3f), 0x9C968A, DrawList.STONE);
-            }
-        if (hx > x0 && hx < x0 + CELL && hz > z0 && hz < z0 + CELL) c.wall(hx - 1f, hz - 1f, hx + 3.2f, hz + 2.4f, 1.2f);
-    }
-
-    /** A box from x0 to x1, z0 to z1, so high, clipped to the cell at (cx0, cz0), a wall too. */
-    private static void clipBox(Cell c, DrawList d, float x0, float x1, float z0, float z1, float top, int col, float cx0, float cz0) {
-        float ax = Math.max(x0, cx0), bx = Math.min(x1, cx0 + CELL), az = Math.max(z0, cz0), bz = Math.min(z1, cz0 + CELL);
-        if (ax >= bx || az >= bz) return;
-        d.box((ax + bx) * 0.5f, top * 0.5f, (az + bz) * 0.5f, (bx - ax) * 0.5f, top * 0.5f, (bz - az) * 0.5f, null, col, DrawList.STONE);
-        c.wall(ax, az, bx, bz, top);
     }
 
     /**
