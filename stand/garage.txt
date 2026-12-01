@@ -1,0 +1,47 @@
+# Home's garage (1.5.0): against the house's back wall in the garden, as tall as the house and one
+# roof with it; the pickup and the scooter inside, noses to the door; the fire ladder up the back
+# wall through a hatch onto home's roof, where her helicopter now keeps watch (sent home while she
+# was far off); the scooter driven out through the garden to the street behind.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep likes 2100000
+keep drivetest.won 1
+keep where 0
+restart
+free
+hour 40
+at -420 640 0
+wait 2
+at 299 318 3.1416
+wait 1.2
+lookat 300 2.5 300 21 5 3.1416
+wait 0.3
+shot g0
+lookat 295.8 1.8 296.6 7.4 1.8 -2.36
+wait 0.3
+shot g1
+eye off
+at 296 307 3.1416
+wait 0.8
+tapsign ladder
+errand 2.6 0 x
+shot g2
+errand 8 0 x
+where
+wait 0.8
+shot g3
+lookat 290 7.5 290 26 12 3.6
+wait 0.3
+shot g4
+eye off
+at 296.5 308 3.1416
+wait 0.8
+tapsign wheel
+errand 6 0 x
+where
+pedal 1.0 0 0 0.5 d
+where
+machine

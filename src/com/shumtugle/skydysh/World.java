@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.99";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.5.0";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -2837,6 +2837,7 @@ final class World {
             toCrane();
         }
         if (!craning) quay.update(dt);
+        copterHome();
         if (!piloting() && parked != null && archive == null && mend == null) parked.update(dt);
         // a beat of the arms (a flick, between frames): the air through them
         if (runner.beatsLeft() < beatsWere) host.sound(Synth.WHOOSH, 0.5f, 0.8f);
@@ -7454,6 +7455,23 @@ final class World {
     /** Her own helicopter, whole, to be had for a flight from home's roof. */
     private boolean flightOffered() {
         return parked != null && !parked.broken && (kindsWon & (1 << 9)) != 0 && archive == null && mend == null;
+    }
+
+    /**
+     * Her helicopter keeps watch on home's roof: once it is hers (flown the first time), whole, and
+     * no job is on, left anywhere else it is back on the pad as soon as she is far from both it
+     * and home (never before her eyes), and saved there.
+     */
+    private void copterHome() {
+        Copter c = parked;
+        if (c == null || c.broken || !free || piloting() || (kindsWon & (1 << 9)) == 0 || archive != null || mend != null) return;
+        float px = City.HOME_DOOR_X, pz = City.HOME_DOOR_Z + City.HOME_HZ;
+        float dx = c.x - px, dz = c.z - pz;
+        if (dx * dx + dz * dz < 1f && c.y > City.HOME_HIGH - 1f) return;
+        float rx = runner.x - c.x, rz = runner.z - c.z, hx = runner.x - px, hz = runner.z - pz;
+        if (rx * rx + rz * rz < HOME_SEEN * HOME_SEEN || hx * hx + hz * hz < HOME_SEEN * HOME_SEEN) return;
+        c.standAt(px, City.HOME_HIGH, pz, 0f, false);
+        saveCopter();
     }
 
     /** A flight from home: her helicopter brought onto home's roof, her at its controls. */

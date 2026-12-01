@@ -181,6 +181,21 @@ final class City implements Ground {
     static final float HOME_SET_BACK = 6f, HOME_HX = Rooms.HOME_HALF + 0.4f, HOME_HZ = Rooms.HOME_DEEP * 0.5f, HOME_HIGH = Indoors.FLOOR + Rooms.HOME_HIGH + 0.3f;
     /** Home's door, in the middle of its front, on its forecourt; the way out from it is -z, to the shop across the street. */
     static final float HOME_DOOR_X = HOME_I * CELL + CELL * 0.5f, HOME_DOOR_Z = HOME_J * CELL + FRONT + HOME_SET_BACK;
+    /**
+     * Home's garage: against the house's back wall, in the east half of the garden, as tall as the
+     * house and roofed level with it (one roof); from x0 to x1, from the back wall so deep; its
+     * door in its north face, the middle and half the width of the way through it, how high; a
+     * drive across the garden to a gap in the north hedge and the street behind. Inside, the
+     * pickup's place and the scooter's, and a fire ladder up the house's back wall to a hatch in
+     * the roof, and over onto home's roof.
+     */
+    static final float GARAGE_X0 = HOME_DOOR_X + 6.2f, GARAGE_X1 = HOME_DOOR_X + HOME_HX, GARAGE_Z0 = HOME_DOOR_Z + 2f * HOME_HZ,
+            GARAGE_DEEP = 10f, GARAGE_Z1 = GARAGE_Z0 + GARAGE_DEEP, GARAGE_WALL = 0.3f;
+    static final float GARAGE_DOOR_X = GARAGE_X1 - 4.4f, GARAGE_DOOR_HALF = 3.2f, GARAGE_DOOR_HIGH = 4.4f;
+    /** The pickup's place and the scooter's across the garage, both square before the doorway (x). */
+    static final float GARAGE_PICKUP_X = GARAGE_DOOR_X + 0.7f, GARAGE_SCOOTER_X = GARAGE_DOOR_X - GARAGE_DOOR_HALF + 0.85f;
+    /** The fire ladder's place on the back wall, inside, in the west corner clear of the pickup; the hatch over it, half its size. */
+    static final float GARAGE_LADDER_X = GARAGE_X0 + GARAGE_WALL + 0.9f, HATCH_HALF = 0.65f;
 
     /** Whether cell (i, j) is one of home's quarter built by hand: home's block, the shop's, the taxis'. */
     static boolean quarter(int i, int j) {
@@ -204,6 +219,8 @@ final class City implements Ground {
         // the way from home's forecourt across the street to the shop, and the pickup's way in
         if (Math.abs(x - HOME_DOOR_X) < 4.5f && z > HOME_J * CELL - CURB - 0.5f && z < HOME_J * CELL + FRONT) return true;
         if (Math.abs(x - HOME_PICKUP_X) < 4f && z > HOME_J * CELL - 0.5f && z < HOME_J * CELL + FRONT) return true;
+        // the garage's drive out to the street behind home
+        if (Math.abs(x - GARAGE_DOOR_X) < 4.5f && z > (HOME_J + 1) * CELL - FRONT && z < (HOME_J + 1) * CELL + 0.5f) return true;
         // and the bays before the factory's and the store's gates, and the vets' door
         for (int k = 0; k < 2; k++)
             if (Math.abs(x - gateX(k == 0)) < 7f && z > SHORE * CELL - 0.5f && z < SHORE * CELL + FRONT) return true;
@@ -843,10 +860,10 @@ final class City implements Ground {
     /** Where cell (i, j)'s duty pickup stands: x, z, heading. */
     static void dutyPlace(int i, int j, float[] out) {
         if (i == HOME_I && j == HOME_J) {
-            // home's: in its place in the forecourt, beside the door, facing west
-            out[0] = HOME_PICKUP_X;
-            out[1] = HOME_J * CELL + FRONT + HOME_SET_BACK * 0.5f;
-            out[2] = (float) (-Math.PI / 2);
+            // home's: in the garage, nose to its door
+            out[0] = GARAGE_PICKUP_X;
+            out[1] = GARAGE_Z0 + GARAGE_DEEP * 0.5f + 0.4f;
+            out[2] = 0f;
             return;
         }
         out[0] = i * CELL + PARKED;
@@ -854,17 +871,12 @@ final class City implements Ground {
         out[2] = 0f;
     }
 
-    /**
-     * Her scooter's place: in home's forecourt on the other side of the door from the pickup, close
-     * by the house's wall (the pickup going out passes it), facing west as the pickup does, the way out.
-     */
+    /** Her scooter's place: in the garage beside the pickup, west of it, nose to the door. */
     static void scooterPlace(float[] out) {
-        out[0] = HOME_DOOR_X - SCOOTER_FROM_DOOR;
-        out[1] = HOME_J * CELL + FRONT + HOME_SET_BACK - SCOOTER_FROM_WALL;
-        out[2] = (float) (-Math.PI / 2);
+        out[0] = GARAGE_SCOOTER_X;
+        out[1] = GARAGE_Z0 + GARAGE_DEEP * 0.5f;
+        out[2] = 0f;
     }
-
-    static final float SCOOTER_FROM_DOOR = 5f, SCOOTER_FROM_WALL = 0.9f;
 
     /** A bench, drawn among the small things and kept, for those who sit on it. */
     private static void bench(Cell c, float x, float y, float z, float yaw) {
@@ -2918,15 +2930,9 @@ final class City implements Ground {
             float a = e < 0 ? bx0 : hx1, b = e < 0 ? hx0 : bx1;
             d.box((a + b) * 0.5f, y + 0.005f, (hz0 + hz1) * 0.5f, (b - a) * 0.5f, 0.006f, (hz1 - hz0) * 0.5f, null, paving, DrawList.PAVING);
         }
-        // the pickup's place: a white frame on the paving
-        float px = HOME_PICKUP_X, pz = HOME_J * CELL + FRONT + HOME_SET_BACK * 0.5f;
-        for (int e = -1; e <= 1; e += 2) {
-            small.box(px + e * 2.9f, y + 0.014f, pz, 0.06f, 0.004f, 1.5f, null, white, DrawList.PAINT);
-            small.box(px, y + 0.014f, pz + e * 1.5f, 2.9f, 0.004f, 0.06f, null, white, DrawList.PAINT);
-        }
-        // the hedge along the pavement: gaps for the door's way and for the pickup
-        float hedgeZ = bz0 + 0.45f, gap = 2.2f, wide = 3.6f;
-        float[] cuts = {bx0, HOME_DOOR_X - gap, HOME_DOOR_X + gap, px - wide, px + wide, bx1};
+        // the hedge along the pavement: a gap for the door's way (the pickup lives in the garage behind)
+        float hedgeZ = bz0 + 0.45f, gap = 2.2f;
+        float[] cuts = {bx0, HOME_DOOR_X - gap, HOME_DOOR_X + gap, bx1};
         for (int k = 0; k < cuts.length; k += 2) {
             if (cuts[k + 1] - cuts[k] < 0.3f) continue;
             Garden.hedge(d, cuts[k], hedgeZ - 0.4f, cuts[k + 1], hedgeZ + 0.4f, y, 0.9f);
@@ -2939,18 +2945,28 @@ final class City implements Ground {
             Garden.hedge(d, hx - 0.4f, hz0, hx + 0.4f, bz1, y, 1.1f);
             c.wall(hx - 0.4f, hz0, hx + 0.4f, bz1, y + 1.1f);
             float a = HOME_DOOR_X + e * 2.2f, b = e < 0 ? bx0 : bx1;
-            Garden.hedge(d, Math.min(a, b), bz1 - 0.85f, Math.max(a, b), bz1 - 0.05f, y, 1.1f);
-            c.wall(Math.min(a, b), bz1 - 0.85f, Math.max(a, b), bz1 - 0.05f, y + 1.1f);
+            // east of the path the garage's drive goes through it too
+            float[] runs = e < 0 ? new float[] {b, a} : new float[] {a, GARAGE_DOOR_X - DRIVE_HALF, GARAGE_DOOR_X + DRIVE_HALF, b};
+            for (int k = 0; k < runs.length; k += 2) {
+                Garden.hedge(d, runs[k], bz1 - 0.85f, runs[k + 1], bz1 - 0.05f, y, 1.1f);
+                c.wall(runs[k], bz1 - 0.85f, runs[k + 1], bz1 - 0.05f, y + 1.1f);
+            }
         }
+        // the drive from the garage's door across the garden to the street behind
+        d.box(GARAGE_DOOR_X, y + 0.012f, (GARAGE_Z1 + bz1) * 0.5f, DRIVE_HALF - 0.2f, 0.006f, (bz1 - GARAGE_Z1) * 0.5f, null, 0x8A8780, DrawList.ASPHALT);
         // a path of paving from the back door to the gap, trees and beds either side, benches
         d.box(HOME_DOOR_X, y + 0.012f, (hz1 + bz1) * 0.5f, 1.2f, 0.006f, (bz1 - hz1) * 0.5f, null, paving, DrawList.PAVING);
         Random deco = new Random(0x40EEL);
         for (int e = -1; e <= 1; e += 2) {
             for (int k = 0; k < 2; k++) {
                 float tx = HOME_DOOR_X + e * (9f + k * 9f), tz = hz1 + 6f + (k & 1) * 4f;
-                tree(c, small, deco, tx, y, tz, 7.5f + deco.nextFloat() * 2f);
+                float ht = 7.5f + deco.nextFloat() * 2f;
+                // east, the garage stands where the nearer tree was
+                if (e > 0 && k == 0) continue;
+                tree(c, small, deco, tx, y, tz, ht);
                 c.wall(tx - 0.3f, tz - 0.3f, tx + 0.3f, tz + 0.3f);
             }
+            if (e > 0) continue;
             float bx = HOME_DOOR_X + e * 5f;
             Garden.bed(d, deco, bx - 1.8f, hz1 + 2f, bx + 1.8f, hz1 + 3.6f, y);
             c.wall(bx - 1.8f, hz1 + 2f, bx + 1.8f, hz1 + 3.6f, y + 0.4f);
@@ -2958,6 +2974,109 @@ final class City implements Ground {
             c.wall(HOME_DOOR_X + e * 3.2f - 0.3f, bz1 - 4.9f, HOME_DOOR_X + e * 3.2f + 0.3f, bz1 - 3.1f, y + 0.48f);
         }
         villa(c, hx0, hx1, hz0, hz1);
+        garage(c);
+    }
+
+    /** Half the width of the garage's drive, and of the gap for it in the north hedge. */
+    static final float DRIVE_HALF = 3.4f;
+
+    /**
+     * Home's garage (see GARAGE_X0): walls like the house's, its plinth, its teal cornice, stone
+     * pilasters at its outer corners; a flat roof of gravel level with the house's, a parapet round
+     * its three outer sides, and over the fire ladder an open hatch, its lid up. In its north face
+     * the doorway, the roller door wound up in its drum under the lintel. Inside, a concrete floor,
+     * the pickup's place and the scooter's painted on it, a workbench and a board of tools on the
+     * east wall, a stack of tyres, a long lamp along the ceiling; the fire ladder on the house's back
+     * wall, up through the hatch.
+     */
+    private static void garage(Cell c) {
+        DrawList d = c.boxes, small = c.detail;
+        float x0 = GARAGE_X0, x1 = GARAGE_X1, z0 = GARAGE_Z0, z1 = GARAGE_Z1, w = GARAGE_WALL, h = HOME_HIGH, y = WALK_TOP;
+        float cx = (x0 + x1) * 0.5f, cz = (z0 + z1) * 0.5f, hx = (x1 - x0) * 0.5f, hz = (z1 - z0) * 0.5f;
+        int wall = 0xF1E2C8, plinth = 0xD9CBB0, teal = 0x3FAFA6, stone = 0xD8CDB8, concrete = 0x9C978D, white = 0xF4EEE2;
+        float dx0 = GARAGE_DOOR_X - GARAGE_DOOR_HALF, dx1 = GARAGE_DOOR_X + GARAGE_DOOR_HALF, dh = GARAGE_DOOR_HIGH;
+        // the walls: west and east the whole height; north either side of the doorway, over it the lintel
+        d.box(x0 + w * 0.5f, h * 0.5f, cz, w * 0.5f, h * 0.5f, hz, null, wall, DrawList.PLAIN);
+        d.box(x1 - w * 0.5f, h * 0.5f, cz, w * 0.5f, h * 0.5f, hz, null, wall, DrawList.PLAIN);
+        c.wall(x0, z0, x0 + w, z1, h);
+        c.wall(x1 - w, z0, x1, z1, h);
+        float[] runs = {x0, dx0, dx1, x1};
+        for (int k = 0; k < runs.length; k += 2) {
+            d.box((runs[k] + runs[k + 1]) * 0.5f, h * 0.5f, z1 - w * 0.5f, (runs[k + 1] - runs[k]) * 0.5f, h * 0.5f, w * 0.5f, null, wall, DrawList.PLAIN);
+            c.wall(runs[k], z1 - w, runs[k + 1], z1, h);
+        }
+        d.box(GARAGE_DOOR_X, (dh + h) * 0.5f, z1 - w * 0.5f, GARAGE_DOOR_HALF, (h - dh) * 0.5f, w * 0.5f, null, wall, DrawList.PLAIN);
+        c.wall(dx0, z1 - w, dx1, z1, h, dh);
+        // outside: the plinth round its foot (broken by the doorway), the cornice and the band, as the house's
+        d.box(x0 - 0.04f, 0.45f, cz, 0.06f, 0.45f, hz, null, plinth, DrawList.STONE);
+        d.box(x1 + 0.04f, 0.45f, cz, 0.06f, 0.45f, hz, null, plinth, DrawList.STONE);
+        for (int k = 0; k < runs.length; k += 2)
+            d.box((runs[k] + runs[k + 1]) * 0.5f, 0.45f, z1 + 0.04f, (runs[k + 1] - runs[k]) * 0.5f, 0.45f, 0.06f, null, plinth, DrawList.STONE);
+        d.box(x0 - 0.1f, h - 0.3f, cz, 0.12f, 0.3f, hz, null, teal, DrawList.PLAIN);
+        d.box(x1 + 0.1f, h - 0.3f, cz, 0.12f, 0.3f, hz, null, teal, DrawList.PLAIN);
+        d.box(cx, h - 0.3f, z1 + 0.1f, hx + 0.16f, 0.3f, 0.12f, null, teal, DrawList.PLAIN);
+        d.box(x0 - 0.06f, 5.25f, cz, 0.08f, 0.08f, hz, null, plinth, DrawList.STONE);
+        d.box(x1 + 0.06f, 5.25f, cz, 0.08f, 0.08f, hz, null, plinth, DrawList.STONE);
+        d.box(cx, 5.25f, z1 + 0.06f, hx + 0.08f, 0.08f, 0.08f, null, plinth, DrawList.STONE);
+        for (int e = -1; e <= 1; e += 2) d.box(cx + e * (hx - 0.2f), h * 0.5f, z1 - 0.2f, 0.32f, h * 0.5f, 0.32f, null, plinth, DrawList.STONE);
+        // the doorway's stone frame; the roller door wound up in its drum under the lintel, its last slats down a hand's width
+        for (int e = -1; e <= 1; e += 2)
+            d.box(GARAGE_DOOR_X + e * (GARAGE_DOOR_HALF + 0.14f), dh * 0.5f + 0.1f, z1 + 0.07f, 0.14f, dh * 0.5f + 0.25f, 0.08f, null, stone, DrawList.STONE);
+        d.box(GARAGE_DOOR_X, dh + 0.45f, z1 + 0.07f, GARAGE_DOOR_HALF + 0.28f, 0.14f, 0.08f, null, stone, DrawList.STONE);
+        d.box(GARAGE_DOOR_X, dh + 0.32f, z1 - w - 0.32f, GARAGE_DOOR_HALF + 0.1f, 0.32f, 0.3f, null, teal, DrawList.PAINT);
+        for (int k = 0; k < 3; k++)
+            small.box(GARAGE_DOOR_X, dh - 0.06f - k * 0.1f, z1 - w * 0.5f, GARAGE_DOOR_HALF - 0.02f, 0.045f, 0.03f, null, teal, DrawList.PAINT);
+        // the roof: gravel, level with the house's; a parapet round its outer sides; the hatch over the ladder
+        float lx = GARAGE_LADDER_X, hh = HATCH_HALF, hz1 = z0 + 0.15f + 2f * hh;
+        float[][] roof = {{x0, z0, lx - hh, z1}, {lx + hh, z0, x1, z1}, {lx - hh, hz1, lx + hh, z1}};
+        for (float[] r : roof) {
+            d.box((r[0] + r[2]) * 0.5f, h + 0.02f, (r[1] + r[3]) * 0.5f, (r[2] - r[0]) * 0.5f, 0.02f, (r[3] - r[1]) * 0.5f, null, 0x8C8A84, DrawList.GRAVEL);
+            d.box((r[0] + r[2]) * 0.5f, h - 0.15f, (r[1] + r[3]) * 0.5f, (r[2] - r[0]) * 0.5f, 0.13f, (r[3] - r[1]) * 0.5f, null, 0xE6DCCB, DrawList.PLAIN);
+            c.wall(r[0], r[1], r[2], r[3], h + 0.05f, h - 0.28f);
+        }
+        d.box(x0 + 0.12f, h + 0.45f, cz, 0.12f, 0.45f, hz, null, plinth, DrawList.STONE);
+        d.box(x1 - 0.12f, h + 0.45f, cz, 0.12f, 0.45f, hz, null, plinth, DrawList.STONE);
+        d.box(cx, h + 0.45f, z1 - 0.12f, hx, 0.45f, 0.12f, null, plinth, DrawList.STONE);
+        c.wall(x0, z0, x0 + 0.24f, z1, h + 0.9f, h);
+        c.wall(x1 - 0.24f, z0, x1, z1, h + 0.9f, h);
+        c.wall(x0, z1 - 0.24f, x1, z1, h + 0.9f, h);
+        // the hatch: a raised curb round it, the lid stood up on its north edge
+        int iron = IRON;
+        for (int e = -1; e <= 1; e += 2) {
+            small.box(lx + e * (hh + 0.05f), h + 0.12f, (z0 + hz1) * 0.5f + 0.05f, 0.05f, 0.1f, hh + 0.05f, null, iron, DrawList.PLAIN);
+        }
+        small.box(lx, h + 0.12f, hz1 + 0.05f, hh + 0.1f, 0.1f, 0.05f, null, iron, DrawList.PLAIN);
+        small.box(lx, h + 0.2f + hh, hz1 + 0.1f, hh, hh, 0.04f, null, 0x5C6468, DrawList.PAINT);
+        // inside: the floor, the places painted on it
+        d.box(cx, y + 0.008f, cz, hx - w, 0.008f, hz, null, concrete, DrawList.PAVING);
+        float pz = z0 + GARAGE_DEEP * 0.5f + 0.4f;
+        for (int e = -1; e <= 1; e += 2)
+            small.box(GARAGE_PICKUP_X + e * 1.55f, y + 0.02f, pz, 0.05f, 0.004f, 2.9f, null, white, DrawList.PAINT);
+        small.box(GARAGE_PICKUP_X, y + 0.02f, pz - 2.9f, 1.55f, 0.004f, 0.05f, null, white, DrawList.PAINT);
+        small.box(GARAGE_PICKUP_X + 0.3f, y + 0.017f, pz - 0.6f, 0.7f, 0.003f, 0.5f, null, 0x55524C, DrawList.PAINT);
+        // the workbench along the east wall, nearer the door; the board of tools over it
+        float bx = x1 - w - 0.4f, bz = z1 - 2.6f;
+        d.box(bx, y + 0.9f, bz, 0.38f, 0.04f, 1.3f, null, 0x8A5A36, DrawList.WOOD);
+        for (int a = -1; a <= 1; a += 2)
+            for (int b = -1; b <= 1; b += 2) d.box(bx + a * 0.3f, y + 0.45f, bz + b * 1.2f, 0.04f, 0.45f, 0.04f, null, 0x3A3A3E, DrawList.PLAIN);
+        d.box(bx, y + 0.25f, bz, 0.34f, 0.02f, 1.2f, null, 0x6E4A2E, DrawList.WOOD);
+        c.wall(bx - 0.4f, bz - 1.32f, x1 - w, bz + 1.32f, y + 0.94f);
+        d.box(x1 - w - 0.02f, y + 1.9f, bz, 0.02f, 0.6f, 1.2f, null, 0xC8B48E, DrawList.WOOD);
+        int[] tools = {0xB33A2C, 0x2F6FB0, 0x3A3A3E, 0xE0A030, 0x3A3A3E, 0x2E8A5A};
+        for (int k = 0; k < tools.length; k++) {
+            float tz = bz - 0.95f + k * 0.38f, th = 0.18f + (k % 3) * 0.07f;
+            small.box(x1 - w - 0.06f, y + 2.05f - (k & 1) * 0.35f, tz, 0.025f, th, 0.04f, null, tools[k], DrawList.PLAIN);
+        }
+        small.box(bx, y + 1.0f, bz + 0.6f, 0.12f, 0.07f, 0.2f, null, 0xB33A2C, DrawList.PAINT);
+        // a stack of tyres in the corner by the door, west
+        for (int k = 0; k < 4; k++)
+            d.box(x0 + w + 0.55f, y + 0.12f + k * 0.24f, z1 - w - 0.6f, 0.42f, 0.11f, 0.42f, null, 0x1E1E20, DrawList.TYRE);
+        c.wall(x0 + w, z1 - w - 1.05f, x0 + w + 1f, z1 - w - 0.15f, y + 1f);
+        // the long lamp along the ceiling, over the pickup's place
+        small.box(GARAGE_PICKUP_X, h - 0.4f, pz, 0.08f, 0.04f, 2.2f, null, 0xFFF4D8, DrawList.GLOW);
+        small.box(GARAGE_PICKUP_X, h - 0.34f, pz, 0.12f, 0.02f, 2.3f, null, 0x3A3A3E, DrawList.PLAIN);
+        // the fire ladder up the house's back wall, through the hatch, over onto home's roof
+        ladder(c, lx, z0, y, h + 0.05f, 0f, 1f, false);
     }
 
     /**
@@ -2992,9 +3111,11 @@ final class City implements Ground {
         // the roof: gravel over the rooms' ceiling, the parapet round it, the pad in its middle
         d.box(cx, h + 0.02f, cz, hx - 0.1f, 0.02f, hz - 0.1f, null, 0x8C8A84, DrawList.GRAVEL);
         for (int e = -1; e <= 1; e += 2) {
-            d.box(cx, h + 0.45f, cz + e * (hz - 0.1f), hx, 0.45f, 0.12f, null, plinth, DrawList.STONE);
+            // the back one only as far as the garage, whose roof goes on from it
+            float px1 = e > 0 ? GARAGE_X0 : x1;
+            d.box((x0 + px1) * 0.5f, h + 0.45f, cz + e * (hz - 0.1f), (px1 - x0) * 0.5f, 0.45f, 0.12f, null, plinth, DrawList.STONE);
             d.box(cx + e * (hx - 0.1f), h + 0.45f, cz, 0.12f, 0.45f, hz, null, plinth, DrawList.STONE);
-            c.wall(x0, cz + e * (hz - 0.1f) - 0.12f, x1, cz + e * (hz - 0.1f) + 0.12f, h + 0.9f, h);
+            c.wall(x0, cz + e * (hz - 0.1f) - 0.12f, px1, cz + e * (hz - 0.1f) + 0.12f, h + 0.9f, h);
             c.wall(cx + e * (hx - 0.1f) - 0.12f, z0, cx + e * (hx - 0.1f) + 0.12f, z1, h + 0.9f, h);
         }
         d.box(cx, h + 0.05f, cz, 7.2f, 0.02f, 7.2f, null, 0x3E4246, DrawList.PAINT);

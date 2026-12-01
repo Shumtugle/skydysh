@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.0
+
+- Home has a garage: against the house's back wall, in the east half of the garden, as tall as
+  the house and one roof with it; its doorway north, the roller door wound up, a drive across the
+  garden and a gap in the north hedge to the street behind. Inside, a concrete floor, a workbench
+  and a board of tools, tyres, a long lamp; the pickup lives here now (nose to the door, its
+  place painted on the floor), and the scooter beside it. The forecourt's pickup place is gone,
+  its hedge whole again.
+- A fire ladder in the garage's west corner, up the house's back wall through a hatch in the
+  roof (its lid stood up) and over onto home's roof.
+- Her helicopter keeps watch on home's roof: once flown the first time, whole and with no job
+  on, left anywhere else it is back on the pad as soon as she is far from both it and home.
+
 ## 1.4.99
 
 - Ladders up the canal's walls along the long reach in the fields too. That whole stretch (some
