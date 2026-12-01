@@ -1338,8 +1338,11 @@ public final class Stand implements World.Host {
                 step();
                 if (every > 0f && i * DT >= next) {
                     Pickup q = world.driving;
-                    System.out.println(String.format("%7.2fs  gate %d, %s", time, world.testGate,
-                            q == null ? "on foot" : String.format("at %.1f %.1f %.1f, %.1f m/s%s", q.x, q.y, q.z, q.speed, q.flying() ? ", flying" : "")));
+                    Companions cm = world.companions;
+                    System.out.println(String.format("%7.2fs  gate %d, %s | club: %s", time, world.testGate,
+                            q == null ? "on foot" : String.format("at %.1f %.1f %.1f, %.1f m/s%s", q.x, q.y, q.z, q.speed, q.flying() ? ", flying" : ""),
+                            String.format("g%d %.0f %.1f %.0f %.1f, g%d %.0f %.1f %.0f %.1f", cm.gate[0], cm.x[0], cm.y[0], cm.z[0], cm.speed[0],
+                                    cm.gate[1], cm.x[1], cm.y[1], cm.z[1], cm.speed[1])));
                     if (p.length > 3) shot(p[3] + (k++));
                     next += every;
                 }

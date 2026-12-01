@@ -3637,6 +3637,8 @@ final class World {
         runner.put(City.GARAGE_DOOR_X - 1.6f, City.WALK_TOP, City.GARAGE_Z1 + 3f, (float) Math.PI);
         runner.recenter();
         testGate = 0;
+        companions.reset();
+        placeT = 0f;
         testClock = 0f;
         testFallFor = 0f;
         Course.looped = false;
@@ -3681,6 +3683,9 @@ final class World {
         testClock += dt;
         clubT += dt;
         Pickup p = driving != null && driving.scooter ? driving : null;
+        placeT = Math.max(0f, placeT - dt);
+        if (p != null) companions.update(dt, city, testGate, p.x, p.z, Math.abs(p.speed));
+        else companions.update(dt, city, testGate, runner.x, runner.z, 0f);
         if (testGate == Course.VILLAGE) {
             if (p == null) return;
             testGate++;
@@ -3697,6 +3702,13 @@ final class World {
             testGate++;
             host.sound(Synth.TOCK, 0.5f, 1.4f);
             host.buzz(15);
+            // a race's end: her place in it, paid in likes, the place said a moment at the top
+            if (testGate - 1 == Course.FINISH || testGate - 1 == Course.TOWER) {
+                place = companions.place(testGate - 1);
+                placeT = PLACE_SHOWN;
+                like(PLACE_LIKES[place - 1], PLACE_HEARTS[place - 1]);
+                saveLikes();
+            }
             if (testGate == Course.LEGS.length) {
                 // home: the test won, the scooter hers
                 endTest(true);
@@ -3719,6 +3731,7 @@ final class World {
     /** The test over: the hour back; won, the scooter hers, the dispatcher's word and her at home's door. */
     private void endTest(boolean done) {
         testing = false;
+        companions.on = false;
         Ride.want = 0.5f;
         Course.up = false;
         hourHeld = false;
@@ -3769,7 +3782,9 @@ final class World {
             return;
         }
         if (testGate >= Course.LEGS.length) return;
-        wordAtTop(f, "drivetest.leg." + testGate, 0, green, ink);
+        // just after a race, her place in it a moment, in the leg's word's stead
+        if (placeT > 0f) wordAtTop(f, "drivetest.place." + place, 0, cream, ink);
+        else wordAtTop(f, "drivetest.leg." + testGate, 0, green, ink);
         float[] g = Course.LEGS[testGate];
         // on the lap the marks float over the track's next turn, higher, past the bumps
         float y = g[4] == 3f ? Club.ground(g[0], g[2]) + 3f : g[1] + 2f;
@@ -4196,30 +4211,14 @@ final class World {
     private float clubT;
     static final float CLUB_RIDE_SPEED = 19f, CLUB_RIDE_FROM = 34f, CLUB_RIDE_ON = 30f, CLUB_RIDE_REST = 3f;
     private final float[] clubAt = new float[3], clubTurn = new float[9];
-    /** The two of the club waiting on the village square on their scooters, one slate, one black. */
-    private final Pickup[] clubWaiting = new Pickup[2];
-
-    /** The club's two brums on their scooters either side of the one for her on the village square, waiting. */
-    private void clubWait(DrawList d) {
-        float h = Club.ROAD_BEARING, fx = (float) Math.sin(h), fz = (float) Math.cos(h);
-        for (int k = 0; k < 2; k++) {
-            if (clubWaiting[k] == null) clubWaiting[k] = new Pickup(0f, 0f, h, 0L, false, true);
-            Pickup b = clubWaiting[k];
-            float side = k == 0 ? -Course.WAIT_ASIDE : Course.WAIT_ASIDE;
-            b.x = Course.waitX() + fz * side - fx * Course.WAIT_BACK;
-            b.z = Course.waitZ() - fx * side - fz * Course.WAIT_BACK;
-            b.heading = h;
-            b.y = city.ground(b.x, b.z);
-            b.tilt = 0f;
-            b.draw(d, time);
-            b.seat(clubAt);
-            if (k == 0) Frida.slate = true;
-            else Frida.black = true;
-            Frida.draw(d, clubAt[0], clubAt[1] - Runner.SEAT_DROP, clubAt[2], h + (float) Math.PI, Runner.SIZE, Frida.SIT, 0f);
-            Frida.slate = false;
-            Frida.black = false;
-        }
-    }
+    /** The club's two riding the motocross with her. */
+    final Companions companions = new Companions();
+    /** Her place in the race just ended (1, 2, 3), how long it is still said. */
+    int place;
+    private float placeT;
+    static final float PLACE_SHOWN = 3.5f;
+    /** What each place in a race brings: likes, hearts. */
+    static final int[] PLACE_LIKES = {30000, 15000, 6000}, PLACE_HEARTS = {40, 24, 12};
 
     /**
      * What lives at the club: the loop's lights (the middle one green for her when her speed will
@@ -10503,8 +10502,8 @@ final class World {
         Tower.draw(d, time, eyeX, eyeZ);
         if (driving != null && glideS >= 0f) Tower.canopy(d, driving.x, driving.y, driving.z, driving.heading, Math.min(1f, glideT / Tower.CANOPY_S));
         if (Club.near(eyeX, eyeZ, 400f)) clubLive(d);
-        // the club's two on the square till she is at the club's gate (gone unseen, not before her eyes)
-        if (testing && testGate <= Course.CLUB) clubWait(d);
+        // the club's two riding it with her
+        if (testing) companions.draw(d, eyeX, eyeZ, time);
         if (Trail.near(eyeX, eyeZ, 300f)) {
             // the lights before the kicker: green for her when her speed will carry her over the water
             Pickup tp = driving != null && driving.scooter ? driving : null;

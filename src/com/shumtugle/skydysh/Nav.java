@@ -75,6 +75,16 @@ final class Nav {
         return true;
     }
 
+    /**
+     * The way as found last, from where it was asked for to the place: its points (x, z) into out
+     * (as many as fit); how many.
+     */
+    int way(float[] out) {
+        int n = Math.min(wayN, out.length / 2);
+        System.arraycopy(way, 0, out, 0, n * 2);
+        return n;
+    }
+
     /** Whether there is a place to go to now, and a way to it. */
     boolean led() {
         return aimed && wayN >= 2;

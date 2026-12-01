@@ -165,6 +165,9 @@ final class Lang {
         EN.put("drivetest.back", "TO THE SCOOTER");
         EN.put("drivetest.done", "Dispatch||Night motocross: {time}.|The club leaves you the scooter:|it is in the garage.");
         EN.put("drivetest.brief", "Dispatch \u2014 home||The brums\u2019 moto club is holding|night races, and calls for you.||The pickup is in the garage.|Drive to the village: the club\u2019s|scooter waits there, and two|of the club with it.||You\u2019ll see the rest.");
+        EN.put("drivetest.place.1", "FIRST");
+        EN.put("drivetest.place.2", "SECOND");
+        EN.put("drivetest.place.3", "THIRD");
         EN.put("drivetest.leg.0", "TO THE VILLAGE");
         EN.put("drivetest.leg.1", "TO THE MOTO CLUB");
         EN.put("drivetest.leg.2", "TO THE START");

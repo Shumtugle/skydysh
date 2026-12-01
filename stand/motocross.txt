@@ -1,0 +1,18 @@
+# The night motocross with the club's two (1.5.3): the stand's rider takes the club's scooter on the
+# village square; the two ride with her to the club, wait on the start mound, race the lap and its
+# loop with her, ride the trail and over the canal with her, race her through the town to the round
+# tower and stop there. Shot every few seconds on the way.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep likes 2100000
+keep where 0
+restart
+free
+navon
+drivetest auto 1
+testat 0 -9 1172 4.9
+wait 0.3
+testwhere 130 3 m
