@@ -1,14 +1,16 @@
 package com.shumtugle.skydysh;
 
 /**
- * The night drive test on her scooter: an episode of its own, a way across the island at night
- * in legs, the navigator leading from one to the next. From home to the footbridge over the canal,
- * up its stair, over its deck, down the other; the other bank; by the road out through the pass to
- * the village; past it, the moto club (see Club): in at its gate, up onto the start mound, a lap of
- * its track by its turns to the finish line. Then the loop (to come).
+ * The night motocross of the brums' moto club: an episode of its own, a way across the island at
+ * night in legs, the navigator leading from one to the next. From home in the pickup out of the
+ * garage, by the road out through the pass to the village, where the club's scooter waits for her
+ * on the square with two of its brums; on it, the club (see Club): in at its gate, up onto the
+ * start mound, a lap of its track by its turns and the loop to the finish line; down the trail
+ * over the ridge and the canal, through the town to the round tower, up in its lift, off its roof
+ * on the parachute against the moon, and home into the garage.
  *
- * While the test is on (up), what it lays down is ground (see City.ground) and drawn; off, it is
- * gone. Fallen into the canal, she is put back at the foot of the stair on the side she was.
+ * While it is on (up), what it lays down is ground (see City.ground) and drawn; off, it is gone.
+ * Fallen into the canal, she is put back on the way she came.
  */
 final class Course {
     private Course() {}
@@ -25,14 +27,27 @@ final class Course {
     static final float DECK_Z = Canal.FOOT_J * City.CELL, DECK_Y = Canal.STEPS * Canal.RISE;
 
     /**
-     * The legs in order: their places (x, y, z), how near counts, and how (0 on the ground there, 1
-     * up on the footbridge's deck, 2 up on the start mound, 3 anywhere on the track so near).
+     * The club's scooter waiting for her on the village square: so far in from the square's edge
+     * where the road to the club leaves it, facing out along that road; its two brums beside it,
+     * so far either side, so far back.
+     */
+    static final float WAIT_IN = 5f, WAIT_ASIDE = 1.8f, WAIT_BACK = 1.2f;
+
+    static float waitX() {
+        return City.villageX() + (float) Math.sin(Club.ROAD_BEARING) * (City.SQUARE_HALF - WAIT_IN);
+    }
+
+    static float waitZ() {
+        return City.VILLAGE_Z + (float) Math.cos(Club.ROAD_BEARING) * (City.SQUARE_HALF - WAIT_IN);
+    }
+
+    /**
+     * The legs in order: their places (x, y, z), how near counts, and how (0 on the ground there, 2
+     * up on the start mound, 3 anywhere on the track so near, 4 round the loop, 5 over the canal, 6
+     * off the roof on the parachute, 7 on the club's scooter, 8 in home's garage).
      */
     static final float[][] LEGS = {
-        {FOOT_EAST, 0f, FOOT_Z, 7f, 0f},
-        {Canal.X_W, DECK_Y, DECK_Z, Canal.HALF + Canal.COPING - 1f, 1f},
-        {FOOT_WEST, 0f, FOOT_Z, 7f, 0f},
-        {City.villageX(), 0f, City.VILLAGE_Z, City.SQUARE_HALF, 0f},
+        {waitX(), 0f, waitZ(), 3f, 7f},
         {Club.CX + Club.GATE_U, 0f, Club.CZ - Club.HZ + 1f, 6f, 0f},
         {Club.CX + Club.LEAD[2][0], Club.MOUND, Club.CZ + Club.LEAD[2][1], 3.5f, 2f},
         {Club.CX + Club.LAP[3][0], 0f, Club.CZ + Club.LAP[3][1], Club.W + 2.5f, 3f},
@@ -48,11 +63,11 @@ final class Course {
         {Tower.CAGE_X0 - 6f, 0f, Tower.CAGE_Z, 6f, 0f},
         {Tower.CX, Tower.ROOF, Tower.CZ, Tower.R, 2f},
         {Tower.KICK_X1, Tower.ROOF + Tower.KICK_HIGH, Tower.CZ, 0f, 6f},
-        {City.HOME_DOOR_X, 0f, City.HOME_DOOR_Z - 4f, 7f, 0f},
+        {City.GARAGE_SCOOTER_X, 0f, City.GARAGE_Z0 + City.GARAGE_DEEP * 0.5f, 0f, 8f},
     };
-    /** The legs: the footbridge's near foot, its deck, its far foot, the village; the club's gate, its start, the lap's turns, the finish. */
-    static final int TO_BRIDGE = 0, ON_DECK = 1, OTHER_BANK = 2, VILLAGE = 3, CLUB = 4, START = 5, FIRST_TURN = 6, LOOP = 7, FINISH = 11,
-            TRAIL = 12, RIDGE = 13, GROVE = 14, OVER_CANAL = 15, TOWER = 16, ROOF = 17, GLIDE = 18, HOME = 19;
+    /** The legs: the village (on the club's scooter); the club's gate, its start, the lap's turns, the loop, the finish; the trail, the town, home. */
+    static final int VILLAGE = 0, CLUB = 1, START = 2, FIRST_TURN = 3, LOOP = 4, FINISH = 8,
+            TRAIL = 9, RIDGE = 10, GROVE = 11, OVER_CANAL = 12, TOWER = 13, ROOF = 14, GLIDE = 15, HOME = 16;
     /** Off the roof on the parachute this time, down in home's street. */
     static boolean glided;
     /** Round the loop this time, over its top. */
@@ -61,7 +76,10 @@ final class Course {
     /** Whether (x, y, z) is through leg k. */
     static boolean through(int k, float x, float y, float z) {
         float[] g = LEGS[k];
-        if (g[4] == 1f) return Math.abs(x - g[0]) < g[3] && Math.abs(z - g[2]) < Canal.FOOT_HALF + 0.5f && y > g[1] - 1f;
+        // on the club's scooter: seen to by the world, which knows what she rides
+        if (g[4] == 7f) return false;
+        // into home's garage
+        if (g[4] == 8f) return x > City.GARAGE_X0 && x < City.GARAGE_X1 && z > City.GARAGE_Z0 && z < City.GARAGE_Z1 - 0.5f && y < 3f;
         float dx = x - g[0], dz = z - g[2];
         if (g[4] == 2f) return dx * dx + dz * dz < g[3] * g[3] && y > g[1] - 0.8f;
         if (g[4] == 3f) return dx * dx + dz * dz < g[3] * g[3];
@@ -73,29 +91,16 @@ final class Course {
     }
 
     /**
-     * For the stand's rider: where to steer now on leg k from (x, y, z), into out (x, z): up the
-     * near stair straight, over the deck, down the far stair straight; else the leg's place.
+     * For the stand's rider: where to steer now on leg k from (x, y, z), into out (x, z), and how
+     * much throttle: the leg's place, or the way to it.
      */
     static void steer(int k, float x, float y, float z, float[] out) {
-        float land = DECK_Z + Canal.LAND - 0.6f;
         out[0] = LEGS[Math.min(k, LEGS.length - 1)][0];
         out[1] = LEGS[Math.min(k, LEGS.length - 1)][2];
         out[2] = 1f;
-        if (k == ON_DECK && z > land) {
-            // up the stair, slowing for the turn onto the deck at its top
-            out[0] = FOOT_EAST;
-            out[1] = DECK_Z;
-            if (z < land + 8f) out[2] = 0.25f;
-        } else if (k == ON_DECK) {
-            out[2] = 0.3f;
-        } else if (k == OTHER_BANK && y > 2f && x > FOOT_WEST + 0.4f) {
-            out[0] = FOOT_WEST - 0.5f;
-            out[1] = DECK_Z + 0.4f;
-            out[2] = 0.3f;
-        } else if (k == OTHER_BANK && y > 0.5f) {
-            out[0] = FOOT_WEST;
-            out[1] = FOOT_Z + 4f;
-            out[2] = 0.5f;
+        if (k == VILLAGE) {
+            // to the club's scooter, slowing near it
+            if (Math.hypot(x - out[0], z - out[1]) < 25f) out[2] = 0.3f;
         } else if (k == CLUB) {
             // out of the square on its west side, down the road to the gate
             float ax = Club.roadAX(), az = Club.roadAZ();
@@ -143,9 +148,22 @@ final class Course {
             out[1] = Tower.CZ;
             out[2] = y > Tower.ROOF - 1f ? 1f : 0f;
         } else if (k == HOME) {
-            out[0] = City.HOME_DOOR_X;
-            out[1] = City.HOME_DOOR_Z - 4f;
-            out[2] = 0.5f;
+            // the way into the garage: the forecourt's gap, the path east of the house, round
+            // into the garage's door from the garden; the point after the nearest one
+            float[][] w = HOME_WAY;
+            int near = 0;
+            float best = Float.MAX_VALUE;
+            for (int a = 0; a < w.length; a++) {
+                float d = (float) Math.hypot(x - w[a][0], z - w[a][1]);
+                if (d < best) {
+                    best = d;
+                    near = a;
+                }
+            }
+            int next = Math.min(w.length - 1, best < 3f || near == 0 ? near + 1 : near);
+            out[0] = w[Math.min(w.length - 1, next)][0];
+            out[1] = w[Math.min(w.length - 1, next)][1];
+            out[2] = 0.35f;
         } else if (k >= TRAIL) {
             // out of the club's field into the yard and through its gate, then down the trail
             float gx = Club.CX + Club.GATE_U, gz = Club.CZ - Club.HZ + 1f;
@@ -171,15 +189,34 @@ final class Course {
         }
     }
 
-    /** Where she is put back after a fall into the canal: the stair's foot on the side she was, (x, z). */
+    /** For the stand's rider: the way from home's street into the garage. */
+    static final float[][] HOME_WAY = {
+        {City.HOME_DOOR_X, City.HOME_J * City.CELL - 3f},
+        {City.HOME_DOOR_X, City.HOME_DOOR_Z - 2.5f},
+        {City.GARAGE_X1 + 3.6f, City.HOME_DOOR_Z - 2f},
+        {City.GARAGE_X1 + 3.6f, City.GARAGE_Z1 + 3.8f},
+        {City.GARAGE_SCOOTER_X, City.GARAGE_Z1 + 3.8f},
+        {City.GARAGE_SCOOTER_X, City.GARAGE_Z0 + 3f},
+    };
+
+    /** Where she is put back after a fall into the canal, (x, z): on the way she came. */
     static void back(int leg, float[] out) {
-        out[0] = leg <= ON_DECK ? FOOT_EAST : FOOT_WEST;
-        out[1] = FOOT_Z + 2f;
         // short of the canal on the trail: back up it, before the lights, to come at the kicker again
-        if (leg >= GROVE) {
+        if (leg >= GROVE && leg <= OVER_CANAL) {
             out[0] = Trail.JUMP_X;
             out[1] = Trail.KICK_FOOT + Trail.LIGHTS_BEFORE + 30f;
+            return;
         }
+        // on the way home from the parachute: in home's street
+        if (leg >= GLIDE) {
+            out[0] = City.HOME_DOOR_X;
+            out[1] = City.HOME_DOOR_Z - 9f;
+            return;
+        }
+        // else at the last place passed
+        float[] g = LEGS[Math.max(0, Math.min(LEGS.length - 1, leg - 1))];
+        out[0] = g[0];
+        out[1] = g[2];
     }
 
     /** The heading back: up the stair, south; on the trail, south too. */

@@ -12,7 +12,7 @@ keep where 0
 restart
 free
 drivetest auto 1
-testat 16 192 430 0
+testat 13 192 430 0
 testwhere 4.6 4.6
 shot w0
 testwhere 3.4 3.4

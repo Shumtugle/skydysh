@@ -38,14 +38,15 @@ final class Duty {
      * if it may be out now (not in the job that ends at its pier).
      */
     void update(float x, float z, City city, Pickup driving, boolean yacht, boolean scooter) {
-        // her scooter: at home's door once she has it; left far off, back there when she is far from it
+        // her scooter: in home's garage once she has it; left far off, back there when she is far
+        // from it (not while the motocross is on: then it is the club's, waiting in the village)
         Pickup sc = scooter();
         if (scooter && sc == null) {
             City.scooterPlace(at);
             sc = new Pickup(at[0], at[1], at[2], SCOOTER, false, true);
             sc.y = city.ground(sc.x, sc.z);
             all.add(sc);
-        } else if (sc != null && sc != driving) {
+        } else if (sc != null && sc != driving && !Course.up) {
             float dx = sc.x - x, dz = sc.z - z;
             if (dx * dx + dz * dz > FAR * FAR) {
                 City.scooterPlace(at);

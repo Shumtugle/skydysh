@@ -2977,6 +2977,29 @@ final class City implements Ground {
         garage(c);
     }
 
+    /** Whether (x, z) is inside home's garage (with so much more round it). */
+    static boolean inGarage(float x, float z, float more) {
+        return x > GARAGE_X0 - more && x < GARAGE_X1 + more && z > GARAGE_Z0 - more && z < GARAGE_Z1 + more;
+    }
+
+    /**
+     * Where one coming from (x, z) outside home's garage goes next on the way in, into out (x, z):
+     * round its corner into the garden, then before its door; false if the way in is straight
+     * already (before the door, out in the drive).
+     */
+    static boolean garageFront(float x, float z, float[] out) {
+        if (z > GARAGE_Z1 && Math.abs(x - GARAGE_DOOR_X) < GARAGE_DOOR_HALF - 0.5f) return false;
+        // beside it (by the back door, or on the path east of it): round its corner into the garden first
+        if (z < GARAGE_Z1 + 1f && (x < GARAGE_X0 || x > GARAGE_X1)) {
+            out[0] = x < GARAGE_X0 ? GARAGE_X0 - 1.2f : GARAGE_X1 + 1.2f;
+            out[1] = GARAGE_Z1 + 2.2f;
+            return true;
+        }
+        out[0] = GARAGE_DOOR_X;
+        out[1] = GARAGE_Z1 + 2.2f;
+        return true;
+    }
+
     /** Half the width of the garage's drive, and of the gap for it in the north hedge. */
     static final float DRIVE_HALF = 3.4f;
 

@@ -1,0 +1,27 @@
+# The night motocross (1.5.1): the club's scooter waiting on the village square, facing out along
+# the road to the club, two of the club's brums beside it on theirs (one slate, one black); she
+# comes up on foot from the pickup, onto it, and the leg turns to the club.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep likes 2100000
+keep where 0
+restart
+free
+drivetest
+wait 0.5
+shot v0
+at 22 1158 -1.15
+wait 1
+shot v1
+lookat 6.4 1.2 1166.2 6.5 1.4 1.96
+wait 0.3
+shot v2
+eye off
+tapsign wheel
+errand 8 0 x
+wait 0.5
+testwhere 1 1
+shot v3

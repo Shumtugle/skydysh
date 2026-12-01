@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.5.0";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.5.1";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -3608,7 +3608,11 @@ final class World {
 
     // ---- the night drive test on her scooter (see Course) ----
 
-    /** The test begins: out of doors in the dark, on the scooter by home's door, the navigator on to the footbridge. */
+    /**
+     * The motocross begins: out in the garden in the dark before the garage, the pickup in it at
+     * hand; the club's scooter put on the village square with its two brums, the
+     * navigator on to it.
+     */
     private void openTest() {
         if (seated()) indoors.seated = false;
         if (indoors != null) leave();
@@ -3625,12 +3629,12 @@ final class World {
         hourHeld = true;
         setClocks();
         Course.up = true;
-        // in home's forecourt, facing the street
-        sc.putAt(City.HOME_DOOR_X, City.HOME_DOOR_Z - START_BACK - 1f, (float) Math.PI);
-        sc.y = city.ground(sc.x, sc.z, 0.5f, 0.5f);
-        runner.put(sc.x - 1.2f, sc.y, sc.z, (float) Math.PI);
+        // the club's scooter on the village square, facing out along the road to the club
+        sc.putAt(Course.waitX(), Course.waitZ(), Club.ROAD_BEARING);
+        sc.y = city.ground(sc.x, sc.z);
+        // her in the garden before the garage's door, the pickup in it
+        runner.put(City.GARAGE_DOOR_X - 1.6f, City.WALK_TOP, City.GARAGE_Z1 + 3f, (float) Math.PI);
         runner.recenter();
-        getIn(sc);
         testGate = 0;
         testClock = 0f;
         testFallFor = 0f;
@@ -3667,11 +3671,21 @@ final class World {
      */
     static final float CARRY_IN = 0.5f, CARRY_SQUARE = 1.2f, CARRY_TURN = 9f, CARRY_SPARE = 2.5f;
 
-    /** A step of the test: the legs passed in order; fallen into the canal, put back; off her scooter far, or indoors, over. */
+    /**
+     * A step of the motocross: on the way to the village, anyhow, till she is on the club's
+     * scooter; then the legs passed in order; fallen into the canal, put back; off the scooter far,
+     * or indoors, over.
+     */
     private void testStep(float dt) {
         testClock += dt;
         clubT += dt;
         Pickup p = driving != null && driving.scooter ? driving : null;
+        if (testGate == Course.VILLAGE) {
+            if (p == null) return;
+            testGate++;
+            host.sound(Synth.TOCK, 0.5f, 1.4f);
+            host.buzz(15);
+        }
         if (p == null) {
             Pickup sc = duty.scooter();
             float dx = sc != null ? runner.x - sc.x : 0f, dz = sc != null ? runner.z - sc.z : 0f;
@@ -3695,7 +3709,6 @@ final class World {
                 Course.back(testGate, testAt);
                 p.putAt(testAt[0], testAt[1], Course.BACK_H);
                 p.y = city.ground(p.x, p.z, 0.5f, 0.5f);
-                if (testGate <= Course.ON_DECK) testGate = Course.ON_DECK;
                 testFallFor = 0f;
                 host.sound(Synth.WHOOSH, 0.4f, 0.7f);
             }
@@ -3710,7 +3723,12 @@ final class World {
         hourHeld = false;
         hour = hourBefore;
         setClocks();
-        if (!done) return;
+        if (!done) {
+            // given up before it was hers: the club's scooter gone with the night
+            Pickup sc = duty.scooter();
+            if (!testWon && sc != null && sc != driving) duty.all.remove(sc);
+            return;
+        }
         testWon = true;
         host.saveInt(SAVE_TEST_WON, 1);
         like(TEST_LIKES, WIN_HEARTS);
@@ -3723,7 +3741,8 @@ final class World {
             sc.putAt(testAt[0], testAt[1], testAt[2]);
             sc.y = city.ground(sc.x, sc.z);
         }
-        runner.put(City.HOME_DOOR_X, City.WALK_TOP, City.HOME_DOOR_Z - START_BACK, 0f);
+        // her by it, just in at the garage's door
+        runner.put(City.GARAGE_DOOR_X - 1.4f, City.WALK_TOP, City.GARAGE_Z1 - 1.2f, 0f);
         runner.recenter();
         String[] lines = Lang.lines("drivetest.done", 0, null);
         for (int k = 0; k < lines.length; k++) lines[k] = lines[k].replace("{time}", time);
@@ -3741,9 +3760,11 @@ final class World {
         String c = clock(testClock);
         shadowed(f, c, W - PixelFont.width(c, 2) - 8, 14, 2, cream, ink);
         if (driving == null || !driving.scooter) {
-            wordAtTop(f, "drivetest.back", 0, green, ink);
+            // on the way to the village the club's scooter is the place; after, back to it
+            boolean first = testGate == Course.VILLAGE;
+            wordAtTop(f, first ? "drivetest.leg.0" : "drivetest.back", 0, green, ink);
             Pickup sc = duty.scooter();
-            if (sc != null) placeMark(d, f, sc.x, sc.y + 2.2f, sc.z, Marks.TRUCK, Marks.OPEN);
+            if (sc != null) placeMark(d, f, sc.x, sc.y + 2.2f, sc.z, first ? Marks.VILLAGE : Marks.TRUCK, Marks.OPEN);
             return;
         }
         if (testGate >= Course.LEGS.length) return;
@@ -4174,6 +4195,30 @@ final class World {
     private float clubT;
     static final float CLUB_RIDE_SPEED = 19f, CLUB_RIDE_FROM = 34f, CLUB_RIDE_ON = 30f, CLUB_RIDE_REST = 3f;
     private final float[] clubAt = new float[3], clubTurn = new float[9];
+    /** The two of the club waiting on the village square on their scooters, one slate, one black. */
+    private final Pickup[] clubWaiting = new Pickup[2];
+
+    /** The club's two brums on their scooters either side of the one for her on the village square, waiting. */
+    private void clubWait(DrawList d) {
+        float h = Club.ROAD_BEARING, fx = (float) Math.sin(h), fz = (float) Math.cos(h);
+        for (int k = 0; k < 2; k++) {
+            if (clubWaiting[k] == null) clubWaiting[k] = new Pickup(0f, 0f, h, 0L, false, true);
+            Pickup b = clubWaiting[k];
+            float side = k == 0 ? -Course.WAIT_ASIDE : Course.WAIT_ASIDE;
+            b.x = Course.waitX() + fz * side - fx * Course.WAIT_BACK;
+            b.z = Course.waitZ() - fx * side - fz * Course.WAIT_BACK;
+            b.heading = h;
+            b.y = city.ground(b.x, b.z);
+            b.tilt = 0f;
+            b.draw(d, time);
+            b.seat(clubAt);
+            if (k == 0) Frida.slate = true;
+            else Frida.black = true;
+            Frida.draw(d, clubAt[0], clubAt[1] - Runner.SEAT_DROP, clubAt[2], h + (float) Math.PI, Runner.SIZE, Frida.SIT, 0f);
+            Frida.slate = false;
+            Frida.black = false;
+        }
+    }
 
     /**
      * What lives at the club: the loop's lights (the middle one green for her when her speed will
@@ -4251,7 +4296,11 @@ final class World {
     void standTestAt(int k, float x, float z, float h) {
         testGate = k;
         Pickup p = driving;
-        if (p == null) return;
+        if (p == null) {
+            p = duty.scooter();
+            if (p == null) return;
+            getIn(p);
+        }
         p.putAt(x, z, h);
         p.y = city.ground(x, z, 0.5f, 0.5f);
         runner.put(p.x, p.y, p.z, h);
@@ -4399,6 +4448,14 @@ final class World {
         }
         boolean held = wheelFinger >= 0;
         float wheel = held ? wheelAxis() : 0f, pull = held ? pullAxis() : 0f;
+        if (standAuto && testing && testGate == Course.VILLAGE && !p.scooter) {
+            Pickup sc = duty.scooter();
+            if (sc != null && Math.hypot(sc.x - p.x, sc.z - p.z) < 9f && Math.abs(p.speed) < 3f) {
+                getOut();
+                getIn(sc);
+                return;
+            }
+        }
         if (standAuto && testing) {
             // the stand's rider: so much throttle, the wheel toward the navigator's next point (or the leg's place)
             Course.steer(testGate, p.x, p.y, p.z, testAt);
@@ -4917,6 +4974,8 @@ final class World {
     private int errand;
     private float errandX, errandZ, errandFor;
     private final float[] errandLadder = new float[6], way = new float[2];
+    /** On the way to the garage's door first, for one inside it. */
+    private boolean errandGarage;
 
     /** For the desktop stand: where on the glass the nearest sign of a kind was drawn (x, y); false if none was. */
     boolean signOnGlass(int which, float[] out) {
@@ -5209,7 +5268,14 @@ final class World {
                 way[0] = pierAt[0];
                 way[1] = pierAt[1];
             }
-            r.lead(way[0], way[1], (float) Math.atan2(p.x - way[0], p.z - way[1]));
+            // one in home's garage from outside it: round to its door first
+            if (City.inGarage(p.x, p.z, 0f) && !City.inGarage(r.x, r.z, 0.2f) && City.garageFront(r.x, r.z, way)) {
+                errandGarage = true;
+                r.lead(way[0], way[1], (float) Math.atan2(way[0] - r.x, way[1] - r.z));
+            } else {
+                errandGarage = false;
+                r.lead(way[0], way[1], (float) Math.atan2(p.x - way[0], p.z - way[1]));
+            }
             errandPickup = p;
             errand = ERRAND_DRIVE;
         } else if (kind == MARK_COPTER) {
@@ -5301,7 +5367,18 @@ final class World {
                 break;
             }
             case ERRAND_DRIVE:
-                if (arrived || errandPickup != null && errandPickup.apart(r.x, r.z) < errandPickup.reach(BY_IT) && !r.inAir()) {
+                if (errandGarage && errandPickup != null && (arrived || City.inGarage(r.x, r.z, 0.2f))) {
+                    // round the garage's corner, then before its door, then in to it
+                    if (!City.inGarage(r.x, r.z, 0.2f) && City.garageFront(r.x, r.z, way)) {
+                        r.lead(way[0], way[1], (float) Math.atan2(way[0] - r.x, way[1] - r.z));
+                        break;
+                    }
+                    errandGarage = false;
+                    errandPickup.beside(r.x, r.z, 0.7f, way);
+                    r.lead(way[0], way[1], (float) Math.atan2(errandPickup.x - way[0], errandPickup.z - way[1]));
+                    break;
+                }
+                if (!errandGarage && (arrived || errandPickup != null && errandPickup.apart(r.x, r.z) < errandPickup.reach(BY_IT) && !r.inAir())) {
                     getIn(errandPickup);
                     errand = NO_ERRAND;
                 } else if (!r.led()) errand = NO_ERRAND;
@@ -10424,6 +10501,8 @@ final class World {
         Tower.draw(d, time, eyeX, eyeZ);
         if (driving != null && glideS >= 0f) Tower.canopy(d, driving.x, driving.y, driving.z, driving.heading, Math.min(1f, glideT / Tower.CANOPY_S));
         if (Club.near(eyeX, eyeZ, 400f)) clubLive(d);
+        // the club's two on the square till she is at the club's gate (gone unseen, not before her eyes)
+        if (testing && testGate <= Course.CLUB) clubWait(d);
         if (Trail.near(eyeX, eyeZ, 300f)) {
             // the lights before the kicker: green for her when her speed will carry her over the water
             Pickup tp = driving != null && driving.scooter ? driving : null;

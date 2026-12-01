@@ -12,7 +12,7 @@ keep where 0
 restart
 free
 drivetest auto 1
-testat 7 -215 1393.3 1.5708
+testat 4 -215 1393.3 1.5708
 testwhere 3.6 3.6
 shot l0
 wait 1.15
@@ -32,7 +32,7 @@ wait 0.2
 shot l7
 eye off
 drivetest auto 0
-testat 5 -200 1262 3.1416
+testat 2 -200 1262 3.1416
 lookat -156 5 1393 30 6 2.6
 wait 1.4
 shot k0

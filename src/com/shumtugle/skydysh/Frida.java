@@ -57,8 +57,8 @@ final class Frida {
 
     /** A block's color on the green brum: the brick green, and whatever else of hers is red or rust (its red and green swapped), the rest as it is. */
     static int greened(int own) {
-        if (own == BRICK) return GREEN;
-        if (own == BRICK_DARK) return GREEN_DARK;
+        int re = rebrick(own, GREEN, GREEN_DARK);
+        if (re != own) return re;
         int r = (own >> 16) & 0xFF, g = (own >> 8) & 0xFF, b = own & 0xFF;
         if (r > g + 40 && r > b + 40) return Street.scale((g << 16) | (r << 8) | b, 0.78f);
         return own;
@@ -66,7 +66,23 @@ final class Frida {
 
     /** A block's color as a rival's: the brick violet, the rest as it is. */
     static int rival(int own) {
-        return own == BRICK ? VIOLET : own == BRICK_DARK ? VIOLET_DARK : own;
+        return rebrick(own, VIOLET, VIOLET_DARK);
+    }
+
+    /** How the courses of a brick are shaded one from the next (see bricks): darker, as it is, lighter. */
+    static final float[] SHADES = {0.93f, 1f, 1.07f};
+
+    /**
+     * A block's color with the brick (and the dark brick) another, each course keeping its shade;
+     * the rest as it is. (Matched only as the brick itself, the darker and lighter courses stayed
+     * red on a brum of another color: on the slate brum's arms most of all.)
+     */
+    static int rebrick(int own, int to, int toDark) {
+        for (float k : SHADES) {
+            if (own == Street.scale(BRICK, k)) return Street.scale(to, k);
+            if (own == Street.scale(BRICK_DARK, k)) return Street.scale(toDark, k);
+        }
+        return own;
     }
 
     /** How far her eyes are lit, 0 (dark coals) to 1. */
@@ -475,14 +491,14 @@ final class Frida {
             int mat = MAT[i];
             if (hot && !fire) {
                 int own = COL[i];
-                col = own == BRICK ? HOT : own == BRICK_DARK ? HOT_DARK : own == EYES || own == SHEM ? HOT_GLOW : own == SIGN ? 0x2A1208
-                        : own == WHITE || own == LACE || own == POCKET ? ASH : own == FACE ? EMBER : own;
+                col = own == EYES || own == SHEM ? HOT_GLOW : own == SIGN ? 0x2A1208
+                        : own == WHITE || own == LACE || own == POCKET ? ASH : own == FACE ? EMBER : rebrick(own, HOT, HOT_DARK);
                 if (own == EYES || own == SHEM || own == FACE) mat = DrawList.GLOW;
             } else if ((violet || slate || black || green) && !fire) {
                 int own = COL[i];
-                col = own == EYES ? EYES : slate ? (own == BRICK ? SLATE : own == BRICK_DARK ? SLATE_DARK : own)
+                col = own == EYES ? EYES : slate ? rebrick(own, SLATE, SLATE_DARK)
                         : green ? greened(own)
-                        : black ? (own == BRICK ? BLACK : own == BRICK_DARK ? BLACK_DARK : own) : rival(own);
+                        : black ? rebrick(own, BLACK, BLACK_DARK) : rival(own);
                 if (plate) mat = DrawList.PLAIN;
             }
             if (fire) {

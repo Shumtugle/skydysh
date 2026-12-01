@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.5.1
+
+- The night drive test is now the night motocross of the brums' moto club: a job from the
+  dispatcher like any other (next after two million likes), not a gift. The briefing: the club
+  holds night races and calls for her; the pickup is in the garage, drive to the village, where
+  the club's scooter waits with two of the club.
+- It begins in the garden before the garage, the pickup in it. The first leg is the road out to
+  the village, on whatever she likes; the club's scooter stands on the square facing the road to
+  the club, a slate brum and a black one on theirs either side of it. On it, the rest as before:
+  the club, the lap and the loop, the trail and the canal, the round tower's lift, the parachute
+  against the moon. The last leg is home into the garage; won, the scooter is hers and stays
+  there. Given up before that, the club's scooter goes with the night.
+- The footbridge legs are gone from it.
+- A tap on the pickup's sign from beside the garage leads her round its corner and in at its
+  door, not into its wall.
+- Brums of other colors (slate, black, violet, green, the hot ones) were red on the darker and
+  lighter courses of their brick, the slate brum's arms most of all: now all their brick is
+  their own color.
+
 ## 1.5.0
 
 - Home has a garage: against the house's back wall, in the east half of the garden, as tall as
