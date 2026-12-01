@@ -47,6 +47,8 @@ final class Frida {
     static final int SLATE = 0x6F8A94, SLATE_DARK = 0x557079;
     /** Drawn as the brum who lives in the old house's flat: green brick where hers is red. */
     static boolean green;
+    /** Drawn as a brum of the village: its brick this color where hers is red (0: hers); the plate whole and cool. */
+    static int tint;
     static final int GREEN = 0x4E9A4A, GREEN_DARK = 0x3A7A38;
     /**
      * Drawn as a hot brum, smouldering: the brick burnt to coal, the white of the dress gone to
@@ -465,7 +467,7 @@ final class Frida {
                 System.arraycopy(tilted, 0, rot, 0, 9);
             }
             boolean plate = COL[i] == SHEM || COL[i] == SIGN;
-            if (plate && !fire && !violet && !slate && !black && !hot) continue;
+            if (plate && !fire && !violet && !slate && !black && !hot && tint == 0) continue;
             if (capPos != null) {
                 if (plate) {
                     if (COL[i] == SHEM) {
@@ -494,9 +496,9 @@ final class Frida {
                 col = own == EYES || own == SHEM ? HOT_GLOW : own == SIGN ? 0x2A1208
                         : own == WHITE || own == LACE || own == POCKET ? ASH : own == FACE ? EMBER : rebrick(own, HOT, HOT_DARK);
                 if (own == EYES || own == SHEM || own == FACE) mat = DrawList.GLOW;
-            } else if ((violet || slate || black || green) && !fire) {
+            } else if ((violet || slate || black || green || tint != 0) && !fire) {
                 int own = COL[i];
-                col = own == EYES ? EYES : slate ? rebrick(own, SLATE, SLATE_DARK)
+                col = own == EYES ? EYES : tint != 0 ? rebrick(own, tint, Street.scale(tint, 0.8f)) : slate ? rebrick(own, SLATE, SLATE_DARK)
                         : green ? greened(own)
                         : black ? rebrick(own, BLACK, BLACK_DARK) : rival(own);
                 if (plate) mat = DrawList.PLAIN;

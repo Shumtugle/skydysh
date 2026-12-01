@@ -473,6 +473,11 @@ final class Pickup {
         }
     }
 
+    /** A scooter drawn for another (a village brum's): leaned so in its turn. */
+    void setLean(float l) {
+        lean = l;
+    }
+
     /** A scooter: whether it is off the ground. */
     boolean flying() {
         return air;

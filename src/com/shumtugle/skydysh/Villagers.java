@@ -148,6 +148,16 @@ final class Villagers {
         }
     }
 
+    /** Whether one of them stands in the way of one going from (px, pz) at heading h: ahead of it, so near, within so wide. */
+    boolean inWay(float px, float pz, float h, float reach, float wide) {
+        float hx = (float) Math.sin(h), hz = (float) Math.cos(h);
+        for (int i = 0; i < MANY; i++) {
+            float dx = x[i] - px, dz = z[i] - pz, fwd = dx * hx + dz * hz;
+            if (fwd > 0.3f && fwd < reach && Math.abs(dx * hz - dz * hx) < wide) return true;
+        }
+        return false;
+    }
+
     private static float turn(float from, float to, float most) {
         float d = (float) Math.atan2(Math.sin(to - from), Math.cos(to - from));
         return from + Math.max(-most, Math.min(most, d));

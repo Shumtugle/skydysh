@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.2
+
+- The village is the brums' own now, and they ride: round the square a motorcycle and a scooter
+  on the outer ring, a three-wheeler slow on the inner one the other way round; a motorcycle and
+  a scooter out along the road in and back, turning at either end; one on a kick scooter to and
+  fro across a corner of the square. Two motorcycles and a scooter stood by the houses, brums by
+  them talking; more brums walking to and fro along the square's edge. Each brum its own color of
+  brick: ochre, teal, blue, sand, olive, plum.
+- Those riding stop for her (on foot or at a wheel), for the village's people and for one
+  another ahead, and go on when the way is clear. They are drawn, not walls.
+- The motorcycle, the three-wheeler and the kick scooter are new things to see; the village's
+  people walk among them as before.
+
 ## 1.5.1
 
 - The night drive test is now the night motocross of the brums' moto club: a job from the

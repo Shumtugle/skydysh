@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.5.1";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.5.2";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -2768,6 +2768,7 @@ final class World {
         nav.air = herd != null && herd.step == Herd.LEAP || indoors != null;
         if (indoors == null) shore.update(dt, runner.x, runner.z);
         if (indoors == null) villagers.update(dt, driving != null ? driving.x : runner.x, driving != null ? driving.z : runner.z);
+        if (indoors == null) Brumville.update(dt, driving != null ? driving.x : runner.x, driving != null ? driving.z : runner.z, villagers);
         if (stayed != null) {
             boolean in = indoors != null && indoors.concert;
             stayed.update(dt, in, indoors, runner);
@@ -10466,6 +10467,7 @@ final class World {
         Crossings.lamps(d, eyeX, eyeZ, ex, ez);
         felled.draw(d, eyeX, eyeZ, ex, ez);
         villagers.draw(d, city, eyeX, eyeZ);
+        Brumville.draw(d, city, eyeX, eyeZ, time);
         if (rescue != null) {
             rescue.draw(d, r, eyeX, eyeZ);
         } else if (debris != null) debris.draw(d, r, eyeX, eyeZ);
