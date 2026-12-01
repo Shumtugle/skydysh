@@ -1,0 +1,92 @@
+# Out of the arcade on foot after its job (1.4.97): the machine mended, its first level passed;
+# she walks back to the glass door with a finger held and out onto the street (the halls' doors
+# used to set into walls once shut). Facing the street, no flash; turned toward the mountain
+# from down the street, the violet flash comes.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 20478
+keep where 0
+restart
+mission 15
+wait 1
+close
+wait 1
+at 487 451 0
+stick 0 -60
+wait 1.6
+stick off
+wait 0.8
+inroom 0 11.7
+wait 1
+shot r0
+chute way
+wait 0.15
+shot r1
+wait 0.2
+shot r2
+wait 0.25
+shot r3
+wait 0.3
+shot r4
+wait 0.5
+wait 0.5
+wait 0.5
+wait 0.5
+shot r5
+wait 0.5
+wait 0.5
+wait 0.5
+wait 3
+machine
+inroom 0 9.3
+wait 0.2
+shot m0
+wait 0.5
+machine
+wait 0.4
+shot m1
+wait 1.6
+shot m2
+wait 2.4
+machine
+shot m3
+wait 2
+shot m4
+down 137 330
+wait 0.7
+up 137 330
+wait 1.5
+shot m5
+machine
+wait 6
+machine
+shot m6
+wait 6
+machine
+shot m7
+down 26 614
+up 26 614
+wait 0.4
+inroom 0 4
+face 3.1416
+wait 0.3
+finger down 1 137 450
+finger move 1 137 390
+wait 1
+shot o0
+wait 0.6
+shot o1
+wait 1.4
+machine
+where
+shot o2
+finger up 1 137 390
+at 470 446 3.1416
+wait 3
+machine
+shot o3
+face -1.114
+wait 0.8
+machine
+shot o4

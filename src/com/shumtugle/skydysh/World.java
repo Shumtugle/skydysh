@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.96";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.97";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -2798,6 +2798,7 @@ final class World {
             }
         }
         arcadeHall(dt);
+        violetWatch(dt);
         if (violetT >= 0f && (violetT += dt) > VIOLET_FROM + VIOLET_FOR) violetT = -1f;
         // the arcade's broken machine: its screen's hiss, louder the nearer she is
         if (arcade != null && arcade.step < Arcade.DONE && indoors != null && indoors.arcade) {
@@ -5470,14 +5471,11 @@ final class World {
                 if (indoors != null && indoors.arcade) {
                     // out of the arcade's door onto the pavement, facing the street (turned back to
                     // the door, a thumb still on the stick would take her straight in again); the
-                    // night of its job, something flashes violet over the sky a moment
+                    // night of its job, the flash over the mountain waits till she is down the
+                    // street with the mountain before her (see violetWatch)
                     leave();
                     float az = City.arcadeDoorZ() - 2.2f;
                     az -= clearOut(City.arcadeDoorX(), az, 0f, -1f);
-                    if (violetDue) {
-                        violetDue = false;
-                        violetT = 0f;
-                    }
                     r.put(City.arcadeDoorX(), City.WALK_TOP, az, (float) Math.PI);
                     arcadeOutAt = time;
                     liftArmed = false;
@@ -6358,7 +6356,30 @@ final class World {
     /** The flash over the mountain: due once she leaves the arcade after its job; seconds since it began (-1: none). */
     private boolean violetDue;
     private float violetT = -1f;
-    static final float VIOLET_FROM = 1.2f, VIOLET_FOR = 1.6f;
+    static final float VIOLET_FROM = 0.4f, VIOLET_FOR = 1.6f;
+    /**
+     * When the due flash comes: out of doors, so far from the arcade's door at least, and the
+     * mountain's top within so much of the middle of the frame (the lens shows about 0.3 either
+     * side); not looked toward it, it comes anyway once she has been that far off so long.
+     */
+    static final float VIOLET_AWAY = 14f, VIOLET_IN_VIEW = 0.24f, VIOLET_LATEST = 12f;
+    private float violetAwayFor;
+
+    /** Each frame: the due flash begun when she can see the mountain from out in the street. */
+    private void violetWatch(float dt) {
+        if (!violetDue || indoors != null || dispatch != null || paused) {
+            if (!violetDue) violetAwayFor = 0f;
+            return;
+        }
+        Runner r = runner;
+        float dx = r.x - City.arcadeDoorX(), dz = r.z - City.arcadeDoorZ();
+        if (dx * dx + dz * dz < VIOLET_AWAY * VIOLET_AWAY) return;
+        violetAwayFor += dt;
+        float off = turnTo(eyeShot[3], (float) Math.atan2(Mountain.MX - eyeShot[0], Mountain.MZ - eyeShot[2]));
+        if (Math.abs(off) > VIOLET_IN_VIEW && violetAwayFor < VIOLET_LATEST) return;
+        violetDue = false;
+        violetT = 0f;
+    }
 
     /** The flash seen in the sky wherever she looks: the top of the frame washed violet a moment, under all else over the frame. */
     private void violetSky(Px f) {

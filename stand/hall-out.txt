@@ -1,0 +1,26 @@
+# Out of the concert hall on foot (1.4.97): in at the portico, then the stand's walker leads her
+# back to the front door and out; she must end out of doors on the pavement.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 65534
+keep where 0
+restart
+wait 1
+free
+wait 1
+at -96 262 0
+wait 0.3
+finger down 1 137 450
+finger move 1 137 390
+wait 2
+finger up 1 137 390
+wait 0.5
+where
+shot h1
+walk 8 0 x
+where
+shot h2
+wait 1
+where
+shot h3

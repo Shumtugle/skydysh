@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.97
+
+- Out of the arcade and out of the concert hall on foot: their front doors, once shut behind her,
+  stayed shut for good. Each frame the closed door was laid down as a wall of the room for ever
+  (the two halls were never marked as built), so walking back to the door she stopped a step
+  short of it with the glass wide open, and the pile grew every frame she was inside. Both halls
+  are now built like the others: the door is in the way only while it is shut.
+- The flash over the mountain after the arcade's job no longer comes as she steps out of the
+  door, where the hall stands between her and the mountain. It waits till she is some fourteen
+  metres off down the street and the mountain is before the eye; if she never looks that way,
+  it comes a dozen seconds later all the same.
+
 ## 1.4.96
 
 - The puzzles on home's list go on one after another: the panel, the stock, the box of four bolts

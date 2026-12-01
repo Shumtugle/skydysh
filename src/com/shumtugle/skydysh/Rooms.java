@@ -528,6 +528,7 @@ final class Rooms {
         in.frameMat = DrawList.GLOW;
         shell(in, 0x1A1E3E, false, 0x2A2446, 0x1E1A30, DrawList.PAINT);
         Arcade.furnish(in);
+        in.done();
         return in;
     }
 
@@ -617,6 +618,7 @@ final class Rooms {
             in.box(d, pu + u, py + 0.08f, pv - 1.14f, 0.025f, 0.02f, 0.06f, 0x111114, DrawList.PLAIN);
         in.box(d, pu + 0.73f, py + 0.75f, pv + 0.1f, 0.03f, 0.6f, 1.0f, 0x111114, DrawList.POLISHED);
         in.box(d, pu, sy + 0.24f, pv - 1.85f, 0.45f, 0.24f, 0.2f, 0x111114, DrawList.POLISHED);
+        in.done();
         return in;
     }
 

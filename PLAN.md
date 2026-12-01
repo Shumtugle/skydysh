@@ -207,6 +207,7 @@ release, each seen on the stand before the phone.
 - 1.4.94 The arcade's coin chute instead of the rings: washers with grooves, gear pairs turning each other back, the token rolling down to the counter.
 - 1.4.95 Out of the arcade without walking straight back in; the coin chute on its own from home's list, three steps.
 - 1.4.96 The puzzles on home's list one after another: the report over the won board, more or enough.
+- 1.4.97 The arcade and the concert hall let her out on foot again; the flash over the mountain waits till she can see it.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.
