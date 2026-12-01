@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.5.3";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.5.4";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1564,11 +1564,29 @@ final class World {
             openNow();
             return;
         }
-        // the compass touched: where she is shown in numbers, or not
+        // the compass touched. Till the navigator is hers: where she is shown in numbers, or not.
+        // With the navigator folded into it: a short touch opens the map, a long one (felt while
+        // still held) shows or hides the numbers
         if (type == DOWN && !paused && onCompass(x, y)) {
-            coordsShown = !coordsShown;
-            host.saveInt(SAVE_COORDS, coordsShown ? 1 : 0);
-            host.buzz(12);
+            if (navGiven()) {
+                compassFinger = id;
+                compassDownAt = wall;
+                compassLong = false;
+            } else {
+                coordsShown = !coordsShown;
+                host.saveInt(SAVE_COORDS, coordsShown ? 1 : 0);
+                host.buzz(12);
+            }
+            return;
+        }
+        if (id == compassFinger && type == MOVE) return;
+        if (id == compassFinger && type == UP) {
+            compassFinger = -1;
+            if (!compassLong && compassShows()) {
+                navShut = false;
+                host.saveInt(SAVE_NAV, 2);
+                host.buzz(12);
+            }
             return;
         }
         if (type == BACK) return;
@@ -1911,8 +1929,6 @@ final class World {
     private final float[] navDots = new float[48], testerAt = new float[3];
     /** For the desktop stand: the navigator out, whatever has been played. */
     boolean standNav;
-    // the folded navigator: a small square, its side
-    static final int NAV_TILE = 22;
 
     int navX() {
         return W - Nav.SIDE - 8;
@@ -1923,7 +1939,7 @@ final class World {
     /** Whether (x, y) is on the navigator, open or folded. */
     private boolean onNav(float x, float y) {
         if (!navShows()) return false;
-        if (navShut) return x > W - 8 - NAV_TILE - 6 && y > NAV_Y - 6 && y < NAV_Y + NAV_TILE + 6;
+        if (navShut) return false;
         return x > navX() - 4 && y > NAV_Y - 4 && y < NAV_Y + Nav.TALL + 4;
     }
 
@@ -1946,16 +1962,8 @@ final class World {
         nav.update(dt, x, z, aboard() || piloting(), heading);
         if (compassShows()) compassFlat(f);
         if (!navShows()) return;
-        if (navShut) {
-            int x0 = W - 8 - NAV_TILE;
-            for (int py = 0; py < NAV_TILE; py++)
-                for (int px = 0; px < NAV_TILE; px++) {
-                    int dx = Math.max(0, Math.max(4 - px, px - (NAV_TILE - 5))), dy = Math.max(0, Math.max(4 - py, py - (NAV_TILE - 5)));
-                    if (dx * dx + dy * dy <= 16) f.set(x0 + px, NAV_Y + py, Nav.BLOCK);
-                }
-            Nav.point(f, x0, NAV_Y, NAV_TILE * 0.5f, NAV_TILE * 0.55f, 0f, -1f, 6f, nav.led() ? Nav.LINE : Nav.TEXT);
-            return;
-        }
+        // folded, the navigator is the compass (drawn with the buttons)
+        if (navShut) return;
         float speed = driving != null ? driving.speed : 0f;
         // the other brums trying theirs out: dots on it
         int dots = 0;
@@ -1975,15 +1983,40 @@ final class World {
         shadowed(f, at, W - 8 - PixelFont.width(at, 1), NAV_Y + Nav.TALL + 5, 1, Nav.TEXT, Nav.INK);
     }
 
-    // ---- the compass: till the navigator is hers, a tile where it will be, north on it; touched,
-    // where she is in numbers under it (to tell a place by), touched again, not ----
+    // ---- the compass: a button across from the pause, north on it. Till the navigator is hers,
+    // touched, where she is in numbers under it (to tell a place by), touched again, not. Once it is
+    // hers, the folded navigator is this compass: touched, the map opens; held, the numbers ----
     static final String SAVE_COORDS = "coords";
     private boolean coordsShown;
 
-    /** Whether the compass is out: the navigator not hers yet, on the street, the eye not elsewhere, not paused. */
+    // a finger held on the compass with the navigator folded into it: which, since when, and
+    // whether it has been held long enough to have shown or hidden the numbers already
+    static final float COMPASS_HOLD = 0.45f;
+    private int compassFinger = -1;
+    private float compassDownAt;
+    private boolean compassLong;
+
+    /**
+     * Whether the compass is out: on the street, the eye not elsewhere, not paused; the navigator
+     * not hers yet (and not at the controls), or hers and folded, the compass in its place.
+     */
     private boolean compassShows() {
-        return !navGiven() && indoors == null && dispatch == null && !craning && !piloting() && !paused && story == null && opening == null
-                && solo == null;
+        if (indoors != null || dispatch != null || craning || paused || story != null || opening != null || solo != null) return false;
+        return navGiven() ? navShut : !piloting();
+    }
+
+    /** A finger held on the folded navigator's compass: long enough, the numbers shown or hidden there and then. */
+    private void compassHeld() {
+        if (compassFinger < 0) return;
+        if (!compassShows()) {
+            compassFinger = -1;
+            return;
+        }
+        if (compassLong || wall - compassDownAt < COMPASS_HOLD) return;
+        compassLong = true;
+        coordsShown = !coordsShown;
+        host.saveInt(SAVE_COORDS, coordsShown ? 1 : 0);
+        host.buzz(30);
     }
 
     /** Whether (x, y) is on the compass. */
@@ -2326,7 +2359,10 @@ final class World {
     /** The compass on the frame: a blank pane as the pause's, the needle over it turned to the north as the eye looks. */
     private void compassButton(DrawList d) {
         if (!compassShows()) return;
-        d.badge(compassX(), pauseY(), PAUSE_HALF, Badges.BLANK, 0.75f, coordsShown ? 0.25f : 0f);
+        // folded, with a way led on the map: the glass turquoise, as the way's line
+        boolean led = navGiven() && nav.led();
+        d.badge(compassX(), pauseY(), PAUSE_HALF, Badges.BLANK, 0.75f, coordsShown ? 0.25f : led ? 0.2f : 0f,
+                led ? DrawList.TINT_TURQUOISE : DrawList.TINT_NONE);
         // the eye's turn, to within half round either way: the needle turned back by it points north
         float yaw = runner.eyeYaw % (2f * (float) Math.PI);
         if (yaw > Math.PI) yaw -= 2f * (float) Math.PI;
@@ -2484,6 +2520,7 @@ final class World {
 
     void update(float dt) {
         wall += dt;
+        compassHeld();
         // the leap in the drive test: the world slowed while the moon is behind her; the eye eased aside
         boolean leap = leaping();
         leapK += ((leap ? 1f : 0f) - leapK) * Math.min(1f, dt * (leap ? 6f : 3f));

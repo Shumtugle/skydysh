@@ -619,6 +619,9 @@ open on all sides to the sea and the town. (And something for whoever leaps from
 Up on the right, till the navigator is hers, a compass: a glass button as the pause is, across
 from it, a needle turning on it, coral to the north. Touched, it shows where she is in whole meters (X across, Z along, H how high), so a place
 can be told by its numbers; with the navigator, the numbers stand under its map while it is open.
+Once the navigator is hers, folded it is this same compass: a short touch opens the map, a touch on
+the map folds it back; held, the compass shows the numbers under it (or hides them); while the
+navigator leads a way, its glass is turquoise.
 A game the system closed opens where she was: between jobs on foot or at the wheel, just there;
 in a job (or indoors, in the air, at the crane), at home on the sofa with the job to come.
 

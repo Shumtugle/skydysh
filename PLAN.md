@@ -214,6 +214,7 @@ release, each seen on the stand before the phone.
 - 1.5.1 The night motocross: a dispatcher's job; the pickup from the garage to the village, the club's scooter there with two brums; home into the garage. Brums' brick all one color.
 - 1.5.2 The brums' village: brums riding scooters, motorcycles, a three-wheeler and a kick scooter, bikes stood by the houses, brums on foot.
 - 1.5.3 The club's two ride the motocross with her: escort, the lap raced with its loop, the trail and the canal, the town raced to the tower; her place paid in likes.
+- 1.5.4 The folded navigator is the compass: a short touch opens the map, held shows the numbers; turquoise while a way is led.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

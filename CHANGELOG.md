@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.4
+
+- Folded, the navigator is the compass of the first days again: the glass button across from the
+  pause, its needle coral to the north as the eye looks, in place of the small dark square.
+- A short touch on it opens the map; a touch on the map folds it back into the compass.
+- Held, it shows where she is in whole meters under it (felt while still held); held again, hides
+  them. Before the navigator is hers the compass is as it was: a touch shows or hides the numbers.
+- While the navigator leads a way, the folded compass's glass is turquoise, as the way's line.
+
 ## 1.5.3
 
 - The club's two ride the night motocross with her, one slate, one black. On the village square

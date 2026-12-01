@@ -1,0 +1,33 @@
+# The navigator folded into the compass: open on the street; touched, folded, the compass across
+# from the pause (turquoise, a way led); a short touch opens the map again; folded once more and
+# held, the numbers under the compass; out of a mission, the compass plain. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+keep coords 0
+keep nav 2
+restart
+mission 3
+navon
+drivein 66.2 14 0
+wait 0.4
+close
+wait 0.4
+shot c0
+tap 220 80
+wait 0.3
+shot c1
+tap 250 68
+wait 0.3
+shot c2
+tap 220 80
+wait 0.3
+finger down 0 250 68
+wait 0.7
+shot c3
+finger up 0 250 68
+wait 0.3
+shot c4
+tap 250 68
+wait 0.3
+shot c5
