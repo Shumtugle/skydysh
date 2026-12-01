@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.5.3
+
+- The club's two ride the night motocross with her, one slate, one black. On the village square
+  they wait either side of the club's scooter; once she is on it they ride with her (the first a
+  little ahead, showing the way, the other a little behind; she stops, they stop) to the club and
+  up onto the start mound, and wait there for her.
+- The lap is raced: as she comes over the mound's top they are off with her, round the track and
+  its loop (they go round it too) to the finish. Then on together down the trail, over the ridge
+  and over the canal (their jump is flown as hers is), and from the far bank a race through the
+  town to the round tower's lift, each by its own way through the streets. At the tower they stop
+  and stay; the lift and the roof are hers alone.
+- A race is one to be won or lost: each of them has a pace, eased off a little when far ahead of
+  her and pressed when far behind. Her place at the end is said a moment at the top (FIRST,
+  SECOND, THIRD) and paid in likes; either way the night goes on.
+
 ## 1.5.2
 
 - The village is the brums' own now, and they ride: round the square a motorcycle and a scooter
