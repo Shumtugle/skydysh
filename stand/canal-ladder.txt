@@ -1,0 +1,29 @@
+# Out of the canal in the fields (1.4.99): in the water by the trail's jump, where once the nearest
+# ladder was 130 m off, she swims to the one just east of the gap and climbs out.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep likes 2100000
+keep where 0
+restart
+free
+hour 92
+at -134.1 774 0
+wait 1.5
+where
+shot w0
+finger down 1 137 450
+finger move 1 137 390
+wait 1.5
+where
+wait 1.5
+where
+shot w1
+wait 2
+where
+finger up 1 137 390
+wait 0.5
+where
+shot w2

@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.98";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.99";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -3641,6 +3641,31 @@ final class World {
         letGo();
     }
 
+    /**
+     * The trail's jump over the canal, flown for her: a scooter going south on its kicker, or in
+     * the gap in the railing beside it, is drawn onto the kicker's line, turned square to the water
+     * and kept at a speed to carry it over onto the landing, whatever the throttle or the brake;
+     * none comes down in the canal here. True while it holds her so.
+     */
+    static boolean trailCarry(Pickup p, float dt) {
+        if (p.flying() || p.speed <= 0f) return false;
+        float ax = p.x - Trail.JUMP_X;
+        if (Math.abs(ax) > Trail.RAMP_HALF + 0.7f || p.z > Trail.KICK_FOOT + 1f || p.z < Trail.KICK_LIP - 0.4f) return false;
+        if (Math.cos(p.heading) > -0.2f) return false;
+        float lim = Trail.RAMP_HALF - CARRY_IN;
+        if (Math.abs(ax) > lim) p.x = Trail.JUMP_X + Math.signum(ax) * lim;
+        float off = turnTo(p.heading, (float) Math.PI);
+        p.heading = p.z < Trail.KICK_LIP + CARRY_SQUARE ? (float) Math.PI : p.heading + off * Math.min(1f, dt * CARRY_TURN);
+        if (p.speed < Trail.JUMP_MIN + CARRY_SPARE) p.speed = Trail.JUMP_MIN + CARRY_SPARE;
+        return true;
+    }
+
+    /**
+     * The jump flown for her: kept so far in from the kicker's edges, square to the water for
+     * the last so far before the lip, turned so fast before, so much over the least speed.
+     */
+    static final float CARRY_IN = 0.5f, CARRY_SQUARE = 1.2f, CARRY_TURN = 9f, CARRY_SPARE = 2.5f;
+
     /** A step of the test: the legs passed in order; fallen into the canal, put back; off her scooter far, or indoors, over. */
     private void testStep(float dt) {
         testClock += dt;
@@ -4456,7 +4481,9 @@ final class World {
         // the skid being put in its bed at the workshop: it stands
         boolean kept = mend != null && mend.holdsVan() || tow != null && tow.holds(p);
         if (kept) p.speed = 0f;
-        p.drive(dt, go && !kept, kept ? 0f : wheel, kept ? 1f : brakeIn, false, city, cars, walkers);
+        boolean carried = p.scooter && trailCarry(p, dt);
+        p.drive(dt, go && !kept || carried, kept ? 0f : wheel, kept ? 1f : carried ? 0f : brakeIn, false, city, cars, walkers);
+        if (carried) trailCarry(p, 0f);
         // a scooter down again after flying: the jolt, and for a long enough flight, likes
         if (p.landed > 0f) {
             float t = p.landed;

@@ -221,13 +221,30 @@ final class Canal {
                 }
             }
         }
+        // and one either side of the trail's jump on each wall, just clear of the gap in the railing
+        for (int e = -1; e <= 1 && n + 4 <= 128; e += 2)
+            for (int w = -1; w <= 1; w += 2) {
+                l[n * 4] = Trail.JUMP_X + e * (Trail.RAMP_HALF + LADDER_CLEAR + 1f);
+                l[n * 4 + 1] = ROAD_Z + w * HALF;
+                l[n * 4 + 2] = 0f;
+                l[n * 4 + 3] = -w;
+                n++;
+            }
         LADDERS = l;
         LADDER_N = n;
     }
 
-    /** Whether a ladder may stand on the wall at (x, z): clear of the bridges, the footbridges' stairs, the slipways, the high bridge. */
+    /**
+     * Whether a ladder may stand on the wall at (x, z): clear of the bridges, the footbridges'
+     * stairs, the slipways, the high bridge, and the gap in the railing for the trail's jump.
+     */
     private static boolean ladderRoom(float x, float z) {
-        if (Math.abs(z - ROAD_Z) < HALF + LADDER_CLEAR + 6f && x > X_W + HALF + 20f) return false;
+        // the long reach in the fields: only the high bridge and the jump in the way (once the
+        // whole reach was kept clear for the bridge, and one in the water there had no way out)
+        if (Math.abs(z - ROAD_Z) < HALF + LADDER_CLEAR + 6f && x > X_W + HALF + 20f) {
+            if (Math.abs(x - City.routeX(z)) < City.ROUTE_HALF + 0.6f + LADDER_CLEAR + 6f) return false;
+            if (Math.abs(x - Trail.JUMP_X) < Trail.RAMP_HALF + LADDER_CLEAR) return false;
+        }
         if (Math.abs(x - X_W) < HALF + 1f) {
             int j = Math.round(z / City.CELL);
             float off = Math.abs(z - j * City.CELL);

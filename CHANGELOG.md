@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.99
+
+- Ladders up the canal's walls along the long reach in the fields too. That whole stretch (some
+  900 m, past the high bridge and the trail's jump) had been kept clear of ladders for the high
+  bridge's sake, and one in the water there had no way out; now only the bridge and the jump's
+  gap are kept clear, and there is a ladder either side of the jump on both walls.
+- The trail's jump over the canal is flown for her: on the kicker (or in the gap in the railing
+  beside it) going south, the scooter is drawn onto the kicker's line, squared to the water and
+  kept at a speed to carry it over, whatever the throttle or brake. None comes down in the canal
+  there now; slow or off the side, it lands on the far bank.
+
 ## 1.4.98
 
 - People in town no longer run off as she drives by on her own business. Those on the benches
