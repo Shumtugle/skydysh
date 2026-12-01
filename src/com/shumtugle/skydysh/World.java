@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.4.97";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.4.98";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -4466,10 +4466,13 @@ final class World {
             if (t >= SCOOTER_AIR) like(Math.min(STUNT_MOST, Math.round(SCOOTER_STUNT_LIKES * t * t)), Math.min(STUNT_HEARTS_MOST, 3 + Math.round(5f * t)));
         }
         if (cars.rams != ramsWere) {
-            // a car rammed: a jolt in the hand, the people off; the pickup, not a scratch
+            // a car rammed: a jolt in the hand, the people off, as far as the blow was hard (a
+            // knock in passing startles only those beside it, and those on the benches sit on);
+            // the pickup, not a scratch
             p.speed *= 0.9f;
             host.buzz(60 + Math.round(60f * cars.ramHard));
-            walkers.alarm(cars.ramX, cars.ramZ, 10f);
+            walkers.alarm(cars.ramX, cars.ramZ, RAM_SCARE_NEAR + (RAM_SCARE_FAR - RAM_SCARE_NEAR) * cars.ramHard,
+                    cars.ramHard >= RAM_SCARE_SEATED);
             pets.alarm(cars.ramX, cars.ramZ, 10f);
             cars.alarm(cars.ramX, cars.ramZ, 14f);
         }
@@ -6354,6 +6357,11 @@ final class World {
 
     private final float[] guestR = new float[4];
     /** The flash over the mountain: due once she leaves the arcade after its job; seconds since it began (-1: none). */
+    /**
+     * People about a car she rams run off within so far of the blow for the lightest knock, so far
+     * for the hardest (20 m/s); those sitting get up from so hard a blow on (10 m/s).
+     */
+    static final float RAM_SCARE_NEAR = 3.5f, RAM_SCARE_FAR = 10f, RAM_SCARE_SEATED = 0.5f;
     private boolean violetDue;
     private float violetT = -1f;
     static final float VIOLET_FROM = 0.4f, VIOLET_FOR = 1.6f;

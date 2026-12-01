@@ -41,9 +41,12 @@ final class Walkers {
     // (red for the street's cars) or, with none, till no car comes that could not stop; given up
     // after so long. Over it a little briskly
     static final float CROSS_CORNER = 0.18f, CROSS_MID = 0.35f, CROSS_PATIENCE = 14f, CROSS_PACE = 1.35f;
-    // a car or a pickup coming at one: looked for so far ahead in time, as near as this it would
-    // pass; aside so fast for so long, no farther than this; back to the way after so long clear
-    static final float DODGE_LOOK = 1.5f, DODGE_NEAR = 1.9f, DODGE_RUN = 4.6f, DODGE_FOR = 0.6f, DODGE_MOST = 3.6f,
+    // a car or a pickup coming at one: looked for so far ahead in time (by one sitting, or walking
+    // a square, only so far: they get up and run, so the car must be about on them, not merely
+    // pointed their way from down the street; by one out in the road on a zebra, farther), as
+    // near as this it would pass; aside so fast for so
+    // long, no farther than this; back to the way after so long clear
+    static final float DODGE_LOOK = 0.8f, STILL_LOOK = 0.5f, CROSS_LOOK = 1.5f, DODGE_NEAR = 1.9f, DODGE_RUN = 4.6f, DODGE_FOR = 0.6f, DODGE_MOST = 3.6f,
             DODGE_BACK = 0.9f, HURRY = 4f;
     private static final int WAITS = 0, WALKS = 1;
     // off at a run: from where, how long now, how long the stare first, how fast; gone after so long
@@ -146,7 +149,7 @@ final class Walkers {
             }
             if (mode[i] != ROUND) {
                 // a car coming at one sitting or walking a square: up and off out of its way
-                if (coming(x[i], z[i])) {
+                if (coming(x[i], z[i], STILL_LOOK)) {
                     alarm(i, x[i] - threat[0], z[i] - threat[1]);
                     continue;
                 }
@@ -174,9 +177,10 @@ final class Walkers {
 
     /**
      * A car or pickup on the move about to run into someone at (px, pz): the way out of its path
-     * (away across it, on the side they already are) into threat; false if none comes at them.
+     * (away across it, on the side they already are) into threat; false if none comes at them
+     * within look seconds.
      */
-    private boolean coming(float px, float pz) {
+    private boolean coming(float px, float pz, float look) {
         if (cars == null) return false;
         int n = Cars.MOST + cars.threatCount();
         for (int k = 0; k < n; k++) {
@@ -199,7 +203,7 @@ final class Walkers {
             float vv = vx * vx + vz * vz;
             if (vv < 4f) continue;
             float t = (rx * vx + rz * vz) / vv;
-            if (t < 0f || t > DODGE_LOOK) continue;
+            if (t < 0f || t > look) continue;
             float mx = qx + vx * t - px, mz = qz + vz * t - pz;
             if (mx * mx + mz * mz > DODGE_NEAR * DODGE_NEAR) continue;
             float vl = (float) Math.sqrt(vv), nx = -vz / vl, nz = vx / vl;
@@ -217,7 +221,7 @@ final class Walkers {
      */
     private void stepAside(int i, float dt, City city) {
         calm[i] += dt;
-        if (coming(x[i], z[i])) {
+        if (coming(x[i], z[i], DODGE_LOOK)) {
             if (dodgeFor[i] <= 0f) {
                 dvx[i] = threat[0] * DODGE_RUN;
                 dvz[i] = threat[1] * DODGE_RUN;
@@ -419,7 +423,7 @@ final class Walkers {
         // something coming at them in the road: on at a run to the nearer curb ahead, or back
         float px = cax[i] + nx * cAt[i], pz = caz[i] + nz * cAt[i];
         int way = 1;
-        if (coming(px, pz)) {
+        if (coming(px, pz, CROSS_LOOK)) {
             way = threat[0] * nx + threat[1] * nz >= 0f ? 1 : -1;
             pace = HURRY;
         }
@@ -550,8 +554,13 @@ final class Walkers {
      * struck, a car hit. Those sitting get up and go too.
      */
     void alarm(float ax, float az, float reach) {
+        alarm(ax, az, reach, true);
+    }
+
+    /** The same, but those sitting stay on their seats unless seatedToo. */
+    void alarm(float ax, float az, float reach, boolean seatedToo) {
         for (int i = 0; i < MOST; i++) {
-            if (!live[i] || mode[i] == FLEE) continue;
+            if (!live[i] || mode[i] == FLEE || (!seatedToo && mode[i] == SITS)) continue;
             if (dist(i, ax, az) < reach) alarm(i, ax, az);
         }
     }

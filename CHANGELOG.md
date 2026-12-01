@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.98
+
+- People in town no longer run off as she drives by on her own business. Those on the benches
+  and those walking the squares looked a second and a half down a car's way: a pickup pointed
+  their way from twenty-five metres off, wobbling on the wheel or starting into a turn, sent them
+  off at a run, though it would never come near. Now they get up only when a car is half a second
+  from them; those walking round the blocks step aside from one eight tenths of a second off.
+  Those out in the road on a zebra still look as far as before.
+- A car she rams frightens people as far as the blow was hard: a knock in passing (a parked
+  car's bumper at the curb) startles only those within a few metres, and those on the benches sit
+  on; a hard blow (from 10 m/s) gets them up, and the hardest sends off all within ten metres, as
+  before.
+
 ## 1.4.97
 
 - Out of the arcade and out of the concert hall on foot: their front doors, once shut behind her,

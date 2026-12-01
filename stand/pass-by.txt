@@ -1,0 +1,28 @@
+# Driving about the town in free time (1.4.98): along the streets, turning at the corners, past
+# the benches and the squares. Those sitting stay on their benches unless a car is about on them;
+# those walking round the blocks step aside only from one truly coming at them.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 65534
+keep where 0
+restart
+wait 1
+free
+wait 1
+drivein -300 2.4 1.5708
+wait 3
+pedal 3 0 0 0
+shot p1
+pedal 1.5 0 0 0
+shot p2
+pedal 1.5 0 0 0
+shot p3
+pedal 1.5 0 0 0
+shot p4
+pedal 0.9 -90 0 0
+pedal 3 0 0 0
+pedal 1 90 0 0
+pedal 3 0 0 0
+pedal 1.1 -90 0 0
+pedal 4 0 0 0
