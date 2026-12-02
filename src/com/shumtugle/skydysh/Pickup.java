@@ -73,6 +73,13 @@ final class Pickup {
     private float airFor;
     /** A scooter: how long it was last off the ground, when it has just come down (read and cleared by the one riding). */
     float landed;
+    /**
+     * Rolled as a ball (the motocross's scooter under the finger): its speed and heading set from
+     * outside each step, its own throttle, brake and wheel left out; how fast it turned this step
+     * (for the lean).
+     */
+    boolean ball;
+    float ballTurn;
     // a boat: the way it goes (the bow swings first, the way follows), and the swell under it
     private float course, swell;
     /** A boat: run aground or into the pier hard, this frame. */
@@ -322,7 +329,9 @@ final class Pickup {
         }
         steer += (wheel - steer) * Math.min(1f, dt * STEER_RATE);
         float fx = (float) Math.sin(heading), fz = (float) Math.cos(heading);
-        if (brake > 0.05f) {
+        if (ball) {
+            still = 0f;
+        } else if (brake > 0.05f) {
             if (speed > 0.3f) {
                 speed = Math.max(0f, speed - (brake > 0.6f ? HARD_BRAKE : BRAKE) * brake * dt);
                 still = 0f;
@@ -347,11 +356,12 @@ final class Pickup {
         float v = speed;
         float mid = scooter ? S_YAW_MID : YAW_MID, hi = scooter ? S_YAW_TOP : YAW_TOP;
         float cap = mid + (hi - mid) * Math.min(1f, Math.abs(speed) / top());
-        float yaw = steer * Math.min(Math.abs(v) / (scooter ? S_TIGHTEST : TIGHTEST), cap) * Math.signum(v);
+        float yaw = ball ? 0f : steer * Math.min(Math.abs(v) / (scooter ? S_TIGHTEST : TIGHTEST), cap) * Math.signum(v);
         // in the air a scooter does not turn
         if (air) yaw = 0f;
         heading += yaw * dt;
-        if (scooter) lean += (Math.max(-S_LEAN, Math.min(S_LEAN, -yaw * Math.abs(v) * 0.05f)) - lean) * Math.min(1f, dt * 6f);
+        float turned = ball ? ballTurn : yaw;
+        if (scooter) lean += (Math.max(-S_LEAN, Math.min(S_LEAN, -turned * Math.abs(v) * 0.05f)) - lean) * Math.min(1f, dt * 6f);
         fx = (float) Math.sin(heading);
         fz = (float) Math.cos(heading);
         x += fx * speed * dt;

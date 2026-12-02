@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.7
+
+- From the village square to over the canal the scooter rolls under the finger like a steel ball:
+  the finger pushes it the way it moves, across and up the screen as the eye looks; it keeps
+  rolling, slows by itself, runs downhill on its own, and turns its nose the way it goes. She is
+  drawn on it as before. Through the town after the canal it steers as it always did.
+- TURBO: a button on the left, halfway down. Held, a push along the way and a higher top speed,
+  for the straight stretches.
+- The canal's kicker is no longer flown for her: too slow, and she is in the water. The club's two
+  come to the bank, throw down ropes and haul the scooter up the wall with her on it.
+
 ## 1.5.6
 
 - The village keeps a feast on the night of the motocross: a mast in the square with a star on

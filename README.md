@@ -55,8 +55,8 @@ lap turn by turn, round its loop, to the finish line; out of its gate down the t
 over three mounds, over the ridge's crest, through a grove, over the canal off a kicker at its
 coping; into the town to the round building, in at its doorway, across its foyer, up its great lift to the roof, off the roof's kicker
 on the parachute across the moon, down in home's street; home's forecourt wins it, the scooter
-hers. Fallen into the canal, she is put back at the stair's foot on her side, or up the trail
-before the kicker.
+hers. Fallen into the canal, she is hauled out by the club's two with ropes (see below); where
+there is no bank near, put back at the stair's foot on her side.
 
 The village is a feast that night (see Feast): a mast in the square's middle with a star on top,
 garlands of bulbs from it out to posts with lanterns, little flags under every other one, all of
@@ -68,6 +68,16 @@ glow round it (the ink's halo, its colour its own), till she is on it. From the 
 canal's kicker the way is shown by fireflies, a stretch of them ahead of her (see Course.plan: a
 rider of its own steered over the legs once, a light left every few metres). Off that way the
 club's two leave it with her and keep at her side; back on it, on with her along it.
+
+Along that same way, from the square to over the canal, the club's scooter is rolled as a steel
+ball (see World's ball): the finger's way from where it came down pushes it, across the frame
+and up it as the eye looks, the sideways push half as strong again; it rolls on, losing a little
+all the time and more with no finger on it, runs downhill of itself, and its nose turns along
+the way it rolls; she is drawn on it as ever. Turbo, a glass button on the left halfway down,
+held: a push along the way it rolls and a higher top. The canal's kicker is not flown for her
+then: too slow off it, she is in the water; a moment there, the club's two come to the nearest
+bank, ropes down, and haul the scooter up the wall with her on it onto the coping, facing away
+from the water. Past the canal, through the town, the scooter is steered as everywhere else.
 
 The round building (see Tower): a drum by the tall ones, some twenty-eight metres across and eight
 storeys, built by itself in its block (the block's gene with its drum left out). On its west face a

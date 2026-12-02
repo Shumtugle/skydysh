@@ -217,6 +217,7 @@ release, each seen on the stand before the phone.
 - 1.5.4 The folded navigator is the compass: a short touch opens the map, held shows the numbers; turquoise while a way is led.
 - 1.5.5 The round building entered: a doorway, the foyer with its people, the great lift up the shaft to a hatch in the roof; her scooter left on it not lost; the street before it clear.
 - 1.5.6 The village a feast, shown going round the square; the club's scooter lit from within; fireflies along the way to the canal; the club's two kept at her side off it.
+- 1.5.7 The scooter a steel ball under the finger along the fireflies' way; Turbo; into the canal and hauled out with ropes.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.
@@ -258,8 +259,6 @@ release, each seen on the stand before the phone.
 
 ## Next
 
-- 1.5.7 The scooter under the finger as a steel ball, drawn as her on it; a Turbo button on the
-  left; the canal no longer barred: fallen in, the two pull the scooter out with ropes.
 - 1.5.8 The runaways: three to seven of them, new places each time, the time by how far they ran.
 - Some day, past the motocross: her scooter sunk in a river or the canal, a duty brum pulls it out.
 - Then the museum episode (the portal, the museum under the cable car, the mazes, the archive,

@@ -1,0 +1,26 @@
+# Short of the canal: on the trail before its kicker, slow; off the kicker too slow, into the
+# water; a moment in it, the club's two on the bank, ropes down, the scooter hauled up the wall
+# with her on it and set on the coping; Turbo on the left.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep likes 2100000
+keep where 0
+restart
+free
+drivetest auto 0.35
+testat 12 -150 798 3.1416
+testwhere 1.2 0.2
+shot r0
+testwhere 1.0 0.25
+shot r1
+testwhere 1.4 0.25
+shot r2
+testwhere 1.2 0.25
+shot r3
+testwhere 1.2 0.25
+shot r4
+testwhere 2 0.5
+shot r5

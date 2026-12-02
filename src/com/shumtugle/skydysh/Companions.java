@@ -112,6 +112,18 @@ final class Companions {
         }
     }
 
+    /** One put by script at (px, py, pz) facing h, standing (the ropes at the canal). */
+    void hold(int k, float px, float py, float pz, float h) {
+        x[k] = px;
+        y[k] = py;
+        z[k] = pz;
+        heading[k] = h;
+        speed[k] = 0f;
+        vy[k] = 0f;
+        round[k] = -1f;
+        flying[k] = false;
+    }
+
     /** Whether each is off the way with her now. */
     private final boolean[] with = new boolean[N];
     /** Off the way with her: so far from her each keeps (the first a little ahead of the other), so far aside. */

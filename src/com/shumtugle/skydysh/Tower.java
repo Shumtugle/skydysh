@@ -442,7 +442,7 @@ final class Tower {
     }
 
     /** A frame whose y runs along (dx, dy, dz). */
-    private static float[] lineFrame(float dx, float dy, float dz) {
+    static float[] lineFrame(float dx, float dy, float dz) {
         // x: any square to y; z = x cross y
         float xx = dy, xy = -dx, xz = 0f, xl = (float) Math.sqrt(xx * xx + xy * xy);
         if (xl < 1e-3f) {

@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.5.6";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.5.7";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1585,6 +1585,17 @@ final class World {
             return;
         }
         if (id == compassFinger && type == MOVE) return;
+        // Turbo held
+        if (type == DOWN && turboShows() && onButton(x, y, pauseX(), turboY())) {
+            turboFinger = id;
+            host.buzz(15);
+            return;
+        }
+        if (id == turboFinger && type == MOVE) return;
+        if (id == turboFinger && type == UP) {
+            turboFinger = -1;
+            return;
+        }
         if (id == compassFinger && type == UP) {
             compassFinger = -1;
             if (!compassLong && compassShows()) {
@@ -1966,6 +1977,7 @@ final class World {
         float heading = driving != null ? driving.heading : runner.heading;
         nav.update(dt, x, z, aboard() || piloting(), heading);
         if (compassShows()) compassFlat(f);
+        if (turboShows()) turboFlat(f);
         if (!navShows()) return;
         // folded, the navigator is the compass (drawn with the buttons)
         if (navShut) return;
@@ -3382,6 +3394,7 @@ final class World {
         d.badge(pauseX(), pauseY(), PAUSE_HALF, Badges.PAUSE, 0.75f, 0f);
         pointBadge(d);
         compassButton(d);
+        turboButton(d);
         if (piloting()) {
             sticks(d);
             return;
@@ -3681,6 +3694,8 @@ final class World {
         runner.put(City.GARAGE_DOOR_X - 1.6f, City.WALK_TOP, City.GARAGE_Z1 + 3f, (float) Math.PI);
         runner.recenter();
         testGate = 0;
+        ropeT = -1f;
+        turboFinger = -1;
         Course.plan(city);
         feastSeen = false;
         feastT = -1f;
@@ -3748,7 +3763,9 @@ final class World {
         clubT += dt;
         Pickup p = driving != null && driving.scooter ? driving : null;
         placeT = Math.max(0f, placeT - dt);
-        if (p != null) companions.update(dt, city, testGate, p.x, p.z, Math.abs(p.speed));
+        if (ropeT >= 0f) {
+            // the two at the ropes: held where the haul has them
+        } else if (p != null) companions.update(dt, city, testGate, p.x, p.z, Math.abs(p.speed));
         else companions.update(dt, city, testGate, runner.x, runner.z, 0f);
         // coming into the village in the pickup: the feast shown, once
         if (testGate == Course.VILLAGE && !feastSeen && driving != null && !driving.scooter
@@ -3788,8 +3805,14 @@ final class World {
                 return;
             }
         }
-        // in the canal: lying there a moment, put back at the stair's foot on her side
-        if (p.y < City.WATER + 0.4f && City.overWater(p.x, p.z)) {
+        // in the canal: the two of the club haul her out with ropes onto the nearest bank
+        if (ropeT < 0f && p.scooter && p.y < City.WATER + 0.4f && City.overWater(p.x, p.z) && startRope(p)) {
+            host.sound(Synth.SPLASH, 0.9f, 0.7f);
+            testFallFor = 0f;
+            return;
+        }
+        // (nowhere to haul her out to: lying there a moment, put back at the stair's foot on her side)
+        if (ropeT < 0f && p.y < City.WATER + 0.4f && City.overWater(p.x, p.z)) {
             if (testFallFor == 0f) host.sound(Synth.SPLASH, 0.9f, 0.7f);
             if ((testFallFor += dt) > TEST_FALLEN) {
                 Course.back(testGate, testAt);
@@ -4312,6 +4335,164 @@ final class World {
     private final float[] clubAt = new float[3], clubTurn = new float[9];
     private final float[] glowAt = new float[3];
 
+    // ---- the motocross's scooter as a steel ball under the finger: the finger's way from where it
+    // came down (across the frame and up it, as the eye looks) pushes it so hard; it rolls on,
+    // losing a little all the time and more with no finger on it, downhill of itself; its nose
+    // turned along the way it rolls. Turbo, held: a push along that way, and a higher top ----
+    static final float BALL_PUSH = 14f, BALL_SIDE = 1.5f, BALL_ROLL = 0.12f, BALL_IDLE = 0.5f, BALL_SLOPE = 7f, TURBO_PUSH = 10f, TURBO_TOP = 31f;
+    /** The finger on Turbo (-1, none). */
+    private int turboFinger = -1;
+
+    /**
+     * Whether the scooter p is rolled as a ball now: hers in the motocross, along the fireflies'
+     * way (from the square to over the canal), not carried by a script.
+     */
+    private boolean ballOn(Pickup p) {
+        return testing && p.scooter && testGate >= Course.CLUB && testGate <= Course.OVER_CANAL && glideS < 0f && loopRound < 0f && ropeT < 0f;
+    }
+
+    /** A step of the ball: pushed across (side) and on (push) as the eye looks, Turbo, the slope, rolling; at most so fast. */
+    private void ballStep(float dt, Pickup p, float side, float push, float top) {
+        float vx = (float) Math.sin(p.heading) * p.speed, vz = (float) Math.cos(p.heading) * p.speed;
+        if (!p.flying()) {
+            float yaw = runner.eyeYaw, fx = (float) Math.sin(yaw), fz = (float) Math.cos(yaw), rx = fz, rz = -fx;
+            float ax = (rx * side * BALL_SIDE + fx * push) * BALL_PUSH, az = (rz * side * BALL_SIDE + fz * push) * BALL_PUSH;
+            boolean turbo = turboFinger >= 0;
+            float v = (float) Math.hypot(vx, vz);
+            if (turbo) {
+                ax += (v > 0.5f ? vx / v : fx) * TURBO_PUSH;
+                az += (v > 0.5f ? vz / v : fz) * TURBO_PUSH;
+            }
+            // downhill of itself
+            float gx = city.ground(p.x + 0.5f, p.z) - city.ground(p.x - 0.5f, p.z), gz = city.ground(p.x, p.z + 0.5f) - city.ground(p.x, p.z - 0.5f);
+            ax -= gx * BALL_SLOPE;
+            az -= gz * BALL_SLOPE;
+            float roll = BALL_ROLL + (Math.abs(side) < 0.05f && Math.abs(push) < 0.05f && !turbo ? BALL_IDLE : 0f);
+            ax -= vx * roll;
+            az -= vz * roll;
+            vx += ax * dt;
+            vz += az * dt;
+            float most = turbo ? TURBO_TOP : top;
+            v = (float) Math.hypot(vx, vz);
+            if (v > most) {
+                float k = Math.max(most / v, 1f - dt * 2f);
+                vx *= k;
+                vz *= k;
+            }
+        }
+        float v = (float) Math.hypot(vx, vz), was = p.heading;
+        if (v > 0.6f) p.heading = (float) Math.atan2(vx, vz);
+        p.ballTurn = turnTo(was, p.heading) / Math.max(dt, 1e-4f);
+        p.speed = v;
+    }
+
+    /** Whether Turbo is out: on the club's scooter in the motocross, rolling it as a ball, nothing over the frame. */
+    private boolean turboShows() {
+        return driving != null && ballOn(driving) && !paused && dispatch == null && feastT < 0f && story == null && solo == null;
+    }
+
+    int turboY() {
+        return Math.round(h * 0.5f);
+    }
+
+    /** Turbo: a glass button on the left, halfway down, lit while held. */
+    private void turboButton(DrawList d) {
+        if (!turboShows()) return;
+        boolean on = turboFinger >= 0;
+        d.badge(pauseX(), turboY(), PAUSE_HALF + 3, Badges.GAS, 0.8f, on ? 0.55f + 0.2f * (float) Math.sin(time * 14f) : 0f,
+                on ? DrawList.TINT_CORAL : DrawList.TINT_NONE);
+    }
+
+    private void turboFlat(Px f) {
+        String t = "TURBO";
+        shadowed(f, t, pauseX() - PixelFont.width(t, 1) / 2, turboY() + PAUSE_HALF + 8, 1, turboFinger >= 0 ? 0xFFFF9A7A : Nav.TEXT, Nav.INK);
+    }
+
+    // ---- fallen into the canal in the motocross: a moment lying in the water; the two of the club
+    // come to the nearest bank, throw down ropes and haul the scooter up the wall with her on it,
+    // and set it down on the coping, facing away from the water ----
+    static final float ROPE_LIE = 1f, ROPE_COME = 0.6f, ROPE_UP = 2.6f;
+    /** The haul (seconds in; negative, none); where it began (x, y, z), where it ends (x, y, z), the way out of the water (x, z). */
+    float ropeT = -1f;
+    private final float[] ropeAt = new float[8];
+
+    /** The haul begun for p in the water: the nearest bank found; false if there is none near. */
+    private boolean startRope(Pickup p) {
+        float best = 1e9f, bx = 0f, bz = 0f;
+        for (int q = 0; q < 24; q++) {
+            float a = q * 2f * (float) Math.PI / 24f, dx = (float) Math.sin(a), dz = (float) Math.cos(a);
+            for (float r = 0.5f; r < 24f && r < best; r += 0.25f)
+                if (!City.overWater(p.x + dx * r, p.z + dz * r)) {
+                    best = r;
+                    bx = dx;
+                    bz = dz;
+                    break;
+                }
+        }
+        if (best > 23f) return false;
+        float in = best + 2.4f;
+        ropeAt[0] = p.x;
+        ropeAt[1] = p.y;
+        ropeAt[2] = p.z;
+        ropeAt[3] = p.x + bx * in;
+        ropeAt[5] = p.z + bz * in;
+        ropeAt[4] = city.ground(ropeAt[3], ropeAt[5], 100f, 0f);
+        ropeAt[6] = bx;
+        ropeAt[7] = bz;
+        ropeT = 0f;
+        p.speed = 0f;
+        return true;
+    }
+
+    /** A step of the haul: the scooter where it is now, the two at the ropes; at its end on the coping, rolling on from rest. */
+    private void ropeStep(float dt, Pickup p) {
+        ropeT += dt;
+        float bx = ropeAt[6], bz = ropeAt[7], out = (float) Math.atan2(bx, bz);
+        // the two on the bank either side, facing the water, a little back from its edge
+        for (int k = 0; k < Companions.N; k++) {
+            float side = k == 0 ? 1.7f : -1.7f, cx = ropeAt[3] - bx * 0.6f + bz * side, cz = ropeAt[5] - bz * 0.6f - bx * side;
+            if (ropeT > ROPE_LIE - 0.3f) companions.hold(k, cx + bx * 1.8f, city.ground(cx + bx * 1.8f, cz + bz * 1.8f, 100f, 0f), cz + bz * 1.8f, out + (float) Math.PI);
+        }
+        p.speed = 0f;
+        float t = ropeT - ROPE_LIE - ROPE_COME;
+        if (t <= 0f) {
+            // in the water, bobbing
+            p.y = ropeAt[1] + 0.06f * (float) Math.sin(ropeT * 5f);
+            return;
+        }
+        float u = Math.min(1f, t / ROPE_UP);
+        float up = smooth(Math.min(1f, u / 0.8f)), over = smooth(Math.max(0f, (u - 0.55f) / 0.45f));
+        p.x = ropeAt[0] + (ropeAt[3] - ropeAt[0]) * over;
+        p.z = ropeAt[2] + (ropeAt[5] - ropeAt[2]) * over;
+        p.y = ropeAt[1] + (ropeAt[4] + 0.35f * (1f - over) - ropeAt[1]) * up;
+        p.heading += turnTo(p.heading, out) * Math.min(1f, dt * 2f);
+        if (u >= 1f) {
+            p.putAt(ropeAt[3], ropeAt[5], out);
+            p.y = ropeAt[4];
+            ropeT = -1f;
+            host.sound(Synth.GROUND, 0.6f, 0.8f);
+            host.buzz(30);
+        }
+    }
+
+    private static float smooth(float u) {
+        return u * u * (3f - 2f * u);
+    }
+
+    /** The ropes from the two's hands down to the scooter being hauled. */
+    private void ropes(DrawList d) {
+        if (ropeT < ROPE_LIE || driving == null) return;
+        for (int k = 0; k < Companions.N; k++) {
+            float hx = companions.x[k], hy = companions.y[k] + 1.4f, hz = companions.z[k];
+            float lx = driving.x - hx, ly = driving.y + 0.7f - hy, lz = driving.z - hz, l = (float) Math.sqrt(lx * lx + ly * ly + lz * lz);
+            if (l < 0.1f) continue;
+            // let down over the first moment, then taut
+            float k0 = Math.min(1f, (ropeT - ROPE_LIE) / ROPE_COME);
+            float[] fr = Tower.lineFrame(lx / l, ly / l, lz / l);
+            d.box(hx + lx * 0.5f * k0, hy + ly * 0.5f * k0, hz + lz * 0.5f * k0, 0.03f, l * 0.5f * k0, 0.03f, fr, 0xC8A870, DrawList.PAINT);
+        }
+    }
+
     /** The village's feast being shown (seconds in; negative, not), once a motocross; where round it began; the eye on it. */
     float feastT = -1f;
     private boolean feastSeen;
@@ -4530,6 +4711,13 @@ final class World {
         // off the round building's roof: on the parachute, carried down
         if (p.scooter && glideS < 0f && p.flying() && p.x > Tower.KICK_X1 - 0.5f && p.x < Tower.KICK_X1 + 6f
                 && Math.abs(p.z - Tower.CZ) < 3f && p.y > Tower.ROOF) startGlide(p);
+        // fallen into the canal in the motocross: lying there, the two come, the ropes, hauled up
+        if (p.scooter && ropeT >= 0f) {
+            ropeStep(dt, p);
+            p.seat(seatAt);
+            runner.ride(dt, city, p.x, p.y, p.z, p.heading, 0f, seatAt[0], seatAt[1], seatAt[2], 0f);
+            return;
+        }
         if (p.scooter && glideS >= 0f) {
             glideStep(dt, p);
             p.seat(seatAt);
@@ -4577,6 +4765,17 @@ final class World {
             while (a < -Math.PI) a += 2f * (float) Math.PI;
             wheel = Math.max(-1f, Math.min(1f, a * 2.5f));
             pull = standAutoPull * testAt[2];
+            // rolled as a ball: the finger pushes toward the way it should be rolling (the place at
+            // so much of the top speed), as the eye looks
+            if (ballOn(p)) {
+                float l = (float) Math.hypot(lx, lz), want = Pickup.S_TOP * standAutoPull * testAt[2];
+                float ux = (tx - p.x) / Math.max(l, 0.01f), uz = (tz - p.z) / Math.max(l, 0.01f);
+                float ex = ux * want - (float) Math.sin(p.heading) * p.speed, ez = uz * want - (float) Math.cos(p.heading) * p.speed;
+                float yaw = runner.eyeYaw, fx = (float) Math.sin(yaw), fz = (float) Math.cos(yaw);
+                float m = Math.max(1f, (float) Math.hypot(ex, ez) / 4f);
+                wheel = Math.max(-1f, Math.min(1f, (ex * fz - ez * fx) / 4f / m * 2f));
+                pull = Math.max(-1f, Math.min(1f, (ex * fx + ez * fz) / 4f / m * 2f));
+            }
             // stuck against something: back off a moment, the wheel the other way
             standStuck = Math.abs(p.speed) < 0.5f ? standStuck + 1f / 60f : Math.max(0f, standStuck - 1f / 60f);
             if (standStuck > 1f) {
@@ -4652,9 +4851,15 @@ final class World {
         // the skid being put in its bed at the workshop: it stands
         boolean kept = mend != null && mend.holdsVan() || tow != null && tow.holds(p);
         if (kept) p.speed = 0f;
-        boolean carried = p.scooter && (trailCarry(p, dt) || kickCarry(p, dt));
+        // the motocross on the scooter: rolled under the finger as a steel ball; the canal's kicker
+        // not flown for her then (she may fall in: the two pull her out)
+        boolean ball = ballOn(p) && !kept;
+        if (ball) ballStep(dt, p, wheel, pull, top);
+        boolean carried = p.scooter && (!ball && trailCarry(p, dt) || kickCarry(p, dt));
+        p.ball = ball && !carried;
         p.drive(dt, go && !kept || carried, kept ? 0f : wheel, kept ? 1f : carried ? 0f : brakeIn, false, city, cars, walkers);
-        if (carried && !trailCarry(p, 0f)) kickCarry(p, 0f);
+        p.ball = false;
+        if (carried && (ball || !trailCarry(p, 0f))) kickCarry(p, 0f);
         // a scooter down again after flying: the jolt, and for a long enough flight, likes
         if (p.landed > 0f) {
             float t = p.landed;
@@ -10639,6 +10844,7 @@ final class World {
             if (sc != null && sc != driving && Math.hypot(sc.x - eyeX, sc.z - eyeZ) < 150f) Course.glow(d, sc, time, glowAt);
             float hx = driving != null ? driving.x : runner.x, hz = driving != null ? driving.z : runner.z;
             Course.flies(d, time, testGate, hx, hz);
+            ropes(d);
         }
         Tower.draw(d, time, eyeX, eyeZ);
         lobby.draw(d, eyeX, eyeZ);
