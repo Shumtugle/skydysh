@@ -340,6 +340,7 @@ final class Gfx {
         GLES30.glUniform1f(u(inkP, "uNight"), d.night);
         GLES30.glUniform4fv(u(inkP, "uHalo"), 1, d.halo, 0);
         GLES30.glUniform1f(u(inkP, "uHaloDepth"), d.halo[4]);
+        GLES30.glUniform3fv(u(inkP, "uHaloColor"), 1, d.halo, 5);
         GLES30.glBindVertexArray(empty);
         GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3);
 

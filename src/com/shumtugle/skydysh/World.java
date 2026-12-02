@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.5.5";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.5.6";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1500,6 +1500,11 @@ final class World {
     }
 
     private void fingered(int type, int id, float x, float y) {
+        // the feast being shown: a touch cuts it short, the eye easing back to her
+        if (feastT >= 0f && type == DOWN) {
+            feastT = Math.max(feastT, Feast.ORBIT_S - Feast.EASE);
+            return;
+        }
         // the green brum's book open over everything: its leaves turned by the first finger;
         // the way back, or its cross, shuts it
         if (book != null) {
@@ -2825,6 +2830,7 @@ final class World {
         if (driving != null && roadT < 0f) roadCue();
         if (roadT >= 0f) roadStep(dt);
         else if (driving != null) drive(dt);
+        if (feastT >= 0f && (feastT += dt) >= Feast.ORBIT_S) feastT = -1f;
         if (testing) testStep(dt);
         towerStep(dt);
         lobby.update(dt, runner.x, runner.z);
@@ -3675,6 +3681,9 @@ final class World {
         runner.put(City.GARAGE_DOOR_X - 1.6f, City.WALK_TOP, City.GARAGE_Z1 + 3f, (float) Math.PI);
         runner.recenter();
         testGate = 0;
+        Course.plan(city);
+        feastSeen = false;
+        feastT = -1f;
         companions.reset();
         placeT = 0f;
         testClock = 0f;
@@ -3741,6 +3750,13 @@ final class World {
         placeT = Math.max(0f, placeT - dt);
         if (p != null) companions.update(dt, city, testGate, p.x, p.z, Math.abs(p.speed));
         else companions.update(dt, city, testGate, runner.x, runner.z, 0f);
+        // coming into the village in the pickup: the feast shown, once
+        if (testGate == Course.VILLAGE && !feastSeen && driving != null && !driving.scooter
+                && Math.hypot(driving.x - Feast.cx(), driving.z - Feast.cz()) < Feast.NEAR) {
+            feastSeen = true;
+            feastT = 0f;
+            feastA0 = (float) Math.atan2(driving.x - Feast.cx(), driving.z - Feast.cz());
+        }
         if (testGate == Course.VILLAGE) {
             if (p == null) return;
             testGate++;
@@ -4294,6 +4310,14 @@ final class World {
     private float clubT;
     static final float CLUB_RIDE_SPEED = 19f, CLUB_RIDE_FROM = 34f, CLUB_RIDE_ON = 30f, CLUB_RIDE_REST = 3f;
     private final float[] clubAt = new float[3], clubTurn = new float[9];
+    private final float[] glowAt = new float[3];
+
+    /** The village's feast being shown (seconds in; negative, not), once a motocross; where round it began; the eye on it. */
+    float feastT = -1f;
+    private boolean feastSeen;
+    private float feastA0;
+    private final float[] feastEye = new float[5];
+
     /** The club's two riding the motocross with her. */
     final Companions companions = new Companions();
     /** Her place in the race just ended (1, 2, 3), how long it is still said. */
@@ -4560,6 +4584,12 @@ final class World {
                 wheel = -wheel;
                 if (standStuck > 2f) standStuck = 0f;
             }
+        }
+        // the village's feast being shown: the hands off, the brake on
+        if (feastT >= 0f) {
+            wheel = 0f;
+            pull = p.speed > 0.3f ? -1f : 0f;
+            standStuck = 0f;
         }
         brakeIn = Math.max(0f, -pull);
         boolean go = pull > 0f;
@@ -10440,7 +10470,8 @@ final class World {
         }
         // at the wheel, from her own eyes
         boolean seat = fromSeat();
-        boolean cab = seat || Cockpit.ON && driving != null && driving.truck() && roadInCab();
+        // (the feast being shown: the eye out of the cab, the cab not drawn round it)
+        boolean cab = (seat || Cockpit.ON && driving != null && driving.truck() && roadInCab()) && feastT < 0f;
         if (seat) {
             cockpit.place(driving);
             eyeX = cockpit.eye[0];
@@ -10466,6 +10497,16 @@ final class World {
             eyeZ = liftLook[2];
             eyeYaw = liftLook[3];
             eyePitch = liftLook[4];
+        }
+        // the village's feast shown: the eye once round the square, eased away from her and back
+        if (feastT >= 0f) {
+            Feast.eye(feastT, feastA0, feastEye);
+            float u = Math.min(1f, Math.min(feastT, Feast.ORBIT_S - feastT) / Feast.EASE), k = u * u * (3f - 2f * u);
+            eyeX += (feastEye[0] - eyeX) * k;
+            eyeY += (feastEye[1] - eyeY) * k;
+            eyeZ += (feastEye[2] - eyeZ) * k;
+            eyeYaw += turnTo(eyeYaw, feastEye[3]) * k;
+            eyePitch += (feastEye[4] - eyePitch) * k;
         }
         // running in at the lighthouse's door: the eye held where it was, on the door
         if (towerIn >= 0f) {
@@ -10591,6 +10632,14 @@ final class World {
         // in her head, the pickup she sits in is not seen (its lamp would be in the room)
         duty.draw(d, eyeX, eyeZ, ex, ez, time, dispatch != null && !dispatch.showsHer() ? driving : null);
         Course.draw(d, city);
+        Feast.draw(d, time, eyeX, eyeZ);
+        if (testing) {
+            // the club's scooter waiting for her lit from within; the fireflies along the way ahead
+            Pickup sc = duty.scooter();
+            if (sc != null && sc != driving && Math.hypot(sc.x - eyeX, sc.z - eyeZ) < 150f) Course.glow(d, sc, time, glowAt);
+            float hx = driving != null ? driving.x : runner.x, hz = driving != null ? driving.z : runner.z;
+            Course.flies(d, time, testGate, hx, hz);
+        }
         Tower.draw(d, time, eyeX, eyeZ);
         lobby.draw(d, eyeX, eyeZ);
         // the round building's foyer lit by its lamps

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.6
+
+- The village keeps a feast on the night of the motocross: a mast in the square with a star on
+  top, garlands of coloured bulbs from it to posts round the square, lanterns, little flags, all
+  of it swaying, the bulbs breathing in waves.
+- Coming into the village in the pickup, she is shown it: the pickup stops, the eye goes once
+  round the square, low at first and rising, and comes back to her. A touch cuts it short.
+- The club's scooter waiting for her glows from within, a pool of light under it, till she is on it.
+- Fireflies show the way from the square to the canal's kicker: the club's road, the start mound,
+  the lap, the trail; a stretch of them ahead of her.
+- The club's two no longer leave her: off the way, they come along at her side; back on it, they
+  go on with her.
+
 ## 1.5.5
 
 - The round building is entered now: a doorway as wide as a lorry on its west face, gold round

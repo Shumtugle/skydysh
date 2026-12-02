@@ -58,6 +58,17 @@ on the parachute across the moon, down in home's street; home's forecourt wins i
 hers. Fallen into the canal, she is put back at the stair's foot on her side, or up the trail
 before the kicker.
 
+The village is a feast that night (see Feast): a mast in the square's middle with a star on top,
+garlands of bulbs from it out to posts with lanterns, little flags under every other one, all of
+it swaying, the bulbs breathing in waves. Coming into the village in the pickup she is shown it:
+the pickup brakes, the eye goes once round the square near its edge, a brum's waist high at first
+and its shoulder high at the end, looking in, and eases back to her (a touch cuts it short). The
+club's scooter waiting for her is lit from within, a pool of pale light breathing under it and a
+glow round it (the ink's halo, its colour its own), till she is on it. From the square to the
+canal's kicker the way is shown by fireflies, a stretch of them ahead of her (see Course.plan: a
+rider of its own steered over the legs once, a light left every few metres). Off that way the
+club's two leave it with her and keep at her side; back on it, on with her along it.
+
 The round building (see Tower): a drum by the tall ones, some twenty-eight metres across and eight
 storeys, built by itself in its block (the block's gene with its drum left out). On its west face a
 doorway as wide as a lorry under a canopy, gold round it, a bay of stone over it with a tall

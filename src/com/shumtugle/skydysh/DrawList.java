@@ -65,7 +65,7 @@ final class DrawList {
     int trailN;
     // something burning: its light on what is near (x, y, z, strength; 0, none), and the glow
     // printed round it (middle x, y and reach, frame pixels; strength; how far off, meters)
-    final float[] fire = new float[4], halo = new float[5];
+    final float[] fire = new float[4], halo = new float[8];
     // a hall lit from within: its middle (x, z), its radius and its ceiling; everything inside and
     // under it in the warm light of its lamps (radius 0: none)
     final float[] hall = new float[4];
@@ -188,6 +188,7 @@ final class DrawList {
         fire[3] = 0f;
         hall[2] = 0f;
         halo[3] = 0f;
+        halo[5] = halo[6] = halo[7] = 0f;
         spot[4] = 0f;
         spot[8] = 0f;
         hold[3] = 0f;

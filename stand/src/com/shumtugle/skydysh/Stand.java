@@ -501,6 +501,13 @@ public final class Stand implements World.Host {
             System.out.println(String.format("%7.2fs  lift %d at %.1f | scooter %s | her %.1f %.1f %.1f%s", time, Tower.state, Tower.floor,
                     sc == null ? "none" : String.format("%.1f %.1f %.1f", sc.x, sc.y, sc.z), world.runner.x, world.runner.y, world.runner.z,
                     world.driving != null ? " riding" : ""));
+        } else if (c.equals("flies")) {
+            // flies: the fireflies' way, how many, where each leg begins along it
+            StringBuilder b = new StringBuilder(String.format("fireflies %d:", Course.flyN));
+            for (int i = 0; i < Course.flyN; i++)
+                if (i == 0 || Course.flyLeg[i] != Course.flyLeg[i - 1])
+                    b.append(String.format(" leg %d at #%d (%.0f %.1f %.0f)", Course.flyLeg[i], i, Course.fly[i * 3], Course.fly[i * 3 + 1], Course.fly[i * 3 + 2]));
+            System.out.println(b);
         } else if (c.equals("atlow")) {
             // atlow X Z [RADIANS]: her put down at (x, z) on the street's level, under whatever is over it
             Runner r = world.runner;
@@ -1352,7 +1359,7 @@ public final class Stand implements World.Host {
                 if (every > 0f && i * DT >= next) {
                     Pickup q = world.driving;
                     Companions cm = world.companions;
-                    System.out.println(String.format("%7.2fs  gate %d, %s | club: %s", time, world.testGate,
+                    System.out.println(String.format("%7.2fs  gate %d%s, %s | club: %s", time, world.testGate, world.feastT >= 0f ? String.format(" (feast %.1f)", world.feastT) : "",
                             q == null ? "on foot" : String.format("at %.1f %.1f %.1f, %.1f m/s%s", q.x, q.y, q.z, q.speed, q.flying() ? ", flying" : ""),
                             String.format("g%d %.0f %.1f %.0f %.1f, g%d %.0f %.1f %.0f %.1f", cm.gate[0], cm.x[0], cm.y[0], cm.z[0], cm.speed[0],
                                     cm.gate[1], cm.x[1], cm.y[1], cm.z[1], cm.speed[1])));

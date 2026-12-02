@@ -66,6 +66,7 @@ final class Companions {
             round[k] = -1f;
             flying[k] = false;
             parked[k] = false;
+            with[k] = false;
             townN[k] = 0;
             townSeg[k] = 0;
             lapPlace[k] = 0;
@@ -94,7 +95,37 @@ final class Companions {
     void update(float dt, City city, int herGate, float hx, float hz, float hs) {
         if (!on) return;
         float her = progress(herGate, hx, hz);
-        for (int k = 0; k < N; k++) step(k, dt, city, herGate, her, hs);
+        // off the way the fireflies show: they leave it with her, and come back to it with her
+        boolean off = herGate > Course.VILLAGE && Course.offWay(herGate, hx, hz);
+        for (int k = 0; k < N; k++) {
+            if (off && !parked[k] && round[k] < 0f && !flying[k]) {
+                follow(k, dt, city, hx, hz, hs);
+                with[k] = true;
+                continue;
+            }
+            // back on it: on the leg she is on, if they were behind it
+            if (with[k]) {
+                with[k] = false;
+                if (gate[k] < herGate && herGate <= Course.OVER_CANAL) gate[k] = herGate;
+            }
+            step(k, dt, city, herGate, her, hs);
+        }
+    }
+
+    /** Whether each is off the way with her now. */
+    private final boolean[] with = new boolean[N];
+    /** Off the way with her: so far from her each keeps (the first a little ahead of the other), so far aside. */
+    static final float WITH_NEAR = 5f, WITH_ASIDE = 2.6f;
+
+    /** One off the way with her (at hx, hz, going hs): to its place by her side, as fast as it takes to keep it. */
+    private void follow(int k, float dt, City city, float hx, float hz, float hs) {
+        float dx = hx - x[k], dz = hz - z[k], l = (float) Math.hypot(dx, dz);
+        if (l < 0.01f) l = 0.01f;
+        float side = k == 0 ? WITH_ASIDE : -WITH_ASIDE;
+        float tx = hx - dx / l * WITH_NEAR + dz / l * side, tz = hz - dz / l * WITH_NEAR - dx / l * side;
+        float gap = (float) Math.hypot(tx - x[k], tz - z[k]);
+        float want = gap < 1.5f ? Math.min(hs, 3f) : Math.min(ESCORT_TOP, Math.max(hs, 4f) + gap * ESCORT_K);
+        drive(k, dt, city, tx, tz, want);
     }
 
     private void step(int k, float dt, City city, int herGate, float her, float hs) {

@@ -17,6 +17,7 @@ uniform float uNight;
 // far or farther takes it, so nothing nearer is lit and no wall shows it through
 uniform vec4 uHalo;
 uniform float uHaloDepth;
+uniform vec3 uHaloColor;      // the glow's colour (black: a fire's)
 
 out vec4 outColor;
 
@@ -63,7 +64,8 @@ void main() {
         float r2 = dot(q, q);
         if (r2 < 4.0 && lin(texelFetch(uDepth, px, 0).r) > uHaloDepth - 1.5) {
             float glow = exp(-r2 * 1.3) * uHalo.w;
-            scene = 1.0 - (1.0 - scene) * (1.0 - vec3(1.0, 0.5, 0.16) * glow * 0.55);
+            vec3 hue = dot(uHaloColor, uHaloColor) > 0.0 ? uHaloColor : vec3(1.0, 0.5, 0.16);
+            scene = 1.0 - (1.0 - scene) * (1.0 - hue * glow * 0.55);
         }
     }
     // the corners a little darker

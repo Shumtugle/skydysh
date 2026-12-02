@@ -1,0 +1,36 @@
+# The motocross's village a feast: coming in in the pickup, the eye goes once round the square,
+# waist high to shoulder high, the garlands from the mast, the lanterns, the flags; back to her.
+# The club's scooter waiting lit from within. On it, the fireflies along the way to the club.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep likes 2100000
+keep where 0
+restart
+free
+navon
+drivetest auto 1
+wait 0.5
+tapsign wheel
+errand 8 0 x
+flies
+testwhere 44.5 0
+shot f0
+testwhere 2 0
+shot f1
+testwhere 2 0
+shot f2
+testwhere 2.5 0
+shot f3
+testwhere 2.5 0
+shot f4
+testwhere 1.5 0
+shot f5
+testwhere 4 0
+shot f6
+testwhere 4 0
+shot f7
+testwhere 6 0
+shot f8

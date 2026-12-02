@@ -268,6 +268,145 @@ final class Course {
      * The boards: planks of pale wood, a line of amber lights along each edge (at night they show
      * the way), trestles of dark timber down to whatever is under them every few meters.
      */
+    // ---- the fireflies: the way from the village square to the canal's kicker shown by little
+    // lights hovering over it, a stretch of it ahead of her ----
+
+    /** A firefly every so far along the way; so many shown ahead of her; she so far off the way is off it. */
+    static final float FLY_EVERY = 3.4f, OFF_WAY = 14f;
+    static final int FLY_AHEAD = 22;
+    /** The way's fireflies (x, y, z each) and the leg each is on; how many. */
+    static float[] fly = new float[0];
+    static int[] flyLeg = new int[0];
+    static int flyN;
+
+    /**
+     * The way laid out once: a rider of its own let go from the club's scooter on the square,
+     * steered leg by leg as the stand's rider is a metre at a time (the loop taken as gone round),
+     * a firefly left every so far, till it is over the canal's kicker.
+     */
+    static void plan(City city) {
+        float[] pts = new float[3 * 1200], out = new float[3];
+        int[] legs = new int[1200];
+        int n = 0, k = CLUB;
+        float x = waitX(), z = waitZ(), y = city.ground(x, z), since = 0f;
+        for (int i = 0; i < 9000 && n < legs.length; i++) {
+            // the start: up the mound's back along the lead, over its top, down its front into the lap
+            if (k == START) {
+                for (int q = 1; q < Club.LEAD.length && n < legs.length; q++) {
+                    float ax = Club.CX + Club.LEAD[q - 1][0], az = Club.CZ + Club.LEAD[q - 1][1];
+                    float bx = Club.CX + Club.LEAD[q][0], bz = Club.CZ + Club.LEAD[q][1], len = (float) Math.hypot(bx - ax, bz - az);
+                    for (float t = 0f; t < len && n < legs.length; t += 1f) {
+                        x = ax + (bx - ax) * t / len;
+                        z = az + (bz - az) * t / len;
+                        if ((since += 1f) >= FLY_EVERY) {
+                            since = 0f;
+                            pts[n * 3] = x;
+                            pts[n * 3 + 1] = city.ground(x, z);
+                            pts[n * 3 + 2] = z;
+                            legs[n++] = q <= 2 ? START : FIRST_TURN;
+                        }
+                    }
+                }
+                x = Club.CX + Club.LEAD[Club.LEAD.length - 1][0];
+                z = Club.CZ + Club.LEAD[Club.LEAD.length - 1][1];
+                y = city.ground(x, z);
+                k = FIRST_TURN;
+                continue;
+            }
+            steer(k, x, y, z, out);
+            float dx = out[0] - x, dz = out[1] - z, l = (float) Math.hypot(dx, dz);
+            if (l < 0.05f) {
+                k++;
+                continue;
+            }
+            float st = Math.min(1f, l);
+            x += dx / l * st;
+            z += dz / l * st;
+            y = city.ground(x, z);
+            since += st;
+            // the loop: past its foot, taken as gone round
+            if (k == LOOP) {
+                if (x > Club.CX + Club.LOOP_U - 1f && Math.abs(z - (Club.CZ + Club.loopV(0f))) < 4f) k++;
+            } else if (through(k, x, y, z)) k++;
+            // over the canal's kicker: the way shown so far
+            if (k >= OVER_CANAL && Math.abs(x - Trail.JUMP_X) < Trail.RAMP_HALF + 2f && z < Trail.KICK_LIP + 0.5f) break;
+            if (k > OVER_CANAL) break;
+            if (since >= FLY_EVERY) {
+                since = 0f;
+                pts[n * 3] = x;
+                pts[n * 3 + 1] = y;
+                pts[n * 3 + 2] = z;
+                legs[n++] = k;
+            }
+        }
+        fly = pts;
+        flyLeg = legs;
+        flyN = n;
+    }
+
+    /** The firefly nearest (x, z) on leg g or the next one; -1 if none. */
+    static int nearestFly(int g, float x, float z) {
+        int best = -1;
+        float bd = Float.MAX_VALUE;
+        for (int i = 0; i < flyN; i++) {
+            if (flyLeg[i] < g - 1 || flyLeg[i] > g + 1) continue;
+            float dx = fly[i * 3] - x, dz = fly[i * 3 + 2] - z, d2 = dx * dx + dz * dz;
+            if (d2 < bd) {
+                bd = d2;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    /** Whether (x, z) on leg g is off the way the fireflies show (only on the legs they show). */
+    static boolean offWay(int g, float x, float z) {
+        if (!up || g < CLUB || g > OVER_CANAL || flyN == 0) return false;
+        int i = nearestFly(g, x, z);
+        if (i < 0) return true;
+        return Math.hypot(fly[i * 3] - x, fly[i * 3 + 2] - z) > OFF_WAY;
+    }
+
+    /** The fireflies ahead of her on leg g at (x, z): hovering, drifting, blinking, fainter farther on. */
+    static void flies(DrawList d, float time, int g, float x, float z) {
+        if (!up || g < CLUB || g > OVER_CANAL || flyN == 0) return;
+        int near = nearestFly(g, x, z);
+        if (near < 0) return;
+        for (int i = Math.max(0, near - 1); i < Math.min(flyN, near + FLY_AHEAD); i++) {
+            if (flyLeg[i] < g - 1) continue;
+            float ph = i * 1.7f;
+            float px = fly[i * 3] + 0.35f * (float) Math.sin(time * 0.9f + ph), pz = fly[i * 3 + 2] + 0.35f * (float) Math.cos(time * 0.7f + ph * 1.3f);
+            float py = fly[i * 3 + 1] + 0.85f + 0.25f * (float) Math.sin(time * 1.6f + ph);
+            float blink = 0.5f + 0.5f * (float) Math.sin(time * 3f + ph * 2.3f), far = 1f - 0.6f * Math.max(0, i - near) / (float) FLY_AHEAD;
+            float s = 0.075f + 0.045f * blink;
+            d.box(px, py, pz, s, s, s, null, Street.mix(0x2A3A10, 0xEAFF8C, (0.35f + 0.65f * blink) * far), DrawList.GLOW);
+        }
+    }
+
+    /**
+     * The club's scooter waiting for her, lit from within: a light breathing in it and round it,
+     * a pool of it on the ground under it.
+     */
+    static void glow(DrawList d, Pickup sc, float time, float[] at) {
+        float k = 0.6f + 0.4f * (float) Math.sin(time * 2.6f);
+        int pale = 0xBFF4FF, deep = 0x1E5A68;
+        for (int q = 0; q < 14; q++) {
+            float a = q * 2f * (float) Math.PI / 14f, r = 1.35f + 0.08f * (float) Math.sin(time * 2.6f + q);
+            d.box(sc.x + (float) Math.sin(a) * r, sc.y + 0.02f, sc.z + (float) Math.cos(a) * r, 0.22f, 0.01f, 0.22f, null, Street.mix(deep, pale, k * 0.8f), DrawList.GLOW);
+        }
+        d.box(sc.x, sc.y + 0.03f, sc.z, 0.35f, 0.01f, 0.35f, null, Street.mix(deep, pale, k), DrawList.GLOW);
+        if (d.project(sc.x, sc.y + 0.7f, sc.z, at)) {
+            d.halo[0] = at[0];
+            d.halo[1] = at[1];
+            d.halo[2] = d.focal * 1.1f / Math.max(1f, at[2]);
+            d.halo[4] = at[2];
+            d.halo[3] = (0.55f + 0.45f * k) * Math.max(0f, Math.min(1f, 1.3f - at[2] / 90f));
+            d.halo[5] = 0.55f;
+            d.halo[6] = 0.95f;
+            d.halo[7] = 1f;
+        }
+    }
+
     static void draw(DrawList d, City city) {
         if (!up) return;
         for (float[] b : BOARDS) {

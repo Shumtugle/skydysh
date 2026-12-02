@@ -1,0 +1,19 @@
+# Off the way with her: on the road to the club she is put out in the field south of it; the
+# club's two leave the way and come to her side; back on it, they go on along it with her.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep likes 2100000
+keep where 0
+restart
+free
+drivetest auto 1
+testat 1 -80 1130 -1.57
+testwhere 3 1
+shot o0
+testwhere 6 1
+shot o1
+testwhere 10 2
+shot o2

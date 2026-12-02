@@ -408,6 +408,7 @@ async function render(canvas, frame, flatImage, scale, shaderDir, hudImage, q, b
   const halo = frame.halo || [0, 0, 0, 0, 0];
   gl.uniform4fv(u(inkP, 'uHalo'), halo.slice(0, 4));
   gl.uniform1f(u(inkP, 'uHaloDepth'), halo[4] || 0);
+  gl.uniform3fv(u(inkP, 'uHaloColor'), halo.length >= 8 ? halo.slice(5, 8) : [0, 0, 0]);
   gl.bindVertexArray(empty);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 
