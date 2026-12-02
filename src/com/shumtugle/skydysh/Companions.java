@@ -105,13 +105,13 @@ final class Companions {
             gate[k] = g = Course.CLUB;
         }
         if (parked[k]) {
-            // at the tower: to its place by the cage's mouth, and stop
-            float px = Tower.CAGE_X0 - 9f - k * 1.5f, pz = Tower.CAGE_Z + (k == 0 ? -3.2f : 3.2f);
+            // at the tower: to its place beside the doorway, one either side of her way in, and stop
+            float px = Tower.DOOR_X - 3.5f, pz = Tower.CAGE_Z + (k == 0 ? -1f : 1f) * (Tower.DOOR_HALF + 2.6f);
             if (Math.hypot(px - x[k], pz - z[k]) > 3f) {
                 drive(k, dt, city, px, pz, 4f);
                 return;
             }
-            // there: stopped, turned to the cage
+            // there: stopped, turned to the doorway
             speed[k] = Math.max(0f, speed[k] - BRAKE * dt);
             x[k] += (float) Math.sin(heading[k]) * speed[k] * dt;
             z[k] += (float) Math.cos(heading[k]) * speed[k] * dt;
@@ -237,16 +237,16 @@ final class Companions {
         heading[k] = (float) Math.PI * 0.5f;
     }
 
-    /** One's way through the town from where it is to the cage's mouth, found by its own navigator. */
+    /** One's way through the town from where it is to the doorway, found by its own navigator. */
     private void findTown(int k) {
-        plan.aim(Tower.CAGE_X0 - 7f, Tower.CAGE_Z);
+        plan.aim(Tower.DOOR_X - 4f, Tower.CAGE_Z);
         plan.update(0f, x[k], z[k], false, heading[k]);
         if (town[k] == null) town[k] = new float[512];
         townN[k] = plan.way(town[k]);
         if (townN[k] < 2) {
             town[k][0] = x[k];
             town[k][1] = z[k];
-            town[k][2] = Tower.CAGE_X0 - 7f;
+            town[k][2] = Tower.DOOR_X - 4f;
             town[k][3] = Tower.CAGE_Z;
             townN[k] = 2;
         }

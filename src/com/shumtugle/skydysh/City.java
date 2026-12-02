@@ -230,6 +230,8 @@ final class City implements Ground {
         if (Math.abs(x - concertDoorX()) < 7f && z > CONCERT_J * CELL - 0.5f && z < CONCERT_J * CELL + FRONT) return true;
         // the town hall's steps and door, from the curb
         if (Math.abs(x - (TOWNHALL_I * CELL + CELL * 0.5f)) < 6f && z > TOWNHALL_J * CELL - 0.5f && z < TOWNHALL_J * CELL + FRONT) return true;
+        // the round building's side of the street before its doorway, the whole block long
+        if (x > Tower.I * CELL - 0.5f && x < Tower.I * CELL + FRONT && z > Tower.J * CELL && z < (Tower.J + 1) * CELL) return true;
         return false;
     }
 

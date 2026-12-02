@@ -1,0 +1,31 @@
+# Her scooter left on the round building's platform: up on it, off it on the roof and away along
+# the roof, the platform waits at the top with the scooter; down in the foyer under the shaft, it
+# comes down for her with the scooter on it; back on, up again. Then on foot on the roof by the
+# hatch with the platform down: it comes up.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep likes 2100000
+keep where 0
+restart
+free
+drivetest auto 1
+testat 13 192 430 0
+testwhere 13 13
+lift
+getout
+wait 0.3
+at 222 472.5 1.57
+wait 9
+lift
+shot l0
+atlow 213 476 3.14
+wait 0.3
+lift
+wait 2
+lift
+wait 6
+lift
+shot l1

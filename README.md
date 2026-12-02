@@ -53,15 +53,27 @@ over the canal, up its stair, over its deck, down the other; by the road out thr
 the village; out of its square to the moto club (see Club), up onto the start mound and round its
 lap turn by turn, round its loop, to the finish line; out of its gate down the trail (see Trail):
 over three mounds, over the ridge's crest, through a grove, over the canal off a kicker at its
-coping; into the town to the round building, up its goods lift to the roof, off the roof's kicker
+coping; into the town to the round building, in at its doorway, across its foyer, up its great lift to the roof, off the roof's kicker
 on the parachute across the moon, down in home's street; home's forecourt wins it, the scooter
 hers. Fallen into the canal, she is put back at the stair's foot on her side, or up the trail
 before the kicker.
 
-The round building (see Tower): a gene's drum by the tall ones, some twenty-eight metres across and
-eight storeys, its goods lift an open cage outside on its west face in a lattice shaft, grille
-gates either end; ridden into, it shuts and climbs, at the top its far gate opens; left empty a
-while, it comes down (on foot too). On the roof a strip of planks to a kicker at the east edge.
+The round building (see Tower): a drum by the tall ones, some twenty-eight metres across and eight
+storeys, built by itself in its block (the block's gene with its drum left out). On its west face a
+doorway as wide as a lorry under a canopy, gold round it, a bay of stone over it with a tall
+window; the street's curb before it the whole block long kept clear of parked cars. Inside, the
+foyer two storeys high, lit by its lamps (a warm light on all under its ceiling, see the box
+shader's hall): pale stone, a red carpet from the door to the lift, columns round it, a desk
+between two of them, palms, lamps hung on rods; people crossing it along its curve or standing in
+twos (see Lobby), none on the carpet. In its middle the lift: a platform eight metres square on
+four striped guides; ridden (or walked) two metres onto, it settles and climbs through the
+ceiling and up its lit shaft, the eye in the shaft's far corner with her, and comes out of a
+hatch in the roof flush with it. Left there empty a while it goes down; with her scooter left on
+it, it waits, and comes down for her when she stands below it in the foyer (up for her, when she
+stands by the hatch on the roof), the scooter carried on it. On the roof, a parapet with a gap at
+the east, a strip of planks from the hatch to a kicker there, flown for her: kept on the strip,
+square to the edge, fast enough. Her scooter left somewhere up out of reach in the motocross is
+put down on the ground under it.
 Off it, the glide: a way of corners, the parachute filling; along it the leap's slowing and its
 eye (low in the cross street, the moon behind her, see Course.moon), down in home's street.
 

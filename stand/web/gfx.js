@@ -319,6 +319,7 @@ async function render(canvas, frame, flatImage, scale, shaderDir, hudImage, q, b
     gl.uniform1f(u(p, 'uTime'), frame.time || 0);
     gl.uniform1f(u(p, 'uNight'), frame.night || 0);
     gl.uniform4fv(u(p, 'uFire'), frame.fire || [0, 0, 0, 0]);
+    gl.uniform4fv(u(p, 'uHall'), frame.hall || [0, 0, 0, 0]);
     const spot = frame.spot || [0, 0, 0, 0, 0];
     gl.uniform4fv(u(p, 'uSpot'), spot.slice(0, 4));
     gl.uniform4fv(u(p, 'uBeam'), spot.length >= 9 ? spot.slice(5, 9) : [0, 0, 0, 0]);

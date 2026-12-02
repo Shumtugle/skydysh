@@ -1,0 +1,22 @@
+# The round building from outside: from above, from the street before its doorway, from the
+# south-west; the roof with its hatch and kicker.
+screen 1096 2560
+wait 0.4
+keep mission 4
+keep where 0
+restart
+free
+at 190 472 0
+wait 0.3
+lookat 217 0 472.5 30 70 0.8
+wait 0.2
+shot d0
+lookat 205 6 472.5 14 3 1.5708
+wait 0.2
+shot d1
+lookat 217 10 472.5 45 14 0.9
+wait 0.2
+shot d2
+lookat 222 24 472.5 14 9 1.2
+wait 0.2
+shot d3

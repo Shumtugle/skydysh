@@ -495,6 +495,19 @@ public final class Stand implements World.Host {
             // getout: out of the pickup, or of the helicopter set down
             world.standGetOut();
             step();
+        } else if (c.equals("lift")) {
+            // lift: the round building's platform (state, deck), her scooter and her
+            Pickup sc = world.duty.scooter();
+            System.out.println(String.format("%7.2fs  lift %d at %.1f | scooter %s | her %.1f %.1f %.1f%s", time, Tower.state, Tower.floor,
+                    sc == null ? "none" : String.format("%.1f %.1f %.1f", sc.x, sc.y, sc.z), world.runner.x, world.runner.y, world.runner.z,
+                    world.driving != null ? " riding" : ""));
+        } else if (c.equals("atlow")) {
+            // atlow X Z [RADIANS]: her put down at (x, z) on the street's level, under whatever is over it
+            Runner r = world.runner;
+            float x = f(p[1]), z = f(p[2]);
+            r.put(x, world.city.ground(x, z, City.WALK_TOP, 0.5f), z, p.length > 3 ? f(p[3]) : r.heading);
+            r.recenter();
+            step();
         } else if (c.equals("at")) {
             // at X Z [RADIANS]: her put down at (x, z) on whatever is there, facing so, the eye behind her
             Runner r = world.runner;

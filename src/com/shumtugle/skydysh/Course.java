@@ -60,7 +60,7 @@ final class Course {
         {Trail.WAY[4][0], 0f, City.ridgeMid(Trail.WAY[4][0]), 7f, 3f},
         {Trail.WAY[7][0], 0f, Trail.WAY[7][1] + 30f, 8f, 3f},
         {Trail.JUMP_X, 0f, Trail.LAND_FOOT, 6f, 5f},
-        {Tower.CAGE_X0 - 6f, 0f, Tower.CAGE_Z, 6f, 0f},
+        {Tower.DOOR_X - 3f, 0f, Tower.CAGE_Z, 6f, 0f},
         {Tower.CX, Tower.ROOF, Tower.CZ, Tower.R, 2f},
         {Tower.KICK_X1, Tower.ROOF + Tower.KICK_HIGH, Tower.CZ, 0f, 6f},
         {City.GARAGE_SCOOTER_X, 0f, City.GARAGE_Z0 + City.GARAGE_DEEP * 0.5f, 0f, 8f},
@@ -131,9 +131,9 @@ final class Course {
             Trail.ahead(x, z, 9f, out);
             out[2] = 0.8f;
         } else if (k == TOWER || k == ROOF && y < Tower.ROOF - 1f) {
-            // along the street to the cage's mouth, then straight in, east
-            float mx = Tower.CAGE_X0 - 7f;
-            if (Math.abs(z - Tower.CAGE_Z) > 1f && Math.hypot(x - mx, z - Tower.CAGE_Z) > 2f) {
+            // along the street to the doorway, then straight in, east, along the carpet onto the platform
+            float mx = Tower.DOOR_X - 7f;
+            if (Math.abs(z - Tower.CAGE_Z) > 1f && x < Tower.DOOR_X && Math.hypot(x - mx, z - Tower.CAGE_Z) > 2f) {
                 out[0] = mx;
                 out[1] = Tower.CAGE_Z;
                 out[2] = 0.5f;

@@ -454,8 +454,16 @@ final class Stacks {
         float[] q = new float[4];
         boolean laddered = false;
         int n = Genes.rects(g);
+        // the round building's block: its drum left out, built by itself with its foyer and lift
+        int drum = -1;
+        if (Tower.in(i, j))
+            for (int k = 0; k < n && drum < 0; k++) {
+                int b = Genes.rect(g, k, turns, mirror, bx0, bz0, q);
+                if (Tower.CX > q[0] && Tower.CX < q[2] && Tower.CZ > q[1] && Tower.CZ < q[3]) drum = b;
+            }
         for (int k = 0; k < n; k++) {
             int b = Genes.rect(g, k, turns, mirror, bx0, bz0, q);
+            if (b == drum) continue;
             float x0 = q[0], z0 = q[1], x1 = q[2], z1 = q[3], h = height[b];
             float cx = (x0 + x1) * 0.5f, cz = (z0 + z1) * 0.5f, hx = (x1 - x0) * 0.5f, hz = (z1 - z0) * 0.5f;
             d.box(cx, h * 0.5f, cz, hx, h * 0.5f, hz, null, wall[b], facade[b]);
@@ -477,6 +485,7 @@ final class Stacks {
                 laddered = true;
             }
         }
+        if (Tower.in(i, j)) Tower.hall(c, drum >= 0 ? wall[drum] : Street.WALLS[0], drum >= 0 ? facade[drum] : DrawList.material(DrawList.FACADE, 7));
         // up the tall ones: windows lit, air-conditioners, a crown on the biggest part of each
         if (!tall) return;
         float[] t = new float[9 * MOST];

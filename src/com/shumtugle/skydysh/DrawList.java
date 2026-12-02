@@ -66,6 +66,9 @@ final class DrawList {
     // something burning: its light on what is near (x, y, z, strength; 0, none), and the glow
     // printed round it (middle x, y and reach, frame pixels; strength; how far off, meters)
     final float[] fire = new float[4], halo = new float[5];
+    // a hall lit from within: its middle (x, z), its radius and its ceiling; everything inside and
+    // under it in the warm light of its lamps (radius 0: none)
+    final float[] hall = new float[4];
     // the dark: a light on one place only (its middle, x y z, and its reach in meters), and how
     // far the rest has gone into the dark, 0 to 1; whatever glows of itself keeps glowing
     // the one light in the dark: where (x, y, z), how far it reaches, how dark the rest is; a torch's
@@ -183,6 +186,7 @@ final class DrawList {
         ring[3] = 0f;
         finger[2] = 0f;
         fire[3] = 0f;
+        hall[2] = 0f;
         halo[3] = 0f;
         spot[4] = 0f;
         spot[8] = 0f;
@@ -429,6 +433,7 @@ final class DrawList {
         arr(s, "ring", ring);
         arr(s, "finger", finger);
         arr(s, "fire", fire);
+        arr(s, "hall", hall);
         arr(s, "halo", halo);
         arr(s, "spot", spot);
         arr(s, "hold", hold);

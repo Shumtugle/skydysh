@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.5.4";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.5.5";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -2827,6 +2827,7 @@ final class World {
         else if (driving != null) drive(dt);
         if (testing) testStep(dt);
         towerStep(dt);
+        lobby.update(dt, runner.x, runner.z);
         // the hot heads in the water: a hiss off it now and then
         if (herd != null && herd.wading > 0 && indoors == null) {
             hissDue -= dt;
@@ -3706,6 +3707,23 @@ final class World {
     }
 
     /**
+     * The roof's kicker flown for her, the same: a scooter going east on the strip near it is
+     * kept on the strip, turned east and kept at a speed to clear the parapet's gap and catch the
+     * parachute, whatever she came at it with. True while it holds her so.
+     */
+    static boolean kickCarry(Pickup p, float dt) {
+        if (p.flying() || p.speed <= 0f || p.y < Tower.ROOF - 0.5f) return false;
+        if (Math.abs(p.z - Tower.CZ) > Tower.RUN_HALF + 0.8f || p.x < Tower.KICK_X0 - 3.5f || p.x > Tower.KICK_X1) return false;
+        if (Math.sin(p.heading) < 0.3f) return false;
+        float lim = Tower.RUN_HALF - CARRY_IN;
+        if (Math.abs(p.z - Tower.CZ) > lim) p.z = Tower.CZ + Math.signum(p.z - Tower.CZ) * lim;
+        float east = (float) Math.PI * 0.5f, off = turnTo(p.heading, east);
+        p.heading = p.x > Tower.KICK_X0 ? east : p.heading + off * Math.min(1f, dt * CARRY_TURN);
+        if (p.speed < Tower.KICK_LEAST) p.speed = Tower.KICK_LEAST;
+        return true;
+    }
+
+    /**
      * The jump flown for her: kept so far in from the kicker's edges, square to the water for
      * the last so far before the lip, turned so fast before, so much over the least speed.
      */
@@ -3731,6 +3749,8 @@ final class World {
         }
         if (p == null) {
             Pickup sc = duty.scooter();
+            // left up where she cannot come to it (not on the round building's platform): down on the ground under it
+            if (sc != null && !Tower.inCage(sc.x, sc.z, 0f) && sc.y > city.ground(sc.x, sc.z) + 1.5f) sc.y = city.ground(sc.x, sc.z);
             float dx = sc != null ? runner.x - sc.x : 0f, dz = sc != null ? runner.z - sc.z : 0f;
             if (sc == null || dx * dx + dz * dz > TEST_GIVEN_UP * TEST_GIVEN_UP || indoors != null) endTest(false);
             return;
@@ -4093,25 +4113,51 @@ final class World {
     private final float[] glideAt = new float[4];
     static final int GLIDE_LIKES = 3000;
 
-    /** The lift, whoever is in it: its gates, its climb, its sounds. */
+    /** The people in the round building's foyer. */
+    private final Lobby lobby = new Lobby();
+
+    /** The lift, whoever is on it: its settling, its climb, its sounds; her scooter left on it carried with it. */
     private void towerStep(float dt) {
         Pickup p = driving;
-        float x = p != null ? p.x : runner.x, z = p != null ? p.z : runner.z;
+        float x = p != null ? p.x : runner.x, y = p != null ? p.y : runner.y, z = p != null ? p.z : runner.z;
         boolean near = Math.abs(x - Tower.CX) < 60f && Math.abs(z - Tower.CZ) < 60f;
+        Pickup sc = duty.scooter();
+        boolean left = sc != null && sc != p && Tower.inCage(sc.x, sc.z, 0f) && Math.abs(sc.y - Tower.floor) < 1.2f;
         if (!near && Tower.state == Tower.DOWN) return;
         int was = Tower.state;
-        int e = Tower.step(dt, near, x, z);
+        int e = Tower.step(dt, near, x, y, z, left);
+        if (left) sc.y = Tower.floor;
         if (e == Tower.SHUTTING) host.sound(Synth.CLANG, 0.5f, 0.8f);
         if (e == Tower.UP_GOING) host.sound(Synth.HUM, 0.5f, 0.6f);
         if (e == Tower.AT_TOP) {
             host.sound(Synth.CLANG, 0.5f, 1.1f);
             host.buzz(30);
         }
-        // the gates shut: kept in the cage on its floor's side that is shut
-        if (p != null && Tower.inCage(p.x, p.z, 0.2f)) {
-            if (Tower.state != Tower.DOWN && p.x < Tower.CAGE_X0 + 0.6f) p.x = Tower.CAGE_X0 + 0.6f;
+        // going: kept on the platform
+        if (p != null && Tower.moving() && Tower.inCage(p.x, p.z, 0.3f)) {
+            p.x = Math.max(Tower.CAGE_X0 + 1f, Math.min(Tower.CAGE_X1 - 1f, p.x));
+            p.z = Math.max(Tower.CAGE_Z - Tower.CAGE_HALF + 1f, Math.min(Tower.CAGE_Z + Tower.CAGE_HALF - 1f, p.z));
         }
         if (was != Tower.state && Tower.state == Tower.DOWN_GOING) host.sound(Synth.HUM, 0.3f, 0.5f);
+    }
+
+    private final float[] liftLook = new float[5];
+    /** The eye in the shaft: in its corner farthest from her, so far in from its walls, so high over the deck. */
+    static final float LIFT_EYE_IN = 0.6f, LIFT_EYE_UP = 3.4f;
+
+    /** Whether she is on the platform within the shaft (over the foyer's ceiling, under the roof): the eye there, into e. */
+    private boolean liftEye(float[] e) {
+        float x = driving != null ? driving.x : runner.x, y = driving != null ? driving.y : runner.y, z = driving != null ? driving.z : runner.z;
+        if (!Tower.inCage(x, z, 0f) || Tower.floor < 0.6f || Tower.floor > Tower.ROOF - 0.05f || Math.abs(y - Tower.floor) > 1.5f) return false;
+        if (Tower.state != Tower.UP_GOING && Tower.state != Tower.DOWN_GOING) return false;
+        float mx = (Tower.CAGE_X0 + Tower.CAGE_X1) * 0.5f;
+        e[0] = x < mx ? Tower.CAGE_X1 - LIFT_EYE_IN : Tower.CAGE_X0 + LIFT_EYE_IN;
+        e[1] = Tower.floor + LIFT_EYE_UP;
+        e[2] = z < Tower.CAGE_Z ? Tower.CAGE_Z + Tower.CAGE_HALF - LIFT_EYE_IN : Tower.CAGE_Z - Tower.CAGE_HALF + LIFT_EYE_IN;
+        float ty = y + 1.4f, dx = x - e[0], dz = z - e[2];
+        e[3] = (float) Math.atan2(dx, dz);
+        e[4] = (float) Math.atan2(ty - e[1], Math.sqrt(dx * dx + dz * dz));
+        return true;
     }
 
     /** Off the kicker: the parachute; the eye for the moon set across her way, the moon behind her. */
@@ -4576,9 +4622,9 @@ final class World {
         // the skid being put in its bed at the workshop: it stands
         boolean kept = mend != null && mend.holdsVan() || tow != null && tow.holds(p);
         if (kept) p.speed = 0f;
-        boolean carried = p.scooter && trailCarry(p, dt);
+        boolean carried = p.scooter && (trailCarry(p, dt) || kickCarry(p, dt));
         p.drive(dt, go && !kept || carried, kept ? 0f : wheel, kept ? 1f : carried ? 0f : brakeIn, false, city, cars, walkers);
-        if (carried) trailCarry(p, 0f);
+        if (carried && !trailCarry(p, 0f)) kickCarry(p, 0f);
         // a scooter down again after flying: the jolt, and for a long enough flight, likes
         if (p.landed > 0f) {
             float t = p.landed;
@@ -10412,6 +10458,15 @@ final class World {
             eyeZ += a * (float) Math.sin(time * SHAKE_FAST * 0.83f + 2f);
             eyePitch += a * 0.03f * (float) Math.sin(time * SHAKE_FAST * 1.11f);
         }
+        // up or down the round building's shaft on its platform: the eye in the shaft with her, at
+        // its corner a few metres over the deck, looking across at her
+        if (liftEye(liftLook)) {
+            eyeX = liftLook[0];
+            eyeY = liftLook[1];
+            eyeZ = liftLook[2];
+            eyeYaw = liftLook[3];
+            eyePitch = liftLook[4];
+        }
         // running in at the lighthouse's door: the eye held where it was, on the door
         if (towerIn >= 0f) {
             eyeX = towerEye[0];
@@ -10537,6 +10592,14 @@ final class World {
         duty.draw(d, eyeX, eyeZ, ex, ez, time, dispatch != null && !dispatch.showsHer() ? driving : null);
         Course.draw(d, city);
         Tower.draw(d, time, eyeX, eyeZ);
+        lobby.draw(d, eyeX, eyeZ);
+        // the round building's foyer lit by its lamps
+        if (Math.abs(eyeX - Tower.CX) < 400f && Math.abs(eyeZ - Tower.CZ) < 400f) {
+            d.hall[0] = Tower.CX;
+            d.hall[1] = Tower.CZ;
+            d.hall[2] = Tower.R - 0.25f;
+            d.hall[3] = Tower.FOYER_H;
+        }
         if (driving != null && glideS >= 0f) Tower.canopy(d, driving.x, driving.y, driving.z, driving.heading, Math.min(1f, glideT / Tower.CANOPY_S));
         if (Club.near(eyeX, eyeZ, 400f)) clubLive(d);
         // the club's two riding it with her

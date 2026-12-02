@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.5.5
+
+- The round building is entered now: a doorway as wide as a lorry on its west face, gold round
+  it, a canopy with lights over it, a bay of stone with a tall window above. Inside, a foyer two
+  storeys high, warm under its lamps: pale stone, a red carpet from the door to the lift, columns,
+  a desk, palms, people crossing it or standing talking.
+- The goods lift outside is gone. In the foyer's middle a great lift: a platform eight metres
+  square, striped, rails along its sides, amber lamps turning on it as it goes. Ridden onto, it
+  climbs through the ceiling and up its lit shaft (the eye in the shaft with her) and comes out of
+  a hatch in the roof, flush with it; the way to the kicker straight on, the city open round her.
+- Her scooter left on the platform is not lost: the lift waits at the top with it, and comes down
+  for her (or up) when she stands under it in the foyer (or by the hatch on the roof). A scooter
+  left up anywhere else out of her reach in the motocross is put down on the ground.
+- The kicker on the roof is flown for her, as the canal's is: kept on its strip and fast enough.
+- No cars parked along the round building's side of the street.
+
 ## 1.5.4
 
 - Folded, the navigator is the compass of the first days again: the glass button across from the

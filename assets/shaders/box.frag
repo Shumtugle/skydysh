@@ -38,6 +38,7 @@ uniform vec4 uHold1;          // the tunnel's way in (x, z), half its width, how
 uniform sampler2D uCars;      // the cars' painted skins, side by side (see DrawList.skin)
 uniform vec4 uCarMap[42];     // for each of the seven skins and its five views, where it lies; then each one's own paint
 uniform vec4 uFire;           // something burning: where, and how bright its light on what is near (0, none)
+uniform vec4 uHall;           // a hall lit from within: its middle (x, z), radius (0: none), ceiling
 
 out vec4 outColor;
 
@@ -283,6 +284,14 @@ vec3 fireLight(vec3 p, vec3 n) {
     return vec3(1.0, 0.42, 0.1) * uFire.w * fall * fall * face;
 }
 
+/** The warm light of a hall's lamps on what is inside it and under its ceiling, the floor most. */
+vec3 hallLight(vec3 p, vec3 n) {
+    if (uHall.z <= 0.0 || p.y > uHall.w + 0.05) return vec3(0.0);
+    vec2 d = p.xz - uHall.xy;
+    if (dot(d, d) > uHall.z * uHall.z) return vec3(0.0);
+    return vec3(1.0, 0.86, 0.64) * (0.2 + 0.16 * max(n.y, 0.0));
+}
+
 /** Heat as colour: black-red crust, red, orange, gold, white. */
 vec3 heat(float h) {
     h = clamp(h, 0.0, 1.0);
@@ -445,7 +454,7 @@ void sphere(float mat) {
     }
     float sh = shadowAt(uLight * vec4(world + n * 0.04, 1.0));
     vec3 c = toon(base, n, max(dot(n, uSun), 0.0) * sh);
-    c += base * fireLight(world, n);
+    c += base * (fireLight(world, n) + hallLight(world, n));
     // a flat spot of shine, cut clean, where the sun glances off it
     if (!hole && mat != MATTE) {
         float sp = dot(n, normalize(uSun + v));
@@ -618,7 +627,7 @@ void main() {
     // leaves let the light through: lit from either side
     float light = leaf > 0.0 ? (0.4 + 0.6 * abs(ndl)) * sh : max(ndl, 0.0) * sh;
     vec3 c = toon(albedo, n, light);
-    c += albedo * fireLight(vWorld, n);
+    c += albedo * (fireLight(vWorld, n) + hallLight(vWorld, n));
     if (glass > 0.0 && glass < 1.5 && mat == GLASS) {
         // glass: the sky in it, lighter toward the top, a soft sheen across
         float s = uv.x + uv.y * 0.7;

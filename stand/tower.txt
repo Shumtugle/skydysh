@@ -1,7 +1,8 @@
-# The drive test's end: down the street to the round building, into the goods lift's cage, its
-# gate shut, up the face; at the roof the far gate opens; across the roof to the kicker, off it,
-# the parachute filling; down the long street against the moon; round to home's street, home's
-# door, the scooter hers.
+# The drive test's end: down the street to the round building, the street before it clear of
+# cars; in at its doorway on the scooter, across the foyer along the carpet, people crossing it;
+# onto the great platform, up through the ceiling and the shaft, out of the hatch on the roof;
+# across the roof to the kicker, off it, the parachute filling; down the long street against
+# the moon; round to home's street.
 screen 1096 2560
 wait 0.4
 lang ru
@@ -13,24 +14,30 @@ restart
 free
 drivetest auto 1
 testat 13 192 430 0
-testwhere 4.6 4.6
-shot w0
 testwhere 3.4 3.4
+shot w0
+lookat 203 5 472.5 13 3 1.5708
+wait 0.2
 shot w1
-lookat 200 12 472 26 6 1.0
+lookat 215 2 472.5 9 2.5 1.5708
 wait 0.2
 shot w2
+lookat 217 2 481 8 2.5 0.4
+wait 0.2
+shot w2b
 eye off
-testwhere 5.2 5.2
+testwhere 2.6 0.5
 shot w3
-testwhere 2.4 2.4
+testwhere 1.2 0.4
 shot w4
-testwhere 1.2 1.2
+testwhere 1.6 0.4
 shot w5
-testwhere 3.5 3.5
+testwhere 2.2 0.4
 shot w6
-wait 2
+testwhere 2.0 0.4
 shot w7
+testwhere 1.5 0.5
+shot w8
 testwhere 30 1
 wait 1.5
-shot w8
+shot w9
