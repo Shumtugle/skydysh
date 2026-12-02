@@ -501,6 +501,10 @@ public final class Stand implements World.Host {
             System.out.println(String.format("%7.2fs  lift %d at %.1f | scooter %s | her %.1f %.1f %.1f%s", time, Tower.state, Tower.floor,
                     sc == null ? "none" : String.format("%.1f %.1f %.1f", sc.x, sc.y, sc.z), world.runner.x, world.runner.y, world.runner.z,
                     world.driving != null ? " riding" : ""));
+        } else if (c.equals("brief")) {
+            // brief: the briefing for the mission now, and the hunt's lot (how many, how long)
+            System.out.println(String.join(" / ", world.standBriefing()).replace("||", " / "));
+            System.out.println(String.format("hunt: %d brums, %.0f s", world.mission.brums.length, world.mission.limit));
         } else if (c.equals("flies")) {
             // flies: the fireflies' way, how many, where each leg begins along it
             StringBuilder b = new StringBuilder(String.format("fireflies %d:", Course.flyN));
@@ -788,9 +792,9 @@ public final class Stand implements World.Host {
                     break;
                 }
                 if (got != caughtWas) {
-                    System.out.println(String.format("%7.2fs  caught %d of %d (clock %.1f)", time, got, Mission.FIVE, world.mission.clock));
+                    System.out.println(String.format("%7.2fs  caught %d of %d (clock %.1f)", time, got, world.mission.brums.length, world.mission.clock));
                     if (got == 1) firstAt = time;
-                    if (got == Mission.FIVE) lastAt = time;
+                    if (got == world.mission.brums.length) lastAt = time;
                 }
                 // the first one caught looked at as it falls apart, and the end of the hunt
                 float[] after1 = {0.1f, 0.4f, 1.0f, 2.2f, 5f};

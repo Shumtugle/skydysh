@@ -463,14 +463,17 @@ wreck; a street lamp in its way is felled across the road (the town puts it up a
 is far off). The button low on the right lets her out. She stands on
 whatever she comes down on, the roofs too. When a mission is done the game keeps where it is.
 
-For now, to try: a hunt. Five brums on fire that should not be are loose in the town, each
+For now, to try: a hunt. Three to seven brums on fire that should not be are loose in the town, each
 waiting somewhere far off on a pavement of its own; come near one and it runs. Run it down
 close enough and she stops and throws her mallet by itself (a tap throws sooner, or, within
 reach, strikes); it knocks the plate off its brow, and the brum goes out and falls apart.
-At the top, how far off the nearest still loose is, in meters; in the corners, five stars, lit
-gold as each plate flies into its place, and the time left; at the edge of the frame, a burning mark
-the way each one out of sight is. A hunt has five minutes: when the last is caught in time, five
-more are let loose; when the time runs out first, five again.
+At the top, how far off the nearest still loose is, in meters; in the corners, a star for each,
+lit gold as each plate flies into its place, and the time left; at the edge of the frame, a burning
+mark the way each one out of sight is. How many, and where, are new every time a hunt is begun (a
+try again too: a count kept with the game, see Mission.salt); the time is what the way round them
+all takes, from her to the nearest left each time, at a runner's pace with some seconds for each
+catch (see Mission.limit), and the briefing says both. Each plate pays: the more of them, the more
+likes.
 
 The second mission, the folder: dropped from a helicopter somewhere on the roofs, a reward for
 it, and three seekers after it too: brums of violet brick with true plates, not on fire, who go

@@ -1,0 +1,18 @@
+# The runaways each time their own: the hunt begun three times over from the same place, each its
+# own lot (how many, where, how long) and briefing; the stars at the top for so many.
+screen 1096 2560
+lang ru
+restart
+wait 0.4
+mission 1
+wait 1
+brief
+shot u0
+mission 1
+wait 1
+brief
+shot u1
+mission 1
+wait 1
+brief
+shot u2

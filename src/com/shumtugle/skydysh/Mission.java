@@ -3,21 +3,28 @@ package com.shumtugle.skydysh;
 import java.util.Random;
 
 /**
- * A hunt: five brums that should not be are loose in the town, each waiting somewhere on a
- * pavement of its own, far apart, round where the runner starts. Come near one and it runs;
- * caught, it is done with for good. The clock runs until the last of them is caught, five minutes
- * at most: then those still loose are away and the hunt is lost. Either way the dispatcher's room
- * has the say (see Dispatch); won, the next five are let loose from there, lost, five again.
+ * A hunt: three to seven brums that should not be are loose in the town, each waiting somewhere
+ * on a pavement of its own, far apart, round where the runner starts. Come near one and it runs;
+ * caught, it is done with for good. The clock runs until the last of them is caught, for as long
+ * as the way round them all takes (see limit): then those still loose are away and the hunt is
+ * lost. Either way the dispatcher's room has the say (see Dispatch). How many, and where, are new
+ * every time a hunt is begun, a try again too.
  */
 final class Mission {
-    static final int FIVE = 5;
+    static final int FEWEST = 3, MOST = 7;
     static final float NEAREST = 150f, STEP = 55f, SPREAD = 50f;
-    /** How long a hunt has, in seconds. */
-    static final float LIMIT = 300f;
+    /**
+     * The time: the way round them all from where she starts (each time to the nearest left, from
+     * cell to cell) at so many metres a second, so long more for each to be caught; rounded up to
+     * ten seconds, kept between the least and the most.
+     */
+    static final float PACE = 7.5f, EACH = 12f, LEAST = 120f, LONGEST = 480f;
 
-    final Chase[] brums = new Chase[FIVE];
-    float clock, doneAt = -1f;
+    Chase[] brums = new Chase[0];
+    float clock, doneAt = -1f, limit = 300f;
     int round;
+    /** What makes the next hunt's lot its own (counted up by the world each time one is begun). */
+    int salt;
     /** Whether the time ran out with some still loose. */
     boolean late;
     private final long seed;
@@ -27,20 +34,22 @@ final class Mission {
     }
 
     /**
-     * Five let loose round (x, z): one a way round the compass each, further and further off. The
-     * same mission begun from the same place lets them loose the same way every time: a try again
-     * is the same task, and its times can be set against each other.
+     * Three to seven let loose round (x, z): one a way round the compass each, further and further
+     * off; the time worked out from how far they are (see limit).
      */
     void start(float x, float z) {
         round++;
-        Random rnd = new Random(seed + round * 7919L);
+        Random rnd = new Random(seed + round * 7919L + salt * 104729L);
         clock = 0f;
         doneAt = -1f;
         late = false;
+        int n = FEWEST + rnd.nextInt(MOST - FEWEST + 1);
+        brums = new Chase[n];
+        float[] cx = new float[n], cz = new float[n];
         float turn = rnd.nextFloat() * 6.2832f;
-        for (int k = 0; k < FIVE; k++) {
-            float a = turn + (k + 0.3f + rnd.nextFloat() * 0.4f) * 6.2832f / FIVE;
-            float d = NEAREST + k * STEP + rnd.nextFloat() * SPREAD;
+        for (int k = 0; k < n; k++) {
+            float a = turn + (k + 0.3f + rnd.nextFloat() * 0.4f) * 6.2832f / n;
+            float d = NEAREST + (n > 1 ? k * 4f / (n - 1) : 0f) * STEP + rnd.nextFloat() * SPREAD;
             int ci = Math.round((x + (float) Math.sin(a) * d) / City.CELL);
             int cj = Math.round((z + (float) Math.cos(a) * d) / City.CELL);
             // none out at sea: the other way, inland
@@ -50,22 +59,50 @@ final class Mission {
             // nor in the woods past its ends along the shore
             ci = Math.max(City.WEST_I, Math.min(City.EAST_I, ci));
             brums[k] = new Chase(rnd.nextLong(), ci, cj, City.way(ci, cj, rnd.nextInt(4)));
+            cx[k] = (ci + 0.5f) * City.CELL;
+            cz[k] = (cj + 0.5f) * City.CELL;
         }
+        limit = limit(x, z, cx, cz);
+    }
+
+    /** The time for a hunt from (x, z) round the cells at (cx, cz): see PACE. */
+    static float limit(float x, float z, float[] cx, float[] cz) {
+        int n = cx.length;
+        boolean[] got = new boolean[n];
+        float way = 0f, px = x, pz = z;
+        for (int step = 0; step < n; step++) {
+            int best = -1;
+            float bd = Float.MAX_VALUE;
+            for (int k = 0; k < n; k++) {
+                if (got[k]) continue;
+                float d = Math.abs(cx[k] - px) + Math.abs(cz[k] - pz);
+                if (d < bd) {
+                    bd = d;
+                    best = k;
+                }
+            }
+            got[best] = true;
+            way += bd;
+            px = cx[best];
+            pz = cz[best];
+        }
+        float t = way / PACE + n * EACH;
+        return Math.max(LEAST, Math.min(LONGEST, (float) Math.ceil(t / 10f) * 10f));
     }
 
     void update(float dt, Runner r, City city, Cars cars) {
         if (doneAt < 0f) clock += dt;
         for (Chase g : brums) g.update(dt, r, city, cars);
-        if (doneAt < 0f && caught() == FIVE) doneAt = clock;
-        if (doneAt < 0f && clock >= LIMIT) {
-            doneAt = LIMIT;
+        if (doneAt < 0f && brums.length > 0 && caught() == brums.length) doneAt = clock;
+        if (doneAt < 0f && clock >= limit) {
+            doneAt = limit;
             late = true;
         }
     }
 
     /** The time a hunt still has, in seconds. */
     float left() {
-        return Math.max(0f, LIMIT - (doneAt >= 0f ? doneAt : clock));
+        return Math.max(0f, limit - (doneAt >= 0f ? doneAt : clock));
     }
 
     /** How many are caught; none before the first hunt (a game may begin with the folder). */
@@ -83,6 +120,6 @@ final class Mission {
     Chase target(Chase last) {
         Chase best = null;
         for (Chase g : brums) if (g != null && !g.done() && (best == null || g.apart < best.apart)) best = g;
-        return best != null ? best : last != null ? last : brums[0];
+        return best != null ? best : last != null ? last : brums.length > 0 ? brums[0] : null;
     }
 }

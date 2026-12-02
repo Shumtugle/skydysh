@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.5.7";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.5.8";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -514,6 +514,7 @@ final class World {
         Runner.classic = !TWO_THUMBS_OFFERED || host.loadInt(SAVE_CONTROLS) != 2;
         navShut = host.loadInt(SAVE_NAV) == 1;
         coordsShown = host.loadInt(SAVE_COORDS) == 1;
+        huntSalt = host.loadInt(SAVE_HUNT_SALT);
         toss.tool = Math.max(0, Math.min(Toss.TOOLS - 1, host.loadInt(SAVE_TOOL)));
         plates = host.loadInt(SAVE_PLATES);
         likes = host.loadInt(SAVE_LIKES);
@@ -678,6 +679,10 @@ final class World {
             chase = folder.rivals[0];
         } else {
             folder = null;
+            // a hunt: its own lot each time it is begun
+            huntSalt++;
+            host.saveInt(SAVE_HUNT_SALT, huntSalt);
+            mission.salt = huntSalt;
             mission.start(x, z);
             chase = mission.target(null);
         }
@@ -1133,8 +1138,27 @@ final class World {
     }
 
     private String[] briefing() {
-        return again ? Dispatch.again(mission.round) : Dispatch.briefing(mission.round);
+        String[] lines = again ? Dispatch.again(mission.round) : Dispatch.briefing(mission.round);
+        return hunted(lines);
     }
+
+    /** For the desktop stand: what the dispatcher would say before the mission now. */
+    String[] standBriefing() {
+        return briefing();
+    }
+
+    /** The hunt's own count and time put into what the dispatcher says of it. */
+    private String[] hunted(String[] lines) {
+        int n = mission.brums.length;
+        for (int k = 0; k < lines.length; k++)
+            if (lines[k] != null)
+                lines[k] = lines[k].replace("{brums}", Lang.brums(n)).replace("{count}", String.valueOf(n)).replace("{limit}", clock(mission.limit));
+        return lines;
+    }
+
+    static final String SAVE_HUNT_SALT = "hunt.salt";
+    /** Counted up each time a hunt is begun: its lot its own. */
+    private int huntSalt;
 
     static final String SAVE_PAID = "paid";
     /** The likes the mission just done brought (0: none, a story liked before, or lost). */
@@ -1217,8 +1241,8 @@ final class World {
         if (puppy != null) return Dispatch.puppied(mission.round, clock(puppy.doneAt), likes, paidNow);
         if (rescue != null) return Dispatch.rescued(mission.round, clock(rescue.doneAt), likes, paidNow);
         if (delivery != null) return Dispatch.delivered(mission.round, clock(delivery.doneAt), likes, paidNow);
-        if (folder == null && mission.late) return Dispatch.late(mission.round, mission.caught());
-        if (folder == null) return Dispatch.report(mission.round, clock(mission.doneAt));
+        if (folder == null && mission.late) return hunted(Dispatch.late(mission.round, mission.caught()));
+        if (folder == null) return hunted(Dispatch.report(mission.round, clock(mission.doneAt)));
         if (folder.hers) return Dispatch.paid(mission.round, clock(folder.doneAt), likes, paidNow);
         return Dispatch.lost(mission.round, clock(folder.doneAt));
     }
@@ -3098,7 +3122,7 @@ final class World {
         lateSeen = hunt() && mission.late;
         if (hunt() && caught != caughtSeen) {
             caughtSeen = caught;
-            host.buzz(caught == Mission.FIVE ? 160 : 60);
+            host.buzz(caught == mission.brums.length ? 160 : 60);
         }
         if (struck != struckSeen) {
             if (struck > struckSeen) like(STRUCK_LIKES * (struck - struckSeen), STRUCK_HEARTS);
@@ -8019,14 +8043,14 @@ final class World {
     private void chaseFlat(DrawList d, Px f) {
         int fire = 0xFFF0581C, ink = 0xFF232A4A, cream = 0xFFF4E8D2;
         int got = mission.caught();
-        String c = got + "/" + Mission.FIVE;
+        String c = got + "/" + mission.brums.length;
         // the plates knocked off, alight in their slots once they have flown there; the empty slots dark
         int slots = 0;
         for (Chase g : mission.brums) {
             if (g.done() && g.slot < 0) g.slot = nextSlot++;
             if (g.slot >= 0 && g.sinceTaken() >= PLATE_POP + PLATE_FLY) slots |= 1 << g.slot;
         }
-        for (int k = 0; k < Mission.FIVE; k++) {
+        for (int k = 0; k < mission.brums.length; k++) {
             boolean lit = (slots & (1 << k)) != 0;
             // one just lit swells a moment as the plate lands in it
             float pop = 1f;
@@ -8065,7 +8089,7 @@ final class World {
         if (mission.late) {
             String w = Lang.lines("late.short", mission.round, null)[0];
             shadowed(f, w, (W - PixelFont.width(w, 3)) / 2, h / 2 - 60, 3, fire, ink);
-            String cc = got + "/" + Mission.FIVE;
+            String cc = got + "/" + mission.brums.length;
             shadowed(f, cc, (W - PixelFont.width(cc, 4)) / 2, h / 2 - 10, 4, cream, ink);
             return;
         }
@@ -10302,7 +10326,7 @@ final class World {
     // one swells as its plate lands; how each leans, a little, as if drawn by hand
     static final int STAR_X = 14, STAR_STEP = 15;
     static final float STAR_R = 6.6f, STAR_POP = 0.35f;
-    static final float[] STAR_TILT = {-0.08f, 0.05f, -0.03f, 0.09f, -0.06f};
+    static final float[] STAR_TILT = {-0.08f, 0.05f, -0.03f, 0.09f, -0.06f, 0.04f, -0.07f};
     // a lit star: its gold, the light on its upper side, the shade on its lower, its rim; an empty one's rim
     static final int STAR_GOLD = 0xFFF2C23C, STAR_LIGHT = 0xFFFFE586, STAR_SHADE = 0xFFC98B1A, STAR_RIM = 0xFF7A5210,
             STAR_EMPTY = 0xFFF1DFA6;

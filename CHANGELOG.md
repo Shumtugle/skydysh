@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.8
+
+- The runaways are new every time: three to seven of them, in new places each time a hunt is
+  begun (a try again too). The time is worked out from how far they ran, and the briefing says
+  how many and how long. A star for each at the top. Each plate pays, so more runaways, more likes.
+
 ## 1.5.7
 
 - From the village square to over the canal the scooter rolls under the finger like a steel ball:
