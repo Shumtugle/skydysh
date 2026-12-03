@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.2";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.3";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1623,6 +1623,14 @@ final class World {
                 host.sound(Synth.TOCK, 0.3f, 0.9f);
                 return;
             }
+            // in the job, the game gone past: counted as played, the job done with it
+            if (type == DOWN && id == 0 && rink != null && Rink.onSkip(x, y, W)) {
+                rink.skip();
+                offIce();
+                host.sound(Synth.TOCK, 0.3f, 1.1f);
+                host.buzz(20);
+                return;
+            }
             if (type == DOWN && onButton(x, y, pauseX(), pauseY())) {
                 paused = true;
                 letGoAll();
@@ -3012,8 +3020,8 @@ final class World {
                 host.sound(Synth.DOOR, 0.45f, 1.05f);
                 go(TO_ARCADE);
             }
-            // the rink's job done once: its door is open to her, on foot
-            if ((kindsWon & (1 << 16)) != 0 && indoors == null && swapT < 0f && driving == null && rinkDoor(dt)) {
+            // the rink, once the folder is behind her: its door is open to her, on foot
+            if (rinkOpen() && indoors == null && swapT < 0f && driving == null && rinkDoor(dt)) {
                 host.sound(Synth.DOOR, 0.45f, 1.1f);
                 go(TO_RINK);
             }
@@ -6887,6 +6895,11 @@ final class World {
     /** Likes for a game won on the rink on no job. */
     static final int HOCKEY_LIKES = 3000;
 
+    /** Whether the rink's doors let her in on no job: once the folder is behind her (won or put by), as the crane's tower does. */
+    private boolean rinkOpen() {
+        return passed(2) || passed(16);
+    }
+
     /** The game on the rink now: the job's, or one on no job while she is in its hall. */
     private Rink rinkNow() {
         return rink != null ? rink : rinkFree;
@@ -8097,8 +8110,8 @@ final class World {
             l.add(Lang.lines("kind.chute", 0, null)[0]);
             p.add(Dispatch.CHUTE);
         }
-        // a game on the rink, once its job is done: the black brum a little other each time
-        if ((kindsWon & (1 << 16)) != 0) {
+        // a game on the rink, once its job is done or put by: the black brum a little other each time
+        if (passed(16)) {
             l.add(Lang.lines("kind.hockey", 0, null)[0]);
             p.add(Dispatch.HOCKEY);
         }
@@ -10875,6 +10888,7 @@ final class World {
         if (dispatch == null && rinkOn()) {
             rinkNow().score(f, W);
             Rink.key(f, h);
+            if (rink != null) Rink.skipKey(f, W);
         }
         if (dispatch == null) {
             sofaSign(d);

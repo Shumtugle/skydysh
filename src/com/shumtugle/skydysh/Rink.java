@@ -184,6 +184,17 @@ final class Rink {
         host.sound(Synth.WHOOSH, 0.35f, 1.4f);
     }
 
+    /** Gone past, in the job: the game counted as played, the job done with it. */
+    void skip() {
+        if (!job) return;
+        held = false;
+        mine = theirs = 0;
+        goalT = overT = -1f;
+        restart(-1);
+        step = DONE;
+        doneAt = clock;
+    }
+
     /** Off the ice before the game is over: the game put by. */
     void stop() {
         if (step == PLAY) step = job ? INSIDE : GO;
@@ -1022,6 +1033,17 @@ final class Rink {
             f.rect(x0 + 10 + k, cyk - 1 - k, x0 + 14 + k, cyk + 1 - k, 0xFFF2F0EA);
             f.rect(x0 + 10 + k, cyk - 1 + k, x0 + 14 + k, cyk + 1 + k, 0xFFF2F0EA);
         }
+    }
+
+    /** The button to go past the game, in the job: high on the right, under the compass. */
+    static final int SKIP_X_IN = 24, SKIP_Y = 116;
+
+    static void skipKey(Px f, int w) {
+        Panel.skipButton(f, w - SKIP_X_IN, SKIP_Y);
+    }
+
+    static boolean onSkip(float x, float y, int w) {
+        return Math.abs(x - (w - SKIP_X_IN)) < Panel.SKIP_NEAR && Math.abs(y - SKIP_Y) < Panel.SKIP_NEAR;
     }
 
     /** Whether a frame point is on the key off the ice. */

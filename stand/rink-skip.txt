@@ -1,0 +1,29 @@
+# The rink's game gone past (1.6.3): in the job, on the ice, the button high on the right under
+# the compass; touched, the game is counted as played, she is off the ice and the job is done.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 6
+keep where 0
+restart
+mission 16
+wait 1
+close
+wait 1
+atlow 423 196.5 0
+eye off
+stick 0 -60
+wait 1.2
+stick off
+wait 1
+rink on
+wait 0.6
+rink
+shot s0
+down 250 116
+up 250 116
+wait 0.6
+rink
+shot s1
+wait 2
+shot s2

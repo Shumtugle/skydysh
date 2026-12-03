@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.3
+
+- On the ice in the rink's job, a button high on the right goes past the game, as in the puzzles:
+  the game is counted as played, she is off the ice and the job is done. Before, a game lost only
+  led to the next one, and the only way out was to put the whole job by.
+- The rink's doors are open on no job once the folder is behind her, won or put by, as the crane's
+  tower is: a game there any time, likes for a game won. The job put by is still on home's list as
+  not done, and the row for a game on the rink is there beside it.
+
 ## 1.6.2
 
 - A new episode, the third, after the folder: the covered rink. A whole block two east of home,

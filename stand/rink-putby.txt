@@ -1,0 +1,30 @@
+# The rink put by (1.6.3): its job left for later, its doors still let her in on no job, and its
+# game is on home's list beside the job not done.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 6
+keep skipped 65536
+keep where 0
+restart
+home
+wait 1.5
+listsign
+wait 2.5
+shot p0
+close
+wait 0.5
+free
+wait 0.5
+atlow 423 196.5 0
+eye off
+stick 0 -60
+wait 1.2
+stick off
+wait 1
+rink
+shot p1
+rink on
+wait 0.6
+rink
+shot p2
