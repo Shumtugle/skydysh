@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.0
+
+- Brums at work all over the town, of every colour: orange, black, yellow, blue, violet, grey,
+  light blue, white. One up a ladder mending a lamp, sparks at its head; one painting a zebra
+  afresh between cones, pushing a little cart of paint, the cars stopping for him and going round;
+  one walking the pavement on an errand with a toolbox.
+- Brums at the wheel: pickups in the traffic, each with its brum at the wheel, painted his colour.
+- Cars knotted at a crossing: a brum near on foot leaves his work, takes hold of each car in turn
+  and pulls it back onto its lane, square along its street; then goes back to his work.
+
 ## 1.5.9
 
 - The delivery begins at home: she stands in the garden before the garage, and a violet brum

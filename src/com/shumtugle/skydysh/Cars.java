@@ -26,6 +26,12 @@ final class Cars {
     static final float TOP = 1.45f;                 // how high a car's roof is (a sedan's)
     // the kinds of car
     static final int SEDAN = 0, HATCH = 1, SMALL = 2, TAXI = 3, VAN = 4;
+    /** A pickup of the town's brums, one at its wheel (only on the move, never at a curb). */
+    static final int BRUMS = 6;
+    /** One in so many cars on the move is a brum's pickup. */
+    static final float BRUMS_SHARE = 0.16f;
+    /** The brums' brick: orange, black, yellow, blue, violet, grey, light blue, white. */
+    static final int[] BRUM = {0xE0782A, 0x2A2A2E, 0xE6C43A, 0x3A66C4, 0x7B48B0, 0x8C8F94, 0x86C6EA, 0xEDEBE4};
     static final int TAXI_BLACK = 0x1E1E22, TAXI_YELLOW = 0xF2C230;
     static final int[] VAN_PAINT = {0xF1EFE8, 0xD9DCDD, 0x6E9DB0, 0x2D3A57, 0xC9B79A};
     static final int[] SMALL_PAINT = {0x9DD1B8, 0xF0E2B6, 0xD9473A, 0x8FB6DA, 0xF4F2EC, 0xE9B63A};
@@ -95,12 +101,12 @@ final class Cars {
     static final float OVER_ROAD = 1f;
 
     static float top(int kind) {
-        return kind == VAN ? 2.1f : kind == SMALL ? 1.5f : TOP;
+        return kind == VAN ? 2.1f : kind == SMALL ? 1.5f : kind == BRUMS ? 2.2f : TOP;
     }
 
     /** Half the length of a car of a kind. */
     static float half(int kind) {
-        return kind == VAN ? 2.4f : kind == SMALL ? 1.65f : kind == HATCH ? 1.95f : 2.2f;
+        return kind == VAN ? 2.4f : kind == SMALL ? 1.65f : kind == HATCH ? 1.95f : kind == BRUMS ? 2.55f : 2.2f;
     }
 
     private final Random rnd = new Random(0xCA25L);
@@ -161,6 +167,104 @@ final class Cars {
     private final int[] why = new int[MOST];
     // how long it has been held up by something in the way; going round it (seconds left), and what it goes round
     private final float[] blocked = new float[MOST], passing = new float[MOST], passX = new float[MOST], passZ = new float[MOST];
+    // how long each has stood jammed; whether a brum has hold of it
+    private final float[] stuck = new float[MOST];
+    private final boolean[] held = new boolean[MOST];
+    /** Stood jammed so long, a brum near comes to pull it out. */
+    static final float JAMMED = 6f;
+
+    /** The jammed car nearest (px, pz) within reach that no brum has hold of yet; -1 if none. */
+    int jammedNear(float px, float pz, float reach) {
+        int best = -1;
+        float bd = reach * reach;
+        for (int c = 0; c < MOST; c++) {
+            if (!live[c] || held[c] || wreck[c] || knocked[c] > 0f || stuck[c] < JAMMED) continue;
+            float dx = x[c] - px, dz = z[c] - pz, dd = dx * dx + dz * dz;
+            if (dd < bd) {
+                bd = dd;
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Where car c belongs: on its own lane's line, square along its street, kept back from the
+     * crossing it is coming to (before its zebra) and clear of the other cars; into out (x, z, heading).
+     */
+    void laneOf(int c, float[] out) {
+        int a = di[c], b = dj[c];
+        float cx = ti[c] * City.CELL, cz = tj[c] * City.CELL;
+        // along its street: how far before the crossing's middle it stands now, at least so far back
+        float before = a != 0 ? (cx - x[c]) * a : (cz - z[c]) * b;
+        before = Math.max(before, Crossings.STOP + 1f);
+        for (int tries = 0; tries < 6; tries++) {
+            float px = a != 0 ? cx - a * before : cx + b * LANE, pz = b != 0 ? cz - b * before : cz - a * LANE;
+            boolean free = true;
+            for (int o = 0; o < MOST && free; o++) {
+                if (o == c || !live[o]) continue;
+                float dx = x[o] - px, dz = z[o] - pz;
+                if (dx * dx + dz * dz < 5.6f * 5.6f) free = false;
+            }
+            out[0] = px;
+            out[1] = pz;
+            if (free) break;
+            before += 5.8f;
+        }
+        out[2] = (float) Math.atan2(a, b);
+    }
+
+    /** For the desktop stand: three cars knotted in the crossing at (cx, cz), each jammed a while already. */
+    void standJam(float cx, float cz) {
+        float[][] k = {{-2.2f, 0.6f, 1, 0, 0.55f}, {0.6f, -2f, 0, 1, -0.5f}, {3f, 2.6f, -1, 0, 0.45f}};
+        for (int c = 0; c < 3; c++) {
+            int a = (int) k[c][2], b = (int) k[c][3];
+            x[c] = cx + k[c][0];
+            z[c] = cz + k[c][1];
+            di[c] = a;
+            dj[c] = b;
+            ti[c] = City.index(cx) + (a > 0 ? 1 : a < 0 ? -1 : 0);
+            tj[c] = City.index(cz) + (b > 0 ? 1 : 0);
+            heading[c] = (float) Math.atan2(a, b) + k[c][4];
+            speed[c] = 0f;
+            kind[c] = SEDAN;
+            paint[c] = PAINT[c];
+            choose(c);
+            knocked[c] = 0f;
+            wreck[c] = false;
+            off[c] = passing[c] = dodging[c] = blocked[c] = halt[c] = 0f;
+            why[c] = KNOT;
+            live[c] = true;
+            held[c] = false;
+            stuck[c] = JAMMED + 1f;
+        }
+    }
+
+    /** A brum has hold of car c (or lets it go): held, it stands where he puts it. */
+    void hold(int c, boolean on) {
+        held[c] = on;
+        if (!on) {
+            stuck[c] = 0f;
+            blocked[c] = passing[c] = off[c] = 0f;
+            why[c] = FREE;
+        }
+    }
+
+    /** Car c put at (px, pz) facing h, standing, by the brum who has hold of it. */
+    void putCar(int c, float px, float pz, float h) {
+        x[c] = px;
+        z[c] = pz;
+        heading[c] = h;
+        speed[c] = 0f;
+    }
+
+    /** Car c's place and heading, into out (x, z, heading); half its length in out[3]. */
+    void where(int c, float[] out) {
+        out[0] = x[c];
+        out[1] = z[c];
+        out[2] = heading[c];
+        out[3] = half(kind[c]);
+    }
     // how far off its lane it keeps (to its right +), and where it is going to keep
     private final float[] off = new float[MOST];
     // getting out of a pickup's way: for so long more, so far off its lane, faster (+1) or braking (-1)
@@ -172,6 +276,9 @@ final class Cars {
     Pickup driven;
     /** The people about, for the cars to stop for at a zebra and in the road; none, none. */
     Walkers walkers;
+    /** The town's brums at work on foot: one painting a zebra is in the road. */
+    Crew crew;
+    private final float[] crewAt = new float[2];
     private final Pickup[] threats = new Pickup[8];
     private int threatN;
 
@@ -205,6 +312,8 @@ final class Cars {
                 spawn(c, r);
                 continue;
             }
+            // held by a brum pulling it back into its lane: his to move
+            if (held[c]) continue;
             if (knocked[c] > 0f || wreck[c]) {
                 slide(c, dt);
                 if (wreck[c] && live[c]) {
@@ -273,6 +382,14 @@ final class Cars {
                         holdZ = g.z;
                     }
                 }
+            if (crew != null && crew.inRoad(x[c], z[c], crewAt)) {
+                float o = clear(c, fx, fz, crewAt[0], crewAt[1]);
+                if (o < hold) {
+                    hold = o;
+                    holdX = crewAt[0];
+                    holdZ = crewAt[1];
+                }
+            }
             if (duty != null) for (int k = 0; k < duty.all.size(); k++) {
                 Pickup p = duty.all.get(k);
                 if (p.driven || Math.abs(p.speed) > 2f) continue;
@@ -372,6 +489,8 @@ final class Cars {
                 slide = Math.max(-DODGE_JINK, Math.min(DODGE_JINK, (LANE + dodgeOff[c] - lat) * 4f));
             }
             why[c] = whyNow;
+            // stood in a knot of cars a while (not at a light, not for people): jammed
+            stuck[c] = speed[c] < 0.4f && whyNow != WAIT && whyNow != FREE ? stuck[c] + dt : 0f;
             if (halt[c] > 0f) {
                 halt[c] -= dt;
                 want = 0f;
@@ -588,6 +707,8 @@ final class Cars {
         kind[c] = k;
         paint[c] = p;
         live[c] = true;
+        held[c] = false;
+        stuck[c] = 0f;
         halt[c] = 0f;
         spooked[c] = 0f;
         speed[c] = 0f;
@@ -650,14 +771,17 @@ final class Cars {
             speed[c] = CRUISE;
             halt[c] = 0f;
             waited[c] = edging[c] = 0f;
-            kind[c] = kind(rnd);
-            paint[c] = paint(rnd, kind[c]);
+            kind[c] = rnd.nextFloat() < BRUMS_SHARE ? BRUMS : kind(rnd);
+            // a brum's pickup: its brum's brick for its paint
+            paint[c] = kind[c] == BRUMS ? BRUM[rnd.nextInt(BRUM.length)] : paint(rnd, kind[c]);
             choose(c);
             knocked[c] = 0f;
             wreck[c] = false;
             off[c] = passing[c] = dodging[c] = blocked[c] = 0f;
             why[c] = FREE;
             live[c] = true;
+            held[c] = false;
+            stuck[c] = 0f;
             return;
         }
         live[c] = false;
@@ -761,6 +885,8 @@ final class Cars {
         kind[c] = SEDAN;
         paint[c] = PAINT[3];
         live[c] = true;
+        held[c] = false;
+        stuck[c] = 0f;
         knocked[c] = 0f;
         wreck[c] = true;
         stood[c] = 0f;
@@ -802,6 +928,8 @@ final class Cars {
         kind[c] = SEDAN;
         paint[c] = PAINT[1];
         live[c] = true;
+        held[c] = false;
+        stuck[c] = 0f;
         wreck[c] = false;
         knocked[c] = 0f;
         off[c] = passing[c] = dodging[c] = 0f;
@@ -831,6 +959,8 @@ final class Cars {
         paint[c] = p;
         kind[c] = k;
         live[c] = true;
+        held[c] = false;
+        stuck[c] = 0f;
     }
 
     /** What car c does at the crossing after the one it is going to: on, mostly; left or right now and then. */
@@ -967,8 +1097,34 @@ final class Cars {
             if (!live[c]) continue;
             float dx = x[c] - ex, dz = z[c] - ez;
             if (dx * fx + dz * fz < -6f) continue;
-            car(d, x[c], z[c], heading[c], paint[c], false, kind[c]);
+            if (kind[c] == BRUMS) brumsPickup(d, c);
+            else car(d, x[c], z[c], heading[c], paint[c], false, kind[c]);
         }
+    }
+
+    /** Car c's kind (for the stand). */
+    int kindOf(int c) {
+        return kind[c];
+    }
+
+    // a pickup drawn for a brum's on the move, and where its brum sits
+    private static final Pickup body = new Pickup(0f, 0f, 0f, -2L);
+    private final float[] seat = new float[3];
+
+    /** Car c, a brum's pickup: the pickup, and its brum at the wheel, his brick its colour. */
+    private void brumsPickup(DrawList d, int c) {
+        body.putAt(x[c], z[c], heading[c]);
+        body.y = 0f;
+        body.speed = speed[c];
+        body.draw(d, 0f);
+        body.seat(seat);
+        int brick = paint[c];
+        if (brick == Frida.BLACK) Frida.black = true;
+        else if (brick == Frida.VIOLET) Frida.violet = true;
+        else Frida.tint = brick;
+        Frida.draw(d, seat[0], seat[1] - Runner.SEAT_DROP, seat[2], heading[c] + (float) Math.PI, Chase.SIZE, Frida.SIT, 0f);
+        Frida.black = Frida.violet = false;
+        Frida.tint = 0;
     }
 
     // ---- the cars ----

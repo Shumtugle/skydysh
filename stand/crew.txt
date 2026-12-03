@@ -1,0 +1,28 @@
+# The town's brums at work round home: one up a ladder at a lamp, sparks at its head; one painting
+# a zebra between cones, the bars new behind him, cars stopping for him; one on an errand along a
+# pavement with a toolbox; a brum at the wheel of a pickup in the traffic. Their brick of every colour.
+screen 1096 2560
+wait 0.3
+keep mission 4
+keep kinds 2046
+restart
+free
+at 256 300 0
+wait 40
+crew
+lookat 194 1.2 407 8 2.5 0.8
+shot c0
+lookat 322 1.2 438 8 2.5 2.4
+shot c1
+lookat 135 3 142 7 1.5 2.4
+wait 0.2
+shot c2
+lookat 257 1 328 9 3 0.6
+wait 0.2
+shot c3
+lookat 200 1.5 294 7 1.5 2.0
+wait 0.2
+shot c4
+lookat 327 3 142 7 1.5 2.4
+wait 0.2
+shot c5

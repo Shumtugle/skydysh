@@ -1,0 +1,32 @@
+# A knot of cars in a crossing: three stood across each other a while; the brum painting the zebra
+# by it leaves his cart, takes hold of the first and pulls it back onto its lane, square along its
+# street, then the next, and the next; then back to his cart.
+screen 1096 2560
+wait 0.3
+keep mission 4
+keep kinds 2046
+restart
+free
+at 244 300 0.6
+wait 1
+jam 256 320
+crew
+lookat 256 1 320 16 9 0.5
+wait 1.5
+shot j0
+crew
+wait 2
+shot j1
+crew
+wait 2.5
+shot j2
+crew
+wait 3
+shot j3
+crew
+wait 3
+shot j4
+crew
+wait 4
+shot j5
+crew

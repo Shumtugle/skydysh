@@ -454,6 +454,17 @@ the sofa and she sits (or, with no job on, touch the glass sign of the game kept
 it, and she walks up to it and sits); the game is kept, and the screen in her head asks which mission now (or
 the next one, or just a rest). A touch, and she gets up.
 
+The town's brums are at work about it (see Crew), their brick of every colour the brums have
+(orange, black, yellow, blue, violet, grey, light blue, white), each cell's work its own, the
+same every time she passes: one up a ladder at a lamp post mending its lamp, sparks at its head;
+one painting a zebra afresh, a little cart of paint before him, cones at its ends, the bars new
+behind him, the cars stopping short of him and going round; one walking a pavement on an errand,
+a toolbox at his side. Some of the traffic is brums' pickups, a brum at each wheel, the pickup
+painted his colour (see Cars.BRUMS). Cars knotted in a crossing a while: the nearest brum on foot
+(not one up a ladder) leaves his work, walks to the first car, takes hold of it and pulls it back
+onto its own lane, square along its street, clear of the crossing and of the others; then the
+next of the knot; then back to his work. They are drawn, not walls.
+
 Duty pickups stand at the curbs here and there (not in a hunt), and once the delivery is done,
 one at the curb a few steps from home's door. Touch the wheel over one, or stand by it a
 moment, on any side, and she gets in. Driving is the easy way about the town, and the fast one, up

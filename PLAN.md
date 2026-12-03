@@ -220,6 +220,7 @@ release, each seen on the stand before the phone.
 - 1.5.7 The scooter a steel ball under the finger along the fireflies' way; Turbo; into the canal and hauled out with ropes.
 - 1.5.8 The runaways three to seven, new places each time, the time by how far they ran.
 - 1.5.9 The delivery begins at home: a violet brum backs a pickup into her garage and waits; off in it, he goes.
+- 1.6.0 Brums at work about the town in every colour (lamps, zebras, errands, at the wheels of pickups); a knot of cars pulled back into its lanes by a brum near.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.
@@ -261,10 +262,6 @@ release, each seen on the stand before the phone.
 
 ## Next
 
-- 1.6.0 Brums at work all over the town, on foot and at the wheel, of every colour (orange, black,
-  yellow, blue, violet, grey, light blue, white): mending lamps, painting the crossings' lines,
-  driving about on errands.
-- 1.6.1 Cars jammed at a crossing: a brum near walks up and pulls them back into their lanes.
 - Some day, past the motocross: her scooter sunk in a river or the canal, a duty brum pulls it out.
 - Then the museum episode (the portal, the museum under the cable car, the mazes, the archive,
   the jet pack, the buckets of snow).

@@ -510,6 +510,19 @@ public final class Stand implements World.Host {
             Arrival a = world.arrival;
             System.out.println(a == null ? "arrival none" : String.format("%7.2fs  arrival %d t %.1f pickup %.1f %.1f %.1f h %.2f in duty %b | her %.1f %.1f",
                     time, a.state, a.t, a.pickup.x, a.pickup.y, a.pickup.z, a.pickup.heading, world.duty.all.contains(a.pickup), world.runner.x, world.runner.z));
+        } else if (c.equals("jam")) {
+            // jam X Z: three cars knotted in the crossing nearest (x, z), jammed a while already
+            float cx = Math.round(f(p[1]) / City.CELL) * City.CELL, cz = Math.round(f(p[2]) / City.CELL) * City.CELL;
+            world.cars.standJam(cx, cz);
+            System.out.println(String.format("%7.2fs  jam at %.0f %.0f", time, cx, cz));
+        } else if (c.equals("crew")) {
+            // crew: the town's brums at work round her, each: what, where
+            Crew w = world.crew;
+            StringBuilder b = new StringBuilder(String.format("%7.2fs  crew %d (fixer %d):", time, w.n, w.fixer));
+            for (int k = 0; k < w.n; k++) b.append(String.format(" [%s %.0f %.0f]", w.job[k] == Crew.LAMP ? "lamp" : w.job[k] == Crew.LINES ? "lines" : "errand", w.x[k], w.z[k]));
+            for (int k = 0; k < Cars.MOST; k++)
+                if (world.cars.live(k) && world.cars.kindOf(k) == Cars.BRUMS) b.append(String.format(" {pickup %.0f %.0f}", world.cars.x[k], world.cars.z[k]));
+            System.out.println(b);
         } else if (c.equals("flies")) {
             // flies: the fireflies' way, how many, where each leg begins along it
             StringBuilder b = new StringBuilder(String.format("fireflies %d:", Course.flyN));
