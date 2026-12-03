@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.6.2
+
+- A new episode, the third, after the folder: the covered rink. A whole block two east of home,
+  past the taxi stand, is now a low grey hall under a steel roof, a band of glass round it, a porch
+  of glass on the south front and over it a puck between two crossed mallets, lit ice blue; a
+  ladder up its east end to the roof.
+- Inside, the ice is marked out as an air hockey table: rounded boards, a line and a circle across
+  the middle, a goal at each end. Freedie walks onto it through a gate in the near boards and plays
+  with her mallet, its head down on the ice before her; across from her a black brum of the club,
+  a little slow and a little late. A big puck, first to seven, the eye high over the near end. The
+  finger drives her from anywhere on the screen, keeping its distance; she never leaves her half.
+  The town's brums watch from the stands along the sides.
+- Won once, the rink's doors stay open to her, every game won there brings a few likes, and home's
+  list has a row for a game on the rink, straight onto the ice. The key at the bottom left, or the
+  way back, takes her off it.
 ## 1.6.1
 
 - One painter of zebras for the whole town, not one at every other crossing. Each job throws for

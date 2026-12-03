@@ -502,6 +502,18 @@ hall's word and mark, then the secretariat's), and at the desk it goes from her 
 clerk's ("Found it! Thank you."), the eye on the two of them; the dispatcher again: the job
 done, home now. If a brum gets there first, the mission is played again.
 
+The third, the covered rink (see Rink): a whole block two east of home, a low grey hall under a
+steel roof, its glass doors in a porch on the south front under a puck and two crossed mallets lit
+ice blue. Inside, the ice is marked out as the table of the game of pucks on air: rounded boards,
+a line and a circle across the middle, a goal at each end; the town's brums in the stands along the
+sides. Through the gate in the near boards she is on the ice, and the eye goes up over the near
+end, looking down the ice at a slant: she plays with her mallet, its head down on the ice before
+her, against a black brum of the club who plays by the same laws, a little slow and a little late;
+a big puck, first to seven. The finger drives her from anywhere on the screen and she keeps its
+distance; she never leaves her half. Lost, the next game begins at once; the key in the corner, or
+the way back, takes her off the ice. Won once, the doors stay open to her, each game won pays a few
+likes, and home's list has a row that puts her straight onto the ice.
+
 Where a job wants a thing used on something (the heap in the pass, a brum's pickup in a quarry, a
 light's box), a button floats over it, a box of things. Held, a ring opens round it of what may be
 used there: with a pickup near, what its bed holds (a charge, a rope, a ladder), and her own tools

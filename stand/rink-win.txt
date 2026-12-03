@@ -1,0 +1,30 @@
+# The rink's job won (1.6.2): on the ice, one goal from seven, the puck sent in; off the ice,
+# the job done, the report.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 6
+keep where 0
+restart
+mission 16
+wait 1
+close
+wait 0.5
+atlow 423 196.5 0
+eye off
+stick 0 -60
+wait 1.2
+stick off
+wait 1
+rink on
+wait 0.6
+rink shot
+wait 0.5
+shot w0
+rink
+wait 3
+shot w1
+rink
+wait 8
+shot w2
+rink

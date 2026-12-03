@@ -532,6 +532,20 @@ final class Rooms {
         return in;
     }
 
+    static Indoors rink(float doorX, float doorZ) {
+        Indoors in = new Indoors(doorX, doorZ, 0f, -1f, Rink.HALF, Rink.DEEP, 1, 4f, 1);
+        in.backDoor = false;
+        in.hasLift = false;
+        in.rink = true;
+        in.high = Rink.HIGH;
+        in.frameColor = 0x9AE4FF;
+        in.frameMat = DrawList.GLOW;
+        shell(in, 0x2E3238, false, 0xC9D2D8, 0x8C969E, DrawList.PLAIN);
+        Rink.furnish(in);
+        in.done();
+        return in;
+    }
+
     static Indoors concert(float doorX, float doorZ) {
         Indoors in = new Indoors(doorX, doorZ, 0f, -1f, Concert.HALF, Concert.DEEP, 1, 4f, 1);
         in.backDoor = false;

@@ -452,6 +452,8 @@ final class Indoors implements Ground {
     boolean concert;
     /** Whether this is the arcade's hall under the stacks' spire: its machines (see Arcade). */
     boolean arcade;
+    /** Whether this is the covered rink's hall: its ice, its boards, its stands (see Rink). */
+    boolean rink;
     /** Whether this is the town hall's hall: the secretariat's counter across from the lift, its front's middle (across, in). */
     boolean townHall;
     float deskU, deskV;

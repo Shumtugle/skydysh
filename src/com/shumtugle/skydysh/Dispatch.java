@@ -223,6 +223,8 @@ final class Dispatch {
     static final int BOX = 90;
     /** A pick that takes the arcade's coin chute on its own. */
     static final int CHUTE = 89;
+    /** Home's list: a game on the rink, once its job is done. */
+    static final int HOCKEY = 88;
 
     /** A pick that opens the stories done, each to be played again. */
     static final int STORIES = 96;
@@ -240,7 +242,7 @@ final class Dispatch {
 
     static {
         // every pick its own number: two picks sharing one take the same way (a walk once led back to the list)
-        int[] all = {SOLO, YARD, STOCK, BOX, CHUTE, STORIES, DRIVETEST, WALK, FLIGHT, TO_LIST, REST};
+        int[] all = {SOLO, YARD, STOCK, BOX, CHUTE, HOCKEY, STORIES, DRIVETEST, WALK, FLIGHT, TO_LIST, REST};
         for (int a = 0; a < all.length; a++) {
             if (all[a] < JUMP + 8 || all[a] <= World.KINDS) throw new IllegalStateException("pick " + all[a] + " among the jobs or the places");
             for (int b = a + 1; b < all.length; b++)
@@ -330,7 +332,7 @@ final class Dispatch {
      * folder, the delivery, the call out, the puppy, the tow, the hall's light, the archive, the
      * skid, the containers, the navigator, the hotheads, the black cherry.
      */
-    static final int[] LIKES = { 0, 20000, 200000, 50000, 60000, 70000, 30000, 40000, 50000, 50000, 10000, 80000, 90000, 100000, 30000 };
+    static final int[] LIKES = { 0, 20000, 200000, 50000, 60000, 70000, 30000, 40000, 50000, 50000, 10000, 80000, 90000, 100000, 30000, 0, 40000 };
     /** The panel on its own, put right from home's list: every time. */
     static final int PANEL_LIKES = 5000;
     /** Likes for a floor of the stock cleared from home's screen. */
@@ -378,6 +380,7 @@ final class Dispatch {
         if (Herd.its(round)) return priced(Lang.lines("brief.herd", round, null), round);
         if (Cherry.its(round)) return priced(Lang.lines("brief.cherry", round, null), round);
         if (Arcade.its(round)) return Lang.lines("brief.arcade", round, null);
+        if (Rink.its(round)) return Lang.lines("brief.rink", round, null);
         if (Fault.its(round)) return Lang.lines("brief.fault", round, null);
         return Lang.lines(round <= 1 ? "brief.first" : "brief.more", round, null);
     }
@@ -481,6 +484,11 @@ final class Dispatch {
     /** The arcade's broken machine mended and tried: the time. */
     static String[] arcaded(int round, String time) {
         return Lang.lines("report.arcade", round, time);
+    }
+
+    /** The rink's game won: the time. */
+    static String[] rinked(int round, String time) {
+        return Lang.lines("report.rink", round, time);
     }
 
     /** The puppy brought to the vets': the pay, what has been won in all, the time. */

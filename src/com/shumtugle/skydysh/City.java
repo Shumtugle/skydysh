@@ -313,6 +313,31 @@ final class City implements Ground {
     static final int CONCERT_I = -2, CONCERT_J = 4;
 
     /**
+     * The covered rink: built by hand, the whole of its block, east of the town hall's street; a
+     * long low hall of pale grey under a roof of steel, a band of glass round it, its glass doors
+     * in the middle of the south front under a canopy (see Rink).
+     */
+    static final int RINK_I = 6, RINK_J = 3;
+    static final float RINK_HIGH = 12f;
+
+    /** The rink's door, its middle at the front (x, z). */
+    static float rinkDoorX() {
+        // a bay east of the middle, clear of the lamp before it
+        return RINK_I * CELL + CELL * 0.5f + RINK_DOOR_OFF;
+    }
+
+    static final float RINK_DOOR_OFF = 7f;
+
+    static float rinkDoorZ() {
+        return RINK_J * CELL + FRONT;
+    }
+
+    /** Whether (x, z) is on the pavement right before the rink's door. */
+    static boolean atRink(float x, float z) {
+        return Math.abs(x - rinkDoorX()) < 1.6f && z > rinkDoorZ() - 1.6f && z < rinkDoorZ() + 0.2f;
+    }
+
+    /**
      * The town hall: built by hand, on the main way north from home, two rows inland; pale stone,
      * five storeys, a lift behind its middle door up to the roof, and on the roof a pad for a
      * helicopter, a flag over it. In its hall, the secretariat (see Rooms.townHall).
@@ -823,7 +848,7 @@ final class City implements Ground {
         if (i == PARK_I && j == PARK_J) return true;
         if (quarter(i, j)) return false;
         if (j == SHORE && (i == FACTORY_I || i == STORE_I)) return false;
-        if (i == TOWNHALL_I && j == TOWNHALL_J || i == ARCHIVE_I && j == ARCHIVE_J) return false;
+        if (i == TOWNHALL_I && j == TOWNHALL_J || i == ARCHIVE_I && j == ARCHIVE_J || i == RINK_I && j == RINK_J) return false;
         return (hash(i, j, 1) & 0xFF) < 30;
     }
 
@@ -2167,6 +2192,10 @@ final class City implements Ground {
             homeBlock(c, rnd, x0, z0);
             return;
         }
+        if (i == RINK_I && j == RINK_J) {
+            rink(c, x0 + a, x0 + b, z0 + a, z0 + b);
+            return;
+        }
         // the shop and the taxis' stand: their own north row, the yard behind shut in
         boolean shop = i == SHOP_I && j == SHOP_J, taxis = i == TAXI_I && j == TAXI_J;
         if (shop || taxis) open = false;
@@ -2720,6 +2749,77 @@ final class City implements Ground {
      * framed; boards with notes on them either side; its name over the doors in gilt letters, a
      * lyre on the pediment.
      */
+    /**
+     * The rink: the whole block. A long low hall of pale grey, a band of glass round it under the
+     * roof's edge, the roof a flat deck of steel with a long lantern of glass along its middle; in
+     * the middle of the south front a porch of glass under a canopy, the doors in it, and over the
+     * canopy the rink's sign: a puck between two crossed mallets, lit ice blue. A ladder up the
+     * east end to the roof.
+     */
+    private void rink(Cell c, float x0, float x1, float z0, float z1) {
+        DrawList d = c.boxes, small = c.detail;
+        float cx = (x0 + x1) * 0.5f, cz = (z0 + z1) * 0.5f, hx = (x1 - x0) * 0.5f, hz = (z1 - z0) * 0.5f;
+        float high = RINK_HIGH;
+        int wall = 0xD9DEE2, band = 0xB9C2C9, steel = 0x8C969E, glass = 0x3A5866, ice = 0x9AE4FF, dark = 0x2A3036;
+        d.box(cx, high * 0.5f, cz, hx, high * 0.5f, hz, null, wall, DrawList.STONE);
+        // the plinth, the band of glass round the top, its mullions, the cornice
+        d.box(cx, 0.45f, cz, hx + 0.08f, 0.45f, hz + 0.08f, null, band, DrawList.STONE);
+        float gy = high - 2.6f;
+        d.box(cx, gy, cz, hx + 0.05f, 1.6f, hz + 0.05f, null, glass, DrawList.GLASS);
+        for (float u = x0 + 2f; u < x1 - 1f; u += 3f)
+            for (int e = -1; e <= 1; e += 2) small.box(u, gy, cz + e * (hz + 0.09f), 0.08f, 1.6f, 0.04f, null, steel, DrawList.PLAIN);
+        for (float v = z0 + 2f; v < z1 - 1f; v += 3f)
+            for (int e = -1; e <= 1; e += 2) small.box(cx + e * (hx + 0.09f), gy, v, 0.04f, 1.6f, 0.08f, null, steel, DrawList.PLAIN);
+        d.box(cx, high - 0.4f, cz, hx + 0.3f, 0.4f, hz + 0.3f, null, band, DrawList.STONE);
+        // tall narrow windows low down along the front, as at the side of a stand
+        for (float u = x0 + 3f; u < x1 - 2f; u += 4f) {
+            if (Math.abs(u - cx - RINK_DOOR_OFF) < 8f) continue;
+            small.box(u, 3.4f, z0 - 0.06f, 0.5f, 2.2f, 0.04f, null, glass, DrawList.GLASS);
+        }
+        // the roof: the deck of steel, the lantern of glass along its middle, ribs over it
+        d.box(cx, high + 0.1f, cz, hx, 0.1f, hz, null, steel, DrawList.PLAIN);
+        float lh = 2.2f, lw = hz * 0.32f, ll = hx - 6f;
+        d.box(cx, high + 0.2f + lh * 0.5f, cz, ll, lh * 0.5f, lw, null, glass, DrawList.GLASS);
+        for (float u = cx - ll; u <= cx + ll + 0.01f; u += 3f)
+            small.box(u, high + 0.2f + lh + 0.05f, cz, 0.08f, 0.08f, lw + 0.1f, null, steel, DrawList.PLAIN);
+        small.box(cx, high + 0.2f + lh + 0.1f, cz, ll + 0.2f, 0.06f, 0.12f, null, steel, DrawList.PLAIN);
+        // the porch of glass on the south front, its doors, the canopy and its sign: at the door, clear of the lamp
+        float dx = cx + RINK_DOOR_OFF;
+        float ph = 0.75f, pw = 6f, pz = z0 - ph;
+        // its panes: the front and the two ends, thin (the eye may stand in the porch, behind her)
+        for (int e = -1; e <= 1; e += 2)
+            d.box(dx + e * (pw + 1.2f) * 0.5f, 2.4f, pz + 0.03f, (pw - 1.2f) * 0.5f, 2.4f, 0.03f, null, glass, DrawList.GLASS);
+        d.box(dx, 3.85f, pz + 0.03f, 1.2f, 0.95f, 0.03f, null, glass, DrawList.GLASS);
+        for (int e = -1; e <= 1; e += 2) d.box(dx + e * pw, 2.4f, z0 - ph * 0.5f, 0.03f, 2.4f, ph * 0.5f, null, glass, DrawList.GLASS);
+        d.box(dx, 4.85f, z0 - ph * 0.5f, pw, 0.05f, ph * 0.5f, null, dark, DrawList.PLAIN);
+        for (float u = dx - pw; u <= dx + pw + 0.01f; u += 2f)
+            small.box(u, 2.4f, pz - 0.03f, 0.06f, 2.4f, 0.04f, null, dark, DrawList.PLAIN);
+        small.box(dx, 2.8f, pz - 0.05f, 1.15f, 0.04f, 0.04f, null, dark, DrawList.PLAIN);
+        small.box(dx, 1.4f, pz - 0.06f, 1.05f, 1.4f, 0.02f, null, 0x1E2A30, DrawList.GLASS);
+        d.box(dx, 5.05f, z0 - 1.6f, pw + 1.2f, 0.18f, 1.6f, null, band, DrawList.STONE);
+        small.box(dx, 4.84f, z0 - 3.1f, pw + 1.1f, 0.03f, 0.04f, null, ice, DrawList.GLOW);
+        // the sign: a disc and two mallets crossed over it, on the front over the canopy
+        float sy = 7.6f, sz = z0 - 0.08f;
+        small.box(dx, sy, sz + 0.02f, 2.1f, 2.1f, 0.03f, null, dark, DrawList.PLAIN);
+        for (int e = -1; e <= 1; e += 2) {
+            float a = e * 0.75f, co = (float) Math.cos(a), si = (float) Math.sin(a);
+            float[] t = {co, -si, 0f, si, co, 0f, 0f, 0f, 1f};
+            small.box(dx, sy, sz - 0.02f, 0.09f, 1.7f, 0.02f, t, ice, DrawList.GLOW);
+            small.box(dx - si * 1.45f, sy + co * 1.45f, sz - 0.03f, 0.42f, 0.2f, 0.02f, t, ice, DrawList.GLOW);
+        }
+        for (int k = 0; k < 6; k++) {
+            float a = k * (float) (Math.PI / 6), co = (float) Math.cos(a), si = (float) Math.sin(a);
+            float[] t = {co, -si, 0f, si, co, 0f, 0f, 0f, 1f};
+            small.box(dx, sy - 1.15f, sz - 0.04f, 0.42f, 0.11f, 0.02f, t, 0xF4FBFF, DrawList.GLOW);
+        }
+        c.wall(x0, z0, x1, z1, high + 0.2f);
+        c.wall(cx - ll, cz - lw, cx + ll, cz + lw, high + 0.2f + lh);
+        c.wall(dx - pw, pz, dx - 1.2f, z0, 4.8f);
+        c.wall(dx + 1.2f, pz, dx + pw, z0, 4.8f);
+        c.house(cx, cz, hx, hz, high + 0.2f, 0f, -1f, 0f);
+        ladder(c, x1, cz + 6f, WALK_TOP, high + 0.2f, 1f, 0f, false);
+    }
+
     private void concertHall(Cell c, float x0, float x1, float z0, float z1) {
         DrawList d = c.boxes, small = c.detail;
         float cx = (x0 + x1) * 0.5f, cz = (z0 + z1) * 0.5f, hx = (x1 - x0) * 0.5f, hz = (z1 - z0) * 0.5f;
@@ -3315,7 +3415,7 @@ final class City implements Ground {
         if (i == OLD_I && j == OLD_J || i == PORT_I && j == PORT_J || i == HOME_I && j == HOME_J
                 || i == SHOP_I && j == SHOP_J || i == TAXI_I && j == TAXI_J || i == ARCHIVE_I && j == ARCHIVE_J
                 || i == CLINIC_I && j == CLINIC_J || i == CONCERT_I && j == CONCERT_J || i == TOWNHALL_I && j == TOWNHALL_J
-                || i == WORKSHOP_I && j == WORKSHOP_J || j == SHORE && (i == FACTORY_I || i == STORE_I))
+                || i == WORKSHOP_I && j == WORKSHOP_J || j == SHORE && (i == FACTORY_I || i == STORE_I) || i == RINK_I && j == RINK_J)
             return -1;
         long h = hash(i, j, 12);
         if (Math.floorMod(h, 100L) >= 36) return -1;
@@ -3323,7 +3423,8 @@ final class City implements Ground {
     }
 
     int yardWays(int i, int j, float[] out, int max) {
-        if (!block(i, j) || oldTown(i, j) || square(i, j) || i == PORT_I && j == PORT_J || Stacks.in(i, j) || gene(i, j) >= 0) return 0;
+        if (!block(i, j) || oldTown(i, j) || square(i, j) || i == PORT_I && j == PORT_J || Stacks.in(i, j) || gene(i, j) >= 0
+                || i == RINK_I && j == RINK_J) return 0;
         int n = 0;
         float x0 = i * CELL, z0 = j * CELL, mid = CELL * 0.5f, a = FRONT, b = CELL - FRONT;
         // the arch, as block makes it: through the north row, or the south one

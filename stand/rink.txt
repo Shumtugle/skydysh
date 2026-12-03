@@ -1,0 +1,39 @@
+# The rink (1.6.2): the job after the folder, its briefing; the block east of the taxis, its
+# porch and sign; in at the glass doors, the hall: the ice marked as a table, the boards, the
+# stands with the town's brums; onto the ice through the gate, the game: the black brum across.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 6
+keep where 0
+restart
+mission 16
+wait 1
+shot r0
+close
+wait 1
+atlow 423 196.5 0
+wait 0.6
+shot r1
+lookat 423 5 200 24 9 0.3
+shot r2
+eye off
+stick 0 -60
+wait 1.2
+stick off
+wait 1
+shot r3
+rink
+wait 0.5
+shot r4
+rink on
+wait 0.6
+rink
+shot r5
+rink auto
+wait 6
+shot r6
+rink
+wait 20
+shot r7
+rink

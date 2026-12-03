@@ -1,0 +1,12 @@
+# The rink from outside (1.6.2): its front on the street, the porch and the sign; from above, its roof.
+screen 1096 2560
+wait 0.4
+keep kinds 65542
+restart
+free
+atlow 423 190 0
+wait 0.5
+lookat 423 6 210 34 10 0.35
+shot o0
+lookat 416 6 224 70 50 0.8
+shot o1

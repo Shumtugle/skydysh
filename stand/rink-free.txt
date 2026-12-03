@@ -1,0 +1,34 @@
+# The rink on no job (1.6.2): its job done once, its doors open to her; in, onto the ice, a game;
+# the key in the corner takes her off it; out through the doors again.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 65542
+keep where 0
+restart
+free
+wait 0.5
+atlow 423 196.5 0
+eye off
+stick 0 -60
+wait 1.2
+stick off
+wait 1
+rink
+rink on
+wait 0.6
+rink
+rink auto
+wait 4
+shot f0
+down 30 598
+up 30 598
+wait 0.5
+rink
+shot f1
+stick 0 60
+wait 2.5
+stick off
+wait 1
+shot f2
+where

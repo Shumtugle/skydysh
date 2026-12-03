@@ -1561,6 +1561,10 @@ public final class Stand implements World.Host {
             int k = p[1].equals("skip") ? -1 : p[1].equals("back") ? -2 : p[1].equals("again") ? -3 : Integer.parseInt(p[1]);
             System.out.println(String.format("%7.2fs  %s", time, world.standChute(k)));
             step();
+        } else if (c.equals("rink")) {
+            // rink [auto|hand|off|on]: the rink's game now; its player by a hand or the finger, off the ice, put on it
+            System.out.println(String.format("%7.2fs  %s", time, world.standRink(p.length > 1 ? p[1] : "")));
+            step();
         } else if (c.equals("machine")) {
             // machine: what the arcade's machine is doing now
             System.out.println(String.format("%7.2fs  %s", time, world.standMachine()));

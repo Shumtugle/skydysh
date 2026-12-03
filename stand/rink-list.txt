@@ -1,0 +1,28 @@
+# The rink from home's list (1.6.2): its row once its job is done; picked, she is on the ice at
+# once, a game on; then out of the hall through its doors onto the pavement.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 65542
+keep where 0
+restart
+home
+wait 1.5
+listsign
+wait 0.8
+shot l0
+pick 88
+wait 2.5
+rink
+shot l1
+rink off
+wait 0.3
+inroom 0 2.2
+face 3.1416
+eye off
+stick 0 -60
+wait 1.6
+stick off
+wait 1
+where
+shot l2
