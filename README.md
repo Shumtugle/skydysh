@@ -542,7 +542,11 @@ briefing a sign of a question floats by the screen: touched, a still page of wha
 mission and what it asks; the same from under the pause while it is played.
 
 The third mission, the delivery: a load waits at the factory with the chimney, west along the
-shore road, and is wanted at the store, east along it. A duty pickup to the factory's gate,
+shore road, and is wanted at the store, east along it. It begins in home's garden before the
+garage (see Arrival): with no pickup of home's own yet, a violet brum drives one along the street
+behind, stops past the drive, backs it round the corner and into the garage, gets out and waits by
+the doorway; the dispatcher: take the wheel; driven off in it, he walks out to the street and away
+east, and the pickup is home's from then on. A pickup to the factory's gate,
 stood in the bay painted before it; out of it and in at the gate: the stock (Rooms.stock), the
 console far at the back, the way to it shut by crates; a few steps in, the dispatcher, and the
 stock seen from above, a puzzle of sliding crates (see Crates) between her and the door, a new floor

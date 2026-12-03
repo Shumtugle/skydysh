@@ -29,6 +29,7 @@ final class Lang {
         EN.put("brief.again", "Dispatch \u2014 {kind}||Replay job.||Find the folder on the roofs|before the others.||Touch to go");
         EN.put("report.folder", "Dispatch \u2014 {kind}||The folder is at the town hall, in good hands."
                 + "||Time: {time}||Touch to go on");
+        EN.put("delivery.given", "Dispatch \u2014 {kind}||The pickup is in the garage.|Take the wheel.||Touch to go on");
         EN.put("delivery.car", "Dispatch \u2014 {kind}||You are at the wheel.|A thumb on the glass is the wheel:"
                 + "|aside it turns, up is the throttle,|down the brake.|Stopped, hold it down,|and the pickup backs.||The button on the right gets you out.||Touch to go on");
         EN.put("delivery.factory", "Dispatch \u2014 {kind}||The factory is near.|Put the pickup in the yellow bay at the gate."
@@ -50,7 +51,7 @@ final class Lang {
         EN.put("report.lost", "Dispatch \u2014 {kind}||Another brum took the folder.||Touch to go on");
         EN.put("lost.short", "TOO LATE");
         EN.put("brief.delivery", "Dispatch \u2014 {kind}||Carry four crates|from the factory to the warehouse."
-                + "||Take a duty pickup.|The factory is west of home,|the warehouse east.||At the factory stop in the bay,|get out and go in at the gate:|clear the way to the console.|At the warehouse, just the bay."
+                + "||The pickup will be in the garage.|The factory is west of home,|the warehouse east.||At the factory stop in the bay,|get out and go in at the gate:|clear the way to the console.|At the warehouse, just the bay."
                 + "|Then home.||Touch to go");
         EN.put("report.delivery", "Dispatch \u2014 {kind}||Four crates in the warehouse.||Time: {time}"
                 + "||Touch to go on");

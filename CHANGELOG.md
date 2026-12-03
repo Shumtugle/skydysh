@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.9
+
+- The delivery begins at home: she stands in the garden before the garage, and a violet brum
+  drives a pickup along the street, stops past the drive and backs it into her garage. He gets out
+  and waits by the door; the dispatcher tells her to take the wheel. When she drives off, he walks
+  out to the street and away. The pickup stays home's own after.
+
 ## 1.5.8
 
 - The runaways are new every time: three to seven of them, in new places each time a hunt is

@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.5.8";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.5.9";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -349,6 +349,8 @@ final class World {
     Chase chase;                             // the nearest of them still loose
     Folder folder;                           // the mission now, when it is the folder's
     Delivery delivery;                       // the mission now, when it is a delivery
+    Arrival arrival;                         // the delivery's pickup being brought to home's garage
+    private final float[] herAt = new float[3];
     Rescue rescue;                           // the mission now, when it is a call out
     /** A call out done with: what its blast left lies in the pass, till she is far off. */
     private Rescue debris;
@@ -557,6 +559,7 @@ final class World {
         startHome = indoors != null && indoors.home;
         int n = mission.round + 1;
         delivery = null;
+        dropArrival();
         rescue = null;
         puppy = null;
         tow = null;
@@ -671,6 +674,18 @@ final class World {
             folder = null;
             delivery = new Delivery();
             chase = nobody;
+            // she starts in home's garden before the garage; with no pickup of home's own yet, a
+            // violet brum brings one along the street and backs it in
+            if (driving != null) getOut();
+            Arrival.herPlace(herAt);
+            runner.put(herAt[0], City.WALK_TOP, herAt[1], herAt[2]);
+            runner.recenter();
+            if (arrival != null) arrival.pickup.kept = false;
+            arrival = null;
+            if (!city.homePickup) {
+                arrival = new Arrival(city);
+                duty.all.add(arrival.pickup);
+            }
         } else if (Folder.its(n)) {
             mission.round = n;
             // the same folder where it was for a try again: the same task
@@ -1331,6 +1346,7 @@ final class World {
         free = true;
         folder = null;
         delivery = null;
+        dropArrival();
         rescue = null;
         puppy = null;
         crowd = null;
@@ -2750,6 +2766,7 @@ final class World {
             free = true;
             folder = null;
             delivery = null;
+            dropArrival();
             // the pass open, a pickup is down in the quarry past it: the tow at once, on one screen;
             // what the blast left lies in the pass a while yet
             boolean chainTow = rescue != null && !replay && !passed(6);
@@ -7684,6 +7701,7 @@ final class World {
         free = true;
         folder = null;
         delivery = null;
+        dropArrival();
         rescue = null;
         puppy = null;
         crowd = null;
@@ -8208,6 +8226,18 @@ final class World {
         if (crates != null) {
             cratesStep(dt);
             return;
+        }
+        // the pickup brought: he waits at the doorway, the dispatcher says take the wheel; off in it, he goes
+        if (arrival != null) {
+            boolean waiting = arrival.update(dt, city, driving);
+            arrival.face(runner.x, runner.z);
+            if (waiting && !arrival.told && dispatch == null) {
+                arrival.told = true;
+                letGo();
+                host.sound(Synth.CHIME, 0.4f, 1f);
+                dispatch = new Dispatch(host, Lang.lines("delivery.given", mission.round, null));
+            }
+            if (arrival.state == Arrival.GONE) arrival = null;
         }
         int got = delivery.update(dt, duty, truck(), runner, host);
         // the pickup in the factory's bay, she out of it at the gate: in
@@ -10194,7 +10224,7 @@ final class World {
         Pickup best = null;
         float bd = 1e18f;
         for (Pickup p : duty.all) {
-            if (!p.truck()) continue;
+            if (!p.truck() || bringing(p)) continue;
             float dd = (p.x - x) * (p.x - x) + (p.z - z) * (p.z - z);
             if (dd < bd) {
                 bd = dd;
@@ -10202,6 +10232,19 @@ final class World {
             }
         }
         return best;
+    }
+
+    /** The brum bringing the pickup gone with the job: the pickup, if still on its way in, with him. */
+    private void dropArrival() {
+        if (arrival == null) return;
+        arrival.pickup.kept = false;
+        if (arrival.state == Arrival.DRIVING) duty.all.remove(arrival.pickup);
+        arrival = null;
+    }
+
+    /** Whether p is the pickup being driven in by the brum who brings it (not to be got into yet). */
+    private boolean bringing(Pickup p) {
+        return arrival != null && p == arrival.pickup && arrival.state == Arrival.DRIVING;
     }
 
     /** Where the way goes, in a word at the top: large, unless it is too long to clear the corners. */
@@ -10833,6 +10876,7 @@ final class World {
             rescue.draw(d, r, eyeX, eyeZ);
         } else if (debris != null) debris.draw(d, r, eyeX, eyeZ);
         if (tow != null) tow.draw(d, time);
+        if (arrival != null) arrival.draw(d, time, city);
         // what the beds of the pickups near her hold
         if (duty != null) for (Pickup p : duty.all) {
             float dx = p.x - runner.x, dz = p.z - runner.z;

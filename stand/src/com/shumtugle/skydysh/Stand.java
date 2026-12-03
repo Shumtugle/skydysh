@@ -505,6 +505,11 @@ public final class Stand implements World.Host {
             // brief: the briefing for the mission now, and the hunt's lot (how many, how long)
             System.out.println(String.join(" / ", world.standBriefing()).replace("||", " / "));
             System.out.println(String.format("hunt: %d brums, %.0f s", world.mission.brums.length, world.mission.limit));
+        } else if (c.equals("arrival")) {
+            // arrival: the brum bringing the delivery's pickup, his state, the pickup, her
+            Arrival a = world.arrival;
+            System.out.println(a == null ? "arrival none" : String.format("%7.2fs  arrival %d t %.1f pickup %.1f %.1f %.1f h %.2f in duty %b | her %.1f %.1f",
+                    time, a.state, a.t, a.pickup.x, a.pickup.y, a.pickup.z, a.pickup.heading, world.duty.all.contains(a.pickup), world.runner.x, world.runner.z));
         } else if (c.equals("flies")) {
             // flies: the fireflies' way, how many, where each leg begins along it
             StringBuilder b = new StringBuilder(String.format("fireflies %d:", Course.flyN));

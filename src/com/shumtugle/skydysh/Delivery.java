@@ -2,7 +2,7 @@ package com.shumtugle.skydysh;
 
 /**
  * The delivery: a load waits at the factory on the shore road, west of home, and is wanted at the
- * store, east of it. She finds a duty pickup and drives it to the factory and stands it in the bay
+ * store, east of it. A pickup is brought to home's garage for her (see Arrival); she drives it (or any other) to the factory and stands it in the bay
  * before its gate; then she gets out and goes in at the gate: the stock, its console far at the
  * back. A few steps in, the dispatcher: the way is shut by crates. The stock seen from above, the
  * crates to be slid out of the way of the door (see Crates); through it, she is before the console;
