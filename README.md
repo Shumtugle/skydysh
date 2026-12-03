@@ -457,9 +457,12 @@ the next one, or just a rest). A touch, and she gets up.
 The town's brums are at work about it (see Crew), their brick of every colour the brums have
 (orange, black, yellow, blue, violet, grey, light blue, white), each cell's work its own, the
 same every time she passes: one up a ladder at a lamp post mending its lamp, sparks at its head;
-one painting a zebra afresh, a little cart of paint before him, cones at its ends, the bars new
-behind him, the cars stopping short of him and going round; one walking a pavement on an errand,
-a toolbox at his side. Some of the traffic is brums' pickups, a brum at each wheel, the pickup
+one walking a pavement on an errand, a toolbox at his side (one already about goes on as he was
+when she comes into another cell). And the town's one painter of zebras (see Painter): each job
+throws for him, out or not, and out, somewhere in the town; he walks the pavements from crossing
+to crossing, a street or two, and at one paints its zebra afresh, once across, cones at its ends,
+a little cart of paint before him, the bars new behind him, the cars stopping short of him and
+going round; then the cones up and on. Some of the traffic is brums' pickups, a brum at each wheel, the pickup
 painted his colour (see Cars.BRUMS). Cars knotted in a crossing a while: the nearest brum on foot
 (not one up a ladder) leaves his work, walks to the first car, takes hold of it and pulls it back
 onto its own lane, square along its street, clear of the crossing and of the others; then the

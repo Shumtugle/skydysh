@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.0";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.1";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -549,7 +549,17 @@ final class World {
     }
 
     /** The next mission, round (x, z): in turn five brums loose, the folder, a delivery, a call out. */
+    static final String SAVE_PAINTER = "painter.salt";
+
+    /** The town's painter of zebras: out on this job or not, and where (a count kept with the game, raised each job). */
+    private void rollPainter() {
+        int salt = host.loadInt(SAVE_PAINTER) + 1;
+        host.saveInt(SAVE_PAINTER, salt);
+        crew.painter.roll(city, 0x9A1E7L + salt * 7919L);
+    }
+
     private void begin(float x, float z) {
+        rollPainter();
         if (driving != null) getOut();
         free = false;
         chainPoint = false;

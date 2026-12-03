@@ -1,0 +1,29 @@
+# The town's one painter of zebras, out on this job: at a crossing's corner, his cones set out at
+# a zebra's ends; across it once, his cart before him, the bars new behind him, a car stopping
+# short of him; the cones up; on along the pavement to the next crossing, no further painting here.
+screen 1096 2560
+wait 0.3
+keep mission 4
+keep kinds 2046
+restart
+free
+at 244 300 0.6
+wait 0.5
+painter 262 327
+crew
+lookat 256 1 326 14 6 0.4
+wait 2
+shot p0
+wait 6
+shot p1
+wait 8
+shot p2
+wait 8
+shot p3
+crew
+wait 8
+shot p4
+crew
+wait 20
+shot p5
+crew

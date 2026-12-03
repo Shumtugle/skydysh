@@ -221,6 +221,7 @@ release, each seen on the stand before the phone.
 - 1.5.8 The runaways three to seven, new places each time, the time by how far they ran.
 - 1.5.9 The delivery begins at home: a violet brum backs a pickup into her garage and waits; off in it, he goes.
 - 1.6.0 Brums at work about the town in every colour (lamps, zebras, errands, at the wheels of pickups); a knot of cars pulled back into its lanes by a brum near.
+- 1.6.1 One painter of zebras for the town, out on some jobs, once across a zebra and on; the errand brums keep their way.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

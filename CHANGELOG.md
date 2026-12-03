@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.1
+
+- One painter of zebras for the whole town, not one at every other crossing. Each job throws for
+  him: out or not, and if out, somewhere in the town she may or may not pass. He walks the
+  pavements from crossing to crossing, and at one in a while paints its zebra, once across,
+  between his cones; then on to another. He no longer appears in the middle of the road.
+- The brums on errands no longer jump back to where they began when she comes into another block:
+  each goes on as he was.
+
 ## 1.6.0
 
 - Brums at work all over the town, of every colour: orange, black, yellow, blue, violet, grey,
