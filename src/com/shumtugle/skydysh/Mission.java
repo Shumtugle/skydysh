@@ -25,6 +25,10 @@ final class Mission {
     int round;
     /** What makes the next hunt's lot its own (counted up by the world each time one is begun). */
     int salt;
+    /** The game's first hunt, not yet won: always the same five, as the game began with them, five minutes for them. */
+    boolean first;
+    static final int FIRST_FIVE = 5;
+    static final float FIRST_LIMIT = 300f, FIRST_NEAREST = 150f, FIRST_STEP = 55f, FIRST_SPREAD = 50f;
     /** Whether the time ran out with some still loose. */
     boolean late;
     private final long seed;
@@ -39,10 +43,14 @@ final class Mission {
      */
     void start(float x, float z) {
         round++;
-        Random rnd = new Random(seed + round * 7919L + salt * 104729L);
         clock = 0f;
         doneAt = -1f;
         late = false;
+        if (first) {
+            startFirst(x, z);
+            return;
+        }
+        Random rnd = new Random(seed + round * 7919L + salt * 104729L);
         int n = FEWEST + rnd.nextInt(MOST - FEWEST + 1);
         brums = new Chase[n];
         float[] cx = new float[n], cz = new float[n];
@@ -63,6 +71,24 @@ final class Mission {
             cz[k] = (cj + 0.5f) * City.CELL;
         }
         limit = limit(x, z, cx, cz);
+    }
+
+    /** The first hunt, as the game began with it: five, one a way round the compass each, further and further off; five minutes. */
+    private void startFirst(float x, float z) {
+        Random rnd = new Random(seed + round * 7919L);
+        brums = new Chase[FIRST_FIVE];
+        float turn = rnd.nextFloat() * 6.2832f;
+        for (int k = 0; k < FIRST_FIVE; k++) {
+            float a = turn + (k + 0.3f + rnd.nextFloat() * 0.4f) * 6.2832f / FIRST_FIVE;
+            float d = FIRST_NEAREST + k * FIRST_STEP + rnd.nextFloat() * FIRST_SPREAD;
+            int ci = Math.round((x + (float) Math.sin(a) * d) / City.CELL);
+            int cj = Math.round((z + (float) Math.cos(a) * d) / City.CELL);
+            if (cj < City.SHORE) cj = 2 * City.SHORE - cj;
+            if (cj >= City.EDGE_J) cj = Math.max(City.SHORE, 2 * (City.EDGE_J - 1) - cj);
+            ci = Math.max(City.WEST_I, Math.min(City.EAST_I, ci));
+            brums[k] = new Chase(rnd.nextLong(), ci, cj, City.way(ci, cj, rnd.nextInt(4)));
+        }
+        limit = FIRST_LIMIT;
     }
 
     /** The time for a hunt from (x, z) round the cells at (cx, cz): see PACE. */

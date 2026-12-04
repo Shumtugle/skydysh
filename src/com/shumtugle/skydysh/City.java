@@ -1806,6 +1806,8 @@ final class City implements Ground {
         // the wild shore along the south, far from the island's corners: as it was
         if (j == SHORE - 1 && side > Coast.ROUND + CELL) return COAST_NONE;
         if (hi < -2f) return COAST_SEA;
+        // the woods' cells along the town's last streets carry those streets: dry land all of them, drawn as woods
+        if ((i == EAST_I + 1 || i == WEST_I - 1) && j >= SHORE && j <= EDGE_J && lo > 0f) return COAST_NONE;
         return lo < Coast.BAND ? COAST_SHORE : COAST_NONE;
     }
 
@@ -1839,7 +1841,8 @@ final class City implements Ground {
             // a run of flat columns of one kind along the row, drawn as one
             float runA = Float.NaN, runTop = 0f;
             int runRgb = 0, runMat = 0;
-            for (float gx = x0 + h; gx < x0 + CELL + 0.01f; gx += st) {
+            // one step past the cell's end: there the last run along the row is closed and drawn
+            for (float gx = x0 + h; gx < x0 + CELL + h + 0.01f; gx += st) {
                 boolean last = gx > x0 + CELL - h;
                 float top = 0f, sl = 0f, gxd = 0f, gzd = 0f;
                 int rgb = 0, mat = 0;
@@ -2002,6 +2005,8 @@ final class City implements Ground {
      * bank of sand going down to the beach, the beach as the town's, wet sand to the water, a log
      * washed up now and then, a few rocks.
      */
+    static final int BANK_PIECES = 16;
+
     private void wildShore(Cell c, int i, float x0, float z0) {
         DrawList d = c.boxes;
         Random rnd = new Random(hash(i, -1, 13));
@@ -2014,7 +2019,11 @@ final class City implements Ground {
         float dy = -SAND, dz = gTop - foot, len = (float) Math.sqrt(dy * dy + dz * dz);
         float s = dy / len, k = dz / len;
         float[] tilt = {1f, 0f, 0f, 0f, k, s, 0f, -s, k};
-        d.box(mx, SAND * 0.5f - 0.2f * k, (gTop + foot) * 0.5f, hx, 0.2f, len * 0.5f + 0.1f, tilt, 0xD8BC8A, DrawList.GRAIN);
+        // in pieces along the shore: where the canal comes down to the sea only the pieces in its way are cut out
+        for (int q = 0; q < BANK_PIECES; q++) {
+            float px = x0 + (q + 0.5f) * CELL / BANK_PIECES;
+            d.box(px, SAND * 0.5f - 0.2f * k, (gTop + foot) * 0.5f, CELL * 0.5f / BANK_PIECES + 0.01f, 0.2f, len * 0.5f + 0.1f, tilt, 0xD8BC8A, DrawList.GRAIN);
+        }
         d.box(mx, (SAND + low) * 0.5f, (foot + wet) * 0.5f, hx, (SAND - low) * 0.5f, (foot - wet) * 0.5f, null, 0xD8BC8A, DrawList.GRAIN);
         d.box(mx, (WET + low) * 0.5f, (wet + sea) * 0.5f, hx, (WET - low) * 0.5f, (wet - sea) * 0.5f, null, 0xBFA27A, DrawList.GRAIN);
         // a log washed up, grey, now and then

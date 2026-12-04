@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.7
+
+- The ground by the island's coast: the last flat run of each row of a coast cell was never drawn (the
+  row's loop stopped a step short), so the woods east and west of the town showed the sky through
+  wide strips of them. Closed now. The woods' cells along the town's last streets, dry land all of
+  them, are drawn as woods again, their street and curb with them.
+- The wild shore's sand bank laid in pieces along the shore: where the canal comes down to the sea
+  only the pieces in its way are cut out, not the whole bank of its cell.
+- The game's first hunt, till it is won, is again the five it began with and five minutes; a hunt
+  from the list after it is its own lot each time, as since 1.5.8.
+
 ## 1.6.6
 
 - The trials' screen has the mini-games under the jobs: the stone ball over the clouds, picked there,

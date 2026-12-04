@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.6";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.7";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -719,9 +719,12 @@ final class World {
             chase = folder.rivals[0];
         } else {
             folder = null;
-            // a hunt: its own lot each time it is begun
-            huntSalt++;
-            host.saveInt(SAVE_HUNT_SALT, huntSalt);
+            // a hunt: the game's first one, till it is won, always the five it began with; after it, its own lot each time
+            mission.first = (kindsWon & (1 << 1)) == 0;
+            if (!mission.first) {
+                huntSalt++;
+                host.saveInt(SAVE_HUNT_SALT, huntSalt);
+            }
             mission.salt = huntSalt;
             mission.start(x, z);
             chase = mission.target(null);

@@ -1,0 +1,26 @@
+# The game's first hunt (1.6.7): till it is won, always the five it began with, five minutes; once won,
+# its own lot each time from the list.
+screen 1096 2560
+lang ru
+keep kinds 0
+restart
+wait 0.4
+mission 1
+wait 1
+brief
+shot f0
+mission 1
+wait 1
+brief
+shot f1
+keep kinds 2
+restart
+wait 0.4
+mission 1
+wait 1
+brief
+shot f2
+mission 1
+wait 1
+brief
+shot f3
