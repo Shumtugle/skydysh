@@ -287,6 +287,10 @@ final class Lang {
         EN.put("now.goal.rink", "The rink is two blocks east of home, past the taxi stand. Glass doors in the middle of its south side.");
         EN.put("now.goal.rink.ice", "Onto the ice through the gate in the near boards, right of the goal. Step onto the ice and the game begins.");
         EN.put("kind.hockey", "A game on the rink");
+        EN.put("kind.lane", "A ball over the clouds");
+        EN.put("lane.how", "Lead the ball left and right with a finger");
+        EN.put("report.lane", "A ball over the clouds||Pins down: {pins} of 10.|Balls off the way: {fell}.||Time: {time}||Touch to go on");
+        EN.put("report.lane.clean", "A ball over the clouds||Pins down: {pins} of 10.|No ball fell off the way.||Time: {time}||Touch to go on");
         EN.put("kind.15", "Arcade");
         EN.put("brief.arcade", "Dispatch \u2014 {kind}||Deep in the night. In the stacks,|under the tallest tower, there is|an arcade. It is open till morning.||One machine has gone dark:|its screen hisses in grey bands.||Open its back cover|and mend it.||Touch to begin");
         EN.put("report.arcade", "Dispatch \u2014 {kind}||The machine works again.||Time: {time}||Touch to go on");

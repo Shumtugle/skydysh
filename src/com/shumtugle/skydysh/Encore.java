@@ -7,7 +7,7 @@ package com.shumtugle.skydysh;
  */
 final class Encore {
     /** Which puzzle it was, so that the next of the same is opened. */
-    static final int PANEL = 1, STOCK = 2, BOX = 3, CHUTE = 4;
+    static final int PANEL = 1, STOCK = 2, BOX = 3, CHUTE = 4, LANE = 5;
     /** What a touch did: nothing, one more, out to the list. */
     static final int NONE = 0, AGAIN = 1, HOME = 2;
     /** How long the plate takes to come up, and how long before a touch counts (not the last tap of the win). */
@@ -41,7 +41,9 @@ final class Encore {
     void draw(Px f, String again, String home) {
         int w = f.w, h = f.h;
         float k = Math.min(1f, t / RISE);
-        for (int q = 0; q < f.a.length; q++) f.a[q] = Px.mix(f.a[q], 0xFF000000, 0.45f * k);
+        // over a scene drawn under the flat layer (its clear pixels), a clear shade; over a board, darker paint
+        int shade = Math.round(0x73 * k) << 24;
+        for (int q = 0; q < f.a.length; q++) f.a[q] = (f.a[q] >>> 24) == 0 ? shade : Px.mix(f.a[q], 0xFF000000, 0.45f * k);
         int lh = 13, pad = 14;
         int ph = pad * 2 + 20 + Math.max(0, lines.length - 1) * lh + 16 + 34;
         int pw = w - 36, px0 = (w - pw) / 2, px1 = px0 + pw;

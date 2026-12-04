@@ -1,0 +1,11 @@
+# The stone ball over the clouds on home's list (1.6.5): its row, picked, the way opened.
+screen 1096 2560
+wait 0.4
+lang ru
+keep where 0
+restart
+home
+wait 1.5
+listsign
+wait 2.5
+shot l0

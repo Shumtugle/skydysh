@@ -1,0 +1,32 @@
+# The stone ball over the clouds (1.6.5): no finger on it, the bends throw it off the way; the next
+# ball out of a beam where that stretch began, the lost one crossed out.
+screen 1096 2560
+wait 0.4
+lang ru
+keep where 0
+keep lanes 5
+restart
+lane open
+wait 1
+lane
+wait 3
+lane
+shot f0
+wait 3
+lane
+shot f1
+wait 2
+lane
+shot f2
+wait 4
+lane
+wait 8
+lane
+wait 8
+lane
+shot f3
+wait 8
+lane
+wait 8
+lane
+shot f4

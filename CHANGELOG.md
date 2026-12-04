@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.5
+
+- A new mini-game on home's list, the stone ball over the clouds: a long way hung high over the island,
+  wood and then blue with chevrons, rises, waves, drops, narrows and bends, rails only here and there;
+  at its end a gate and a lane with ten pins. A finger leads the ball left and right, the slopes give
+  its speed, the bends throw it outward. Off an edge the ball is lost and the next comes where that
+  stretch began; the balls not lost are thrown again at the pins still standing. Purple cubes burst
+  under the ball, a lit pad gives one ball more. A new way each time, longer and with fewer rails as
+  the games go by; skip and back as in the other games; likes for each pin, more for all ten. Its
+  place in the town comes with its story.
+- A puzzle's report over a scene drawn under it shades the scene instead of blacking it out.
+
 ## 1.6.4
 
 - The rink's job is one game to seven, whoever wins it: lost, she is off the ice all the same and
