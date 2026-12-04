@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.4
+
+- The rink's job is one game to seven, whoever wins it: lost, she is off the ice all the same and
+  the job is done, the report saying the game was played. On no job a game lost still leads to the
+  next. The rink's page says so; times kept for the rink before are no longer set against new ones.
+
 ## 1.6.3
 
 - On the ice in the rink's job, a button high on the right goes past the game, as in the puzzles:

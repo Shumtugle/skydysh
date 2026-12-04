@@ -486,9 +486,9 @@ final class Dispatch {
         return Lang.lines("report.arcade", round, time);
     }
 
-    /** The rink's game won: the time. */
-    static String[] rinked(int round, String time) {
-        return Lang.lines("report.rink", round, time);
+    /** The rink's game played, won or not: the time. */
+    static String[] rinked(int round, String time, boolean won) {
+        return Lang.lines(won ? "report.rink" : "report.rink.lost", round, time);
     }
 
     /** The puppy brought to the vets': the pay, what has been won in all, the time. */

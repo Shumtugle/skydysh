@@ -260,8 +260,8 @@ final class Rink {
             boolean won = mine >= WIN;
             mine = theirs = 0;
             goalT = -1f;
-            if (won) {
-                // won: off the ice (the job's done with it)
+            if (won || job) {
+                // won, or the job's one game over whoever won it: off the ice (the job's done with it)
                 held = false;
                 restart(-1);
                 if (job) {
@@ -270,7 +270,7 @@ final class Rink {
                 } else step = GO;
                 return OFF;
             }
-            // lost: the next game, at once
+            // lost, on no job: the next game, at once
             restart(-1);
         }
         if (goalT >= 0f && overT < 0f && (goalT += dt) >= GOAL_T) {
@@ -544,6 +544,19 @@ final class Rink {
                 host.sound(Synth.BEAT, 0.8f, 1.2f);
             } else losses++;
         }
+    }
+
+    /** For the desktop stand: one goal from the game lost, the puck sent at her goal, she out of its way. */
+    void standAgainst() {
+        theirs = WIN - 1;
+        held = false;
+        mx = -(B - MR);
+        mz = -(L - MR);
+        mvx = mvz = 0f;
+        px = 0f;
+        pz = -0.3f;
+        vx = 0f;
+        vz = -MAX_V;
     }
 
     /** For the desktop stand: one goal from the game, the puck sent at his goal. */

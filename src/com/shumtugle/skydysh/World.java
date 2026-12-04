@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.3";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.4";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -894,7 +894,7 @@ final class World {
      * when what one plays changes (its targets, its way, where it begins), so that a time kept
      * before is not set against one that is no longer the same task.
      */
-    static final int[] REVISION = {0, 4, 4, 3, 4, 2, 2, 4, 2, 2, 1, 3, 2, 1, 1, 1, 1};
+    static final int[] REVISION = {0, 4, 4, 3, 4, 2, 2, 4, 2, 2, 1, 3, 2, 1, 1, 1, 2};
     /** How many kinds of mission there are; they come in turn, round and round. */
     static final int KINDS = 16;
     /** How many kinds there were when the game was kept (none kept: fourteen, as before it was). */
@@ -1280,7 +1280,7 @@ final class World {
         if (fault != null) return Dispatch.faulted(mission.round, clock(fault.doneAt));
         if (cherry != null) return Dispatch.sealed(mission.round, clock(cherry.doneAt), likes, paidNow);
         if (arcade != null) return Dispatch.arcaded(mission.round, clock(arcade.doneAt));
-        if (rink != null) return Dispatch.rinked(mission.round, clock(rink.doneAt));
+        if (rink != null) return Dispatch.rinked(mission.round, clock(rink.doneAt), rink.wins > 0);
         if (concert != null) return Dispatch.concerted(mission.round, clock(concert.doneAt), likes, paidNow);
         if (tow != null) return Dispatch.towed(mission.round, clock(tow.doneAt));
         if (puppy != null) return Dispatch.puppied(mission.round, clock(puppy.doneAt), likes, paidNow);
@@ -7041,6 +7041,7 @@ final class World {
         else if (what.equals("hand")) g.auto = false;
         else if (what.equals("off")) leaveIce();
         else if (what.equals("shot") && g.playing()) g.standShot();
+        else if (what.equals("against") && g.playing()) g.standAgainst();
         else if (what.equals("on") && !g.playing() && indoors != null && indoors.rink) {
             runner.put(Rink.wx(Rink.GATE_X, -Rink.L + 0.12f), Indoors.FLOOR, Rink.wz(Rink.GATE_X, -Rink.L + 0.12f), Rink.yawOf(0f, 1f));
             runner.recenter();

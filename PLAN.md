@@ -224,6 +224,7 @@ release, each seen on the stand before the phone.
 - 1.6.1 One painter of zebras for the town, out on some jobs, once across a zebra and on; the errand brums keep their way.
 - 1.6.2 The covered rink, the third episode: the ice an air hockey table, Freedie and her mallet against the club's black brum, first to seven; then open, and a row on home's list.
 - 1.6.3 The rink: a button to go past the game in its job; its doors open on no job once the folder is behind her, its game on the list once its job is done or put by.
+- 1.6.4 The rink's job: one game to seven, won or lost, and the job is done.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.
