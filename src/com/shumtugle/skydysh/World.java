@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.5";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.6";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1538,6 +1538,12 @@ final class World {
                 if (p > 0) trialWanted = p;
                 else if (p == Trials.LEAVE) trialWanted = -1;
                 else if (p == Trials.SHUT) trials.closed = true;
+                else if (p == Trials.LANE) {
+                    // a mini-game on its own, from wherever she is: back there when it is left
+                    trials.closed = true;
+                    laneAway = true;
+                    openLane();
+                }
             }
             if (trials.closed) {
                 trials = null;
@@ -1819,6 +1825,7 @@ final class World {
                 } else if (c == Dispatch.LANE) {
                     // the stone ball over the clouds: a new way, once the walls have drawn back
                     laneNext = true;
+                    laneAway = false;
                 } else if (c > 0 && c < Dispatch.REST) {
                     chooseMission(c);
                     dispatch.then(briefing()).story(kindOf(mission.round)).pictures(pages(kindOf(mission.round)));
@@ -8336,7 +8343,11 @@ final class World {
         trials.update(1f);
         if (p > 0) trialWanted = p;
         else if (p == Trials.LEAVE) trialWanted = -1;
-        else trials = null;
+        else if (p == Trials.LANE) {
+            trials = null;
+            laneAway = true;
+            openLane();
+        } else trials = null;
     }
 
     /** For the desktop stand: a flock in the sky now (1), or a plane that has flown so many seconds. */
@@ -8755,6 +8766,8 @@ final class World {
     // ---- the stone ball over the clouds, from home's list: a new way each time; the room stands still ----
     private Lane lane;
     private boolean laneNext;
+    /** Opened from the trials' screen, not from home's list: left, back where she was, not to the list. */
+    private boolean laneAway;
     private float laneClock;
     private final float[] laneEye = new float[6], laneBall = new float[3];
     static final String SAVE_LANES = "lanes";
@@ -8785,7 +8798,8 @@ final class World {
         } else if (g.out) {
             lane = null;
             letGo();
-            sofaChoice(null);
+            if (laneAway) laneAway = false;
+            else sofaChoice(null);
         }
     }
 
@@ -8854,7 +8868,10 @@ final class World {
 
     /** Enough: the screen in her head, the list on it. */
     private void encoreHome() {
+        boolean away = laneAway && lane != null;
+        laneAway = false;
         encoreClear();
+        if (away) return;
         sofaChoice(null);
     }
 

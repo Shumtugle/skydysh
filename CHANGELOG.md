@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.6
+
+- The trials' screen has the mini-games under the jobs: the stone ball over the clouds, picked there,
+  opens at once wherever she is; left, she is back where she was, not on home's list.
+
 ## 1.6.5
 
 - A new mini-game on home's list, the stone ball over the clouds: a long way hung high over the island,

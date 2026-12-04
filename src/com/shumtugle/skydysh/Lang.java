@@ -288,6 +288,7 @@ final class Lang {
         EN.put("now.goal.rink.ice", "Onto the ice through the gate in the near boards, right of the goal. Step onto the ice and the game begins.");
         EN.put("kind.hockey", "A game on the rink");
         EN.put("kind.lane", "A ball over the clouds");
+        EN.put("trials.games", "Mini-games");
         EN.put("lane.how", "Lead the ball left and right with a finger");
         EN.put("report.lane", "A ball over the clouds||Pins down: {pins} of 10.|Balls off the way: {fell}.||Time: {time}||Touch to go on");
         EN.put("report.lane.clean", "A ball over the clouds||Pins down: {pins} of 10.|No ball fell off the way.||Time: {time}||Touch to go on");

@@ -1,0 +1,24 @@
+# The stone ball over the clouds in the trials' screen (1.6.6): under the jobs, the mini-games; picked
+# on the street, the game at once; left, back on the street where she was, not on home's list.
+screen 1096 2560
+wait 0.4
+lang ru
+keep where 0
+restart
+wait 1
+tap 260 634
+tap 260 634
+tap 260 634
+tap 260 634
+tap 260 634
+tap 260 634
+tap 260 634
+wait 0.5
+shot t0
+trial -3
+wait 2
+lane
+shot t1
+lane out
+wait 1
+shot t2
