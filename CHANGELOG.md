@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.16
+
+- The rink has its organ, up under the roof as a hockey hall's: a drawbar organ through a spinning
+  speaker, made as it plays, the hall's echo round it. In the hall it walks through waltzes of its
+  own, three in a bar, quietly; on the ice, in half voice under the play. The game's moments it
+  answers at once: the faceoff (stamp, stamp, the stands clap, twice, a run up to a chord), a charge
+  when the puck races at his goal (a run up the scale, the speaker spinning fast; not every time),
+  her goal (three short notes and a long chord, the stands clapping and cheering), his goal (two
+  notes sagging down), the game won (a fanfare over three chords, a long cheer), the game lost (four
+  notes down by half steps, the last one sinking). Every tune is its own.
+- In the rink's hall the town outside is shut out.
+
 ## 1.6.15
 
 - The town hall's upper floor has no open edge any more. The head of each side flight is a floor of

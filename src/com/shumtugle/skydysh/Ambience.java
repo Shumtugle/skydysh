@@ -20,7 +20,7 @@ import java.util.Random;
  *    wants it: never through the walls, never under a puzzle; at night at the wheel or in the
  *    air, the neon instead (see Neon); on a chase and at the mine, metal (see Iron); about the port, funk-rock (see
  *    Swagger); by day at the wheel, cop-show synth-pop (see Cruise); on the night drive test, its
- *    own night ride (see Ride).
+ *    own night ride (see Ride); in the rink's hall, its organ (see Organ), answering the game.
  *
  * Indoors it is all heard muffled, through the walls. Plain Java: the phone streams it with the
  * mixer, the desktop stand writes it to a file.
@@ -28,7 +28,11 @@ import java.util.Random;
 final class Ambience {
     static final int SEA = 0, ROUGH = 1, TRAFFIC = 2, FOUNTAIN = 3, BIRDS = 4, GULLS = 5, CICADAS = 6,
             CRICKETS = 7, MUSIC = 8, MUSIC_KIND = 9, WIND = 10, MUFFLE = 11, MASTER = 12, GROOVE = 13, DRIVE = 14,
-            LOUNGE = 15, NEON = 16, IRON = 17, SWAGGER = 18, CRUISE = 19, RIDE = 20, ENGINE = 21, REVS = 22, COUNT = 23;
+            LOUNGE = 15, NEON = 16, IRON = 17, SWAGGER = 18, CRUISE = 19, RIDE = 20, ENGINE = 21, REVS = 22, ORGAN = 23, CUE = 24, COUNT = 25;
+    /** CUE: the rink's moments, counted, and the last one (see Organ): so many times eight, and it. */
+    static float cue(int count, int what) {
+        return (count % 100000) * 8 + what;
+    }
     /** The music: a busker's guitar, or an electric piano. */
     static final int GUITAR = 0, PIANO = 1;
 
@@ -59,6 +63,8 @@ final class Ambience {
     private final Neon neon = new Neon(System.nanoTime() ^ 0x9E3779B97F4A7C15L);
     private final Lounge lounge = new Lounge(System.nanoTime() ^ 0x5DEECE66DL);
     private final Ride ride = new Ride(System.nanoTime() ^ 0x94D049BB133111EBL);
+    private final Organ organ = new Organ(System.nanoTime() ^ 0xD6E8FEB86659FD93L);
+    private float cueWas = -1f;
 
     Ambience(Composer composer) {
         this.composer = composer;
@@ -81,6 +87,12 @@ final class Ambience {
     float next() {
         float k = 1f / (EASE * RATE);
         for (int i = 0; i < COUNT; i++) now[i] += (want[i] - now[i]) * k;
+        // a new moment of the rink's: the organ answers it (the first heard is only noted)
+        float c = want[CUE];
+        if (c != cueWas) {
+            if (cueWas >= 0f) organ.ask(Math.round(c) % 8);
+            cueWas = c;
+        }
         float s = 0f;
         // each bed brought to its own loudness at full: the sea and the traffic the floor of it all,
         // the birds and the music over them, the insects thin
@@ -107,6 +119,7 @@ final class Ambience {
         if (now[SWAGGER] > 0.002f) s += swagger.next() * now[SWAGGER] * 0.24f;
         if (now[CRUISE] > 0.002f) s += cruise.next() * now[CRUISE] * 0.24f;
         if (now[RIDE] > 0.002f) s += ride.next() * now[RIDE] * 0.26f;
+        if (now[ORGAN] > 0.002f) s += organ.next() * now[ORGAN] * 0.3f;
         if (now[ENGINE] > 0.002f) s += engine() * now[ENGINE] * 0.2f;
         return s * now[MASTER] * 1.3f;
     }

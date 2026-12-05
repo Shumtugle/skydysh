@@ -87,7 +87,16 @@ final class Rink {
     private int scored;
     private float goalT = -1f, overT = -1f;
     float lit;
-    private float time, railAt = -1f, hitAt = -1f;
+    private float time, railAt = -1f, hitAt = -1f, chargeAt = -99f;
+    /** The organ's moments asked for: how many so far, and the last (see Organ). */
+    int cues, cue;
+
+    private void organ(int what) {
+        cue = what;
+        cues++;
+    }
+    // the organ's charge: the puck past so far toward his goal (of the half length), so fast at it; no oftener than so
+    static final float CHARGE_Z = 0.35f, CHARGE_V = 1.6f, CHARGE_GAP = 8f;
     /** For the desktop stand: she played by a hand like his. */
     boolean auto;
     /** Games won, games lost, in this one. */
@@ -182,6 +191,7 @@ final class Rink {
         held = false;
         restart(-1);
         host.sound(Synth.WHOOSH, 0.35f, 1.4f);
+        organ(Organ.FACEOFF);
     }
 
     /** Gone past, in the job: the game counted as played, the job done with it. */
@@ -329,6 +339,11 @@ final class Rink {
         rvx = (rx - rx0) / dt;
         rvz = (rz - rz0) / dt;
         if (mine * 16 + theirs != before && overT == 0f) got = mine >= WIN ? WON : LOST;
+        // the puck racing at his goal, past the far line: the organ eggs her on (not every time)
+        if (onIce && goalT < 0f && pz > CHARGE_Z * L && vz > CHARGE_V && time - chargeAt > CHARGE_GAP) {
+            chargeAt = time;
+            organ(Organ.CHARGE);
+        }
         // each turned toward the puck, as a player at the boards would
         myYaw = turnTo(myYaw, yawOf(px - mx, pz - mz), dt * 9f);
         hisYaw = turnTo(hisYaw, yawOf(px - rx, pz - rz), dt * 7f);
@@ -530,10 +545,12 @@ final class Rink {
         lit = 1.2f;
         if (who == 1) {
             mine++;
+            organ(mine >= WIN ? Organ.WON : Organ.HERS);
             host.sound(Synth.CHIME, 0.8f, 1.25f);
             host.buzz(30);
         } else {
             theirs++;
+            organ(theirs >= WIN ? Organ.LOST : Organ.HIS);
             host.sound(Synth.CHIME, 0.45f, 0.8f);
         }
         if (mine >= WIN || theirs >= WIN) {

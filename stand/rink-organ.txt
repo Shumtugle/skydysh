@@ -1,0 +1,29 @@
+# The rink's organ: in the hall before the game, its waltz quiet; onto the ice, the faceoff
+# stamped and clapped; the game played by hand like his, the organ answering the charges and
+# the goals, the stands cheering hers; to the game's end. Listen to sound.wav. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 6
+keep where 0
+restart
+mission 16
+wait 1
+close
+wait 0.5
+atlow 423 196.5 0
+eye off
+stick 0 -60
+wait 1.2
+stick off
+wait 8
+rink on
+rink auto
+wait 4
+shot o0
+rink
+wait 60
+rink
+shot o1
+wait 30
+rink

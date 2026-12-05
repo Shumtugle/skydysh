@@ -236,6 +236,7 @@ release, each seen on the stand before the phone.
 - 1.6.13 No gender for Freedie in the game's words; the book retold in the present.
 - 1.6.14 The folder's rivals beaten to it nod to Freedie and go back the way they came, off into the town.
 - 1.6.15 The town hall's upper floor whole: the grand stair walked up, balustrades on every edge, the way under the galleries.
+- 1.6.16 The rink's organ: a waltz under the roof, the faceoff, charges and goals answered, the stands clapping and cheering.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.
