@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.12
+
+- The folder's story written anew: no rule of the finder and no seekers by trade. One folder fell from
+  the town hall's helicopter, a rare thing; it holds the archive's originals, with no copies, and the
+  rain or the wind will have it tomorrow. The call came to three more brums besides her, and each wants
+  the job, for what the roofs teach.
+
 ## 1.6.11
 
 - The folder's story without money: the folder is brought back by whoever gets to it first, by the old
