@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.13
+
+- Freedie has no grammatical gender anywhere in the game's words. In Russian the name keeps its
+  endings, but no past-tense verb, pronoun or adjective about Freedie shows a gender: the book's
+  stories are told in the present, the job pages and goals name Freedie or turn the sentence. In
+  English the name stands where "she" and "her" stood. People keep theirs.
+- The book's second story follows the folder's new story: a rare fall, the archive's originals, the
+  call that came to three more brums; the violet brums are rivals on the roofs and neighbours below.
+- The English story of the black cherry named the hero by the Russian name; fixed.
+
 ## 1.6.12
 
 - The folder's story written anew: no rule of the finder and no seekers by trade. One folder fell from

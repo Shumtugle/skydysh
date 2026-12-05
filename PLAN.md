@@ -233,6 +233,7 @@ release, each seen on the stand before the phone.
 - 1.6.10 Texts without the player's gender; the seekers knocked down, not broken.
 - 1.6.11 The folder's seekers: experience, not pay.
 - 1.6.12 The folder's story anew: a rare fall, the archive's originals, three brums on the same call.
+- 1.6.13 No gender for Freedie in the game's words; the book retold in the present.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.
