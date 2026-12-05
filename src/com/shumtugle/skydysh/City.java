@@ -2825,6 +2825,8 @@ final class City implements Ground {
         c.wall(cx - ll, cz - lw, cx + ll, cz + lw, high + 0.2f + lh);
         c.wall(dx - pw, pz, dx - 1.2f, z0, 4.8f);
         c.wall(dx + 1.2f, pz, dx + pw, z0, 4.8f);
+        // the glass over the doorway: no wall for her, under it, but a roof for the eye, kept out of the porch
+        c.wall(dx - 1.2f, pz, dx + 1.2f, z0, 4.8f, 2.85f);
         c.house(cx, cz, hx, hz, high + 0.2f, 0f, -1f, 0f);
         ladder(c, x1, cz + 6f, WALK_TOP, high + 0.2f, 1f, 0f, false);
     }

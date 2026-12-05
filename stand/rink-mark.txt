@@ -1,0 +1,14 @@
+# The rink's mark (1.6.8): a skate over its doors, in its job.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 6
+keep where 0
+restart
+mission 16
+wait 1
+close
+wait 0.5
+atlow 423 186 0
+wait 1
+shot m0

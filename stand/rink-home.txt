@@ -1,0 +1,42 @@
+# After the rink's job (1.6.8): in the hall, the way home shown green at its doors; out of them onto the
+# pavement, the eye behind her not caught in the porch.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 6
+keep where 0
+restart
+mission 16
+wait 1
+close
+wait 0.5
+atlow 423 196.5 0
+eye off
+stick 0 -60
+wait 1.2
+stick off
+wait 1
+rink on
+wait 0.6
+rink shot
+wait 0.5
+rink
+wait 1
+shot e0
+wait 4
+shot e1
+where
+face -2.86
+wait 0.5
+shot e2
+stick 0 -60
+wait 1.6
+shot e3
+wait 0.3
+shot e4
+wait 0.3
+shot e5
+stick off
+wait 0.6
+shot e6
+where

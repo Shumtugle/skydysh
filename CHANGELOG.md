@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.8
+
+- The rink's mark is a skate (it read as a hare's head as two mallets over a puck).
+- In the rink's hall, its game over, and in the town's halls with no job: the way home in green,
+  its word at the top and the house's mark over the doors.
+- Out of the rink's doors the eye is behind her on the pavement, not caught in the glass porch: the
+  glass over its doorway is a roof for the eye (not for her), so the way out leaves it room, and the
+  eye turns at once to the street.
+
 ## 1.6.7
 
 - The ground by the island's coast: the last flat run of each row of a coast cell was never drawn (the

@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.7";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.8";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -6071,11 +6071,14 @@ final class World {
                     break;
                 }
                 if (indoors != null && indoors.rink) {
-                    // out of the rink's doors, through its porch onto the pavement, facing the street
+                    // out of the rink's doors, through its porch onto the pavement, facing the street, the
+                    // eye behind her clear of the porch (the glass over its doorway a roof for clearOut to find)
                     leave();
-                    float rz = City.rinkDoorZ() - 2.4f;
+                    float rz = City.rinkDoorZ() - RINK_OUT;
                     rz -= clearOut(City.rinkDoorX(), rz, 0f, -1f);
                     r.put(City.rinkDoorX(), City.WALK_TOP, rz, (float) Math.PI);
+                    // the eye at once behind her, looking out to the street, not left turned to the doors
+                    r.recenter();
                     rinkOutAt = time;
                     liftArmed = false;
                     host.sound(Synth.DOOR, 0.35f, 1.1f);
@@ -6927,6 +6930,8 @@ final class World {
     // ---- the rink ----
     /** When she last came out of the rink's doors; not in again so soon after. */
     private float rinkOutAt = -100f, rinkWait;
+    /** How far before the rink's doors she stands, out of them, at least (see clearOut). */
+    static final float RINK_OUT = 2.4f;
     /** Whether she is hidden while she plays (she is drawn as the game's player). */
     private boolean rinkHid;
     /** Likes for a game won on the rink on no job. */
@@ -7067,7 +7072,13 @@ final class World {
             wordAtTop(f, "goal.rink.ice", mission.round, green, ink);
             Rink.gate(goal);
             placeMark(d, f, goal[0], Indoors.FLOOR + 2.4f, goal[1], Marks.RINK, Marks.OPEN);
-        }
+        } else if (g.step == Rink.DONE) hallWayHome(d, f);
+    }
+
+    /** In one of the town's halls, its game over or none: the way home, out of its doors, green, its word at the top. */
+    private void hallWayHome(DrawList d, Px f) {
+        wordAtTop(f, waiting != null || rink != null ? "goal.done" : "goal.home", mission.round, 0xFF46D27E, 0xFF232A4A);
+        placeMark(d, f, indoors.wx(0f, 0.4f), Indoors.FLOOR + 2.8f, indoors.wz(0f, 0.4f), Marks.HOUSE, Marks.OPEN);
     }
 
     /** For the desktop stand: the rink's game now; with a word, its player played by a hand, or a game begun. */
@@ -9158,7 +9169,10 @@ final class World {
     /** Free: where home is (the next mission is taken there), quietly; the likes are at the hearts' foot. */
     private void freeFlat(DrawList d, Px f) {
         int ink = 0xFF232A4A, cream = 0xFFF4E8D2;
-        if (indoors != null) return;
+        if (indoors != null) {
+            if (indoors.rink || indoors.arcade || indoors.concert) hallWayHome(d, f);
+            return;
+        }
         if (testing) {
             testFlat(d, f);
             return;
