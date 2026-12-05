@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.14
+
+- The folder's rivals, beaten to it, give the race up: each stops where it stands, turns to Freedie
+  and nods once, then goes back the way it came: over the roofs (up the walls it dropped from,
+  down the ladders it climbed), down its fire escape, across the yard and out through the arch or
+  the hall, and walks off along the street until it is lost in the town. One on a ladder only
+  climbs down; one in the air lands first; one already knocked down stays stones. Giving up, a
+  rival is out of the race and the mallet leaves it be.
+- Taken up again past the race (from the found point), there are no rivals about.
+- The book's folder story tells it too.
+
 ## 1.6.13
 
 - Freedie has no grammatical gender anywhere in the game's words. In Russian the name keeps its

@@ -347,6 +347,8 @@ final class Frida {
     static final String HOLD = "hold";
     /** Another: on a sofa, a book open in both hands, the head bent over it (see Stroll.read). */
     static final String READ = "read";
+    /** Another: standing, the arms down, nodding once to someone (t, seconds; see Stroll.nod). */
+    static final String NOD = "nod";
 
     /** Where the book is, sitting at (x, y, z) turned by yaw, size times, reading (see READ), at a time: into out. */
     static void book(float x, float y, float z, float yaw, float size, float t, float[] out) {
@@ -394,6 +396,10 @@ final class Frida {
         }
         if (motion.equals(LOUNGE)) {
             Stroll.lounge(moves, t, pq, pp);
+            return true;
+        }
+        if (motion.equals(NOD)) {
+            Stroll.nod(moves, t, pq, pp);
             return true;
         }
         if (motion.equals(READ)) {

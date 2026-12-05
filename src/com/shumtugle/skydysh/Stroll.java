@@ -426,6 +426,42 @@ final class Stroll {
         }
     }
 
+    // a nod: begun so far in (seconds, after turning to whom it is for), the head down so far,
+    // held, back up; the back bent with it so much of the head's
+    static final float NOD_FROM = 0.45f, NOD_DOWN = 0.25f, NOD_HELD = 0.3f, NOD_UP = 0.35f, NOD_BEND = 0.42f, NOD_BACK = 0.3f;
+
+    /**
+     * Standing upright, the arms down at the sides, and once nodding: the head bowed and up again,
+     * the back a little with it (t, seconds; see NOD_FROM): as hold() gives it.
+     */
+    static void nod(Moves mv, float t, float[] q, float[] p) {
+        int n = mv.bone.length;
+        if (turn == null || turn.length != n * 4) {
+            turn = new float[n * 4];
+            g = new float[n * 4];
+            pos = new float[n * 3];
+        }
+        float u = t - NOD_FROM, k;
+        if (u < 0f) k = 0f;
+        else if (u < NOD_DOWN) k = ease(u / NOD_DOWN);
+        else if (u < NOD_DOWN + NOD_HELD) k = 1f;
+        else k = 1f - ease((u - NOD_DOWN - NOD_HELD) / NOD_UP);
+        for (int b = 0; b < n; b++) set(b, 0f, 0f, 0f, 1f);
+        // (a turn about x the less is forward, as the figure faces)
+        axis(SPINE1, 1f, 0f, 0f, -NOD_BEND * NOD_BACK * k);
+        axis(HEAD, 1f, 0f, 0f, -NOD_BEND * k);
+        chain(mv, 0f);
+        int sl = ARM_L * 3, sr = ARM_R * 3;
+        reach(mv, ARM_L, FORE_L, HAND_L, -1f, pos[sl] - 0.07f, pos[sl + 1] - 0.62f, pos[sl + 2] - 0.04f);
+        reach(mv, ARM_R, FORE_R, HAND_R, 1f, pos[sr] + 0.07f, pos[sr + 1] - 0.62f, pos[sr + 2] - 0.04f);
+        for (int b = 0; b < n; b++) {
+            mul(g, b, mv.restQ, b, q, b);
+            p[b * 3] = pos[b * 3];
+            p[b * 3 + 1] = pos[b * 3 + 1];
+            p[b * 3 + 2] = pos[b * 3 + 2];
+        }
+    }
+
     // reading, lounging: the book so far below the shoulders and before them, the hands so far
     // either side of its middle; the head bent so much over it
     static final float READ_LOW = 0.34f, READ_FORE = 0.36f, READ_APART = 0.13f, READ_BEND = 0.42f;

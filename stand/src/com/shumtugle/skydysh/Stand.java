@@ -1896,6 +1896,42 @@ public final class Stand implements World.Host {
                 }
             }
             if (fo.theirs) System.out.println(String.format("%7.2fs  a rival got it (clock %.1f)", time, fo.clock));
+        } else if (c.equals("beaten")) {
+            // beaten METERS: no one playing till a rival on the roofs is so near the folder; then her put on it, facing that rival, and it hers
+            float near = f(p[1]);
+            Folder fo = world.folder;
+            Chase best = null;
+            for (int i = 0; i < 400 * 60 && best == null && !fo.over(); i++) {
+                step();
+                for (Chase g : fo.rivals)
+                    if (g.above() && !g.done() && fo.toGo(g) < near) best = g;
+            }
+            if (best == null) throw new IllegalStateException("no rival came so near");
+            float a = (float) Math.atan2(best.x - fo.x, best.z - fo.z);
+            world.runner.put(fo.x, world.city.ground(fo.x, fo.z, fo.y + 1f, 2f), fo.z, a);
+            System.out.println(String.format("%7.2fs  hers, a rival %.1f m off at %.1f %.1f %.1f", time, fo.toGo(best), best.x, best.y, best.z));
+            step();
+        } else if (c.equals("yieldwatch")) {
+            // yieldwatch SECONDS EVERY PREFIX: the rivals giving it up, told as their states change, shot so often
+            float secs = f(p[1]), every = f(p[2]), next = 0f;
+            Folder fo = world.folder;
+            int[] was = new int[Folder.RIVALS];
+            for (int g = 0; g < Folder.RIVALS; g++) was[g] = -1;
+            int k = 0;
+            for (int i = 0, n = Math.round(secs / DT); i < n; i++) {
+                step();
+                for (int g = 0; g < Folder.RIVALS; g++) {
+                    Chase r = fo.rivals[g];
+                    if (r.state != was[g]) {
+                        was[g] = r.state;
+                        System.out.println(String.format("%7.2fs  rival %d: state %d at %.1f %.1f %.1f", time, g, r.state, r.x, r.y, r.z));
+                    }
+                }
+                if (every > 0f && i * DT >= next) {
+                    shot(p[3] + (k++));
+                    next += every;
+                }
+            }
         } else if (c.equals("folderbot")) {
             folderBot(f(p[1]), f(p[2]), p[3]);
         } else if (c.equals("shot")) {

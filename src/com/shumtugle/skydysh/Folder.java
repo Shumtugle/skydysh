@@ -3,17 +3,18 @@ package com.shumtugle.skydysh;
 import java.util.Random;
 
 /**
- * The folder: dropped out of a helicopter's cabin, it lies somewhere on the roofs, and there is a
- * reward for it. The helicopter circles over where it fell. Brums are after it too: they look
+ * The folder: dropped out of a helicopter's cabin, it lies somewhere on the roofs, and whoever
+ * brings it in first has done the run. The helicopter circles over where it fell. Brums are after it too: they look
  * about a while, then each runs for a house of its row, climbs the front and runs along the roofs
  * to it. Whoever gets to it first has it.
  *
  * The house it lies on has no way up, nor have the houses next to it, and there is no lift in its
  * row; a house of its row two off or more has a fire escape up its back, in the yard. Up there,
  * then along the roofs: up the ladders where the next roof stands higher, leaping, down onto
- * the lower ones, gliding, beating the air to rise. Taken, the dispatcher says it is safe now:
- * down off the roof with it, to the town hall, where the clerk in the secretariat takes it from
- * her hands; then home.
+ * the lower ones, gliding, beating the air to rise. Taken, it is safe now: down off the roof
+ * with it, to the town hall, where the clerk in the secretariat takes it from her hands; then
+ * home. The rivals beaten to it give the race up: each nods to her and goes back the way it came,
+ * down and off into the town (see Chase).
  */
 final class Folder {
     static final int RIVALS = 3;
@@ -37,6 +38,7 @@ final class Folder {
     float x, y, z;                       // where it lies
     float clock, doneAt = -1f;
     boolean hers, theirs;
+    private boolean yielded;             // the rivals told it is hers
     Chase taker;                         // the rival that got it, if one did
     // the house it is on: its middle and half sizes, its top, the way its front faces
     float houseX, houseZ, houseHX, houseHZ, top, frontX, frontZ;
@@ -251,6 +253,11 @@ final class Folder {
         float sx = r.x - x, sz = r.z - z;
         if (r.y > SEEN_UP && sx * sx + sz * sz < SEEN_NEAR * SEEN_NEAR)
             for (int k = 0; k < RIVALS; k++) rivals[k].hurry(1f + k * 2f);
+        // hers: the rivals give it up, each as soon as it can
+        if (hers && !yielded) {
+            yielded = true;
+            for (Chase g : rivals) g.concede();
+        }
         for (Chase g : rivals) g.update(dt, r, city, cars);
         if (doneAt >= 0f) return;
         for (Chase g : rivals)
@@ -343,6 +350,9 @@ final class Folder {
         hers = true;
         theirs = false;
         taker = null;
+        // past the race: no rivals about any more
+        yielded = true;
+        for (Chase g : rivals) g.vanish();
         step = BACK;
         clock = foundAt;
         doneAt = foundAt;

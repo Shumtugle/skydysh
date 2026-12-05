@@ -26,6 +26,11 @@ import java.util.Random;
  * yard to the foot of the fire escape, up it, and along the roofs to the thing: up the ladder on
  * the wall where the next roof stands higher, down off the edge where it is lower. She does not
  * run from the runner; caught, she falls apart as one of a hunt does.
+ *
+ * Beaten to it (the runner has it), a rival gives the race up: where she stands she turns to the
+ * runner and nods, once; then she goes back the way she came, over the roofs, down the fire
+ * escape, across the yard and out into the street, and walks off along it until she is lost
+ * among the town's. On a ladder, she only climbs down; in the air, she lands first.
  */
 final class Chase {
     static final float SIZE = 1.3f;
@@ -38,6 +43,14 @@ final class Chase {
 
     static final int FLEE = 0, JOLTED = 1, LOOSE = 2, WAITING = 3, DOWN = 4, RISING = 5, STONE = 6;
     static final int SEEK = 7, CLIMB = 8, ROOF = 9, HALL = 10, YARD = 11;
+    // a rival beaten to it: nodding to the runner, back the way she came, walking off, gone
+    static final int NOD = 12, BACKWAY = 13, AWAY = 14, GONE = 15;
+    // how long the nod takes, turning to the runner first; how fast she walks back and off; how
+    // far from the runner (along the ground) she is lost in the town, or after how long at the latest
+    static final float NOD_TIME = 1.7f, STROLL = 1.9f, LOST_FAR = 40f, LOST_AFTER = 30f;
+    // her way back: a point every so far; a step up she walks rather than climbs; how near the
+    // wall she dropped off she climbs it
+    static final float TRAIL_STEP = 0.4f, LEDGE = 0.6f, UNDER = 0.45f;
     // a rival through a hall: how long she is in it; how near a place in the yard is reached
     static final float HALL_TIME = 2.6f, YARD_NEAR = 0.5f;
     // a rival: how fast she climbs, and walks on the roof; how near the thing she is after is reached
@@ -112,6 +125,18 @@ final class Chase {
     private float[] way = new float[0];
     private int ways, wayAt;
     private float fallV;
+    // the place on the pavement she turned in from, kept for the way back out
+    private float outX, outZ;
+    // the way she came, from the street on: for each point x, y, z, her heading, and how she got
+    // to it from the one before (TRAIL_WALK, TRAIL_CLIMB, TRAIL_DROP); how many
+    static final int TRAIL_WALK = 0, TRAIL_CLIMB = 1, TRAIL_DROP = 2;
+    private float[] trail = new float[5 * 64];
+    private int trailN;
+    // beaten: to give up as soon as she can; going back, the point she makes for and how she gets
+    // there, the way she faces on a ladder, how far through a climb she is; walking off, which way
+    private boolean yields;
+    private int trailAt, leg;
+    private float climbHead, climbT, awayX, awayZ;
 
     /** A rival's way over the roofs, after the front she climbs: n points, as way keeps them. */
     void over(float[] w, int n) {
@@ -136,9 +161,239 @@ final class Chase {
                 hall ? " through a hall" : " under an arch", escX, escZ, escNX, escNZ, escTop);
     }
 
-    /** Whether she is out of sight, in a hall on her way through. */
+    /** Whether she is out of sight: in a hall on her way through, or back out, or lost in the town. */
     boolean hidden() {
-        return state == HALL;
+        return state == HALL || state == GONE || state == AWAY && hall && clock - stateAt < HALL_TIME;
+    }
+
+    /** Beaten to it: she gives the race up, as soon as she can (see the class). */
+    void concede() {
+        if (rival && state != STONE && state < NOD) yields = true;
+    }
+
+    /** Gone at once, as if she had never been about (the job taken up again past the race). */
+    void vanish() {
+        set(GONE);
+        speed = 0f;
+    }
+
+    /** Whether she has given the race up and is walking off, or is gone. */
+    boolean conceded() {
+        return state >= NOD;
+    }
+
+    /** One more point of the way she came: (x, y, z) at heading, got to so. */
+    private void mark(float px, float py, float pz, float h, int how) {
+        if (trailN * 5 + 5 > trail.length) trail = java.util.Arrays.copyOf(trail, trail.length * 2);
+        int o = trailN++ * 5;
+        trail[o] = px;
+        trail[o + 1] = py;
+        trail[o + 2] = pz;
+        trail[o + 3] = h;
+        trail[o + 4] = how;
+    }
+
+    /** The way she came, kept as she goes (she was in state was, at (px, py, pz), falling so fast). */
+    private void track(int was, float px, float py, float pz, float wasFall) {
+        int o = (trailN - 1) * 5;
+        float lx = trailN > 0 ? trail[o] : 0f, ly = trailN > 0 ? trail[o + 1] : 0f, lz = trailN > 0 ? trail[o + 2] : 0f;
+        float far = (x - lx) * (x - lx) + (z - lz) * (z - lz);
+        switch (state) {
+            case YARD:
+                if (was != YARD || far > TRAIL_STEP * TRAIL_STEP) mark(x, y, z, heading, TRAIL_WALK);
+                break;
+            case CLIMB:
+                if (was != CLIMB) mark(x, y, z, heading, TRAIL_WALK);
+                else if (y - ly >= TRAIL_STEP) mark(x, y, z, heading, TRAIL_CLIMB);
+                break;
+            case ROOF:
+                if (was == CLIMB) {
+                    // over the top: the ladder's head, then onto the tiles
+                    mark(footX, y, footZ, (float) Math.atan2(-wallX, -wallZ), TRAIL_CLIMB);
+                    mark(x, y, z, heading, TRAIL_WALK);
+                } else if (fallV < 0f) {
+                    // off an edge: where she left it
+                    if (wasFall == 0f) mark(px, py, pz, heading, TRAIL_WALK);
+                } else if (wasFall < 0f) {
+                    mark(x, y, z, heading, TRAIL_DROP);
+                } else if (far > TRAIL_STEP * TRAIL_STEP) {
+                    mark(x, y, z, heading, TRAIL_WALK);
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    /** Off back the way she came, if she came any way; else off along the street at once. */
+    private void leave() {
+        if (trailN == 0) {
+            away(false);
+            return;
+        }
+        trailAt = trailN - 1;
+        climbT = 0f;
+        set(BACKWAY);
+    }
+
+    /** Off along the street she is on, away from the runner; first out through the hall, if that was her way in. */
+    private void away(boolean throughHall) {
+        // back out of the yard: along the street the way in is on; else along the one she is on
+        float ax = trailN > 0 ? gdi : di, az = trailN > 0 ? gdj : dj;
+        if ((x - runnerX) * ax + (z - runnerZ) * az < 0f) {
+            ax = -ax;
+            az = -az;
+        }
+        awayX = ax;
+        awayZ = az;
+        if (!throughHall) hall = false;
+        speed = 0f;
+        set(AWAY);
+    }
+
+    /** Back the way she came, point by point: walking, down a ladder, up onto a roof she dropped off. */
+    private void retrace(float dt, City city) {
+        if (trailAt < 0) {
+            away(hall);
+            return;
+        }
+        int o = trailAt * 5;
+        float tx = trail[o], ty = trail[o + 1], tz = trail[o + 2];
+        float ex = tx - x, ez = tz - z, e = (float) Math.sqrt(ex * ex + ez * ez);
+        if (leg == TRAIL_CLIMB || leg == TRAIL_DROP && ty - y > LEDGE && e < UNDER) {
+            // on a ladder, or up a wall: facing it, down or up to the point, then on
+            speed = 0f;
+            heading = leg == TRAIL_CLIMB ? climbHead : (float) Math.atan2(ex, ez);
+            climbT += dt;
+            float dy = ty - y, step = CLIMBS * dt;
+            if (Math.abs(dy) <= step) {
+                x = tx;
+                y = ty;
+                z = tz;
+                next();
+            } else {
+                y += Math.signum(dy) * step;
+                if (leg == TRAIL_CLIMB) {
+                    x = tx;
+                    z = tz;
+                }
+            }
+            return;
+        }
+        speed = STROLL;
+        if (leg == TRAIL_DROP && ty - y > LEDGE) {
+            // under the edge she dropped off: up to the foot of its wall first, on the roof below
+            float go = Math.min(e - UNDER * 0.9f, speed * dt);
+            if (go > 0f) {
+                heading = (float) Math.atan2(ex, ez);
+                x += ex / e * go;
+                z += ez / e * go;
+            }
+            stride += dt * speed / 3.3f;
+            return;
+        }
+        if (e < 1e-3f) {
+            y = ty;
+            next();
+            return;
+        }
+        float go = Math.min(e, speed * dt);
+        heading = (float) Math.atan2(ex, ez);
+        x += ex / e * go;
+        z += ez / e * go;
+        y += (ty - y) * (go / e);
+        stride += dt * speed / 3.3f;
+        if (go >= e) next();
+    }
+
+    /** At a point of her way back: on to the one before it, as she came to this one from it. */
+    private void next() {
+        int o = trailAt * 5;
+        leg = (int) trail[o + 4];
+        climbHead = trail[o + 3];
+        climbT = 0f;
+        trailAt--;
+    }
+
+    /** Walking off along the street, out through the hall first if that was her way; lost far off. */
+    private void off(float dt, City city) {
+        float t = clock - stateAt;
+        if (hall && t < HALL_TIME) {
+            speed = 0f;
+            return;
+        }
+        if (hall) {
+            // out of the hall's front door onto the pavement
+            hall = false;
+            x = outX;
+            z = outZ;
+            y = city.ground(x, z);
+            heading = (float) Math.atan2(awayX, awayZ);
+        }
+        float fx = x - runnerX, fz = z - runnerZ;
+        if (fx * fx + fz * fz > LOST_FAR * LOST_FAR || t > LOST_AFTER) {
+            set(GONE);
+            speed = 0f;
+            return;
+        }
+        speed += (STROLL - speed) * Math.min(1f, dt * 3f);
+        float aim = (float) Math.atan2(awayX, awayZ), d = aim - heading;
+        while (d > Math.PI) d -= 2f * (float) Math.PI;
+        while (d < -Math.PI) d += 2f * (float) Math.PI;
+        heading += Math.max(-4f * dt, Math.min(4f * dt, d));
+        float go = speed * dt, ux = (float) Math.sin(heading), uz = (float) Math.cos(heading);
+        float[] p = {x + ux * go, z + uz * go};
+        city.push(p, 0.45f, 1.2f);
+        for (int side = 1; side >= -1 && go > 1e-4f && (p[0] - x) * ux + (p[1] - z) * uz < go * 0.3f; side -= 2) {
+            p[0] = x - uz * side * go;
+            p[1] = z + ux * side * go;
+            city.push(p, 0.45f, 1.2f);
+        }
+        x = p[0];
+        z = p[1];
+        y += (city.ground(x, z) - y) * Math.min(1f, dt * 18f);
+        stride += dt * speed / 3.3f;
+    }
+
+    /** Beaten, and the way she gives up, a frame of it: true if that is all she does now. */
+    private boolean conceding(float dt, Runner r, City city) {
+        if (yields) {
+            if (state == CLIMB) {
+                // on a ladder: only down it, back the way she came
+                yields = false;
+                leg = TRAIL_CLIMB;
+                climbHead = heading;
+                leave();
+            } else if (state == WAITING || state == SEEK || state == YARD || state == ROOF && fallV == 0f) {
+                yields = false;
+                speed = 0f;
+                set(NOD);
+            }
+        }
+        switch (state) {
+            case NOD: {
+                speed = 0f;
+                float aim = (float) Math.atan2(r.x - x, r.z - z), d = aim - heading;
+                while (d > Math.PI) d -= 2f * (float) Math.PI;
+                while (d < -Math.PI) d += 2f * (float) Math.PI;
+                heading += Math.max(-5f * dt, Math.min(5f * dt, d));
+                if (clock - stateAt > NOD_TIME) {
+                    leg = TRAIL_WALK;
+                    leave();
+                }
+                return true;
+            }
+            case BACKWAY:
+                retrace(dt, city);
+                return true;
+            case AWAY:
+                off(dt, city);
+                return true;
+            case GONE:
+                return true;
+            default:
+                return false;
+        }
     }
 
     /**
@@ -152,8 +407,8 @@ final class Chase {
         startIn = delay;
         pace = runs;
         float fx = way[o], fz = way[o + 1], nx = way[o + 5], nz = way[o + 6];
-        footX = fx;
-        footZ = fz;
+        footX = outX = fx;
+        footZ = outZ = fz;
         inX = way[o + 2];
         inZ = way[o + 3];
         hall = way[o + 4] > 0.5f;
@@ -362,9 +617,9 @@ final class Chase {
         stride += dt * speed / 3.3f;
     }
 
-    /** Caught for good and fallen apart. */
+    /** Out of it: caught for good and fallen apart, or beaten and giving up (not to be struck at). */
     boolean done() {
-        return state == STONE;
+        return state == STONE || state >= NOD;
     }
 
     /** For the desktop stand: as the chase first was, running down the street ahead of the start. */
@@ -393,6 +648,7 @@ final class Chase {
             rubble(dt);
             return;
         }
+        if (rival && conceding(dt, r, city)) return;
         float want;
         switch (state) {
             case JOLTED:
@@ -419,12 +675,15 @@ final class Chase {
                 break;
             case CLIMB:
             case ROOF:
-                above(dt, city);
-                return;
             case HALL:
-            case YARD:
-                yard(dt, city);
+            case YARD: {
+                int was = state;
+                float px = x, py = y, pz = z, pf = fallV;
+                if (state == CLIMB || state == ROOF) above(dt, city);
+                else yard(dt, city);
+                track(was, px, py, pz, pf);
                 return;
+            }
             case DOWN:
                 want = 0f;
                 if (!forGood && apart < REACH && !caughtDown) {
@@ -755,6 +1014,8 @@ final class Chase {
     }
 
     private String motion() {
+        if (state == NOD) return Frida.NOD;
+        if (state == BACKWAY && speed == 0f) return "climb";
         if (state == CLIMB) return "climb";
         if (state == ROOF) return got ? "crouch" : fallV < -1f ? "leap_air" : "jog";
         if (state == DOWN || state == RISING) return "fall";
@@ -767,8 +1028,10 @@ final class Chase {
     }
 
     private float motionTime() {
-        // the climb is one reach up, over and over
+        if (state == NOD) return clock - stateAt;
+        // the climb is one reach up, over and over; climbing down, played back
         if (state == CLIMB) return ((clock - stateAt) * 1.15f) % 0.62f;
+        if (state == BACKWAY && speed == 0f) return 0.62f - (climbT * 1.15f) % 0.62f;
         if (state == ROOF) return got ? Math.min(0.9f, clock - stateAt) : fallV < -1f ? 0.3f : stride * 0.9333f;
         if (state == DOWN) return FALL_FROM + (clock - stateAt) * FALL_PACE;
         // getting up: the fall played back
@@ -795,7 +1058,7 @@ final class Chase {
             return;
         }
         if (rival) {
-            if (state == HALL) return;
+            if (hidden()) return;
             // a rival is no runaway: her plate is a true one, cool; she does not burn
             Frida.violet = true;
             Frida.draw(d, x, y + lift, z, heading + (float) Math.PI, SIZE, motion(), motionTime(), false);
