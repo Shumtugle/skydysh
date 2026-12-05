@@ -1,0 +1,36 @@
+# The town hall's upper floor whole: the grand stair walked up, the head of each side flight
+# joining its gallery, balustrades wherever the floor looks down (the galleries' front, the
+# heads' inner sides, over the landing, along the stair), a wall between the stair and the way
+# under the gallery, the way under it walked along; no edge left open onto nothing. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+mission 8
+close
+at 32 135.6 0
+wait 2.5
+inroom 0 2.5
+wait 1.5
+shot u0
+roomat 4.4 13 5.5 0 -1
+wait 1.5
+shot u1
+roomat 0 19.5 2.9 0 1
+wait 1.5
+shot u2
+roomat 6.7 12.5 0.3 0 1
+wait 1.5
+shot u3
+roomat 6.8 17 5.5 -1 -0.3
+wait 1.5
+shot u4
+roomat 4.4 17.6 3.4 0 -1
+wait 1.5
+shot u5
+roomat 0 12 0.3 0 1
+stick 0 0
+wait 0.3
+stick 0 -40
+roomtrace 3
+stick off
+roomwhere

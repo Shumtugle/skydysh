@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.15
+
+- The town hall's upper floor has no open edge any more. The head of each side flight is a floor of
+  its own joining the gallery; balustrades stand wherever the floor looks down: along the galleries'
+  front over the hall, down the heads' inner sides, over the landing from the back floor, along the
+  middle flight and the side flights' inner sides, across the landing's front over the gap between
+  the flights. A wall rises between each side flight and the way along the hall's side.
+- The galleries are held up over the hall: the way under each, between the wall and the hall's
+  side, is walked along (its columns stop at the gallery's floor, no longer standing on through it).
+- The grand stair is walked up: its steps are shallow and short, and two of them under her at once
+  no longer stop her at the foot.
+
 ## 1.6.14
 
 - The folder's rivals, beaten to it, give the race up: each stops where it stands, turns to Freedie

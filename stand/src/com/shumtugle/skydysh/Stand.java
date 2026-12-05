@@ -592,6 +592,32 @@ public final class Stand implements World.Host {
             // inroom U V: her put down in the room she is in, at (u, v) of its frame (across, in from its door)
             world.standInRoom(f(p[1]), f(p[2]));
             step();
+        } else if (c.equals("roomat")) {
+            // roomat U V Y FU FV: her put in the room she is in at (u, v), so high, facing the way (fu, fv) of its frame
+            Indoors in = world.indoors;
+            world.runner.put(in.wx(f(p[1]), f(p[2])), f(p[3]), in.wz(f(p[1]), f(p[2])), in.heading(f(p[4]), f(p[5])));
+            world.runner.recenter();
+            step();
+        } else if (c.equals("roomprobe")) {
+            // roomprobe U V FEET: what the room says at (u, v) for feet so high: the ground, pushed out to, the ceiling
+            Indoors in = world.indoors;
+            float x = in.wx(f(p[1]), f(p[2])), z = in.wz(f(p[1]), f(p[2])), feet = f(p[3]);
+            float[] q = {x, z};
+            boolean hit = in.push(q, 0.4f, feet);
+            System.out.println(String.format("probe %s %s at %s: ground %.2f, push %s to %.2f %.2f, ceiling %.2f", p[1], p[2], p[3], in.ground(x, z, feet, 0.6f), hit, in.u(q[0], q[1]), in.v(q[0], q[1]), in.ceiling(x, z, feet)));
+        } else if (c.equals("roomtrace")) {
+            // roomtrace SECONDS: where she is in the room's frame every tenth of a second
+            Indoors in = world.indoors;
+            Runner r = world.runner;
+            for (int i = 0, n = Math.round(f(p[1]) / DT); i < n; i++) {
+                step();
+                if (i % 6 == 0) System.out.println(String.format("%7.2fs  %.2f %.2f feet %.2f state %d speed %.1f", time, in.u(r.x, r.z), in.v(r.x, r.z), r.y, r.state, r.speed));
+            }
+        } else if (c.equals("roomwhere")) {
+            // roomwhere: where she is in the room's frame, and how high
+            Indoors in = world.indoors;
+            Runner r = world.runner;
+            System.out.println(String.format("%7.2fs  in the room at %.2f %.2f, feet %.2f", time, in.u(r.x, r.z), in.v(r.x, r.z), r.y));
         } else if (c.equals("panel")) {
             // panel N: the open panel's first N pieces mended; panel switch: its main switch touched
             System.out.println(String.format("%7.2fs  %s", time, world.standPanel(p[1].equals("switch") ? -1 : Integer.parseInt(p[1]))));

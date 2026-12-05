@@ -37,6 +37,10 @@ final class Rooms {
     static final float TABLE_U = 5.2f, TABLE_HU = 0.3f, TABLE_HV = 0.5f, TABLE_TOP = 0.78f;
     // the stairs: the foot of the middle flight, its top and the landing's back; the side
     // flights' inner and outer edges; the galleries' inner edge across, and where they begin
+    // how thick the galleries' floors are; under them, the way along the hall's side
+    static final float SLAB = 0.4f;
+    // how much higher than her feet a step may be and still be stepped onto (two of the grand stair's)
+    static final float STAIR_STEP_UP = 0.5f;
     static final float STAIR_V0 = 13.5f, STAIR_V1 = 18f, LANDING_V = 21f, MID_HALF = 1.8f, SIDE_IN = 3.4f, SIDE_OUT = 5.4f, GALLERY_V0 = 11.5f;
     /** Across, the middle of the gallery's side away from the lift (where the time machine sets her down). */
     static final float TH_GALLERY_U = (SIDE_OUT + TH_HALF) * 0.5f;
@@ -47,7 +51,9 @@ final class Rooms {
      * stairs. Columns of pale marble with gilt heads along the way in; two chandeliers of crystal.
      * At the far end the grand stair: one wide flight up the middle to a landing, and from it two
      * flights turning back up either side to the gallery that runs round the hall at the upper
-     * floor, its balustrade gilt; over the stair a skylight of coloured glass. The lift on the
+     * floor, its balustrade gilt; over the stair a skylight of coloured glass. The upper floor has
+     * no open edge: balustrades wherever it looks down, a wall between the stair and the way along
+     * the hall's side under each gallery, which is walked along. The lift on the
      * right; on the left at the front the secretariat, a room of its own behind a doorway in a
      * gilt frame, a counter along its far wall and shelves of folders.
      */
@@ -62,6 +68,8 @@ final class Rooms {
         in.backDoor = false;
         in.hasLift = true;
         in.townHall = true;
+        // its stair's steps are shallow and short: two of them under her at once are walked up, not run into
+        in.stepUp = STAIR_STEP_UP;
         in.high = TH_HIGH;
         in.frameColor = 0xC9A15A;
         in.frameMat = DrawList.GOLD;
@@ -142,11 +150,26 @@ final class Rooms {
         for (int e = -1; e <= 1; e += 2)
             for (int k = 0; k < steps; k++)
                 in.solid(Math.min(e * SIDE_IN, e * SIDE_OUT), STAIR_V1 - run * (k + 1), Math.max(e * SIDE_IN, e * SIDE_OUT), STAIR_V1 - run * k, land + rise * (k + 1));
+        // the upper floor: at the back, over the landing, solid down to the floor; at either side
+        // a gallery held up over the hall, room to walk under it; the head of each side flight
+        // joining it. Balustrades wherever it looks down: along its front, the head's inner side,
+        // over the landing; between the stair and the way under the gallery, a wall up to one
+        float under = g - SLAB;
         in.solid(-SIDE_OUT, LANDING_V, SIDE_OUT, deep, g);
+        in.solid(-SIDE_OUT, LANDING_V, SIDE_OUT, LANDING_V + 0.25f, g + 1f);
         for (int e = -1; e <= 1; e += 2) {
-            in.solid(Math.min(e * SIDE_OUT, e * half), GALLERY_V0, Math.max(e * SIDE_OUT, e * half), deep, g);
-            // the gallery's balustrade over the hall, before the stair
-            in.solid(Math.min(e * (SIDE_OUT - 0.05f), e * (SIDE_OUT + 0.25f)), GALLERY_V0, Math.max(e * (SIDE_OUT - 0.05f), e * (SIDE_OUT + 0.25f)), STAIR_V0 - 0.1f, g + 1f);
+            in.slab(Math.min(e * SIDE_OUT, e * half), GALLERY_V0, Math.max(e * SIDE_OUT, e * half), deep, under, g);
+            in.slab(Math.min(e * SIDE_IN, e * SIDE_OUT), GALLERY_V0, Math.max(e * SIDE_IN, e * SIDE_OUT), STAIR_V0, under, g);
+            in.slab(Math.min(e * SIDE_IN, e * half), GALLERY_V0, Math.max(e * SIDE_IN, e * half), GALLERY_V0 + 0.25f, under, g + 1f);
+            in.slab(Math.min(e * (SIDE_IN - 0.05f), e * (SIDE_IN + 0.2f)), GALLERY_V0, Math.max(e * (SIDE_IN - 0.05f), e * (SIDE_IN + 0.2f)), STAIR_V0, under, g + 1f);
+            in.solid(Math.min(e * (SIDE_OUT - 0.05f), e * (SIDE_OUT + 0.12f)), STAIR_V0, Math.max(e * (SIDE_OUT - 0.05f), e * (SIDE_OUT + 0.12f)), LANDING_V, g + 1f);
+            // the flights' open sides, step by step: the middle one's, the side one's inner side;
+            // the landing's front over the well between them
+            for (int k = 0; k < steps; k++) {
+                in.solid(Math.min(e * MID_HALF, e * (MID_HALF + 0.15f)), STAIR_V0 + run * k, Math.max(e * MID_HALF, e * (MID_HALF + 0.15f)), STAIR_V0 + run * (k + 1), f + rise * (k + 1) + 1f);
+                in.solid(Math.min(e * (SIDE_IN - 0.15f), e * SIDE_IN), STAIR_V1 - run * (k + 1), Math.max(e * (SIDE_IN - 0.15f), e * SIDE_IN), STAIR_V1 - run * k, land + rise * (k + 1) + 1f);
+            }
+            in.solid(Math.min(e * MID_HALF, e * SIDE_IN), STAIR_V1 - 0.15f, Math.max(e * MID_HALF, e * SIDE_IN), STAIR_V1, land + 1f);
         }
         in.solid(-MID_HALF - 0.4f, STAIR_V0 - 0.4f, -MID_HALF + 0.1f, STAIR_V0 + 0.1f, tall);
         in.solid(MID_HALF - 0.1f, STAIR_V0 - 0.4f, MID_HALF + 0.4f, STAIR_V0 + 0.1f, tall);
@@ -154,15 +177,33 @@ final class Rooms {
         // faced in marble, a gilt rail on balusters, columns under its edge
         for (int e = -1; e <= 1; e += 2) {
             float u = e * (SIDE_OUT + half) * 0.5f, hu = (half - SIDE_OUT) * 0.5f;
-            in.box(d, u, g - 0.2f, (GALLERY_V0 + deep) * 0.5f, hu, 0.2f, (deep - GALLERY_V0) * 0.5f, marble, DrawList.STONE);
+            in.box(d, u, g - SLAB * 0.5f, (GALLERY_V0 + deep) * 0.5f, hu, SLAB * 0.5f, (deep - GALLERY_V0) * 0.5f, marble, DrawList.STONE);
             in.box(d, u, g + 0.006f, (GALLERY_V0 + deep) * 0.5f, hu - 0.2f, 0.006f, (deep - GALLERY_V0) * 0.5f, red, DrawList.GRAIN);
-            rail(in, d, e * SIDE_OUT, GALLERY_V0, g, STAIR_V0, g, gold, marble);
+            // the head of the side flight, its carpet on into the gallery's
+            float hm = e * (SIDE_IN + SIDE_OUT) * 0.5f, hh = (SIDE_OUT - SIDE_IN) * 0.5f, hv = (GALLERY_V0 + STAIR_V0) * 0.5f, hvh = (STAIR_V0 - GALLERY_V0) * 0.5f;
+            in.box(d, hm, g - SLAB * 0.5f, hv, hh, SLAB * 0.5f, hvh, marble, DrawList.STONE);
+            in.box(d, hm, g + 0.006f, hv, hh - 0.3f, 0.006f, hvh - 0.2f, red, DrawList.GRAIN);
+            in.box(d, e * (SIDE_OUT + 0.6f), g + 0.007f, hv, 0.8f, 0.006f, hvh - 0.2f, red, DrawList.GRAIN);
+            // balustrades: along the front, down the head's inner side, along the top of the wall by the stair
+            across(in, d, GALLERY_V0 + 0.12f, e * SIDE_IN, e * (half - 0.1f), g, gold, marble);
+            rail(in, d, e * (SIDE_IN + 0.08f), GALLERY_V0 + 0.12f, g, STAIR_V0, g, gold, marble);
+            rail(in, d, e * (SIDE_OUT + 0.04f), STAIR_V0, g, LANDING_V, g, gold, marble);
+            // that wall, from the floor up to the gallery: cream over a rose skirting on the way under
+            // the gallery's side; on round the back floor's side too
+            float wm = (STAIR_V0 + deep) * 0.5f, wh = (deep - STAIR_V0) * 0.5f;
+            in.box(d, e * (SIDE_OUT + 0.035f), (f + g) * 0.5f, wm, 0.085f, (g - f) * 0.5f, wh, cream, DrawList.STONE);
+            in.box(d, e * (SIDE_OUT + 0.13f), f + 0.3f, wm, 0.02f, 0.3f, wh, rose, DrawList.STONE);
+            // the landing's front over the well between the flights
+            across(in, d, STAIR_V1 - 0.07f, e * MID_HALF, e * SIDE_IN, land, gold, marble);
             for (float v = 12f; v < deep - 1f; v += 4f) {
                 if (v > STAIR_V0 - 0.5f && v < LANDING_V + 0.5f) continue;
-                column(in, d, e * (SIDE_OUT + 0.3f), v, f, g - 0.4f, marble, gold);
-                in.solid(e * (SIDE_OUT + 0.3f) - 0.4f, v - 0.4f, e * (SIDE_OUT + 0.3f) + 0.4f, v + 0.4f, tall);
+                column(in, d, e * (SIDE_OUT + 0.3f), v, f, g - SLAB, marble, gold);
+                // up to the gallery's floor, not through it
+                in.solid(e * (SIDE_OUT + 0.3f) - 0.4f, v - 0.4f, e * (SIDE_OUT + 0.3f) + 0.4f, v + 0.4f, g - SLAB);
             }
-            in.box(d, e * (SIDE_OUT + 0.15f), g - 0.2f, (GALLERY_V0 + deep) * 0.5f, 0.15f, 0.25f, (deep - GALLERY_V0) * 0.5f, gold, DrawList.GOLD);
+            // its gilt edge, where it looks down on the hall: the front, the head's inner side
+            in.box(d, e * (SIDE_IN + half) * 0.5f, g - 0.2f, GALLERY_V0 + 0.1f, (half - SIDE_IN) * 0.5f, 0.25f, 0.12f, gold, DrawList.GOLD);
+            in.box(d, e * (SIDE_IN + 0.1f), g - 0.2f, hv, 0.12f, 0.25f, hvh, gold, DrawList.GOLD);
             // doors of dark wood along the gallery's wall, a gilt frame each
             for (float v = 13f; v < deep - 1f; v += 4f) {
                 in.box(d, e * (half - 0.05f), g + 1.3f, v, 0.05f, 1.3f, 0.7f, wood, DrawList.WOOD);
@@ -170,6 +211,10 @@ final class Rooms {
             }
         }
         in.box(d, 0f, g - 0.2f, (LANDING_V + deep) * 0.5f, SIDE_OUT, 0.2f, (deep - LANDING_V) * 0.5f, marble, DrawList.STONE);
+        // the back floor's front, from the landing up, and its balustrade over the landing
+        in.box(d, 0f, (land + g) * 0.5f, LANDING_V + 0.05f, SIDE_OUT, (g - land) * 0.5f, 0.05f, marble, DrawList.STONE);
+        in.box(d, 0f, g - 0.2f, LANDING_V + 0.02f, SIDE_OUT, 0.25f, 0.05f, gold, DrawList.GOLD);
+        across(in, d, LANDING_V + 0.12f, -SIDE_OUT, SIDE_OUT, g, gold, marble);
         in.box(d, 0f, g + 0.006f, (LANDING_V + deep) * 0.5f, SIDE_OUT, 0.006f, (deep - LANDING_V) * 0.5f - 0.2f, red, DrawList.GRAIN);
         // the back wall over the landing: a great window of pale glass in a gilt arch, the town's shield in it
         in.box(d, 0f, g + 2.4f, deep - 0.06f, 3f, 2.2f, 0.04f, 0xF4EEDC, DrawList.GLOW);
@@ -331,6 +376,16 @@ final class Rooms {
             float a = (k + 0.5f) / n, v = v0 + (v1 - v0) * a, y = y0 + (y1 - y0) * a;
             in.box(d, u, y + 0.95f, v, 0.08f, 0.05f, Math.abs(v1 - v0) / n * 0.5f + 0.02f, gold, DrawList.GOLD);
         }
+    }
+
+    /** A balustrade across the hall at v, from u0 to u1, level at y: balusters of marble, a gilt rail on them. */
+    private static void across(Indoors in, DrawList d, float v, float u0, float u1, float y, int gold, int marble) {
+        int n = Math.max(2, Math.round(Math.abs(u1 - u0) / 0.45f));
+        for (int k = 0; k <= n; k++) {
+            float u = u0 + (u1 - u0) * k / n;
+            in.box(d, u, y + 0.45f, v, 0.06f, 0.45f, 0.06f, marble, DrawList.STONE);
+        }
+        in.box(d, (u0 + u1) * 0.5f, y + 0.95f, v, Math.abs(u1 - u0) * 0.5f + 0.04f, 0.05f, 0.08f, gold, DrawList.GOLD);
     }
 
     /** A chandelier of crystal hung at (u, v), its middle at y: a chain, gilt rings, lights and drops. */

@@ -47,10 +47,12 @@ final class Indoors implements Ground {
     private final DrawList still = new DrawList();
     /** Home's bathroom turned about its mirror (the world behind the glass), and the panel over the mirror's back outside. */
     final DrawList mirrored = new DrawList(), cover = new DrawList();
-    // what is in her way: x0, z0, x1, z1, top, in the town's terms; the doors' last
-    private float[] solid = new float[5 * 64];
+    // what is in her way: x0, z0, x1, z1, top, bottom, in the town's terms; the doors' last
+    private float[] solid = new float[6 * 64];
     private int solidN, fixedN;
     private boolean built;
+    /** How much higher than her feet a thing may be and still be stepped up onto, not run into (a grand stair's steps, two at a stride). */
+    float stepUp = City.LOW;
 
     // how far open the front and back doors and the lift's are, 0 to 1
     float front, back, doors;
@@ -119,18 +121,24 @@ final class Indoors implements Ground {
 
     /** Something in her way, from (u0, v0) to (u1, v1) in the frame, its top so high. */
     void solid(float u0, float v0, float u1, float v1, float top) {
-        if ((solidN + 1) * 5 > solid.length) {
+        slab(u0, v0, u1, v1, FLOOR - 1f, top);
+    }
+
+    /** Something in her way held up off the floor (a gallery's floor): from bottom to top; under it, room to walk. */
+    void slab(float u0, float v0, float u1, float v1, float bottom, float top) {
+        if ((solidN + 1) * 6 > solid.length) {
             float[] more = new float[solid.length * 2];
             System.arraycopy(solid, 0, more, 0, solid.length);
             solid = more;
         }
         float x0 = wx(u0, v0), z0 = wz(u0, v0), x1 = wx(u1, v1), z1 = wz(u1, v1);
-        int o = solidN++ * 5;
+        int o = solidN++ * 6;
         solid[o] = Math.min(x0, x1);
         solid[o + 1] = Math.min(z0, z1);
         solid[o + 2] = Math.max(x0, x1);
         solid[o + 3] = Math.max(z0, z1);
         solid[o + 4] = top;
+        solid[o + 5] = bottom;
         if (!built) fixedN = solidN;
     }
 
@@ -145,9 +153,9 @@ final class Indoors implements Ground {
     public float ground(float x, float z, float feet, float reach) {
         float g = FLOOR;
         for (int k = 0; k < solidN; k++) {
-            int o = k * 5;
+            int o = k * 6;
             float top = solid[o + 4];
-            if (top <= g || top > feet + reach) continue;
+            if (top <= g || top > feet + reach || feet < solid[o + 5]) continue;
             if (x >= solid[o] && x <= solid[o + 2] && z >= solid[o + 1] && z <= solid[o + 3]) g = top;
         }
         return g;
@@ -156,8 +164,9 @@ final class Indoors implements Ground {
     public boolean push(float[] p, float r, float feet) {
         boolean hit = false;
         for (int k = 0; k < solidN; k++) {
-            int o = k * 5;
-            if (solid[o + 4] <= feet + City.LOW) continue;
+            int o = k * 6;
+            // over it (or so little higher she steps up onto it), or under it with room to spare
+            if (solid[o + 4] <= feet + stepUp || solid[o + 5] >= feet + City.HEADROOM) continue;
             float x0 = solid[o], z0 = solid[o + 1], x1 = solid[o + 2], z1 = solid[o + 3];
             float nx = Math.max(x0, Math.min(p[0], x1)), nz = Math.max(z0, Math.min(p[1], z1));
             float dx = p[0] - nx, dz = p[1] - nz, dd = dx * dx + dz * dz;
@@ -182,7 +191,14 @@ final class Indoors implements Ground {
 
     public float ceiling(float x, float z, float feet) {
         if (lanes != null && v(x, z) < laneEnd) return FLOOR + laneHigh;
-        return FLOOR + (inCabin(u(x, z)) > 0f ? CAB_HIGH : high);
+        float c = FLOOR + (inCabin(u(x, z)) > 0f ? CAB_HIGH : high);
+        // under a gallery: its floor overhead
+        for (int k = 0; k < solidN; k++) {
+            int o = k * 6;
+            float b = solid[o + 5];
+            if (b > feet && b < c && x >= solid[o] && x <= solid[o + 2] && z >= solid[o + 1] && z <= solid[o + 3]) c = b;
+        }
+        return c;
     }
 
     public void keepEye(float[] p) {
