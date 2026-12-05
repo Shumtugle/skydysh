@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.9
+
+- No dispatcher anywhere in the game: the screens' titles are the job's own name (the home's screens
+  "Home", the results "Results", the helicopter's sticks "Helicopter", the moto club's word "Moto club"),
+  the goals say the next job will be at home, the concert's keeper calls her, and the book's pages
+  speak of the job's name typed on the tube and of the screen.
+- The hunt: its brief gives the time for them all, not "to work"; its story says outright that
+  without its plate a brum falls apart and its stones are whole, so they are gathered and it is put
+  together again.
+
 ## 1.6.8
 
 - The rink's mark is a skate (it read as a hare's head as two mallets over a puck).

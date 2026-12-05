@@ -1,0 +1,17 @@
+# The hunt's texts (1.6.9): no word of a dispatcher; the title its name, the time for them all, the
+# stones whole in its story.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 0
+restart
+mission 1
+dispatch
+wait 6
+tap 548 1280
+wait 3
+brief
+shot t0
+help
+wait 0.5
+shot t1
