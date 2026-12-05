@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.11
+
+- The folder's story without money: the folder is brought back by whoever gets to it first, by the old
+  rule of the finder; the seekers come for what the roofs teach. Brums all leave the workshop alike,
+  the town makes them different: where each has been and what each has learned.
+
 ## 1.6.10
 
 - The texts speak to the player without a grammatical gender: the folder's brief says to get there
