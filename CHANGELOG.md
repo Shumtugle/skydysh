@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.10
+
+- The texts speak to the player without a grammatical gender: the folder's brief says to get there
+  before them, the helicopter's strut is carried in her hands, the pickup is got into without a touch.
+- The folder's story: a seeker is knocked down with the mallet, falls apart and is out of the search,
+  and the workshop puts it together again (it was "broken").
+
 ## 1.6.9
 
 - No dispatcher anywhere in the game: the screens' titles are the job's own name (the home's screens

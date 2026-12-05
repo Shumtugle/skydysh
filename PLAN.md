@@ -230,6 +230,7 @@ release, each seen on the stand before the phone.
 - 1.6.7 The coast's ground whole again; the first hunt the five it began with, replays new each time.
 - 1.6.8 The rink: a skate for its mark, the way home green in its hall, the eye clear of its porch on the way out.
 - 1.6.9 No word of a dispatcher; the hunt's texts made plain.
+- 1.6.10 Texts without the player's gender; the seekers knocked down, not broken.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.
