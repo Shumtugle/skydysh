@@ -3,31 +3,31 @@ package com.shumtugle.skydysh;
 import java.util.Random;
 
 /**
- * The rink's organ, as a hockey hall has one up under its roof: a drawbar organ through a
- * spinning speaker, made as it plays. Between the plays, and quietly under them, it walks through
- * waltzes of its own, three in a bar: the pedal on the first beat, the chord on the other two, a
- * tune over them; eight bars to a turn of chords, the tune new every turn, the key moving up now
- * and then.
- *
- * The game asks for its moments (see ask), and the organ answers at once, the waltz put by:
+ * The rink's organ, as a hockey hall's sound man has one at hand: a drawbar organ through a
+ * spinning speaker, made as it plays. It does not play on and on (under the game there is the
+ * rave, see Rave); it answers the game's moments, and now and then, as the birds in the street
+ * do, calls to the stands on its own (see ask):
  *  - the faceoff: stamp, stamp, the stands clap; stamp, stamp, clap; a run up to a chord;
  *  - a charge (the puck racing at his goal): a run up the scale, the speaker spinning fast;
  *  - her goal: three short notes and a long chord, the stands clapping, a cheer;
  *  - his goal: two notes sagging down, the second bending lower;
  *  - the game won: the run, a fanfare over three chords, a long cheer;
- *  - the game lost: four notes down by half steps, the last one sinking.
- * Every tune is its own; none is anyone else's.
+ *  - the game lost: four notes down by half steps, the last one sinking;
+ *  - a call: one of a few short figures (a climb to a chord the stands clap back, a sweep up the
+ *    keys, stamps and claps), now and then while the puck is in play.
+ * Every tune is its own; none is anyone else's. Its key is the rave's (see home).
  *
- * The sound: each pipe-stop a sine in one table (the drawbars: the sub-octave, the unison, the
- * fifth, the octave, the twelfth, the fifteenth), a click as a key goes down, the speaker's
- * turning swaying the pitch and the loudness, slow or fast; the hall's echo round it all.
+ * The sound: each stop a sine in one table (the unison, the fifth, the octave, the twelfth, the
+ * fifteenth; the sub-octave under the pedal), a click as a key goes down and the octave struck
+ * over it dying at once (the percussion), the speaker's turning swaying the pitch and the
+ * loudness; a little of the hall's echo.
  */
 final class Organ {
     private static final int RATE = Synth.RATE;
     private static final float TWO_PI = (float) (Math.PI * 2.0);
 
     /** What the game asks of it: nothing, the faceoff, a charge, her goal, his, the game won, the game lost. */
-    static final int NONE = 0, FACEOFF = 1, CHARGE = 2, HERS = 3, HIS = 4, WON = 5, LOST = 6;
+    static final int NONE = 0, FACEOFF = 1, CHARGE = 2, HERS = 3, HIS = 4, WON = 5, LOST = 6, CALL = 7;
     private int asked = NONE;
 
     /** The game's moment, played at once, from the next sample. */
@@ -36,7 +36,7 @@ final class Organ {
     }
 
     // the time: beats a minute, samples to a beat
-    static final float BPM = 138f;
+    static final float BPM = 150f;
     private static final int BEAT = (int) (RATE * 60f / BPM);
 
     private final Random rnd;
@@ -47,9 +47,11 @@ final class Organ {
     // the stops over the sub-octave: harmonic 1 the sub-octave, 2 the unison, 3 the fifth, 4 the
     // octave, 6 the twelfth, 8 the fifteenth; how far each is drawn, for the pedal, the chords, the tune
     private static final int[] HARM = {1, 2, 3, 4, 6, 8};
-    private static final float[] PEDAL = {0.9f, 1f, 0.25f, 0.3f, 0f, 0f};
-    private static final float[] CHORDS = {0f, 1f, 0.35f, 0.7f, 0.2f, 0.25f};
-    private static final float[] TUNE = {0.45f, 1f, 0.6f, 0.8f, 0.4f, 0.6f};
+    private static final float[] PEDAL = {0.6f, 1f, 0.3f, 0.4f, 0f, 0f};
+    private static final float[] CHORDS = {0f, 1f, 0.6f, 0.9f, 0.4f, 0.5f};
+    private static final float[] TUNE = {0f, 1f, 0.8f, 0.9f, 0.6f, 0.8f};
+    /** A plain sine of the table's length (one cycle), for the percussion. */
+    private static final float[] SINE = table(new float[]{1f, 0f, 0f, 0f, 0f, 0f});
     private static final float[][] TABLES = {table(PEDAL), table(CHORDS), table(TUNE)};
     private static final int T_PEDAL = 0, T_CHORDS = 1, T_TUNE = 2;
 
@@ -70,7 +72,7 @@ final class Organ {
     // ---- the keys down: up to so many at once ----
     private static final int KEYS = 12;
     private final float[] kPh = new float[KEYS], kStep = new float[KEYS], kBend = new float[KEYS], kLoud = new float[KEYS];
-    private final float[] kEnv = new float[KEYS];
+    private final float[] kEnv = new float[KEYS], kPerc = new float[KEYS], kPPh = new float[KEYS];
     private final int[] kLeft = new int[KEYS], kTable = new int[KEYS], kAge = new int[KEYS];
     private final boolean[] kOn = new boolean[KEYS];
 
@@ -90,6 +92,8 @@ final class Organ {
         kLoud[k] = loud;
         kAge[k] = 0;
         kOn[k] = true;
+        kPerc[k] = table == T_PEDAL ? 0f : loud;
+        kPPh[k] = 0f;
         click = Math.max(click, 0.5f * loud);
     }
 
@@ -97,26 +101,21 @@ final class Organ {
         return 440f * (float) Math.pow(2.0, (midi - 69) / 12.0);
     }
 
-    // ---- the waltz ----
     private static final int[] MAJOR = {0, 2, 4, 5, 7, 9, 11};
-    /** Eight-bar turns of chords, as degrees of the scale (0 the tonic). */
-    private static final int[][] TURNS = {
-        {0, 0, 3, 3, 4, 4, 0, 0},
-        {0, 5, 3, 4, 0, 5, 1, 4},
-        {0, 3, 0, 4, 0, 3, 4, 0},
-        {0, 0, 1, 4, 4, 4, 0, 0},
-        {0, 3, 4, 0, 5, 1, 4, 0},
-    };
-    /** A bar's rhythm, in eighths that start a note (6 to a bar): a long one, three crotchets, and so on. */
-    private static final int[][] RHYTHMS = {{0}, {0, 2, 4}, {0, 4}, {0, 1, 2, 4}, {0, 2}, {0, 3, 4}};
-    /** The waltz under the play, in half voice: so loud beside the game's moments. */
-    static final float WALTZ = 0.6f;
-    private int home = 53;                  // the key's tonic in the middle of the keyboard
-    private int turn, bar = -1, eighth = -1, inEighth;
-    private final int[] tune = new int[8 * 6];   // the tune of a turn: a note an eighth (0: none)
-    private int last = 0;
-    /** Samples before the waltz goes on again, after a moment of the game's. */
-    private int rest;
+    /** The key's tonic in the middle of the keyboard: the rave's, an octave up. */
+    private int home = 57;
+
+    /** In the key of the rave's tonic (midi). */
+    void home(int tonic) {
+        while (tonic < 50) tonic += 12;
+        while (tonic > 61) tonic -= 12;
+        home = tonic;
+    }
+
+    /** Whether it plays one of its moments now (the rave stands back). */
+    boolean busy() {
+        return moment >= 0;
+    }
 
     // ---- a moment of the game's: its keys and the stands' claps, at samples from its start ----
     private static final int EVENTS = 64;
@@ -144,9 +143,6 @@ final class Organ {
 
     Organ(long s) {
         rnd = new Random(s);
-        home = 50 + rnd.nextInt(8);
-        turn = rnd.nextInt(TURNS.length);
-        newTune();
     }
 
     private float noise() {
@@ -160,65 +156,6 @@ final class Organ {
     private static int degree(int t, int d) {
         int o = d >= 0 ? d / 7 : -((6 - d) / 7);
         return t + 12 * o + MAJOR[d - 7 * o];
-    }
-
-    /** A new tune over the turn: chord notes on the strong beats, steps between, home at its end. */
-    private void newTune() {
-        java.util.Arrays.fill(tune, 0);
-        int[] ch = TURNS[turn];
-        int at = 7 + 2 * rnd.nextInt(2);         // a degree over the tonic, an octave up or so
-        for (int b = 0; b < 8; b++) {
-            int[] r = b == 7 ? RHYTHMS[0] : RHYTHMS[rnd.nextInt(RHYTHMS.length)];
-            for (int i = 0; i < r.length; i++) {
-                if (i == 0) {
-                    // the bar's first: the chord's note nearest the last
-                    int best = at, far = 99;
-                    for (int c = 0; c < 3; c++)
-                        for (int o = 7; o <= 14; o += 7) {
-                            int d = ch[b] + 2 * c + o - (ch[b] + 2 * c >= 7 ? 7 : 0);
-                            if (Math.abs(d - at) < far && d >= 7 && d <= 16) {
-                                far = Math.abs(d - at);
-                                best = d;
-                            }
-                        }
-                    at = b == 7 ? 7 : best;
-                } else {
-                    at += new int[]{-2, -1, -1, 1, 1, 2}[rnd.nextInt(6)];
-                    at = Math.max(6, Math.min(16, at));
-                }
-                tune[b * 6 + r[i]] = degree(home, at);
-            }
-        }
-    }
-
-    private void onEighth() {
-        eighth = (eighth + 1) % 6;
-        if (eighth == 0) {
-            bar++;
-            if (bar % 8 == 0) {
-                if (bar > 0) {
-                    if (rnd.nextInt(3) == 0) turn = rnd.nextInt(TURNS.length);
-                    // now and then up a step: the hall livened
-                    if (rnd.nextInt(5) == 0) home = home >= 57 ? home - 7 : home + 2;
-                }
-                newTune();
-            }
-        }
-        if (rest > 0) return;
-        int chord = TURNS[turn][bar % 8];
-        int b = bar % 8;
-        // the pedal on the first beat: the chord's root, every other bar its fifth
-        if (eighth == 0) key(degree(home - 24, chord + (bar % 2 == 1 ? 4 : 0)), BEAT * 9 / 10, T_PEDAL, WALTZ * 0.55f, 0f);
-        // the chord on the other two, short
-        if (eighth == 2 || eighth == 4)
-            for (int c = 0; c < 3; c++) key(degree(home - 12, chord + 2 * c + (chord + 2 * c < 2 ? 7 : 0)), BEAT * 45 / 100, T_CHORDS, WALTZ * 0.22f, 0f);
-        int note = tune[b * 6 + eighth];
-        if (note > 0) {
-            int len = 1;
-            while (eighth + len < 6 && tune[b * 6 + eighth + len] == 0) len++;
-            key(note, len * BEAT / 2 - BEAT / 12, T_TUNE, WALTZ * 0.5f, 0f);
-            last = note;
-        }
     }
 
     // ---- the game's moments, written out ----
@@ -290,6 +227,32 @@ final class Organ {
                 put(4f, CHEER, 5f, 0, 1f, 0f);
                 spinTo = 6.5f;
                 break;
+            case CALL:
+                switch (rnd.nextInt(3)) {
+                    case 0:
+                        // a climb to a chord, the stands clapping it back
+                        for (int k = 0; k < 4; k++) put(k * 0.5f, degree(h, 7 + 2 * k), 0.4f, T_TUNE, 0.5f, 0f);
+                        chord(2f, 0.9f, 0.45f, degree(h, 14), degree(h, 11), degree(h, 9), h - 12);
+                        claps(3f, 2, 0.5f);
+                        break;
+                    case 1:
+                        // a sweep up two octaves, a chord at the top
+                        for (int k = 0; k < 14; k++) put(k * 0.125f, degree(h, k), 0.12f, T_TUNE, 0.4f, 0f);
+                        chord(1.75f, 1.2f, 0.45f, degree(h, 16), degree(h, 14), degree(h, 11), degree(h, 9));
+                        break;
+                    default:
+                        // stamp, stamp, clap; a short figure over it
+                        put(0f, h - 24, 0.35f, T_PEDAL, 0.8f, 0f);
+                        put(0.5f, h - 24, 0.35f, T_PEDAL, 0.8f, 0f);
+                        claps(1f, 1, 1f);
+                        put(1.5f, degree(h, 9), 0.3f, T_TUNE, 0.5f, 0f);
+                        put(2f, degree(h, 11), 0.3f, T_TUNE, 0.5f, 0f);
+                        chord(2.5f, 0.8f, 0.45f, degree(h, 14), degree(h, 11), degree(h, 9));
+                        claps(3.5f, 1, 1f);
+                        break;
+                }
+                spinTo = 6.5f;
+                break;
             case LOST:
                 for (int k = 0; k < 4; k++)
                     put(k, degree(h, 11) - k, k == 3 ? 2.5f : 0.95f, T_TUNE, 0.45f, k == 3 ? -2f : 0f);
@@ -299,10 +262,9 @@ final class Organ {
             default:
                 return;
         }
-        // the waltz put by: what is held let go, and after the moment a beat's rest
+        // what still sounds let go
         for (int i = 0; i < KEYS; i++) kOn[i] = false;
         moment = 0;
-        rest = Integer.MAX_VALUE;
     }
 
     /** One sample of the organ. */
@@ -326,19 +288,8 @@ final class Organ {
             if (++moment > momentLen) {
                 moment = -1;
                 cheerTo = 0f;
-                // a bar's rest, then the waltz from a bar's start
-                rest = BEAT * 3 - BEAT / 4;
                 spinTo = 0.8f;
-                // back in at a bar's start
-                eighth = -1;
-                inEighth = 0;
             }
-        } else if (rest > 0) {
-            rest--;
-        }
-        if (eighth < 0 || ++inEighth >= BEAT / 2) {
-            inEighth = 0;
-            onEighth();
         }
         // the speaker: coming up to its speed (quicker up than down), its sway on the pitch and the loudness
         spin += (spinTo - spin) * (spinTo > spin ? 0.00012f : 0.00004f);
@@ -362,6 +313,13 @@ final class Organ {
             int j = (int) kPh[i];
             float f = kPh[i] - j, t[] = TABLES[kTable[i]];
             out += (t[j] + (t[j + 1] - t[j]) * f) * kEnv[i] * kLoud[i];
+            // the percussion: the octave over the note (twice its own: four times the sub-octave's step), dying at once
+            if (kPerc[i] > 1e-3f) {
+                kPPh[i] += kStep[i] * 4f * pitch;
+                while (kPPh[i] >= TABLE) kPPh[i] -= TABLE;
+                out += SINE[(int) kPPh[i]] * kPerc[i] * 0.45f;
+                kPerc[i] *= 0.9993f;
+            }
         }
         out *= loud;
         // the key's click: a breath of noise, its lows taken off
@@ -378,7 +336,7 @@ final class Organ {
             float[] line = comb[c];
             float y = line[combAt[c]];
             combLow[c] += (y - combLow[c]) * 0.55f;
-            line[combAt[c]] = out + combLow[c] * 0.78f;
+            line[combAt[c]] = out + combLow[c] * 0.68f;
             if (++combAt[c] >= line.length) combAt[c] = 0;
             wet += y;
         }
@@ -387,7 +345,7 @@ final class Organ {
         float o = -0.5f * wet + p;
         pass[passAt] = wet + 0.5f * p;
         if (++passAt >= pass.length) passAt = 0;
-        return out * 0.8f + o * 0.35f;
+        return out * 0.85f + o * 0.18f;
     }
 
     // ---- the stands ----

@@ -20,7 +20,8 @@ import java.util.Random;
  *    wants it: never through the walls, never under a puzzle; at night at the wheel or in the
  *    air, the neon instead (see Neon); on a chase and at the mine, metal (see Iron); about the port, funk-rock (see
  *    Swagger); by day at the wheel, cop-show synth-pop (see Cruise); on the night drive test, its
- *    own night ride (see Ride); in the rink's hall, its organ (see Organ), answering the game.
+ *    own night ride (see Ride); on the rink's ice, a rave (see Rave), and the hall's organ over it
+ *    now and then, answering the game (see Organ); the rave stands back while the organ plays.
  *
  * Indoors it is all heard muffled, through the walls. Plain Java: the phone streams it with the
  * mixer, the desktop stand writes it to a file.
@@ -28,7 +29,7 @@ import java.util.Random;
 final class Ambience {
     static final int SEA = 0, ROUGH = 1, TRAFFIC = 2, FOUNTAIN = 3, BIRDS = 4, GULLS = 5, CICADAS = 6,
             CRICKETS = 7, MUSIC = 8, MUSIC_KIND = 9, WIND = 10, MUFFLE = 11, MASTER = 12, GROOVE = 13, DRIVE = 14,
-            LOUNGE = 15, NEON = 16, IRON = 17, SWAGGER = 18, CRUISE = 19, RIDE = 20, ENGINE = 21, REVS = 22, ORGAN = 23, CUE = 24, COUNT = 25;
+            LOUNGE = 15, NEON = 16, IRON = 17, SWAGGER = 18, CRUISE = 19, RIDE = 20, ENGINE = 21, REVS = 22, ORGAN = 23, CUE = 24, RAVE = 25, COUNT = 26;
     /** CUE: the rink's moments, counted, and the last one (see Organ): so many times eight, and it. */
     static float cue(int count, int what) {
         return (count % 100000) * 8 + what;
@@ -64,7 +65,8 @@ final class Ambience {
     private final Lounge lounge = new Lounge(System.nanoTime() ^ 0x5DEECE66DL);
     private final Ride ride = new Ride(System.nanoTime() ^ 0x94D049BB133111EBL);
     private final Organ organ = new Organ(System.nanoTime() ^ 0xD6E8FEB86659FD93L);
-    private float cueWas = -1f;
+    private float cueWas = -1f, duck = 1f;
+    private final Rave rave = new Rave(System.nanoTime() ^ 0x8CB92BA72F3D8DD7L);
 
     Ambience(Composer composer) {
         this.composer = composer;
@@ -119,7 +121,14 @@ final class Ambience {
         if (now[SWAGGER] > 0.002f) s += swagger.next() * now[SWAGGER] * 0.24f;
         if (now[CRUISE] > 0.002f) s += cruise.next() * now[CRUISE] * 0.24f;
         if (now[RIDE] > 0.002f) s += ride.next() * now[RIDE] * 0.26f;
-        if (now[ORGAN] > 0.002f) s += organ.next() * now[ORGAN] * 0.3f;
+        if (now[RAVE] > 0.002f) {
+            duck += ((organ.busy() ? 0.4f : 1f) - duck) * 0.0004f;
+            s += rave.next() * now[RAVE] * duck * 0.3f;
+        }
+        if (now[ORGAN] > 0.002f) {
+            organ.home(rave.key() + 12);
+            s += organ.next() * now[ORGAN] * 0.3f;
+        }
         if (now[ENGINE] > 0.002f) s += engine() * now[ENGINE] * 0.2f;
         return s * now[MASTER] * 1.3f;
     }

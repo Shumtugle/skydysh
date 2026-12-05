@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.16";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.17";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -286,8 +286,9 @@ final class World {
         if (beat) heard[Ambience.MUSIC] = 0f;
         // indoors: through the walls; in the hall, the music is the phone's own
         heard[Ambience.MUFFLE] = indoors != null ? 0.9f : 0f;
-        // in the rink's hall: its organ under the roof, quiet till the game is on, the town shut out
-        heard[Ambience.ORGAN] = indoors != null && indoors.rink ? (rinkOn() ? 0.9f : 0.6f) : 0f;
+        // in the rink's hall: on the ice the rave, the organ over it now and then; the town shut out
+        heard[Ambience.RAVE] = indoors != null && indoors.rink && rinkOn() ? 0.85f : 0f;
+        heard[Ambience.ORGAN] = indoors != null && indoors.rink ? 0.9f : 0f;
         Rink played = rinkNow();
         heard[Ambience.CUE] = played != null ? Ambience.cue(played.cues, played.cue) : 0f;
         if (heard[Ambience.ORGAN] > 0f) heard[Ambience.MUFFLE] = 1f;

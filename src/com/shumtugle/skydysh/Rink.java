@@ -96,7 +96,10 @@ final class Rink {
         cues++;
     }
     // the organ's charge: the puck past so far toward his goal (of the half length), so fast at it; no oftener than so
-    static final float CHARGE_Z = 0.35f, CHARGE_V = 1.6f, CHARGE_GAP = 8f;
+    static final float CHARGE_Z = 0.35f, CHARGE_V = 1.6f, CHARGE_GAP = 15f;
+    /** The organ's calls to the stands: one about so often (seconds), a little more or less. */
+    static final float CALL_GAP = 30f;
+    private float callAt = CALL_GAP * 0.6f;
     /** For the desktop stand: she played by a hand like his. */
     boolean auto;
     /** Games won, games lost, in this one. */
@@ -339,10 +342,18 @@ final class Rink {
         rvx = (rx - rx0) / dt;
         rvz = (rz - rz0) / dt;
         if (mine * 16 + theirs != before && overT == 0f) got = mine >= WIN ? WON : LOST;
-        // the puck racing at his goal, past the far line: the organ eggs her on (not every time)
+        // the puck racing at his goal, past the far line: the organ eggs her on (not every time);
+        // and now and then, the puck in play, a call to the stands
         if (onIce && goalT < 0f && pz > CHARGE_Z * L && vz > CHARGE_V && time - chargeAt > CHARGE_GAP) {
             chargeAt = time;
-            organ(Organ.CHARGE);
+            // the sound man not always quick to it
+            if (rnd.nextBoolean()) {
+                callAt = Math.max(callAt, time + CALL_GAP * 0.5f);
+                organ(Organ.CHARGE);
+            }
+        } else if (onIce && goalT < 0f && overT < 0f && time > callAt) {
+            callAt = time + CALL_GAP * (0.7f + 0.8f * rnd.nextFloat());
+            if (time > CALL_GAP * 0.5f) organ(Organ.CALL);
         }
         // each turned toward the puck, as a player at the boards would
         myYaw = turnTo(myYaw, yawOf(px - mx, pz - mz), dt * 9f);
@@ -543,6 +554,8 @@ final class Rink {
         scored = who;
         goalT = 0f;
         lit = 1.2f;
+        // no call to the stands on the heels of a goal
+        callAt = Math.max(callAt, time + CALL_GAP * 0.4f);
         if (who == 1) {
             mine++;
             organ(mine >= WIN ? Organ.WON : Organ.HERS);

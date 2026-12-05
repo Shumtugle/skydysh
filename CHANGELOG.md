@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.6.17
+
+- The organ's waltz is gone (it sounded like a funeral): the organ is the hall sound man's now,
+  heard now and then, as the birds are in the street. It answers the faceoff, the goals, the
+  game's end, a charge at his goal (not always, and not oftener than every fifteen seconds), and
+  every half a minute or so, the puck in play, calls to the stands with a short figure of its
+  own (a climb to a chord the stands clap back, a sweep up the keys, stamps and claps). Brighter:
+  no sub-octave under the hands, the octave struck over each key and dying at once, less echo,
+  quicker.
+- Under the game on the ice, a rave: a hundred and forty beats a minute, four on the floor, an
+  open hat on the off-beats, a clap on two and four, an acid bass squelching through its filter,
+  minor stabs; eight-bar sections (the beat, the acid, all of it, a break with noise rising and a
+  snare roll into the drop). It stands back while the organ plays, and the organ plays in its key.
+  Off the ice, in the hall, quiet.
+
 ## 1.6.16
 
 - The rink has its organ, up under the roof as a hockey hall's: a drawbar organ through a spinning
