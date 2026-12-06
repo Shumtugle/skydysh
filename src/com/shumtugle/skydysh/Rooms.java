@@ -1607,6 +1607,10 @@ final class Rooms {
         in.backDoor = false;
         in.hasLift = false;
         in.store = true;
+        // the light pooled brightest over the back room and its board
+        in.poolU = -1.5f;
+        in.poolV = 17f;
+        in.poolR = 15f;
         in.high = SR_HIGH;
         in.frameColor = 0x2A2C30;
         in.frameMat = DrawList.PLAIN;
@@ -1734,14 +1738,33 @@ final class Rooms {
     private static void dartboard(Indoors in, DrawList d) {
         float[] c = new float[3];
         float fv = Darts.faceV(in), f = Indoors.FLOOR;
-        // the surround, the lamp over it, the chalk board beside it
-        in.box(d, Darts.BU, f + Darts.BY, fv + Darts.FACE * 0.5f + 0.02f, 0.5f, 0.5f, 0.02f, 0x2A2226, DrawList.PLAIN);
-        in.box(d, Darts.BU, f + Darts.BY + 0.75f, fv - 0.15f, 0.25f, 0.04f, 0.15f, 0x2A2C30, DrawList.PLAIN);
-        in.box(d, Darts.BU, f + Darts.BY + 0.7f, fv - 0.15f, 0.2f, 0.01f, 0.1f, 0xFFF1D0, DrawList.GLOW);
-        float cu = Darts.BU + 1.15f;
-        in.box(d, cu, f + Darts.BY, fv + 0.03f, 0.35f, 0.45f, 0.02f, 0x2E3A34, DrawList.PLAIN);
-        in.box(d, cu, f + Darts.BY, fv + 0.01f, 0.37f, 0.47f, 0.015f, 0x7A5A3C, DrawList.WOOD);
-        for (int k = 0; k < 5; k++) in.box(d, cu - 0.12f + (k % 2) * 0.15f, f + Darts.BY + 0.3f - k * 0.13f, fv + 0.008f, 0.08f + (k % 3) * 0.03f, 0.012f, 0.003f, 0xE8E4DA, DrawList.PLAIN);
+        // its cabinet: a wooden back round the board, the doors open flat to either side, chalk
+        // boards inside them with the last game's sums; a lamp over it all
+        float back = fv + Darts.FACE * 0.5f + 0.02f, cy = f + Darts.BY;
+        int wood = 0x7A5234, rim = 0x4E3220, slate = 0x2E3A34, chalk = 0xE8E4DA;
+        in.box(d, Darts.BU, cy, back, 0.52f, 0.52f, 0.02f, wood, DrawList.material(DrawList.WOOD, 71));
+        in.box(d, Darts.BU, cy, back - 0.025f, 0.52f, 0.52f, 0.012f, rim, DrawList.WOOD);
+        in.box(d, Darts.BU, cy, back - 0.03f, 0.47f, 0.47f, 0.012f, 0x5E3E26, DrawList.material(DrawList.WOOD, 72));
+        for (int e = -1; e <= 1; e += 2) {
+            float du = Darts.BU + e * 0.8f;
+            in.box(d, du, cy, back - 0.01f, 0.27f, 0.52f, 0.02f, rim, DrawList.WOOD);
+            in.box(d, du, cy, back - 0.035f, 0.22f, 0.45f, 0.01f, slate, DrawList.PLAIN);
+            // the sums in chalk: a line across under each name, columns of marks
+            in.box(d, du, cy + 0.36f, back - 0.042f, 0.17f, 0.006f, 0.002f, chalk, DrawList.PLAIN);
+            for (int k = 0; k < 6; k++) in.box(d, du - 0.08f + (k % 2) * 0.12f, cy + 0.26f - (k / 2) * 0.12f, back - 0.042f, 0.04f + ((k * 7) % 3) * 0.01f, 0.012f, 0.002f, chalk, DrawList.PLAIN);
+        }
+        in.box(d, Darts.BU, cy + 0.62f, back - 0.12f, 0.3f, 0.04f, 0.14f, 0x2A2C30, DrawList.PLAIN);
+        in.box(d, Darts.BU, cy + 0.575f, back - 0.12f, 0.25f, 0.01f, 0.1f, 0xFFF1D0, DrawList.GLOW);
+        // the back room's walls: warm paper over a wooden wainscot, lighter than the hall's
+        float wv = fv + Darts.FACE + 0.01f;
+        in.box(d, 0f, f + 0.55f, wv - 0.01f, SR_HALF, 0.55f, 0.01f, 0x8A6A4A, DrawList.WOOD);
+        in.box(d, 0f, f + 1.1f + 1.15f, wv - 0.01f, SR_HALF, 1.15f, 0.008f, 0xD9C9A8, DrawList.PAINT);
+        in.box(d, 0f, f + 1.12f, wv - 0.02f, SR_HALF, 0.03f, 0.015f, 0x5E4430, DrawList.WOOD);
+        for (int e = -1; e <= 1; e += 2) {
+            float su = e * (SR_HALF - 0.005f), sv = (SR_OFFICE + wv) * 0.5f, sh = (wv - SR_OFFICE) * 0.5f;
+            in.box(d, su, f + 0.55f, sv, 0.004f, 0.55f, sh, 0x8A6A4A, DrawList.WOOD);
+            in.box(d, su, f + 2.25f, sv, 0.004f, 1.15f, sh, 0xD9C9A8, DrawList.PAINT);
+        }
         // the board: dark ring of the numbers, then slices
         float fx = in.wx(0f, 1f) - in.wx(0f, 0f), fz = in.wz(0f, 1f) - in.wz(0f, 0f);
         float rx = fz, rz = -fx, nx = -fx, nz = -fz;

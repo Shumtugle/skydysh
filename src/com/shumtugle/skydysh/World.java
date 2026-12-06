@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.21";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.22";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -7034,8 +7034,8 @@ final class World {
     }
 
     /**
-     * A frame in the warehouse: Mila and the brum at darts while she watches; she steps onto the
-     * mark at the line, and Mila plays her; the match over or gone past, she steps back from the line.
+     * A frame in the warehouse: Anna and the brum at darts while she watches; she steps onto the
+     * mark at the line, and Anna plays her; the match over or gone past, she steps back from the line.
      */
     private void storeHall(float dt) {
         boolean in = indoors != null && indoors.store;
@@ -7052,9 +7052,15 @@ final class World {
         int got = darts.update(paused || dispatch != null ? 0f : dt);
         float loud = was ? 1f : 0.55f;
         if ((got & Darts.THROWN) != 0) host.sound(Synth.WHOOSH, 0.18f * loud, 1.8f);
-        if ((got & Darts.HIT) != 0) host.sound(Synth.TOCK, 0.4f * loud, 1.6f);
-        if ((got & Darts.MISSED) != 0) host.sound(Synth.TOCK, 0.3f * loud, 0.8f);
-        if ((got & Darts.GREAT) != 0 && was) host.sound(Synth.CHIME, 0.3f, 1.5f);
+        if ((got & Darts.HIT) != 0) host.sound(Synth.TOCK, 0.45f * loud, 1.5f);
+        if ((got & (Darts.WALL | Darts.BOUNCED)) != 0) {
+            host.sound(Synth.TOCK, 0.35f * loud, 0.75f);
+            host.sound(Synth.PLASTIC, 0.25f * loud, 1.3f);
+        }
+        if ((got & Darts.GREAT) != 0 && was) {
+            host.sound(Synth.CHIME, 0.35f, (got & Darts.ROBIN) != 0 ? 1.9f : 1.5f);
+            host.buzz(25);
+        }
         if ((got & Darts.WON) != 0) {
             host.sound(Synth.CHIME, 0.6f, 1f);
             host.buzz(60);
@@ -7090,7 +7096,8 @@ final class World {
     String standDarts() {
         Darts g = darts;
         if (g == null) return "no darts";
-        return String.format("state %d, round %d, thrown %d, her %d, Mila %d, winner %d, watching %d, stuck %d", g.state, g.round, g.thrown, g.hers, g.milas, g.winner, g.watching, g.stuck);
+        return String.format("state %d, practice %d, round %d, thrown %d, her %d, Anna %d, winner %d, watching %d, stuck %d, last %d (%d)",
+                g.state, g.practice, g.round, g.thrown, g.hers, g.annas, g.winner, g.watching, g.stuck, g.popPoints, g.popWhat);
     }
 
     /** She back from the line, a step before it, facing the board; seen again. */
@@ -11189,9 +11196,10 @@ final class World {
         hearts.draw(f, W, h, free && dispatch == null);
         // at the warehouse's line: the match's score, her sight, the way past it
         if (dispatch == null && dartsOn()) {
-            String end = darts.winner == Darts.HER ? "darts.won" : darts.winner == Darts.MILA ? "darts.lost" : "darts.drawn";
-            darts.flat(f, W, h, Lang.lines("darts.her", 0, null)[0], Lang.lines("darts.mila", 0, null)[0],
-                    String.join("|", Lang.lines("darts.how", 0, null)), Lang.lines(end, 0, null)[0]);
+            String end = darts.winner == Darts.HER ? "darts.won" : darts.winner == Darts.ANNA ? "darts.lost" : "darts.drawn";
+            darts.flat(f, W, h, indoors, Lang.lines("darts.her", 0, null)[0], Lang.lines("darts.anna", 0, null)[0],
+                    String.join("|", Lang.lines("darts.how", 0, null)), Lang.lines(end, 0, null)[0],
+                    Lang.lines("darts.trial", 0, null)[0], Lang.lines("darts.what", 0, null));
             Rink.skipKey(f, W);
         }
         // on the ice: the score at the top, the key off it in the corner

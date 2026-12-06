@@ -604,9 +604,9 @@ public final class Stand implements World.Host {
             // store: her in the warehouse, in at its small door
             world.standStore();
             step();
-        } else if (c.equals("dartsthrow")) {
-            // dartsthrow X Y: her dart at board (x right, y up, meters from the middle)
-            if (world.darts != null) world.darts.standThrow(f(p[1]), f(p[2]));
+        } else if (c.equals("dartsflick")) {
+            // dartsflick UP SLANT: her dart flicked so fast up (frame pixels a second), the flick slanting so (degrees)
+            if (world.darts != null) world.darts.standFlick(f(p[1]), (float) Math.toRadians(f(p[2])));
             step();
         } else if (c.equals("darts")) {
             // darts: the match, told

@@ -283,10 +283,12 @@ final class Lang {
         EN.put("report.rink.lost", "{kind}||The game is played.|The club asks you back.||Time: {time}||Touch to go on");
         EN.put("story.16", "#The rink|=What happened|Two blocks east of home, past the taxi stand, a covered rink takes up a whole block: a low grey hall under a steel roof, a puck and two crossed mallets over the doors.||Brums play their own game there. The ice is marked out like a table, each player has a mallet with its head down on the ice, and there is one big puck. The club trains in the mornings, and today it is a player short.|=The job|Go in at the glass doors. Onto the ice through the gate in the near boards, right of the goal.||On the ice Freedie follows your finger. Keep the finger anywhere on the screen: Freedie keeps a distance from it, so you see the stroke. Freedie never leaves that half of the rink.||Against Freedie is a black brum of the club. He is a little slower and sees the puck a little late. The puck bounces off the boards; a goal is when it goes into the net. First to seven. One game, whoever wins it: played, and the job is done. The key at the bottom left leaves the ice.");
         EN.put("darts.her", "FREEDIE");
-        EN.put("darts.mila", "MILA");
-        EN.put("darts.how", "Draw a finger: the sight.|Let go: the throw.");
+        EN.put("darts.anna", "ANNA");
+        EN.put("darts.trial", "PRACTICE");
+        EN.put("darts.what", "MISS|OUT|0|ROBIN HOOD|BULL|TREBLE|DOUBLE");
+        EN.put("darts.how", "Flick a finger up: the throw.|Sharper: higher. Softer: lower.");
         EN.put("darts.won", "FREEDIE WINS");
-        EN.put("darts.lost", "MILA WINS");
+        EN.put("darts.lost", "ANNA WINS");
         EN.put("darts.drawn", "A DRAW");
         EN.put("goal.rink", "THE RINK");
         EN.put("goal.rink.ice", "ONTO THE ICE");

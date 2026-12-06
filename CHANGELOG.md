@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.6.22
+
+- Darts are thrown now, not aimed with a sight. A dart in her hand at the foot of the frame; a
+  finger takes it, draws it back, and flicks it up: the quicker the flick, the higher it flies,
+  its slant sends it left or right, where the finger lets go moves the hand. A flick straight up
+  goes at the board's middle line.
+- The flight is a dart's: its point falling as it goes, the dart along its way, nodding a little
+  and less; the board met wherever the point crossed it in a step. Into the board it sticks as it
+  came and shivers; the points rise over it, a treble or a double named. A treble, the bull, or a
+  dart into another's tail is seen slowed, the eye following it in close. On a wire it may bounce
+  out; off the surround into the wall it falls to the floor; once in a long while a dart goes into
+  the one before it (ROBIN HOOD).
+- Three darts for nothing first, to get the hand in; then three rounds. Anna's turns are watched
+  from beside her, her darts flying the same way.
+- The warehouse's woman is Anna now: after Maria, the commonest name a woman has.
+- The back room is warmer: paper over a wooden wainscot, the light pooled over it; the board in
+  a wooden cabinet, its doors open with chalk sums inside them.
+
 ## 1.6.21
 
 - A job's words tell what to do and how, not what comes after: the next goal is given when its

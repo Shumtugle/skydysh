@@ -1,0 +1,44 @@
+# Darts thrown by a flick: the board from the line, a dart in her hand at the foot of the frame;
+# a flick at the right speed into the treble twenty, slowed, the eye in close, the points over it;
+# three for nothing, then her three; Anna's turn seen from beside her; on to the match's end. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+store
+roomat -2.4 17.8 0.3 0 1
+wait 0.8
+shot f0
+dartsflick 3200 0
+wait 0.15
+shot f1
+wait 0.25
+shot f2
+wait 0.5
+shot f3
+wait 1.0
+shot f4
+darts
+wait 1.0
+dartsflick 3000 8
+wait 2.6
+dartsflick 3600 -5
+wait 2.6
+darts
+wait 2.4
+shot f5
+dartsflick 3200 1
+wait 2.6
+dartsflick 3150 -2
+wait 2.6
+dartsflick 3250 3
+wait 2.6
+darts
+wait 2.0
+shot f6
+wait 1.8
+shot f7
+wait 1.0
+shot f8
+wait 2.0
+shot f9
+darts

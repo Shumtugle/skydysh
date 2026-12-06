@@ -18,27 +18,27 @@ roomat -2.4 17.8 0.3 0 1
 wait 0.6
 darts
 shot s3
-dartsthrow 0 0.103
+dartsflick 3200 0
 wait 0.6
-dartsthrow 0.01 0.11
+dartsflick 3500 4
 wait 0.6
-dartsthrow -0.02 0.0
+dartsflick 2800 -6
 wait 0.2
 shot s4
 wait 8
 darts
 shot s5
-dartsthrow 0 0.103
+dartsflick 3200 0
 wait 0.6
-dartsthrow 0 0.103
+dartsflick 3200 0
 wait 0.6
-dartsthrow 0 0.103
+dartsflick 3200 0
 wait 8
-dartsthrow 0 0.103
+dartsflick 3200 0
 wait 0.6
-dartsthrow 0 0.103
+dartsflick 3200 0
 wait 0.6
-dartsthrow 0 0.103
+dartsflick 3200 0
 wait 7.6
 darts
 shot s6

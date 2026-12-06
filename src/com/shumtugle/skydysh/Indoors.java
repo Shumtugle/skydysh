@@ -470,6 +470,9 @@ final class Indoors implements Ground {
     boolean arcade;
     /** Whether this is the covered rink's hall: its ice, its boards, its stands (see Rink). */
     boolean rink;
+    /** Where the light pools brightest (across, in) and how far it reaches; poolV under 0: the room's middle. */
+    float poolU, poolV = -1f, poolR = -1f;
+
     /** Whether this is the warehouse, in at the small door in its gate: its racks, its back room, the dartboard (see Darts). */
     boolean store;
     /** Whether this is the town hall's hall: the secretariat's counter across from the lift, its front's middle (across, in). */
@@ -549,7 +552,7 @@ final class Indoors implements Ground {
     /** The light indoors: lamps overhead, the light pooled under them, no haze. */
     void light(DrawList d) {
         Daylight.light(d, 1f);
-        float cu = 0f, cv = deep * 0.5f;
+        float cu = poolV >= 0f ? poolU : 0f, cv = poolV >= 0f ? poolV : deep * 0.5f;
         // the light from overhead, its depth map starting under the ceiling so the ceiling casts nothing
         d.sun(0.18f * ax + 0.12f * bx, 1f, 0.18f * az + 0.12f * bz, wx(cu, cv), FLOOR + 1.6f, wz(cu, cv), 30f, 30f, 4.6f);
         d.sunColor[0] = 0.95f;
@@ -560,7 +563,7 @@ final class Indoors implements Ground {
         d.spot[0] = wx(cu, cv);
         d.spot[1] = FLOOR + 3f;
         d.spot[2] = wz(cu, cv);
-        d.spot[3] = deep * 0.85f;
+        d.spot[3] = poolR > 0f ? poolR : deep * 0.85f;
         d.spot[4] = 0.32f;
         if (dark) {
             // all but gone: the light she carries is laid over this (see World)
