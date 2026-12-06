@@ -1,0 +1,22 @@
+# The concert hall's new front and the old town's river colours: the hall from the street and
+# from the roof across it, at noon and at dusk; the old town's lanes and its roofs from above.
+screen 1096 2560
+wait 0.4
+free
+hour 140
+at -96 240 0
+wait 0.5
+eye -96 1.8 247 0 0.32
+shot h1
+eye -96 15 238 0 -0.02
+shot h2
+eye -84 1.8 259 -0.5 0.45
+shot h3
+hour 80
+eye -96 1.8 247 0 0.32
+shot h4
+hour 140
+eye -31.5 1.7 72 0 0.05
+shot o1
+eye -100 34 30 0.3 -0.45
+shot o2

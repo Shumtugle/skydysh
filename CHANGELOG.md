@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.28
+
+- The concert hall has a new front. A middle of honey stone between two plastered wings, salmon
+  and ochre, with olive shutters and iron rails; three deep arches in it, teal doors at their
+  backs under fanlights, the arches ringed in dressed stone with a keystone; over the middle one a
+  balcony on brackets with balusters and a door in a brass frame; over that a rose window, an
+  amber flower of ten petals in sea-green glass, lit from within, so it glows at dusk; cornices of
+  red tiles. The way in is through any of the arches. The portico, its columns and the lyre are gone.
+- The old town wears the colours of an old river town: salmon, ochre, cream, terracotta, peach,
+  saffron and brick; its shutters olive, an iron rail under most of its windows (a front of its
+  own for the shader, OLD_FRONT). The plan of its lanes is as it was.
+
 ## 1.6.27
 
 - The pianist's gown was four flat boards round the bench: she sat in a box. Now sixteen gores

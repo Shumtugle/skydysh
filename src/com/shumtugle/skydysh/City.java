@@ -307,8 +307,9 @@ final class City implements Ground {
 
     /**
      * The concert hall: built by hand, the same in every town, the south row of a block north of
-     * the old town; a portico of columns on broad steps, three tall doors behind it, the middle
-     * one the way in (see Concert).
+     * the old town; a middle of honey stone between wings plastered as the river houses are, three
+     * deep arches in it, teal doors at their backs, the way in (see Concert); a balcony over the
+     * middle arch, a rose window over that, amber in sea-green glass.
      */
     static final int CONCERT_I = -2, CONCERT_J = 4;
 
@@ -436,12 +437,12 @@ final class City implements Ground {
     }
 
     /**
-     * Whether (x, z) is on the concert hall's portico, its steps or its floor before the doors, the
-     * whole width of it: the way in is anywhere there, through any of its three doors.
+     * Whether (x, z) is before the concert hall's arches or in them, the whole width of its stone
+     * middle: the way in is anywhere there, through any of its three doors.
      */
     static boolean onPortico(float x, float z) {
-        float half = (CELL * 0.5f - FRONT) * 0.55f, front = CONCERT_J * CELL + FRONT;
-        return Math.abs(x - concertDoorX()) < half + 0.4f && z > front - 1.4f && z < concertDoorZ() + 0.3f;
+        float front = CONCERT_J * CELL + FRONT;
+        return Math.abs(x - concertDoorX()) < HALL_MID && z > front - 1.4f && z < concertDoorZ() + 0.3f;
     }
 
     /** Whether (x, z) is within home's walls. */
@@ -965,7 +966,8 @@ final class City implements Ground {
     static final int TOWER_I = 3, TOWER_J = SHORE + 6;
     // the old town's lanes: half their width; its houses' walls, warm plaster
     static final float LANE_HALF = 2.4f, POST_GAP = 1.6f, MARKET_HALF = 9f, MARKET_DEEP = 13f;
-    private static final int[] OLD_WALLS = {0xE9C9A0, 0xE7B48E, 0xF0D8B0, 0xDDA27E, 0xEBD2A6, 0xD9B48C};
+    // salmon, ochre, cream, terracotta, peach, saffron, brick: the fronts along an old river town
+    private static final int[] OLD_WALLS = {0xE08A6C, 0xE2A746, 0xEED9B2, 0xC86A4A, 0xEFB48C, 0xE9C25C, 0xB95A40};
     private int lowRise;
 
     static boolean oldTown(int i, int j) {
@@ -2857,59 +2859,121 @@ final class City implements Ground {
         ladder(c, x1, cz + 6f, WALK_TOP, high + 0.2f, 1f, 0f, false);
     }
 
+    // the concert hall's front: the honey stone middle half so wide; its three arches, their middles
+    // so far apart, each opening so wide (half) and springing so high; the loggia behind them so deep
+    static final float HALL_MID = 8.6f, HALL_ARCH_STEP = 4.6f, HALL_ARCH_HALF = 1.7f, HALL_SPRING = 3.6f, HALL_LOGGIA = 3f;
+
     private void concertHall(Cell c, float x0, float x1, float z0, float z1) {
         DrawList d = c.boxes, small = c.detail;
         float cx = (x0 + x1) * 0.5f, cz = (z0 + z1) * 0.5f, hx = (x1 - x0) * 0.5f, hz = (z1 - z0) * 0.5f;
-        float high = 16f, fz = z0;
-        int stone = 0xEDE4D2, shade = 0xD8CDB6, gold = 0xC9A15A, wood = 0x4A2E22, glass = 0x2A3E48;
-        d.box(cx, high * 0.5f, cz + 1.5f, hx, high * 0.5f, hz - 1.5f, null, stone, DrawList.material(DrawList.FACADE, 0x30));
-        d.box(cx, high + 0.3f, cz + 1.5f, hx + 0.3f, 0.3f, hz - 1.2f, null, shade, DrawList.STONE);
-        // the steps the length of the portico, the portico's floor, its columns and the roof on them
-        float pf = fz + 3f, half = hx * 0.55f;
-        for (int k = 0; k < 3; k++)
-            d.box(cx, WALK_TOP + 0.12f * (k + 0.5f), fz + 0.4f + k * 0.5f + 1f, half + 0.6f - k * 0.2f, 0.12f * (k + 0.5f), 1.4f - k * 0.45f, null, shade, DrawList.STONE);
-        // the columns stand between the doors, not before them: each door seen whole from the street
-        // and walked into straight, the middle gap the widest
-        float outer = half - 1f;
-        float[] at = {2f, 6f, 6f + (outer - 6f) * 0.5f, outer};
-        for (int k = 0; k < 8; k++) {
-            float u = cx + (k < 4 ? -1f : 1f) * at[k < 4 ? 3 - k : k - 4];
-            d.box(u, 0.6f + 5.2f, fz + 0.9f, 0.45f, 5.2f, 0.45f, null, stone, DrawList.STONE);
-            d.box(u, 11.2f, fz + 0.9f, 0.6f, 0.2f, 0.6f, null, shade, DrawList.STONE);
-            c.wall(u - 0.45f, fz + 0.45f, u + 0.45f, fz + 1.35f, 11.4f);
-        }
-        d.box(cx, 11.8f, fz + 1.6f, half + 0.6f, 0.4f, 1.6f, null, shade, DrawList.STONE);
-        for (int k = 0; k < 4; k++)
-            d.box(cx, 12.4f + k * 0.5f, fz + 0.4f, half * (1f - k * 0.24f), 0.25f, 0.3f, null, stone, DrawList.STONE);
-        // the lyre on the pediment: two arms and a bar, gilt
-        for (int e = -1; e <= 1; e += 2)
-            small.box(cx + e * 0.35f, 13.4f, fz + 0.05f, 0.08f, 0.55f, 0.04f, null, gold, DrawList.GOLD);
-        small.box(cx, 13.85f, fz + 0.05f, 0.45f, 0.06f, 0.04f, null, gold, DrawList.GOLD);
-        small.box(cx, 13.05f, fz + 0.05f, 0.3f, 0.12f, 0.04f, null, gold, DrawList.GOLD);
-        // the three doors, tall, under gilt frames; the name over the middle one in gilt
-        for (int k = -1; k <= 1; k++) {
-            float u = cx + k * 4f;
-            d.box(u, WALK_TOP + 2.4f, pf - 0.02f, 1.3f, 2.4f, 0.05f, null, wood, DrawList.WOOD);
-            d.box(u, WALK_TOP + 2.2f, pf - 0.06f, 0.95f, 1.9f, 0.02f, null, glass, DrawList.GLASS);
-            d.box(u, WALK_TOP + 4.95f, pf - 0.08f, 1.45f, 0.12f, 0.06f, null, gold, DrawList.GOLD);
-        }
-        small.box(cx, WALK_TOP + 6.2f, pf - 0.08f, 3.8f, 0.3f, 0.03f, null, gold, DrawList.GOLD);
-        // tall windows along the rest of the front, boards with notes either side of the portico
-        for (float u = x0 + 2.5f; u < x1 - 2f; u += 3.2f) {
-            if (Math.abs(u - cx) < half + 1.5f) continue;
-            d.box(u, 6f, pf - 0.04f, 0.7f, 3f, 0.04f, null, glass, DrawList.GLASS);
-            d.box(u, 9.2f, pf - 0.06f, 0.85f, 0.1f, 0.05f, null, shade, DrawList.STONE);
-        }
+        float high = 16f, wing = 13.6f, fz = z0, pf = fz + HALL_LOGGIA, mid = HALL_MID;
+        int honey = 0xE2C48C, dressed = 0xEDD5A4, shade = 0xC9AA74, teal = 0x1F5A5C, brass = 0xC9A15A, tiles = 0xC0623E;
+        int salmon = 0xE08A6C, ochre = 0xE2B348;
+        float r = HALL_ARCH_HALF, spring = WALK_TOP + HALL_SPRING, crown = spring + r;
+        // the wings either side, plaster of the river houses, olive shutters, tiled cornices
         for (int e = -1; e <= 1; e += 2) {
-            float u = cx + e * (half + 1.6f);
-            small.box(u, WALK_TOP + 1.6f, fz + 1.2f, 0.7f, 1f, 0.05f, null, 0x2B2F3A, DrawList.PLAIN);
-            small.box(u, WALK_TOP + 1.6f, fz + 1.15f, 0.6f, 0.88f, 0.02f, null, 0xF2E6C8, DrawList.PLAIN);
-            for (int n = 0; n < 3; n++) {
-                small.box(u - 0.25f + n * 0.25f, WALK_TOP + 1.5f + (n % 2) * 0.2f, fz + 1.12f, 0.06f, 0.05f, 0.01f, null, 0x2B2F3A, DrawList.PLAIN);
-                small.box(u - 0.2f + n * 0.25f, WALK_TOP + 1.75f + (n % 2) * 0.2f, fz + 1.12f, 0.015f, 0.22f, 0.01f, null, 0x2B2F3A, DrawList.PLAIN);
-            }
-            c.wall(u - 0.7f, fz + 1.1f, u + 0.7f, fz + 1.3f, WALK_TOP + 2.6f);
+            float w0 = e < 0 ? x0 : cx + mid, w1 = e < 0 ? cx - mid : x1;
+            float wx = (w0 + w1) * 0.5f, whx = (w1 - w0) * 0.5f;
+            d.box(wx, wing * 0.5f, cz, whx, wing * 0.5f, hz, null, e < 0 ? salmon : ochre, DrawList.material(DrawList.OLD_FRONT, e < 0 ? 0x41 : 0x6B));
+            d.box(wx, wing + 0.2f, fz + hz, whx + 0.2f, 0.2f, hz + 0.35f, null, tiles, DrawList.TILES);
+            c.wall(w0, z0, w1, z1, wing + 0.4f);
         }
+        // the middle: honey stone behind the loggia, up to its cornice of tiles; dressed stone at its edges
+        d.box(cx, high * 0.5f, (pf + z1) * 0.5f, mid, high * 0.5f, (z1 - pf) * 0.5f, null, honey, DrawList.STONE);
+        d.box(cx, (crown + 0.25f + high) * 0.5f, (fz + pf) * 0.5f, mid, (high - crown - 0.25f) * 0.5f, HALL_LOGGIA * 0.5f, null, honey, DrawList.STONE);
+        for (int e = -1; e <= 1; e += 2)
+            d.box(cx + e * (mid - 0.3f), high * 0.5f, fz - 0.06f, 0.36f, high * 0.5f, 0.08f, null, dressed, DrawList.STONE);
+        d.box(cx, high + 0.25f, fz + hz, mid + 0.4f, 0.25f, hz + 0.5f, null, tiles, DrawList.TILES);
+        d.box(cx, high - 0.45f, fz - 0.15f, mid + 0.2f, 0.22f, 0.2f, null, dressed, DrawList.STONE);
+        // the piers between the arches and at their ends, the whole depth of the loggia
+        for (int k = 0; k < 4; k++) {
+            float pc = cx + (k - 1.5f) * HALL_ARCH_STEP, ph = (HALL_ARCH_STEP * 0.5f - r);
+            if (k == 0) { float a0 = cx - mid; ph = (pc + ph - a0) * 0.5f; pc = a0 + ph; }
+            if (k == 3) { float a1 = cx + mid; ph = (a1 - (pc - ph)) * 0.5f; pc = a1 - ph; }
+            d.box(pc, (WALK_TOP + crown + 0.25f) * 0.5f, (fz + pf) * 0.5f, ph, (crown + 0.25f - WALK_TOP) * 0.5f, HALL_LOGGIA * 0.5f, null, honey, DrawList.STONE);
+            d.box(pc, WALK_TOP + 0.3f, fz - 0.06f, ph + 0.06f, 0.3f, 0.08f, null, shade, DrawList.STONE);
+            c.wall(pc - ph, fz, pc + ph, pf, high + 0.6f);
+        }
+        // each arch: its round head stepped in stone the depth of the loggia, a ring of dressed stones
+        // round its face, a keystone; the doors at the back, teal, and the fanlight over them
+        for (int k = -1; k <= 1; k++) {
+            float ax = cx + k * HALL_ARCH_STEP;
+            for (int n = 0; n < 8; n++) {
+                float y0 = spring + r * n / 8f, y1 = spring + r * (n + 1) / 8f, dy = y0 - spring;
+                float open = (float) Math.sqrt(Math.max(0f, r * r - dy * dy));
+                float side = HALL_ARCH_STEP * 0.5f - open;
+                for (int e = -1; e <= 1; e += 2)
+                    d.box(ax + e * (open + side * 0.5f), (y0 + y1) * 0.5f, (fz + pf) * 0.5f, side * 0.5f, (y1 - y0) * 0.5f, HALL_LOGGIA * 0.5f, null, honey, DrawList.STONE);
+            }
+            for (int n = 0; n <= 10; n++) {
+                float t = (float) Math.PI * n / 10f, co = (float) Math.cos(t), si = (float) Math.sin(t);
+                float[] turn = {co, -si, 0f, si, co, 0f, 0f, 0f, 1f};
+                float rr = r + 0.22f, big = n == 5 ? 1.5f : 1f;
+                d.box(ax + co * rr, spring + si * rr, fz - 0.07f, 0.24f * big, 0.33f * big, 0.09f, turn, dressed, DrawList.STONE);
+            }
+            float door = spring - WALK_TOP;
+            d.box(ax, WALK_TOP + door * 0.5f, pf - 0.05f, r - 0.05f, door * 0.5f, 0.06f, null, teal, DrawList.PAINT);
+            d.box(ax, WALK_TOP + door * 0.5f, pf - 0.12f, 0.03f, door * 0.5f, 0.02f, null, 0x163F41, DrawList.PAINT);
+            for (int e = -1; e <= 1; e += 2) {
+                for (int n = 0; n < 2; n++)
+                    d.box(ax + e * r * 0.5f, WALK_TOP + door * (n == 0 ? 0.3f : 0.72f), pf - 0.12f, r * 0.36f, door * 0.17f, 0.02f, null, 0x2B6E70, DrawList.PAINT);
+                small.box(ax + e * 0.12f, WALK_TOP + 1.1f, pf - 0.16f, 0.025f, 0.14f, 0.03f, null, brass, DrawList.GOLD);
+            }
+            // the fanlight: dark glass in the round, iron spokes across it
+            for (int n = 0; n < 6; n++) {
+                float y0 = spring + r * n / 6f, dy = y0 - spring + r / 12f;
+                float open = (float) Math.sqrt(Math.max(0f, r * r - dy * dy));
+                d.box(ax, y0 + r / 12f, pf - 0.04f, open, r / 12f, 0.03f, null, 0x22363E, DrawList.GLASS);
+            }
+            for (int n = 1; n < 6; n++) {
+                float t = (float) Math.PI * n / 6f, co = (float) Math.cos(t), si = (float) Math.sin(t);
+                float[] turn = {co, -si, 0f, si, co, 0f, 0f, 0f, 1f};
+                small.box(ax + co * r * 0.5f, spring + si * r * 0.5f, pf - 0.09f, r * 0.5f, 0.025f, 0.02f, turn, 0x2C2B2E, DrawList.PLAIN);
+            }
+            d.box(ax, WALK_TOP + 0.06f, (fz + pf) * 0.5f, r, 0.06f, HALL_LOGGIA * 0.5f, null, shade, DrawList.STONE);
+        }
+        // the loggia's roof over her, a roof for the eye too
+        c.wall(cx - mid, fz, cx + mid, pf, high + 0.6f, crown);
+        // the balcony over the middle arch: a stone slab on three brackets, balusters, a rail; behind
+        // it a door in a brass frame
+        float by = crown + 1.25f;
+        d.box(cx, by, fz - 0.6f, 2.3f, 0.14f, 0.65f, null, dressed, DrawList.STONE);
+        for (int e = -1; e <= 1; e++)
+            d.box(cx + e * 1.7f, by - 0.42f, fz - 0.4f, 0.16f, 0.3f, 0.4f, null, shade, DrawList.STONE);
+        for (int n = -8; n <= 8; n++) {
+            float bx = cx + n * 0.27f;
+            small.box(bx, by + 0.48f, fz - 1.15f, 0.06f, 0.34f, 0.06f, null, dressed, DrawList.STONE);
+        }
+        for (int e = -1; e <= 1; e += 2)
+            for (int n = 0; n < 4; n++)
+                small.box(cx + e * 2.18f, by + 0.48f, fz - 0.9f + n * 0.27f, 0.06f, 0.34f, 0.06f, null, dressed, DrawList.STONE);
+        d.box(cx, by + 0.88f, fz - 1.15f, 2.3f, 0.07f, 0.1f, null, dressed, DrawList.STONE);
+        for (int e = -1; e <= 1; e += 2)
+            d.box(cx + e * 2.22f, by + 0.88f, fz - 0.6f, 0.1f, 0.07f, 0.62f, null, dressed, DrawList.STONE);
+        float dy0 = by + 0.14f, dh = 2.7f;
+        d.box(cx, dy0 + dh * 0.5f, fz - 0.04f, 0.95f, dh * 0.5f + 0.12f, 0.06f, null, brass, DrawList.GOLD);
+        d.box(cx, dy0 + dh * 0.5f, fz - 0.08f, 0.8f, dh * 0.5f, 0.04f, null, 0x5A3A24, DrawList.WOOD);
+        for (int e = -1; e <= 1; e += 2)
+            d.box(cx + e * 0.4f, dy0 + dh * 0.62f, fz - 0.11f, 0.3f, dh * 0.3f, 0.02f, null, 0x22363E, DrawList.GLASS);
+        // the rose window over it all: a ring of dressed stones; glass the colour of sea water; an
+        // amber flower of ten petals in it, lit from within
+        float ry = high - 4.4f, rr = 2.1f;
+        for (int n = 0; n < 24; n++) {
+            float t = (float) Math.PI * 2f * n / 24f, co = (float) Math.cos(t), si = (float) Math.sin(t);
+            float[] turn = {co, -si, 0f, si, co, 0f, 0f, 0f, 1f};
+            d.box(cx + co * (rr + 0.18f), ry + si * (rr + 0.18f), fz - 0.08f, 0.26f, 0.32f, 0.1f, turn, dressed, DrawList.STONE);
+        }
+        for (int n = 0; n < 8; n++) {
+            float t = (float) Math.PI * n / 8f, co = (float) Math.cos(t), si = (float) Math.sin(t);
+            float[] turn = {co, -si, 0f, si, co, 0f, 0f, 0f, 1f};
+            d.box(cx, ry, fz - 0.03f, rr, rr * 0.2f, 0.03f, turn, 0x1E6A66, DrawList.GLASS);
+        }
+        for (int n = 0; n < 10; n++) {
+            float t = (float) Math.PI * 2f * n / 10f, co = (float) Math.cos(t), si = (float) Math.sin(t);
+            float[] turn = {co, -si, 0f, si, co, 0f, 0f, 0f, 1f};
+            small.box(cx + co * 0.95f, ry + si * 0.95f, fz - 0.07f, 0.62f, 0.2f, 0.02f, turn, 0xF0A23A, DrawList.GLOW);
+        }
+        small.box(cx, ry, fz - 0.09f, 0.3f, 0.3f, 0.02f, null, 0xFFC864, DrawList.GLOW);
         c.wall(x0, pf, x1, z1, high + 0.6f);
         c.house(cx, cz, hx, hz, high + 0.6f, 0f, -1f, 0f);
     }
@@ -3575,7 +3639,7 @@ final class City implements Ground {
             float cx = alongX ? cu : cv, cz = alongX ? cv : cu, hx = alongX ? hu : hv, hz = alongX ? hv : hu;
             // the house the row's middle falls in, in a row given the arch: a way through it to the yard
             boolean archHere = arch && u <= mid && u + len > mid && len > 2f * ARCH_HALF + 3f;
-            float facade = DrawList.material(DrawList.FACADE, seed);
+            float facade = DrawList.material(lowRise > 0 ? DrawList.OLD_FRONT : DrawList.FACADE, seed);
             if (archHere) {
                 float a0 = cu - ARCH_HALF, a1 = cu + ARCH_HALF;
                 boxUV(d, (u + a0) * 0.5f, height * 0.5f, cv, (a0 - u) * 0.5f, height * 0.5f, hv, alongX, tint, facade);

@@ -46,7 +46,7 @@ const float PLAIN = 0.0, GRAIN = 1.0, STONE = 2.0, ASPHALT = 3.0, WOOD = 4.0, PA
 const float FACADE = 8.0, FROND = 9.0, TRUNK = 10.0, ROAD = 11.0, GLASS = 12.0, GLOW = 13.0, SEA = 14.0, RAIL = 15.0;
 const float PROMENADE = 16.0, AWNING = 17.0, SQUARE = 18.0, LANE = 19.0;
 const float POLISHED = 20.0, RUBBER = 21.0, LEAVES = 22.0, GRASS = 23.0, GRAVEL = 24.0, MATTE = 26.0, CLEAR = 27.0;
-const float ROD = 28.0, HEAD = 29.0, FIRE = 30.0, TILES = 31.0, CAR = 32.0, TYRE = 25.0, DIRT = 33.0;
+const float ROD = 28.0, HEAD = 29.0, FIRE = 30.0, TILES = 31.0, CAR = 32.0, TYRE = 25.0, DIRT = 33.0, OLD_FRONT = 34.0;
 
 const vec3 INK = vec3(0.137, 0.165, 0.290);
 
@@ -165,9 +165,10 @@ bool railHole(vec3 l, vec3 hf) {
  * shops at street level, above them tall windows in pale frames with shutters beside them, here
  * and there a balcony rail under one, floor after floor, a band of moulding at every floor; the
  * plaster blotched and weathered, darker toward the street and streaked under the sills. glass
- * is set where the pane is (2 when lit at night).
+ * is set where the pane is (2 when lit at night). An old front (old) is a house by the river in
+ * an old town: its shutters olive, faded, an iron rail under most of its windows.
  */
-vec3 facade(float u, float v, vec3 base, int seed, out float glass) {
+vec3 facade(float u, float v, vec3 base, int seed, bool old, out float glass) {
     glass = 0.0;
     const float fh = 3.3, bw = 2.9;
     int storey = int(floor(v / fh));
@@ -203,8 +204,10 @@ vec3 facade(float u, float v, vec3 base, int seed, out float glass) {
     }
     bool closed = (h & 7) == 0;
     vec3 shutter = (h & 16) != 0 ? rgb(0x3E8C84) : (h & 32) != 0 ? rgb(0x5B86A0) : rgb(0xC9775E);
-    // a balcony rail across the bay under some windows
-    if ((h & 96) == 96 && fv > 0.3 && fv < 1.25 && fu > 0.55 && fu < 2.35) {
+    if (old) shutter = (h & 16) != 0 ? rgb(0x66743A) : (h & 32) != 0 ? rgb(0x7A8648) : rgb(0x56632F);
+    // a balcony rail across the bay under some windows (most of them, in an old front)
+    bool rail = old ? (h & 3) != 0 : (h & 96) == 96;
+    if (rail && fv > 0.3 && fv < 1.25 && fu > 0.55 && fu < 2.35) {
         if (fv > 1.15 || fv < 0.38 || fract(fu / 0.12) < 0.28) return vec3(0.17, 0.17, 0.18);
     }
     if (fv > 0.3 && fv < 0.4 && fu > 0.88 && fu < 2.02) return sill;               // the sill
@@ -547,9 +550,9 @@ void main() {
         bool alongX = vHalf.x > vHalf.z;
         float across = alongX ? vLocal.z : vLocal.x, along = alongX ? vWorld.x : vWorld.z;
         if (abs(across) < 0.08 && mod(along, 6.0) < 2.6) base = rgb(0xF0E6D2);
-    } else if (mat == FACADE) {
+    } else if (mat == FACADE || mat == OLD_FRONT) {
         if (abs(vFace.y) < 0.5) {
-            base = facade(uv.x + ext.x, uv.y + ext.y, vColor, seed, glass);
+            base = facade(uv.x + ext.x, uv.y + ext.y, vColor, seed, mat == OLD_FRONT, glass);
             if (glass > 1.5) emit = rgb(0xFFC56A) * uNight;
         } else {
             base *= 0.78;                                 // the roof

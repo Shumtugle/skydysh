@@ -34,6 +34,8 @@ final class DrawList {
     static final int CAR = 32, TYRE = 25;
     // worked earth (a track, its banks): its seed says how much floodlight falls on it at night (0 to 255)
     static final int DIRT = 33;
+    // a front of a house in an old town by the river: as FACADE, its shutters olive, iron rails under most windows
+    static final int OLD_FRONT = 34;
     // per box: middle (3), half sizes (3), the turn as three columns (9), color (3), material (1)
     static final int STRIDE = 19;
 
