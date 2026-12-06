@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.35
+
+- The pass's page in the book: "What happened" says only that there is a village beyond the ridge,
+  one road to it, and the slope that slides onto it after the rains. Gone: the way the road runs,
+  the bread, the mail and the doctor's van, and "this is what Freedie was put together for".
+
 ## 1.6.34
 
 - The bossa is the shopping centre's, for when the town has one: kept (Bistro), played nowhere yet.
