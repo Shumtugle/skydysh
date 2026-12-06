@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.19
+
+- The delivery's briefing (and its page in the book of jobs) promised home at the end, but the
+  first time the job goes on to the port's cranes. Now it says what next is told at the warehouse:
+  the cranes the first time, home when it is played again.
+
 ## 1.6.18
 
 - The warehouse opens to her on foot once the glass for the lamps has been brought to it (free,
