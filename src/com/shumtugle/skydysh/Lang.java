@@ -97,7 +97,10 @@ final class Lang {
         EN.put("now.goal.skid", "Get out by the pickup: you carry the skid yourself.");
         EN.put("now.goal.copter", "Carry the skid to the helicopter: its right side, the door.");
         EN.put("now.goal.mending", "The skid is going on. Wait.");
-        EN.put("now.goal.controls", "Take the controls. The pilot sits beside you.");
+        EN.put("now.goal.controls", "Take the controls.");
+        EN.put("mend.fly", "{kind}||The pilot has the old skid|and takes it to the workshop|in the pickup.||Take the controls.|Two sticks."
+                + "|The left: up to climb,|down to come down, aside to turn.|The right: up to go ahead,|down to go back, aside to go sideways."
+                + "|Let go of the left|and it holds its height.||Fly to the town hall's roof,|to the pad with the H.|The town hall is north of home,|on the main street.||Touch to go on");
         EN.put("now.9.goal.townhall", "Fly to the town hall's roof, the pad with the H. Left stick: up to climb, aside to turn. Right: up to go ahead.");
         EN.put("now.goal.crane", "The port is on the waterfront, past the warehouse. By the fence a tower with a ladder: climb it and you are in the crane's cabin.");
         EN.put("now.crane.done", "All in place. The arrow down gets you out of the cabin; the box with the arrow brings new ones.");
@@ -214,7 +217,7 @@ final class Lang {
         EN.put("goal.skid", "SKID IN THE BED");
         EN.put("goal.mending", "MENDING");
         EN.put("goal.controls", "TAKE THE CONTROLS");
-        EN.put("story.9", "#Skid|=What happened|The helicopter came down in the archive's garden and its right skid gave way. It stands leaning; the pilot, the black brum, waits in the cabin. Nothing takes off on one skid.||There is a new skid at the brums' workshop, by the road out of town.|=The job|A pickup stands at the curb by the archive. Drive it to the workshop and stop on the yellow lines before its gate: the skid is put in the bed.||Drive back to the archive and get out by the pickup. You carry the skid yourself. Come to the helicopter's right side, to its door, and put it on.||Then take the controls. The pilot sits beside you.|=Flying|Two sticks. The left: up to climb, down to come down, aside to turn. The right: up to go ahead, down to go back, aside to go sideways. Let go of the left and it holds its height.||Fly to the town hall's roof, to the pad with the H. The town hall is north of home, on the main street.");
+        EN.put("story.9", "#Skid|=What happened|The helicopter came down in the archive's garden and its right skid gave way.||There is a new skid at the brums' workshop, by the road out of town.|=The job|A pickup stands at the curb by the archive. Drive it to the workshop and stop on the yellow lines before its gate: the skid is put in the bed.||Drive back to the archive and get out by the pickup. You carry the skid yourself. Come to the helicopter's right side, to its door, and put it on.||Then take the controls.");
         EN.put("story.9.then", "=Now|The helicopter is yours: come to its door whenever you like and get in. It comes down anywhere level, the street or a roof. Not on the water.");
         EN.put("kind.10", "Containers");
         EN.put("brief.port", "{kind}||In the port, by the store,|the containers stand anyhow.||Climb up to the crane|and sort them by colour.||Touch to begin");

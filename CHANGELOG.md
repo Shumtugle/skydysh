@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.42
+
+- Up the lift onto a roof with a helicopter on it (the town hall's), she comes out of the hut
+  turned to the helicopter, not to the roof's edge.
+- The skid: the pilot is out of the helicopter once it is down in the archive's garden on its
+  broken skid, standing by it, looking at the broken strut (as long as it is broken: the archive's
+  end, and the mend till the new skid is on). Mended, he goes to the old skid, picks it up and goes
+  off with it to the pickup; a moment later the pickup is gone with him to the workshop (it stands
+  in the workshop's bay), and she is told how the sticks go and where to fly (the town hall's roof,
+  the pad with the H). She flies it alone. The stick help is not told again at the controls.
+- The skid's page: gone "it stands leaning; the pilot, the black brum, waits in the cabin. Nothing
+  takes off on one skid", "the pilot sits beside you", and the Flying part (it is told when the
+  pilot leaves).
+
 ## 1.6.41
 
 - The vets': on her way from the pickup to the door with the puppy she could get back into the

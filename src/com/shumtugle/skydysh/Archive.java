@@ -6,7 +6,8 @@ package com.shumtugle.skydysh;
  * up on the roof the town's helicopter waits, a brum of black brick at its controls. She takes
  * the folder, crosses the hall to the lift, goes up, gets in beside the pilot, and they fly across the whole town. Over the archive's garden
  * it comes straight down onto the pad there, and as it touches a skid gives way: it stands
- * leaning, the skid broken off and lying by it. She gets out, takes the folders in at the
+ * leaning, the skid broken off and lying by it. She gets out, and so does the pilot, to stand by
+ * the broken skid; she takes the folders in at the
  * archive's door on the garden, through its foyer and down its corridor to the duty room at its
  * end, and hands them over the counter to the clerk on duty. A story: played once.
  */
@@ -297,12 +298,16 @@ final class Archive {
 
     /** The helicopter and its pilot; the folders under her arm while she carries them. */
     void draw(DrawList d, Runner r) {
-        drawCopter(d, copter);
+        // down in the garden on its broken skid, she out of it: the pilot out too, by the skid
+        drawCopter(d, copter, step >= CARRY && copter.broken && copter.lostT >= Copter.LOST_FOR ? OUTSIDE : AT_CONTROLS);
         if (carrying()) carried(d, r);
     }
 
-    // where the black brum sits in it: nowhere (it is hers), at the controls, beside her as she flies it
-    static final int NOBODY = 0, AT_CONTROLS = 1, BESIDE = 2;
+    // where the black brum is: nowhere (it is hers), at the controls, beside her as she flies it,
+    // out of it on the ground by the broken skid
+    static final int NOBODY = 0, AT_CONTROLS = 1, BESIDE = 2, OUTSIDE = 3;
+    /** Out by it: so far out past its right side, so far forward of its middle. */
+    static final float OUT_ASIDE = 2.4f, OUT_FORE = 2.8f;
 
     /** The helicopter, its pilot at the controls, a brum of black brick. */
     static void drawCopter(DrawList d, Copter cp) {
@@ -313,13 +318,23 @@ final class Archive {
     static void drawCopter(DrawList d, Copter cp, int pilot) {
         cp.draw(d);
         if (pilot == NOBODY) return;
+        if (pilot == OUTSIDE) {
+            // on the ground by its right side, a little forward, looking at the broken strut
+            cp.point(Copter.HALF_W + OUT_ASIDE, 0f, OUT_FORE, pilotAt);
+            cp.point(Copter.SKID_X, 0f, 0.565f, strutAt);
+            float yaw = (float) Math.atan2(strutAt[0] - pilotAt[0], strutAt[2] - pilotAt[2]);
+            Frida.black = true;
+            Frida.draw(d, pilotAt[0], cp.y, pilotAt[2], yaw + (float) Math.PI, Chase.SIZE, "idle", 0f);
+            Frida.black = false;
+            return;
+        }
         cp.seat(pilot == AT_CONTROLS, pilotAt);
         Frida.black = true;
         Frida.draw(d, pilotAt[0], pilotAt[1] - Runner.SEAT_DROP, pilotAt[2], cp.heading + (float) Math.PI, Chase.SIZE, Frida.SIT, 0f);
         Frida.black = false;
     }
 
-    private static final float[] pilotAt = new float[3];
+    private static final float[] pilotAt = new float[3], strutAt = new float[3];
 
     /** The red folder under her arm. */
     void carried(DrawList d, Runner r) {

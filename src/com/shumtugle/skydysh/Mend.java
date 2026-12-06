@@ -3,14 +3,15 @@ package com.shumtugle.skydysh;
 /**
  * The helicopter mended and flown home: the archive job's second half, begun at the archive's
  * counter the moment the folder is in. The town's helicopter stands in the archive's garden,
- * leaning where its skid broke off, its pilot, the black brum, still in his seat. A duty pickup
+ * leaning where its skid broke off, its pilot, the black brum, standing by it. A duty pickup
  * stands at the curb by the archive: she drives it to the brums' workshop by the road out and
  * stops in the bay before its gate; a brum of the workshop comes out with a new skid on its struts
  * in his arms, puts it in the bed and goes back in, seen from across the road. She drives it back,
  * gets out by the archive, carries the skid to the helicopter, holds it up to the stumps of the old
  * struts and knocks it home with the mallet, seen from beside it; the helicopter rights itself.
- * Then she takes the controls herself, the pilot beside her, and flies it back to the pad on the
- * town hall's roof. A story: played once. After it the helicopter is hers.
+ * The pilot picks up the old skid and goes off with it in the pickup to the workshop; how the
+ * sticks go is told her then, and she flies it back alone to the pad on the town hall's roof. A
+ * story: played once. After it the helicopter is hers.
  */
 final class Mend {
     // the steps: a pickup, to the workshop for the skid, back to the archive, the skid to the
@@ -18,6 +19,10 @@ final class Mend {
     static final int PICKUP = 0, WORKSHOP = 1, BACK = 2, CARRY = 3, MENDING = 4, BOARD = 5, FLY = 6, DONE = 7;
     /** At the workshop's gate, the pickup standing in the bay: the skid brought out and put in the bed. */
     static final int LOADING = 8;
+    /** Mended: the pilot picks up the old skid and goes off with it to the pickup. */
+    static final int PILOT = 9;
+    // the pilot: how fast he walks; how long he bends for the old skid; how long it is seen before he is gone
+    static final float PILOT_PACE = 2f, PICK_FOR = 0.8f, PILOT_SHOWN = 5f;
     // the workshop's brum: how fast he walks; how long he lifts the skid over the side into the bed
     static final float WORKER_PACE = 1.6f, PUT_FOR = 1.3f;
     // the mending: the skid held up into its place so long, then the blows, so many seconds apart
@@ -30,7 +35,7 @@ final class Mend {
     /** Down on the pad, a moment before she gets out. */
     static final float OUT_AFTER = 1.4f;
     // what a step brought
-    static final int NONE = 0, LOADED = 1, TAKEN = 2, BLOW = 3, MENDED = 4, IN = 5, OUT = 6, BAY = 7;
+    static final int NONE = 0, LOADED = 1, TAKEN = 2, BLOW = 3, MENDED = 4, IN = 5, OUT = 6, BAY = 7, PILOT_GONE = 8;
 
     /** Whether mission n is the helicopter mended: the ninth kind. */
     static boolean its(int n) {
@@ -44,6 +49,8 @@ final class Mend {
     /** The pickup with the skid in its bed (null till there is one). */
     Pickup van;
     private float stood, work, downFor, blowAt;
+    /** The pilot's going: how long since the mending; the old skid where it lay; where he stood. */
+    private float pilotT, oldX, oldZ, oldYaw, standX, standZ;
     /** At the workshop: how long the loading has gone on; his walk out, in seconds. */
     float loadT;
     private float walkFor;
@@ -174,9 +181,24 @@ final class Mend {
                     got = BLOW;
                 }
                 if (work >= WORK) {
+                    // where the old skid lies, and where the pilot stood, kept for his going
+                    oldX = copter.lostX;
+                    oldZ = copter.lostZ;
+                    oldYaw = copter.lostYaw;
+                    copter.point(Copter.HALF_W + Archive.OUT_ASIDE, 0f, Archive.OUT_FORE, at);
+                    standX = at[0];
+                    standZ = at[2];
                     copter.mend();
-                    step = BOARD;
+                    step = PILOT;
+                    pilotT = 0f;
                     got = MENDED;
+                }
+                break;
+            case PILOT:
+                pilotT += dt;
+                if (pilotT >= PILOT_SHOWN) {
+                    step = BOARD;
+                    got = PILOT_GONE;
                 }
                 break;
             case BOARD:
@@ -248,6 +270,7 @@ final class Mend {
                 return true;
             case CARRY:
             case MENDING:
+            case PILOT:
             case BOARD:
                 set(out, copter.x, copter.y + Copter.ROOF + 1.6f, copter.z);
                 return true;
@@ -267,6 +290,7 @@ final class Mend {
             case BACK: return driving == null && van != null ? "goal.skid" : "goal.archive";
             case CARRY: return "goal.copter";
             case MENDING: return "goal.mending";
+            case PILOT: return "goal.controls";
             case BOARD: return "goal.controls";
             case FLY: return "goal.townhall";
             default: return null;
@@ -292,9 +316,11 @@ final class Mend {
 
     // ---- drawing ----
 
-    /** The helicopter, the pilot in his seat (or beside her, while she flies it); the skid in the bed, or in her arms. */
+    /** The helicopter, the pilot out by it (or going off with the old skid); the skid in the bed, or in her arms. */
     void draw(DrawList d, Runner r, float time) {
-        Archive.drawCopter(d, copter, step == FLY ? Archive.BESIDE : step == DONE ? Archive.NOBODY : Archive.AT_CONTROLS);
+        boolean outside = step == PICKUP || step == WORKSHOP || step == LOADING || step == BACK || step == CARRY || step == MENDING;
+        Archive.drawCopter(d, copter, outside ? Archive.OUTSIDE : Archive.NOBODY);
+        if (step == PILOT) pilot(d, time);
         if (step == LOADING) worker(d, time);
         if (step == MENDING) {
             // held up from her arms into its place, then there while she knocks it home; a spray of
@@ -327,6 +353,45 @@ final class Mend {
             r.bone("hand_l", hand);
             r.bone("hand_r", hand2);
             skid(d, (hand[0] + hand2[0]) * 0.5f, (hand[1] + hand2[1]) * 0.5f - 0.1f, (hand[2] + hand2[2]) * 0.5f, r.heading + (float) Math.PI * 0.5f);
+        }
+    }
+
+    /**
+     * The pilot going: from where he stood to the old skid, bending for it, then off toward the
+     * pickup with it across his arms (or, the pickup gone, away along the garden).
+     */
+    private void pilot(DrawList d, float time) {
+        float ox = oldX, oz = oldZ;
+        float tx = van != null ? van.x : standX + (standX - copter.x), tz = van != null ? van.z : standZ + (standZ - copter.z);
+        float d1 = (float) Math.hypot(ox - standX, oz - standZ), w1 = d1 / PILOT_PACE, t = pilotT;
+        float x, z, yaw, phase = t * 1.33f;
+        String motion = "walk";
+        boolean carries = false;
+        if (t < w1) {
+            float a = t / Math.max(0.01f, w1);
+            x = standX + (ox - standX) * a;
+            z = standZ + (oz - standZ) * a;
+            yaw = (float) Math.atan2(ox - standX, oz - standZ);
+        } else if (t < w1 + PICK_FOR) {
+            x = ox;
+            z = oz;
+            yaw = (float) Math.atan2(tx - ox, tz - oz);
+            motion = Frida.HOLD;
+            carries = t > w1 + PICK_FOR * 0.5f;
+        } else {
+            float gone = (t - w1 - PICK_FOR) * PILOT_PACE, l = Math.max(0.01f, (float) Math.hypot(tx - ox, tz - oz)), a = Math.min(1f, gone / l);
+            x = ox + (tx - ox) * a;
+            z = oz + (tz - oz) * a;
+            yaw = (float) Math.atan2(tx - ox, tz - oz);
+            carries = true;
+        }
+        if (!carries) skid(d, ox, copter.y + 0.1f, oz, oldYaw);
+        Frida.black = true;
+        Frida.draw(d, x, copter.y, z, yaw + (float) Math.PI, Chase.SIZE, motion, phase);
+        Frida.black = false;
+        if (carries) {
+            float fx = (float) Math.sin(yaw), fz = (float) Math.cos(yaw);
+            skid(d, x + fx * 0.45f, copter.y + 1.05f, z + fz * 0.45f, yaw + (float) Math.PI * 0.5f);
         }
     }
 

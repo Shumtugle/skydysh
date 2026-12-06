@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.41";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.42";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -6114,11 +6114,17 @@ final class World {
                     saveLikes();
                 }
                 break;
-            case TO_ROOF:
+            case TO_ROOF: {
                 leave();
-                r.put(l[4], l[5], l[6], l[7]);
+                // a helicopter on this roof: out of the hut turned to it, not to the roof's edge
+                float h = l[7];
+                Copter cp = archive != null ? archive.copter : heli();
+                if (cp != null && Math.abs(cp.y - l[5]) < 3f && Math.hypot(cp.x - l[4], cp.z - l[6]) < 40f)
+                    h = (float) Math.atan2(cp.x - l[4], cp.z - l[6]);
+                r.put(l[4], l[5], l[6], h);
                 host.sound(Synth.DOOR, 0.35f, 1.2f);
                 break;
+            }
             default: {
                 if (indoors != null && indoors.arcade) {
                     // out of the arcade's door onto the pavement, facing the street (turned back to
@@ -6672,6 +6678,21 @@ final class World {
                 boardShow = true;
                 break;
             }
+            case Mend.PILOT_GONE:
+                // the pilot off in the pickup with the old skid, to the workshop: the pickup there,
+                // in its bay; the sticks told now (not again at the controls)
+                if (m.van != null) {
+                    Pickup v = m.van;
+                    v.kept = false;
+                    v.putAt(City.WORKSHOP_BAY_X, City.workshopZ(), (float) Math.PI);
+                    v.y = city.ground(v.x, v.z);
+                    v.speed = 0f;
+                    m.van = null;
+                }
+                host.saveInt(SAVE_TOLD_HELI, 1);
+                letGo();
+                dispatch = new Dispatch(host, Lang.lines("mend.fly", mission.round, null));
+                break;
             case Mend.IN:
                 takeSeat();
                 break;
@@ -11692,7 +11713,7 @@ final class World {
         if (indoors == null) Terrace.people(d, eyeX, eyeZ, time);
         if (archive != null) archive.draw(d, r);
         else if (mend != null) mend.draw(d, r, time);
-        else if (parked != null) Archive.drawCopter(d, parked, parked.broken ? Archive.AT_CONTROLS : Archive.NOBODY);
+        else if (parked != null) Archive.drawCopter(d, parked, parked.broken ? Archive.OUTSIDE : Archive.NOBODY);
         quay.draw(d, craning);
         if (towed != null) {
             // the brum's pickup left at the workshop, till she is well away from it

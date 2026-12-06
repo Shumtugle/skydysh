@@ -16,9 +16,14 @@ drivein -3.4 608 0
 wait 1.6
 copter
 shot m1
+wait 8
+copter
 drivein 224 637.8 -1.5708
 wait 0.3
 getout
+at 227 637.8 0
+wait 1
+copter
 at 216 601 0.9
 wait 1
 copter
@@ -28,6 +33,15 @@ wait 1.2
 copter
 shot m3
 wait 3.5
+copter
+shot m3a
+wait 2
+shot m3b
+wait 3
+copter
+shot m3c
+close
+wait 0.5
 copter
 finger down 0 68 540
 finger move 0 68 500
