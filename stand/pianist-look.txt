@@ -1,0 +1,30 @@
+# The concert's pianist close: the hall lit (the panel gone past); she plays at the keys, side on
+# to the hall, in her gown; seen from the stage, from beside her, from the hall, from her chair.
+screen 1096 2560
+wait 0.4
+lang ru
+mission 7
+close
+at -96 265.6 0
+wait 7
+inroom -8.6 17.4
+wait 0.5
+panel skip
+panel skip
+wait 7
+roomeye -3.2 19.5 2.0 -3.2 22.8 1.5
+shot q1
+roomeye -6 22.8 2.0 -2 22.8 1.5
+shot q2
+roomeye 0 12 3.0 -2.5 22.8 1.4
+shot q3
+wait 0.15
+roomeye 0 12 3.0 -2.5 22.8 1.4
+shot q4
+roomeye -3.1 20.4 1.9 -2.9 22.8 1.6
+shot q5
+roomeye 0 12 3.0 -2.5 22.8 1.4
+inroom 8.25 4.3
+wait 1.5
+wait 3
+shot q6

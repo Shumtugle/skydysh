@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.6.26
+
+- The pianist was not seen on the phone: a full hall is more people than a frame draws, and the
+  pianist came last. She is drawn first now.
+- The pianist is a woman of the town in a black top and a gown the colour of light: gold, falling
+  from the bench to the boards, folds down it, a sash, a short train; spangles over it catch the
+  light, brighter as the music grows.
+- She plays: her hands go along the keys to where the notes are (the left with the bass, the
+  right with the tune), lift and come down with each note; she leans in as it grows loud, her head
+  with the beat. Before the lights she waits, her hands in her lap.
+- The grand piano stands side on to the hall now, its keys to stage left, its lid raised toward
+  the seats: the hall sees her in profile. Lower, as a piano is: the keys at a seated player's hands.
+- The music burns: the same written pieces, played at 126 to 150 a minute instead of 66 to 90,
+  the bass driven in eighths (root and octave by turns, the beats leaning on), the tune doubled an
+  octave up on the beats from the contrasting part on, every note a little louder.
+
 ## 1.6.25
 
 - The concert hall's panel had no way past: the only puzzle in a job without one. Now the button

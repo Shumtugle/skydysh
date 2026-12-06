@@ -344,6 +344,45 @@ final class Stroll {
         sit(mv, look, false, lean, q, p);
     }
 
+    // at the keys: how far below the shoulders and before them the keys are; the hands' lift at most
+    static final float KEYS_LOW = 0.24f, KEYS_FORE = 0.36f;
+
+    /**
+     * Seated at a piano: the legs as seated() has them, the body leaning in to the keys so much
+     * (forward, radians), swayed so much toward the hands' side, the head nodding so much; each
+     * hand on the keys so far across from the body's middle (left negative), lifted so high off them.
+     */
+    static void piano(Moves mv, float lean, float sway, float nod, float left, float right, float liftL, float liftR, float[] q, float[] p) {
+        int n = mv.bone.length;
+        if (turn == null || turn.length != n * 4) {
+            turn = new float[n * 4];
+            g = new float[n * 4];
+            pos = new float[n * 3];
+        }
+        for (int b = 0; b < n; b++) set(b, 0f, 0f, 0f, 1f);
+        for (int e = 0; e < 2; e++) {
+            int thigh = e == 0 ? THIGH_L : THIGH_R, calf = e == 0 ? CALF_L : CALF_R;
+            axis(thigh, 1f, 0f, 0f, 1.5f);
+            then(thigh, 0f, 0f, 1f, (e == 0 ? 1f : -1f) * 0.06f);
+            axis(calf, 1f, 0f, 0f, -1.4f);
+        }
+        axis(SPINE1, 1f, 0f, 0f, lean);
+        then(SPINE1, 0f, 0f, 1f, -sway * 0.5f);
+        axis(SPINE3, 0f, 1f, 0f, -sway);
+        axis(HEAD, 1f, 0f, 0f, nod);
+        chain(mv, 0f);
+        int sl = ARM_L * 3, sr = ARM_R * 3;
+        float cx = (pos[sl] + pos[sr]) * 0.5f, cy = (pos[sl + 1] + pos[sr + 1]) * 0.5f, cz = (pos[sl + 2] + pos[sr + 2]) * 0.5f;
+        reach(mv, ARM_L, FORE_L, HAND_L, -1f, cx + left, cy - KEYS_LOW + liftL, cz - KEYS_FORE);
+        reach(mv, ARM_R, FORE_R, HAND_R, 1f, cx + right, cy - KEYS_LOW + liftR, cz - KEYS_FORE);
+        for (int b = 0; b < n; b++) {
+            mul(g, b, mv.restQ, b, q, b);
+            p[b * 3] = pos[b * 3];
+            p[b * 3 + 1] = pos[b * 3 + 1];
+            p[b * 3 + 2] = pos[b * 3 + 2];
+        }
+    }
+
     private static void sit(Moves mv, float wheel, boolean atWheel, float lean, float[] q, float[] p) {
         int n = mv.bone.length;
         if (turn == null || turn.length != n * 4) {

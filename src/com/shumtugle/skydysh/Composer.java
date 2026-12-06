@@ -253,6 +253,51 @@ final class Composer {
         return compose(null);
     }
 
+    /**
+     * The piece made to burn, for a player who plays it fast and bright: the bass driven in
+     * eighths, its root and the octave over it by turns, the beats leaning on; the tune doubled an
+     * octave up where it falls on a beat in the contrasting part and at the close, every note a
+     * little louder. Its notes and their times are the piece's; only what sounds with them grows.
+     */
+    static Piece lively(Piece p) {
+        int bar = p.beats * Seeds.UNIT * 4 / p.beatUnit, eighth = Seeds.UNIT / 2;
+        List<int[]> notes = new ArrayList<int[]>();
+        int from = p.end * 2 / 5;
+        for (int i = 0; i < p.size(); i++) {
+            int at = p.at[i], len = p.length[i], pitch = p.pitch[i], vel = p.velocity[i];
+            if (p.low[i] && len >= Seeds.UNIT && at + len < p.end) {
+                // the held bass broken into a running pulse: low, high, low, high
+                for (int t = 0, k = 0; t < len; t += eighth, k++) {
+                    int up = k % 2 == 1 && pitch + 12 <= 76 ? 12 : 0;
+                    int accent = (at + t) % bar == 0 ? 16 : (at + t) % Seeds.UNIT == 0 ? 8 : 0;
+                    notes.add(new int[]{at + t, Math.min(eighth, len - t), pitch + up, limit(vel + 4 + accent, 30, 112), 1});
+                }
+                continue;
+            }
+            notes.add(new int[]{at, len, pitch, limit(vel + 12, 30, 118), p.low[i] ? 1 : 0});
+            boolean onBeat = at % Seeds.UNIT == 0;
+            if (!p.low[i] && onBeat && at >= from && pitch + 12 <= 100)
+                notes.add(new int[]{at, len, pitch + 12, limit(vel + 4, 30, 110), 0});
+        }
+        java.util.Collections.sort(notes, new java.util.Comparator<int[]>() {
+            @Override public int compare(int[] x, int[] y) {
+                return x[0] != y[0] ? (x[0] < y[0] ? -1 : 1) : x[4] - y[4];
+            }
+        });
+        int n = notes.size();
+        int[] when = new int[n], length = new int[n], pitch = new int[n], velocity = new int[n];
+        boolean[] low = new boolean[n];
+        for (int i = 0; i < n; i++) {
+            int[] x = notes.get(i);
+            when[i] = x[0];
+            length[i] = Math.max(1, x[1]);
+            pitch[i] = x[2];
+            velocity[i] = x[3];
+            low[i] = x[4] == 1;
+        }
+        return new Piece(when, length, pitch, velocity, low, p.end, p.beats, p.beatUnit, p.tonic, p.minor, p.origin);
+    }
+
     /** A piece from the works of the given composers. */
     Piece compose(String[] composers) {
         int work = pickPiece(composers);

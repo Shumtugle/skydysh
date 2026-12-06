@@ -676,17 +676,18 @@ final class Rooms {
         in.solid(-half, st, half, deep, sy);
         for (float u = -half + 0.6f; u < half; u += 1.2f)
             in.box(d, u, (sy + top) * 0.5f, deep - w - 0.25f, 0.55f, (top - sy) * 0.5f, 0.12f, (Math.round(u) & 1) == 0 ? 0x8E1E24 : 0x7A1A20, DrawList.GRAIN);
-        // the grand piano: its body, black, the curve of its tail, its legs; the keys; the lid up; the bench
-        float pu = Concert.PIANO_U, pv = Concert.PIANO_V, py = sy + 0.95f;
-        in.box(d, pu, py, pv, 0.75f, 0.17f, 1.1f, 0x111114, DrawList.POLISHED);
-        in.box(d, pu + 0.25f, py, pv + 1.25f, 0.5f, 0.17f, 0.3f, 0x111114, DrawList.POLISHED);
+        // the grand piano side on to the hall, its keys stage left: its body, black, the curve of
+        // its tail, its legs; the keys; the lid up on the hall's side; the bench before the keys
+        float pu = Concert.PIANO_U, pv = Concert.PIANO_V, py = sy + Concert.BODY_UP;
+        in.box(d, pu, py, pv, 1.1f, 0.17f, 0.75f, 0x111114, DrawList.POLISHED);
+        in.box(d, pu + 1.25f, py, pv + 0.25f, 0.3f, 0.17f, 0.5f, 0x111114, DrawList.POLISHED);
         for (int k = 0; k < 3; k++)
-            in.box(d, pu + (k == 2 ? 0.3f : (k == 0 ? -0.6f : 0.6f)), (sy + py) * 0.5f, pv + (k == 2 ? 1.2f : -0.9f), 0.05f, (py - sy) * 0.5f, 0.05f, 0x111114, DrawList.POLISHED);
-        in.box(d, pu, py + 0.02f, pv - 1.17f, 0.72f, 0.05f, 0.1f, 0xF2EEE4, DrawList.PLAIN);
-        for (float u = -0.66f; u < 0.7f; u += 0.13f)
-            in.box(d, pu + u, py + 0.08f, pv - 1.14f, 0.025f, 0.02f, 0.06f, 0x111114, DrawList.PLAIN);
-        in.box(d, pu + 0.73f, py + 0.75f, pv + 0.1f, 0.03f, 0.6f, 1.0f, 0x111114, DrawList.POLISHED);
-        in.box(d, pu, sy + 0.24f, pv - 1.85f, 0.45f, 0.24f, 0.2f, 0x111114, DrawList.POLISHED);
+            in.box(d, pu + (k == 2 ? 1.2f : -0.9f), (sy + py) * 0.5f, pv + (k == 2 ? 0.3f : (k == 0 ? -0.6f : 0.6f)), 0.05f, (py - sy) * 0.5f, 0.05f, 0x111114, DrawList.POLISHED);
+        in.box(d, pu - Concert.KEYS_IN, py + 0.02f, pv, 0.1f, 0.05f, 0.72f, 0xF2EEE4, DrawList.PLAIN);
+        for (float v = -0.66f; v < 0.7f; v += 0.13f)
+            in.box(d, pu - Concert.KEYS_IN + 0.03f, py + 0.08f, pv + v, 0.06f, 0.02f, 0.025f, 0x111114, DrawList.PLAIN);
+        Concert.lid(d, in, pu, py, pv);
+        in.box(d, Concert.BENCH_U, sy + 0.24f, pv, 0.2f, 0.24f, 0.28f, 0x111114, DrawList.POLISHED);
         in.done();
         return in;
     }

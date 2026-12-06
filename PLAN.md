@@ -246,6 +246,7 @@ release, each seen on the stand before the phone.
 - 1.6.23 The concert's words fit the glass and say only the job; every screen line measured.
 - 1.6.24 What a job leaves the player is told on its page only once it is done; no word of what comes after.
 - 1.6.25 The concert's panel can be gone past, like every other puzzle in a job.
+- 1.6.26 The concert's pianist: a woman in a gown the colour of light, at a piano side on to the hall, playing fast and bright.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

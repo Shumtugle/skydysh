@@ -110,6 +110,16 @@ final class FolkPack {
         put(d, m, x, y, z, yaw, scale, mv);
     }
 
+    /** Person m at a piano (see Stroll.piano); y is the figure's foot, not the seat. */
+    static void pianist(DrawList d, int m, float x, float y, float z, float yaw, float scale,
+                        float lean, float sway, float nod, float left, float right, float liftL, float liftR) {
+        Moves mv = Frida.moves();
+        if (town == null || mv == null || mv.bone.length != BONES) return;
+        ready();
+        Stroll.piano(mv, lean, sway, nod, left, right, liftL, liftR, pq, pp);
+        put(d, m, x, y, z, yaw, scale, mv);
+    }
+
     /**
      * Person m standing, a thing held in both hands before the chest; where the hands are, in the
      * town's terms, into out (x, y, z).
