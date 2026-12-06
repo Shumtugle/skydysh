@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.6.18
+
+- The warehouse opens to her on foot once the glass for the lamps has been brought to it (free,
+  or on the way to the cranes): a small door in its east gate, a lamp over it. Inside: concrete
+  under hanging lamps, tall racks along both walls, the four crates of glass just come in by the
+  way in, a forklift parked in the aisle; at the back a wall with windows and a doorway into the
+  back room, the warehouse's office and rest: lino, a desk of papers, lockers, a kettle, a
+  calendar, and on the far wall a dartboard, a lamp over it, a chalk board beside it, the line on
+  the floor before it.
+- Mila, who keeps the warehouse's papers, and a brum of its crew play darts there, three darts
+  each in turn; Freedie may watch. Step onto the mark at the line, and Mila plays her: the board
+  as seen from the line; a finger moves the sight, which sways a little; let go, the dart flies.
+  Three rounds of three darts, the points as on any board; the most wins (a win brings likes).
+  Easy: Mila is no great hand at it. The key in the corner goes past the match at any time.
+  Nothing of the dispatcher's: a place to find, not a job.
+
 ## 1.6.17
 
 - The organ's waltz is gone (it sounded like a funeral): the organ is the hall sound man's now,

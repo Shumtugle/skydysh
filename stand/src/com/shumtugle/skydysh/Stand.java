@@ -478,6 +478,14 @@ public final class Stand implements World.Host {
             // eye X Y Z YAW PITCH: the eye put there for the shots that follow; eye off: hers again
             world.standEye = p[1].equals("off") ? null : new float[]{f(p[1]), f(p[2]), f(p[3]), f(p[4]), f(p[5])};
             step();
+        } else if (c.equals("roomeye")) {
+            // roomeye U V Y TU TV TY: the eye put at (u, v) of the room she is in, so high over its floor, looking at (tu, tv, ty)
+            Indoors in = world.indoors;
+            float ex = in.wx(f(p[1]), f(p[2])), ez = in.wz(f(p[1]), f(p[2])), ey = Indoors.FLOOR + f(p[3]);
+            float tx = in.wx(f(p[4]), f(p[5])), tz = in.wz(f(p[4]), f(p[5])), ty = Indoors.FLOOR + f(p[6]);
+            float dx = tx - ex, dz = tz - ez, dy = ty - ey;
+            world.standEye = new float[]{ex, ey, ez, (float) Math.atan2(dx, dz), (float) Math.atan2(dy, Math.sqrt(dx * dx + dz * dz))};
+            step();
         } else if (c.equals("sign")) {
             // sign KIND: the sign of that kind touched, if it is shown (see World.MARK_...)
             boolean ok = world.standSign(Integer.parseInt(p[1]));
@@ -592,6 +600,17 @@ public final class Stand implements World.Host {
             // inroom U V: her put down in the room she is in, at (u, v) of its frame (across, in from its door)
             world.standInRoom(f(p[1]), f(p[2]));
             step();
+        } else if (c.equals("store")) {
+            // store: her in the warehouse, in at its small door
+            world.standStore();
+            step();
+        } else if (c.equals("dartsthrow")) {
+            // dartsthrow X Y: her dart at board (x right, y up, meters from the middle)
+            if (world.darts != null) world.darts.standThrow(f(p[1]), f(p[2]));
+            step();
+        } else if (c.equals("darts")) {
+            // darts: the match, told
+            System.out.println(String.format("%7.2fs  %s", time, world.standDarts()));
         } else if (c.equals("roomat")) {
             // roomat U V Y FU FV: her put in the room she is in at (u, v), so high, facing the way (fu, fv) of its frame
             Indoors in = world.indoors;

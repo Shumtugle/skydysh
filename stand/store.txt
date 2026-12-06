@@ -1,0 +1,47 @@
+# The warehouse, in at its small door: the racks, the glass come in, the forklift; the back room,
+# Mila and the brum at darts; then she steps onto the line's mark and plays Mila, the board from
+# the line, three rounds; the match over, she back from the line. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+store
+wait 1
+shot s0
+roomat 4.6 12.5 0.3 0 1
+wait 1.2
+shot s1
+roomat 2.0 17.2 0.3 -1 1.2
+wait 2.5
+shot s2
+darts
+roomat -2.4 17.8 0.3 0 1
+wait 0.6
+darts
+shot s3
+dartsthrow 0 0.103
+wait 0.6
+dartsthrow 0.01 0.11
+wait 0.6
+dartsthrow -0.02 0.0
+wait 0.2
+shot s4
+wait 8
+darts
+shot s5
+dartsthrow 0 0.103
+wait 0.6
+dartsthrow 0 0.103
+wait 0.6
+dartsthrow 0 0.103
+wait 8
+dartsthrow 0 0.103
+wait 0.6
+dartsthrow 0 0.103
+wait 0.6
+dartsthrow 0 0.103
+wait 7.6
+darts
+shot s6
+wait 4
+darts
+shot s7

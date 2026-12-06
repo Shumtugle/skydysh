@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.17";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.18";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1644,6 +1644,23 @@ final class World {
             }
             return;
         }
+        // at the line: the fingers are the match's; the way back, or the key past it, off the line
+        if (dartsOn() && type != LEFT) {
+            if (type == BACK || type == DOWN && id == 0 && Rink.onSkip(x, y, W)) {
+                darts.stop();
+                offOche();
+                host.sound(Synth.TOCK, 0.3f, 1.1f);
+                host.buzz(20);
+                return;
+            }
+            if (type == DOWN && onButton(x, y, pauseX(), pauseY())) {
+                paused = true;
+                letGoAll();
+                return;
+            }
+            if (id == 0 && (type == DOWN || type == MOVE || type == UP)) darts.touch(type, x, y);
+            return;
+        }
         // on the ice: the fingers are the game's; the way back, or the key in the corner, off the ice
         if (rinkOn() && type != LEFT) {
             if (type == BACK || type == DOWN && id == 0 && Rink.onKey(x, y, h)) {
@@ -3001,6 +3018,7 @@ final class World {
         }
         arcadeHall(dt);
         rinkHall(dt);
+        storeHall(dt);
         violetWatch(dt);
         if (violetT >= 0f && (violetT += dt) > VIOLET_FROM + VIOLET_FOR) violetT = -1f;
         // the arcade's broken machine: its screen's hiss, louder the nearer she is
@@ -3055,6 +3073,12 @@ final class World {
         swimSeen = swims;
         beatsWere = runner.beatsLeft();
         int round = mission.round;
+        // the warehouse's small door, once the glass has been brought to it: open to her on foot,
+        // free or on the way to the cranes (see storeHall)
+        if (storeOpen() && indoors == null && swapT < 0f && driving == null && storeDoor(dt)) {
+            host.sound(Synth.DOOR, 0.45f, 1.0f);
+            go(TO_STORE);
+        }
         if (free) {
             chase = nobody;
             if (dispatch == null) strayStep(dt);
@@ -3318,7 +3342,7 @@ final class World {
     static final float SWAP = 0.3f;          // the dark coming down at a door, and lifting again
     static final int TO_HALL = 1, TO_CABIN = 2, TO_ROOF = 3, TO_STREET = 4, TO_YARD = 5, TO_HOME = 6, TO_CONCERT = 7, TO_SECRET = 8, TO_LOBBY = 9, TO_TOWER = 10,
             TO_COLLIDER = 11, TO_LOBBY_UP = 12, TO_OLD = 13, TO_ARCHIVE = 14, TO_STOCK = 15, TO_SHOW = 16, TO_JUMP = 17,
-            TO_MACHINE = 18, TO_SECRET_BACK = 19, TO_ARCADE = 20, TO_RINK = 21;
+            TO_MACHINE = 18, TO_SECRET_BACK = 19, TO_ARCADE = 20, TO_RINK = 21, TO_STORE = 22;
     /** The place indoors she is in; null out of doors. */
     Indoors indoors;
     private float swapT = -1f;
@@ -5983,6 +6007,10 @@ final class World {
                 indoors.enter(r, false);
                 if (rink == null) rinkFree = new Rink(host, false, 0x81CEL + (long) (time * 1000f));
                 break;
+            case TO_STORE:
+                indoors = Rooms.store(City.storeDoorX(), City.storeDoorZ());
+                indoors.enter(r, false);
+                break;
             case TO_CONCERT:
                 indoors = Rooms.concert(City.concertDoorX(), City.concertDoorZ());
                 indoors.enter(r, false);
@@ -6074,6 +6102,18 @@ final class World {
                     arcadeOutAt = time;
                     liftArmed = false;
                     host.sound(Synth.DOOR, 0.35f, 1.15f);
+                    break;
+                }
+                if (indoors != null && indoors.store) {
+                    // out of the warehouse's small door onto the pavement, facing the street
+                    leave();
+                    float sz = City.storeDoorZ() - 2.2f;
+                    sz -= clearOut(City.storeDoorX(), sz, 0f, -1f);
+                    r.put(City.storeDoorX(), City.WALK_TOP, sz, (float) Math.PI);
+                    r.recenter();
+                    storeOutAt = time;
+                    liftArmed = false;
+                    host.sound(Synth.DOOR, 0.35f, 1.0f);
                     break;
                 }
                 if (indoors != null && indoors.rink) {
@@ -6954,6 +6994,117 @@ final class World {
     }
 
     /** Whether she plays on the ice now, the fingers the game's. */
+    // ---- the warehouse, and darts in its back room ----
+
+    /** The warehouse's darts, while she is in it (see Darts). */
+    Darts darts;
+    private boolean dartsHid, dartsAway = true;
+    private float storeOutAt = -100f, storeWait;
+    static final int DARTS_LIKES = 2000;
+
+    /** Whether the warehouse's small door opens to her: the glass brought to it once; free, or on the way to the cranes. */
+    private boolean storeOpen() {
+        return passed(3) && (free || port != null && !craning);
+    }
+
+    /** Whether, on foot at the warehouse's small door, she goes in: walking into it, or standing at it a moment. */
+    private boolean storeDoor(float dt) {
+        Runner r = runner;
+        if (r.inAir() || r.climbing() || !City.atStore(r.x, r.z) || time - storeOutAt < ARCADE_AGAIN) {
+            storeWait = 0f;
+            return false;
+        }
+        boolean toward = r.speed > 0.3f && (float) Math.cos(r.heading) > 0.3f;
+        storeWait = r.speed < 1f ? storeWait + dt : 0f;
+        if (!toward && storeWait < LIFT_STAND) return false;
+        storeWait = 0f;
+        return true;
+    }
+
+    /** Whether a match of darts is on, she at the line. */
+    private boolean dartsOn() {
+        return darts != null && darts.playing() && indoors != null && indoors.store && dispatch == null && !paused;
+    }
+
+    /** Whether she stands on the line's mark before the board. */
+    private boolean atOche() {
+        Indoors in = indoors;
+        float u = in.u(runner.x, runner.z), v = in.v(runner.x, runner.z), o = Darts.ocheV(in);
+        return Math.abs(u - Darts.BU) < 0.4f && v > o - 0.75f && v < o + 0.15f;
+    }
+
+    /**
+     * A frame in the warehouse: Mila and the brum at darts while she watches; she steps onto the
+     * mark at the line, and Mila plays her; the match over or gone past, she steps back from the line.
+     */
+    private void storeHall(float dt) {
+        boolean in = indoors != null && indoors.store;
+        if (!in) {
+            darts = null;
+            if (dartsHid) {
+                runner.hidden = false;
+                dartsHid = false;
+            }
+            return;
+        }
+        if (darts == null) darts = new Darts(0xDA2751L + (long) (time * 1000f));
+        boolean was = darts.playing();
+        int got = darts.update(paused || dispatch != null ? 0f : dt);
+        float loud = was ? 1f : 0.55f;
+        if ((got & Darts.THROWN) != 0) host.sound(Synth.WHOOSH, 0.18f * loud, 1.8f);
+        if ((got & Darts.HIT) != 0) host.sound(Synth.TOCK, 0.4f * loud, 1.6f);
+        if ((got & Darts.MISSED) != 0) host.sound(Synth.TOCK, 0.3f * loud, 0.8f);
+        if ((got & Darts.GREAT) != 0 && was) host.sound(Synth.CHIME, 0.3f, 1.5f);
+        if ((got & Darts.WON) != 0) {
+            host.sound(Synth.CHIME, 0.6f, 1f);
+            host.buzz(60);
+            like(DARTS_LIKES, 3);
+            saveLikes();
+        }
+        if ((got & (Darts.LOST | Darts.DRAWN)) != 0) host.sound(Synth.CHIME, 0.35f, 0.75f);
+        if ((got & Darts.OFF) != 0) offOche();
+        if (darts.playing()) return;
+        boolean at = atOche();
+        if (!at) dartsAway = true;
+        if (at && dartsAway && dispatch == null && !paused && swapT < 0f && !runner.inAir()) {
+            dartsAway = false;
+            darts.start();
+            runner.hidden = true;
+            dartsHid = true;
+            errand = NO_ERRAND;
+            runner.stopLead();
+            letGo();
+        }
+    }
+
+    /** For the desktop stand: her in the warehouse, just in at its small door. */
+    void standStore() {
+        if (indoors != null) leave();
+        if (driving != null) getOut();
+        indoors = Rooms.store(City.storeDoorX(), City.storeDoorZ());
+        indoors.enter(runner, false);
+        runner.recenter();
+    }
+
+    /** For the desktop stand: the match, told. */
+    String standDarts() {
+        Darts g = darts;
+        if (g == null) return "no darts";
+        return String.format("state %d, round %d, thrown %d, her %d, Mila %d, winner %d, watching %d, stuck %d", g.state, g.round, g.thrown, g.hers, g.milas, g.winner, g.watching, g.stuck);
+    }
+
+    /** She back from the line, a step before it, facing the board; seen again. */
+    private void offOche() {
+        Indoors in = indoors;
+        if (in == null) return;
+        float v = Darts.ocheV(in) - 1.1f;
+        runner.put(in.wx(Darts.BU, v), Indoors.FLOOR, in.wz(Darts.BU, v), in.heading(0f, 1f));
+        runner.recenter();
+        runner.hidden = false;
+        dartsHid = false;
+        letGo();
+    }
+
     private boolean rinkOn() {
         Rink g = rinkNow();
         return g != null && g.playing() && indoors != null && indoors.rink && dispatch == null && !paused;
@@ -10884,6 +11035,8 @@ final class World {
         else if (chuteOn()) {
             Arcade.eye(indoors, eyeNow);
             camIn(d, eyeNow, W * 1.2f, false);
+        } else if (dartsOn()) {
+            camIn(d, eyeNow, darts.eye(indoors, eyeNow, W, h), false);
         } else if (rinkOn()) {
             float focal = Rink.eye(eyeNow, W);
             camIn(d, eyeNow, focal, false);
@@ -10919,6 +11072,7 @@ final class World {
             if (indoors.concert && on != null) on.draw(d, indoors);
             if (indoors.arcade) (arcade != null ? arcade : arcadeOpen).draw(d, indoors, time);
             if (indoors.rink && rinkNow() != null) rinkNow().draw(d, time, rinkNow().playing());
+            if (indoors.store && darts != null) darts.draw(d, indoors);
             if (indoors.townHall) {
                 // the hall's people; the red folder lies on the little table till she takes it up,
                 // and the one she brings is laid there; never in the people's hands
@@ -11011,7 +11165,9 @@ final class World {
 
         }
         if (dispatch != null) dispatch.draw(d, f, h);
-        else if (free) freeFlat(d, f);
+        else if (dartsOn()) {
+            // at the line: the match over the frame, nothing of the job's
+        } else if (free) freeFlat(d, f);
         else if (concert != null) concertFlat(d, f);
         else if (arcade != null) arcadeFlat(d, f);
         else if (rink != null) rinkFlat(d, f);
@@ -11031,6 +11187,13 @@ final class World {
         beatsFlat(f);
         speedFlat(f);
         hearts.draw(f, W, h, free && dispatch == null);
+        // at the warehouse's line: the match's score, her sight, the way past it
+        if (dispatch == null && dartsOn()) {
+            String end = darts.winner == Darts.HER ? "darts.won" : darts.winner == Darts.MILA ? "darts.lost" : "darts.drawn";
+            darts.flat(f, W, h, Lang.lines("darts.her", 0, null)[0], Lang.lines("darts.mila", 0, null)[0],
+                    String.join("|", Lang.lines("darts.how", 0, null)), Lang.lines(end, 0, null)[0]);
+            Rink.skipKey(f, W);
+        }
         // on the ice: the score at the top, the key off it in the corner
         if (dispatch == null && rinkOn()) {
             rinkNow().score(f, W);

@@ -137,6 +137,15 @@ final class FolkPack {
         put(d, m, x, y, z, yaw, scale, mv);
     }
 
+    /** Person m at the line with a dart in the right hand, aiming (k 0) to thrown (k 1; see Stroll.dart). */
+    static void thrower(DrawList d, int m, float x, float y, float z, float yaw, float scale, float k) {
+        Moves mv = Frida.moves();
+        if (town == null || mv == null || mv.bone.length != BONES) return;
+        ready();
+        Stroll.dart(mv, Math.max(0f, Math.min(1f, k)), pq, pp);
+        put(d, m, x, y, z, yaw, scale, mv);
+    }
+
     /** The first model at or past m that is a woman in her own clothes, not in a uniform (m itself if none is). */
     static int womanFrom(int m) {
         if (town == null) return m;

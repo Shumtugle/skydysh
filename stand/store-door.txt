@@ -1,0 +1,22 @@
+# The warehouse's small door, in its east gate: shut while the glass is still to be brought; the
+# glass brought (the delivery won), on foot into it she goes; in, then out again. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 14
+restart
+wait 1
+close
+wait 0.5
+at 367 4.2 0
+eye off
+wait 0.5
+shot d0
+stick 0 0
+wait 0.3
+stick 0 -40
+wait 1.5
+stick off
+wait 1.2
+roomwhere
+shot d1

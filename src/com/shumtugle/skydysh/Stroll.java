@@ -462,6 +462,36 @@ final class Stroll {
         }
     }
 
+    // a dart thrown: the hand by the face, so far before it and to the throwing side, a little under
+    // the eyes; out at the end of the throw, so far before the head and over it
+    static final float DART_FORE = 0.3f, DART_SIDE = 0.1f, DART_LOW = 0.04f, DART_OUT = 0.62f, DART_UP = 0.06f;
+
+    /**
+     * Standing at the line, a dart in the right hand: k 0 aiming, the hand by the face; k 1 thrown,
+     * the arm out straight toward the board; the left hand down at the side: as hold() gives it.
+     */
+    static void dart(Moves mv, float k, float[] q, float[] p) {
+        int n = mv.bone.length;
+        if (turn == null || turn.length != n * 4) {
+            turn = new float[n * 4];
+            g = new float[n * 4];
+            pos = new float[n * 3];
+        }
+        for (int b = 0; b < n; b++) set(b, 0f, 0f, 0f, 1f);
+        chain(mv, 0f);
+        int h = HEAD * 3, sl = ARM_L * 3;
+        float hx = pos[h], hy = pos[h + 1], hz = pos[h + 2];
+        float tx = hx + DART_SIDE, ty = hy - DART_LOW + (DART_UP + DART_LOW) * k, tz = hz - DART_FORE - (DART_OUT - DART_FORE) * k;
+        reach(mv, ARM_R, FORE_R, HAND_R, 1f, tx, ty, tz);
+        reach(mv, ARM_L, FORE_L, HAND_L, -1f, pos[sl] - 0.08f, pos[sl + 1] - 0.62f, pos[sl + 2] - 0.06f);
+        for (int b = 0; b < n; b++) {
+            mul(g, b, mv.restQ, b, q, b);
+            p[b * 3] = pos[b * 3];
+            p[b * 3 + 1] = pos[b * 3 + 1];
+            p[b * 3 + 2] = pos[b * 3 + 2];
+        }
+    }
+
     // reading, lounging: the book so far below the shoulders and before them, the hands so far
     // either side of its middle; the head bent so much over it
     static final float READ_LOW = 0.34f, READ_FORE = 0.36f, READ_APART = 0.13f, READ_BEND = 0.42f;

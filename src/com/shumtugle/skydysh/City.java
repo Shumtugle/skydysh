@@ -332,6 +332,22 @@ final class City implements Ground {
         return RINK_J * CELL + FRONT;
     }
 
+    /** The warehouse's small door in its east gate, its middle at the front (x, z). */
+    static float storeDoorX() {
+        return gateX(false) + STORE_DOOR_OFF;
+    }
+
+    static final float STORE_DOOR_OFF = 15f;
+
+    static float storeDoorZ() {
+        return SHORE * CELL + FRONT;
+    }
+
+    /** Whether (x, z) is on the pavement right before the warehouse's small door. */
+    static boolean atStore(float x, float z) {
+        return Math.abs(x - storeDoorX()) < 1.2f && z > storeDoorZ() - 1.6f && z < storeDoorZ() + 0.2f;
+    }
+
     /** Whether (x, z) is on the pavement right before the rink's door. */
     static boolean atRink(float x, float z) {
         return Math.abs(x - rinkDoorX()) < 1.6f && z > rinkDoorZ() - 1.6f && z < rinkDoorZ() + 0.2f;
@@ -2697,6 +2713,16 @@ final class City implements Ground {
                 d.box(gx, 2.4f, fz - 0.04f, 2.6f, 2.4f, 0.04f, null, teal, DrawList.PAINT);
                 for (float y = 0.3f; y < 4.8f; y += 0.3f)
                     d.box(gx, y, fz - 0.09f, 2.6f, 0.025f, 0.02f, null, Street.scale(teal, 0.8f), DrawList.PLAIN);
+            }
+            // in the east one, the small door the crew go in and out by: framed, a handle, a lamp over it
+            if (k == 1) {
+                int door = 0x2E6E6A, frame = 0x2A2C30;
+                d.box(gx, 1.08f, fz - 0.12f, 0.55f, 1.08f, 0.03f, null, door, DrawList.PAINT);
+                d.box(gx, 2.2f, fz - 0.13f, 0.62f, 0.05f, 0.04f, null, frame, DrawList.PLAIN);
+                for (int e = -1; e <= 1; e += 2) d.box(gx + e * 0.59f, 1.1f, fz - 0.13f, 0.04f, 1.1f, 0.04f, null, frame, DrawList.PLAIN);
+                d.box(gx + 0.38f, 1.05f, fz - 0.17f, 0.03f, 0.1f, 0.03f, null, 0xC9C2B4, DrawList.GOLD);
+                d.box(gx, 2.55f, fz - 0.2f, 0.12f, 0.06f, 0.1f, null, frame, DrawList.PLAIN);
+                d.box(gx, 2.48f, fz - 0.22f, 0.09f, 0.02f, 0.07f, null, 0xFFF1D0, DrawList.GLOW);
             }
         }
         // small square windows high along the front

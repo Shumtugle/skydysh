@@ -1587,6 +1587,198 @@ final class Rooms {
         return in;
     }
 
+    // the warehouse: half its width, its depth, its height; the wall across before its back room,
+    // the doorway in it (across, half its width); the racks along the walls, from and to
+    static final float SR_HALF = 8f, SR_DEEP = 21f, SR_HIGH = 6.5f, SR_OFFICE = 14.5f, SR_DOOR_U = 5.4f, SR_DOOR_HALF = 0.8f;
+    static final float SR_RACK0 = 2.5f, SR_RACK1 = 12.5f, SR_RACK = 1.4f;
+
+    /**
+     * The warehouse, in at the small door in its east gate: concrete under hanging lamps, tall
+     * racks along both walls, steel uprights and orange beams, boxes and crates on three shelves;
+     * the four crates of glass for the lamps just come off the pickup on their pallets by the way
+     * in; a yellow forklift parked in the aisle. At the back a wall across with windows and a
+     * doorway: the back room, the warehouse's office and its rest. Brown lino; a desk of papers
+     * and a chair, lockers, a little table with a kettle and mugs, a calendar; and on the far wall
+     * a dartboard in its dark surround, a lamp over it, a chalk board beside it for the scores,
+     * the line painted on the floor before it (see Darts).
+     */
+    static Indoors store(float doorX, float doorZ) {
+        Indoors in = new Indoors(doorX, doorZ, 0f, -1f, SR_HALF, SR_DEEP, 1, 4f, 1);
+        in.backDoor = false;
+        in.hasLift = false;
+        in.store = true;
+        in.high = SR_HIGH;
+        in.frameColor = 0x2A2C30;
+        in.frameMat = DrawList.PLAIN;
+        int wall = 0xB9C3C4, low = 0x5E6064, concrete = 0x8C8A84, steel = 0x4A5058, orange = 0xE07A2C;
+        noFloor = true;
+        shell(in, concrete, false, wall, low, DrawList.PAINT);
+        noFloor = false;
+        DrawList d = in.still();
+        float f = Indoors.FLOOR, half = in.half, top = f + SR_HIGH, ov = SR_OFFICE;
+        Random rnd = new Random(0x5701EL);
+        in.box(d, 0f, f - 0.15f, ov * 0.5f, half + Indoors.WALL, 0.15f, ov * 0.5f, concrete, DrawList.PAVING);
+        // the aisle's lines and the lamps over it
+        for (int e = -1; e <= 1; e += 2) in.box(d, e * (half - SR_RACK - 0.5f), f + 0.006f, (SR_RACK0 + SR_RACK1) * 0.5f, 0.06f, 0.004f, (SR_RACK1 - SR_RACK0) * 0.5f, 0xE8B830, DrawList.PAINT);
+        for (float v = 3f; v < ov - 1f; v += 4f) {
+            in.box(d, 0f, top - 0.7f, v, 2.4f, 0.05f, 0.2f, 0xFFF1D0, DrawList.GLOW);
+            for (int e = -1; e <= 1; e += 2) in.box(d, e * 2.2f, top - 0.35f, v, 0.02f, 0.35f, 0.02f, 0x2A2C30, DrawList.PLAIN);
+        }
+        // the racks along both walls: uprights, beams, three shelves of boxes and crates
+        for (int e = -1; e <= 1; e += 2) {
+            float ru = e * (half - SR_RACK * 0.5f);
+            for (float v = SR_RACK0; v <= SR_RACK1 + 0.01f; v += 2.5f)
+                for (int k = -1; k <= 1; k += 2) in.box(d, ru + k * (SR_RACK * 0.5f - 0.05f), f + 2.4f, v, 0.05f, 2.4f, 0.05f, steel, DrawList.PAINT);
+            for (int level = 0; level < 3; level++) {
+                float y = f + 0.15f + level * 1.6f;
+                for (int k = -1; k <= 1; k += 2)
+                    in.box(d, ru + k * (SR_RACK * 0.5f - 0.05f), y, (SR_RACK0 + SR_RACK1) * 0.5f, 0.05f, 0.07f, (SR_RACK1 - SR_RACK0) * 0.5f, orange, DrawList.PAINT);
+                if (level > 0) in.box(d, ru, y + 0.08f, (SR_RACK0 + SR_RACK1) * 0.5f, SR_RACK * 0.5f - 0.08f, 0.02f, (SR_RACK1 - SR_RACK0) * 0.5f, 0x7A6A52, DrawList.WOOD);
+                for (float v = SR_RACK0 + 0.7f; v < SR_RACK1 - 0.4f; v += 1.25f) {
+                    if (rnd.nextInt(6) == 0) continue;
+                    float bh = 0.3f + rnd.nextFloat() * 0.25f, bw = 0.45f + rnd.nextFloat() * 0.12f;
+                    boolean crate = rnd.nextInt(3) == 0;
+                    int c = crate ? 0xB88A52 : Street.mix(0xC79B5E, 0xB08850, rnd.nextFloat());
+                    in.box(d, ru, y + 0.1f + bh, v, SR_RACK * 0.5f - 0.15f, bh, bw, c, crate ? DrawList.material(DrawList.WOOD, 30 + level) : DrawList.PLAIN);
+                    if (!crate) in.box(d, ru, y + 0.1f + bh * 2f + 0.002f, v, SR_RACK * 0.5f - 0.16f, 0.002f, 0.07f, 0xD8C49A, DrawList.PLAIN);
+                }
+            }
+            in.solid(Math.min(e * half, e * (half - SR_RACK)), SR_RACK0 - 0.1f, Math.max(e * half, e * (half - SR_RACK)), SR_RACK1 + 0.1f, top + 1f);
+        }
+        // the crates of glass for the lamps, just come in: four on their pallets by the way in
+        for (int k = 0; k < 4; k++) {
+            float cu = -3.4f + (k % 2) * 1.5f, cv = 3.2f + (k / 2) * 1.5f;
+            in.box(d, cu, f + 0.08f, cv, 0.7f, 0.08f, 0.62f, 0x9A7A52, DrawList.WOOD);
+            in.box(d, cu, f + 0.16f + 0.45f, cv, 0.6f, 0.45f, 0.55f, 0xD9A050, DrawList.material(DrawList.WOOD, 60 + k));
+            for (int b = -1; b <= 1; b += 2) in.box(d, cu + b * 0.4f, f + 0.61f, cv, 0.05f, 0.46f, 0.56f, 0x6E5434, DrawList.WOOD);
+            in.box(d, cu, f + 1.07f, cv, 0.35f, 0.004f, 0.3f, 0xBFE6D8, DrawList.PAINT);
+        }
+        in.solid(-4.2f, 2.5f, -1.2f, 5.4f, f + 1.1f);
+        // the forklift, parked in the aisle: yellow, its mast and forks before it, a seat, black wheels
+        float lu = 2.3f, lv = 8.2f;
+        int yellow = 0xE8B830, black = 0x1E2024;
+        in.box(d, lu, f + 0.75f, lv, 0.55f, 0.45f, 0.9f, yellow, DrawList.PAINT);
+        in.box(d, lu, f + 0.65f, lv + 0.85f, 0.56f, 0.4f, 0.2f, 0x3A3C40, DrawList.PAINT);
+        in.box(d, lu, f + 1.3f, lv + 0.1f, 0.25f, 0.08f, 0.25f, black, DrawList.PLAIN);
+        in.box(d, lu, f + 1.55f, lv + 0.35f, 0.25f, 0.25f, 0.05f, black, DrawList.PLAIN);
+        for (int e = -1; e <= 1; e += 2) {
+            in.box(d, lu + e * 0.5f, f + 2f, lv - 0.15f, 0.03f, 0.9f, 0.03f, 0x2A2C30, DrawList.PLAIN);
+            in.box(d, lu + e * 0.5f, f + 2f, lv + 0.6f, 0.03f, 0.9f, 0.03f, 0x2A2C30, DrawList.PLAIN);
+            in.box(d, lu + e * 0.38f, f + 0.55f, lv - 1.1f, 0.06f, 1.25f, 0.04f, 0x3A3C40, DrawList.PAINT);
+            in.box(d, lu + e * 0.3f, f + 0.06f, lv - 1.65f, 0.06f, 0.03f, 0.55f, 0x3A3C40, DrawList.PAINT);
+            for (int k = -1; k <= 1; k += 2) in.box(d, lu + e * 0.58f, f + 0.25f, lv + k * 0.6f, 0.1f, 0.25f, 0.25f, black, DrawList.PLAIN);
+        }
+        in.box(d, lu, f + 2.9f, lv + 0.22f, 0.55f, 0.03f, 0.38f, 0x2A2C30, DrawList.PLAIN);
+        in.solid(lu - 0.7f, lv - 2.2f, lu + 0.7f, lv + 1.1f, f + 3f);
+        // the wall across before the back room: windows in it, a doorway
+        float du = SR_DOOR_U, dh = SR_DOOR_HALF;
+        for (int e = -1; e <= 1; e += 2) {
+            float a = e < 0 ? -half : du + dh, b = e < 0 ? du - dh : half, cu = (a + b) * 0.5f, hu = (b - a) * 0.5f;
+            in.box(d, cu, f + 0.55f, ov, hu, 0.55f, 0.1f, low, DrawList.PAINT);
+            in.box(d, cu, f + 1.75f, ov, hu, 0.65f, 0.03f, 0x9FC4CF, DrawList.GLASS);
+            in.box(d, cu, (f + 2.4f + top) * 0.5f, ov, hu, (top - f - 2.4f) * 0.5f, 0.1f, wall, DrawList.PAINT);
+            for (float u = a + 1.4f; u < b - 0.2f; u += 2.4f) in.box(d, u, f + 1.75f, ov, 0.05f, 0.65f, 0.06f, 0x2A2C30, DrawList.PLAIN);
+            in.solid(a, ov - 0.12f, b, ov + 0.12f, top + 1f);
+        }
+        in.box(d, du, (f + 2.3f + top) * 0.5f, ov, dh, (top - f - 2.3f) * 0.5f, 0.1f, wall, DrawList.PAINT);
+        for (int e = -1; e <= 1; e += 2) in.box(d, du + e * dh, f + 1.15f, ov, 0.05f, 1.15f, 0.12f, 0x2A2C30, DrawList.PLAIN);
+        // the back room: brown lino, a lamp
+        float bv0 = ov + 0.1f, bv1 = SR_DEEP - Indoors.WALL;
+        in.box(d, 0f, f + 0.004f, (bv0 + bv1) * 0.5f, half, 0.004f, (bv1 - bv0) * 0.5f, 0x8A6E52, DrawList.PAINT);
+        in.box(d, 0f, f + 3.4f, (bv0 + bv1) * 0.5f, half, 0.05f, (bv1 - bv0) * 0.5f, 0xD8D2C4, DrawList.PLAIN);
+        in.box(d, 1f, f + 3.33f, (bv0 + bv1) * 0.5f, 1.2f, 0.03f, 0.25f, 0xFFF1D0, DrawList.GLOW);
+        // the desk of papers and its chair, by the doorway's side
+        float kv = 18.2f, ku = half - 0.6f;
+        in.box(d, ku, f + 0.74f, kv, 0.55f, 0.03f, 1.1f, 0x7A5A3C, DrawList.WOOD);
+        for (int a = -1; a <= 1; a += 2)
+            for (int b = -1; b <= 1; b += 2) in.box(d, ku + a * 0.48f, f + 0.36f, kv + b * 1.02f, 0.03f, 0.36f, 0.03f, 0x3A2C22, DrawList.PLAIN);
+        for (int k = 0; k < 3; k++) in.box(d, ku + (rnd.nextFloat() - 0.5f) * 0.3f, f + 0.78f + k * 0.006f, kv - 0.5f + k * 0.35f, 0.15f, 0.003f, 0.2f, 0xF2EEE2, DrawList.PLAIN);
+        in.box(d, ku - 0.1f, f + 0.8f, kv + 0.6f, 0.12f, 0.03f, 0.18f, 0x3A6E9A, DrawList.PAINT);
+        in.box(d, ku - 0.85f, f + 0.45f, kv, 0.22f, 0.03f, 0.22f, 0x2A2C30, DrawList.PLAIN);
+        in.box(d, ku - 1.05f, f + 0.75f, kv, 0.03f, 0.3f, 0.22f, 0x2A2C30, DrawList.PLAIN);
+        in.solid(ku - 0.6f, kv - 1.15f, half, kv + 1.15f, f + 0.8f);
+        // a calendar on the wall over it
+        in.box(d, half - 0.02f, f + 1.7f, kv, 0.02f, 0.3f, 0.22f, 0xF2EEE2, DrawList.PLAIN);
+        in.box(d, half - 0.03f, f + 1.88f, kv, 0.02f, 0.08f, 0.22f, 0xC9502F, DrawList.PAINT);
+        // the lockers along the other wall
+        for (int k = 0; k < 3; k++) {
+            float lv2 = 17.2f + k * 0.62f;
+            in.box(d, -half + 0.3f, f + 0.95f, lv2, 0.3f, 0.95f, 0.3f, 0x5E7A8A, DrawList.PAINT);
+            in.box(d, -half + 0.61f, f + 1.4f, lv2 + 0.18f, 0.01f, 0.08f, 0.02f, 0x2A2C30, DrawList.PLAIN);
+            for (int s2 = 0; s2 < 3; s2++) in.box(d, -half + 0.61f, f + 1.7f + s2 * 0.06f, lv2, 0.01f, 0.01f, 0.15f, 0x2A2C30, DrawList.PLAIN);
+        }
+        in.solid(-half, 16.8f, -half + 0.65f, 19.0f, f + 2f);
+        // the little table, the kettle, two mugs
+        float tu = -half + 0.5f, tv = 15.6f;
+        in.box(d, tu, f + 0.7f, tv, 0.4f, 0.03f, 0.4f, 0x7A5A3C, DrawList.WOOD);
+        in.box(d, tu, f + 0.35f, tv, 0.04f, 0.35f, 0.04f, 0x3A2C22, DrawList.PLAIN);
+        in.box(d, tu, f + 0.86f, tv - 0.1f, 0.09f, 0.13f, 0.09f, 0xEDE6D8, DrawList.PAINT);
+        in.box(d, tu, f + 1.0f, tv - 0.1f, 0.03f, 0.02f, 0.03f, 0x2A2C30, DrawList.PLAIN);
+        in.box(d, tu + 0.15f, f + 0.78f, tv + 0.18f, 0.04f, 0.05f, 0.04f, 0xC9502F, DrawList.PAINT);
+        in.box(d, tu - 0.12f, f + 0.78f, tv + 0.2f, 0.04f, 0.05f, 0.04f, 0x3FAFA6, DrawList.PAINT);
+        in.solid(tu - 0.42f, tv - 0.42f, tu + 0.42f, tv + 0.42f, f + 0.75f);
+        // the dartboard: its dark surround, the board, a lamp over it, the chalk board beside it, the line
+        dartboard(in, d);
+        int amber = 0xF0B03C;
+        float ov2 = Darts.ocheV(in);
+        in.box(d, Darts.BU, f + 0.02f, ov2, 0.7f, 0.02f, 0.03f, 0xE8B830, DrawList.PAINT);
+        for (int e = -1; e <= 1; e += 2) {
+            in.box(d, Darts.BU + e * 0.32f, f + 0.006f, ov2 - 0.35f, 0.04f, 0.004f, 0.35f, amber, DrawList.PAINT);
+            in.box(d, Darts.BU, f + 0.006f, ov2 - 0.35f + e * 0.35f, 0.32f, 0.004f, 0.04f, amber, DrawList.PAINT);
+        }
+        in.done();
+        return in;
+    }
+
+    /** The board on the back room's far wall, and what is round it (see Darts): built of slices of rings. */
+    private static void dartboard(Indoors in, DrawList d) {
+        float[] c = new float[3];
+        float fv = Darts.faceV(in), f = Indoors.FLOOR;
+        // the surround, the lamp over it, the chalk board beside it
+        in.box(d, Darts.BU, f + Darts.BY, fv + Darts.FACE * 0.5f + 0.02f, 0.5f, 0.5f, 0.02f, 0x2A2226, DrawList.PLAIN);
+        in.box(d, Darts.BU, f + Darts.BY + 0.75f, fv - 0.15f, 0.25f, 0.04f, 0.15f, 0x2A2C30, DrawList.PLAIN);
+        in.box(d, Darts.BU, f + Darts.BY + 0.7f, fv - 0.15f, 0.2f, 0.01f, 0.1f, 0xFFF1D0, DrawList.GLOW);
+        float cu = Darts.BU + 1.15f;
+        in.box(d, cu, f + Darts.BY, fv + 0.03f, 0.35f, 0.45f, 0.02f, 0x2E3A34, DrawList.PLAIN);
+        in.box(d, cu, f + Darts.BY, fv + 0.01f, 0.37f, 0.47f, 0.015f, 0x7A5A3C, DrawList.WOOD);
+        for (int k = 0; k < 5; k++) in.box(d, cu - 0.12f + (k % 2) * 0.15f, f + Darts.BY + 0.3f - k * 0.13f, fv + 0.008f, 0.08f + (k % 3) * 0.03f, 0.012f, 0.003f, 0xE8E4DA, DrawList.PLAIN);
+        // the board: dark ring of the numbers, then slices
+        float fx = in.wx(0f, 1f) - in.wx(0f, 0f), fz = in.wz(0f, 1f) - in.wz(0f, 0f);
+        float rx = fz, rz = -fx, nx = -fx, nz = -fz;
+        Darts.onBoard(in, 0f, 0f, 0f, c);
+        float[] flat = {rx, 0f, nx, 0f, 1f, 0f, rz, 0f, nz};
+        d.ellipsoid(c[0] - nx * 0.008f, c[1], c[2] - nz * 0.008f, Darts.EDGE, Darts.EDGE, 0.004f, flat, 0x1A1A1C, DrawList.PAINT);
+        // the numbers round it: small light marks, the twenty's longer
+        for (int k = 0; k < 20; k++) {
+            double a = k * Math.PI / 10;
+            float sx = (float) Math.sin(a), sy = (float) Math.cos(a), r = (Darts.D_OUT + Darts.EDGE) * 0.5f;
+            Darts.onBoard(in, sx * r, sy * r, 0.012f, c);
+            float tx = (float) Math.cos(a), ty = (float) -Math.sin(a);
+            float[] rot = {tx * rx, sx * rx, nx, ty, sy, 0f, tx * rz, sx * rz, nz};
+            d.box(c[0], c[1], c[2], k == 0 ? 0.016f : 0.01f, 0.012f, 0.002f, rot, 0xE8E4DA, DrawList.PLAIN);
+        }
+        float[] edges = {Darts.OUTER, 0.033f, 0.05f, 0.067f, 0.083f, Darts.T_IN, Darts.T_OUT, 0.125f, 0.144f, Darts.D_IN, Darts.D_OUT};
+        float tan = (float) Math.tan(Math.PI / 20);
+        for (int k = 0; k < 20; k++) {
+            double a = k * Math.PI / 10;
+            float sx = (float) Math.sin(a), sy = (float) Math.cos(a), tx = (float) Math.cos(a), ty = (float) -Math.sin(a);
+            float[] rot = {tx * rx, sx * rx, nx, ty, sy, 0f, tx * rz, sx * rz, nz};
+            boolean dark = k % 2 == 0;
+            for (int i = 0; i + 1 < edges.length; i++) {
+                float r0 = edges[i], r1 = edges[i + 1], rm = (r0 + r1) * 0.5f;
+                boolean ring = r0 == Darts.T_IN || r0 == Darts.D_IN;
+                int col = ring ? (dark ? 0xC23A2E : 0x2F8A4A) : (dark ? 0x1C1C1E : 0xEFE3C4);
+                Darts.onBoard(in, sx * rm, sy * rm, 0.004f + (k % 2) * 0.0008f, c);
+                d.box(c[0], c[1], c[2], tan * rm * 0.96f, (r1 - r0) * 0.5f, 0.003f, rot, col, DrawList.PLAIN);
+            }
+        }
+        // the bull: green, red at its heart
+        Darts.onBoard(in, 0f, 0f, 0.006f, c);
+        d.ellipsoid(c[0], c[1], c[2], Darts.OUTER, Darts.OUTER, 0.003f, flat, 0x2F8A4A, DrawList.PLAIN);
+        Darts.onBoard(in, 0f, 0f, 0.008f, c);
+        d.ellipsoid(c[0], c[1], c[2], Darts.BULL, Darts.BULL, 0.003f, flat, 0xC23A2E, DrawList.PLAIN);
+    }
+
     /** One unit of a rack, 1.6 m along it, at (u, v): boxes stacked, a crate or two, drums on a pallet, or glass. */
     private static void stockUnit(Indoors in, DrawList d, Random rnd, float u, float v, boolean factory) {
         float f = Indoors.FLOOR;

@@ -238,6 +238,7 @@ release, each seen on the stand before the phone.
 - 1.6.15 The town hall's upper floor whole: the grand stair walked up, balustrades on every edge, the way under the galleries.
 - 1.6.16 The rink's organ: a waltz under the roof, the faceoff, charges and goals answered, the stands clapping and cheering.
 - 1.6.17 The rink: a rave under the game; the organ only now and then, as the sound man's effects.
+- 1.6.18 The warehouse open on foot once the glass is brought: its racks, its back room, darts with Mila.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.
