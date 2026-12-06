@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.38
+
+- The high bridge stopped a car just before its deck: its railings were kept as two walls the
+  length of the bridge, and the bridge now lying aslant on the road's bend, the east one reached
+  over the deck. They are kept in short pieces now.
+- A sliver of a real plan (narrower than 4 m) is no longer built in the town: it stood up as a
+  thin slab of a house.
+- The promenade's two ends go on down a ramp of its own pale stones to the wild shore's bank, the
+  parapet going down along the sea side, instead of ending over a drop.
+- The town's four corners, where its last streets meet and turn, are rounded: the asphalt a
+  quarter round, a strip of stone level with it along the edge, grass where the square corner was.
+
 ## 1.6.37
 
 - The roundabouts no longer run along the last street: each stands a short way up from it, and

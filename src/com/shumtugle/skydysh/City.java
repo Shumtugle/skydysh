@@ -647,8 +647,57 @@ final class City implements Ground {
     // how much room under something over her she needs to pass: her height, and a little
     static final float HEADROOM = 2.4f;
 
+    /**
+     * The promenade's two ends: past the town's last street either way, it goes on down a ramp
+     * of the same pale stones to the bank of the wild shore, the parapet going down along its sea
+     * side, the quay's face under it, so that it ends on the ground and not over a drop.
+     */
+    static final float END_LONG = 14f;
+    static final int END_STRIPS = 12;
+
+    /** The promenade's end ramp's surface at (x, z) (within so much more of it); NaN off it. */
+    static float promenadeEnd(float x, float z, float more) {
+        float p0 = SHORE * CELL + PARAPET - PARAPET_HALF, p1 = SHORE * CELL - CURB;
+        if (z < p0 - more || z > p1 + more) return Float.NaN;
+        float e = (EAST_I + 1) * CELL, w = WEST_I * CELL, u;
+        if (x >= e - more && x <= e + END_LONG + more) u = (x - e) / END_LONG;
+        else if (x <= w + more && x >= w - END_LONG - more) u = (w - x) / END_LONG;
+        else return Float.NaN;
+        u = Math.max(0f, Math.min(1f, u));
+        return WALK_TOP + (bank(Math.max(p0, Math.min(p1, z)) - SHORE * CELL) - WALK_TOP) * u;
+    }
+
+    private void promenadeEnd(Cell c, int side) {
+        DrawList d = c.boxes;
+        float p0 = SHORE * CELL + PARAPET + PARAPET_HALF, p1 = SHORE * CELL - CURB, pz = SHORE * CELL + PARAPET;
+        float e = side > 0 ? (EAST_I + 1) * CELL : WEST_I * CELL, low = SAND - 0.4f;
+        // the ramp: strips across it, each sloping from the promenade down to the bank where it ends
+        for (int k = 0; k < END_STRIPS; k++) {
+            float za = p0 + (p1 - p0) * k / END_STRIPS, zb = p0 + (p1 - p0) * (k + 1) / END_STRIPS, zm = (za + zb) * 0.5f;
+            float y1 = bank(zm - SHORE * CELL), dx = side * END_LONG, dy = y1 - WALK_TOP;
+            float len = (float) Math.sqrt(dx * dx + dy * dy);
+            d.box(e + dx * 0.5f, (WALK_TOP + y1) * 0.5f - 0.15f, zm, (zb - za) * 0.5f + 0.02f, 0.15f, len * 0.5f + 0.05f,
+                    Canal.along(dx, dy, 0f), 0xDCCDB2, DrawList.PROMENADE);
+        }
+        // the parapet down its sea side, on the quay's face
+        int pieces = (int) END_LONG;
+        for (int q = 0; q < pieces; q++) {
+            float xa = e + side * q, xb = e + side * (q + 1), ya = promenadeEnd(xa, p0, 0f), yb = promenadeEnd(xb - side * 0.01f, p0, 0f);
+            float top = Math.max(ya, yb), mx = (xa + xb) * 0.5f;
+            d.box(mx, (low + top) * 0.5f, pz, 0.51f, (top - low) * 0.5f, PARAPET_HALF, null, 0xD2C2A4, DrawList.STONE);
+            d.box(mx, top + PARAPET_HIGH * 0.5f, pz, 0.51f, PARAPET_HIGH * 0.5f, PARAPET_HALF, null, 0xD2C2A4, DrawList.STONE);
+            d.box(mx, top + PARAPET_HIGH + 0.06f, pz, 0.52f, 0.06f, PARAPET_HALF + 0.08f, null, 0xEDE2CC, DrawList.PLAIN);
+            c.wall(Math.min(xa, xb), pz - PARAPET_HALF, Math.max(xa, xb), pz + PARAPET_HALF, top + PARAPET_HIGH + 0.12f, low);
+        }
+    }
+
     /** How high the ground is here: the road, or the pavement a step up. */
     float ground(float x, float z) {
+        // the promenade's ends, down their ramps
+        if (z < SHORE * CELL - CURB + 0.01f && z > SHORE * CELL + PARAPET) {
+            float end = promenadeEnd(x, z, 0f);
+            if (!Float.isNaN(end)) return end;
+        }
         // the road out up over the canal on its bridge, and its ramps
         float up = Canal.onRoad(x, z);
         if (!Float.isNaN(up)) return up;
@@ -1179,16 +1228,17 @@ final class City implements Ground {
         float g0 = z0;
         if (j == EDGE_J && i == EAST_I + 1) {
             // the town's north-east corner: the last crossing, the streets coming into it from the west and the south
-            d.box(x0, -0.25f, z0, ROAD, 0.25f, ROAD, null, asphalt, DrawList.ASPHALT);
-            d.box(x0 + (CURB - ROAD) * 0.5f + ROAD, -0.02f, z0, (CURB - ROAD) * 0.5f, 0.02f, CURB, null, 0xC9BFAE, DrawList.STONE);
+            corner(c, x0, z0, 1, 1);
         }
         if (j == EDGE_J && !woods(i)) {
             // the town's last street, its crossing; along its north side a strip of stone level
             // with it, the fields open past it
-            d.box(x0, -0.25f, z0, ROAD, 0.25f, ROAD, null, asphalt, DrawList.ASPHALT);
+            if (i == WEST_I) corner(c, x0, z0, -1, 1);
+            else d.box(x0, -0.25f, z0, ROAD, 0.25f, ROAD, null, asphalt, DrawList.ASPHALT);
             d.box(x0 + half, -0.25f, z0, half - ROAD, 0.25f, ROAD, null, asphalt, DrawList.ROAD);
-            float cz = z0 + ROAD + (CURB - ROAD) * 0.5f;
-            d.box(x0 + half, -0.02f, cz, half, 0.02f, (CURB - ROAD) * 0.5f, null, 0xC9BFAE, DrawList.STONE);
+            // (the strip stops short of the town's corners, which are rounded)
+            float cz = z0 + ROAD + (CURB - ROAD) * 0.5f, sa = i == WEST_I ? x0 + ROAD : x0, sb = i == EAST_I ? x0 + CELL - ROAD : x0 + CELL;
+            d.box((sa + sb) * 0.5f, -0.02f, cz, (sb - sa) * 0.5f, 0.02f, (CURB - ROAD) * 0.5f, null, 0xC9BFAE, DrawList.STONE);
             g0 = z0 + CURB;
         }
         // the roundabouts the roads out leave the town by, and the lamps round them
@@ -1238,6 +1288,31 @@ final class City implements Ground {
         else fields(c, rnd, x0, z0, j);
         // the rails along the road up the mountain, where they stand in this cell
         Mountain.walls(c, i, j);
+    }
+
+    /**
+     * One of the town's four corners, where its last streets meet and turn: the crossing at (cx,
+     * cz), its outer corner (toward sx, sz) rounded: the asphalt a quarter of a round from the
+     * inner corner as wide as the street, a strip of stone level with it round its edge, grass
+     * where the square corner was.
+     */
+    static final int CORNER_PIECES = 12;
+
+    private void corner(Cell c, float cx, float cz, int sx, int sz) {
+        DrawList d = c.boxes;
+        float ix = cx - sx * ROAD, iz = cz - sz * ROAD, r = 2f * ROAD;
+        d.box(cx, -0.3f, cz, ROAD, 0.28f, ROAD, null, 0x6F9447, DrawList.GRASS);
+        float h0 = sx * (float) Math.PI * 0.5f, h1 = sz > 0 ? 0f : (float) Math.PI;
+        if (h1 - h0 > Math.PI) h1 -= 2f * (float) Math.PI;
+        if (h0 - h1 > Math.PI) h1 += 2f * (float) Math.PI;
+        float step = (h1 - h0) / CORNER_PIECES, w = r * (float) Math.tan(Math.abs(step) * 0.5f) + 0.06f;
+        for (int k = 0; k < CORNER_PIECES; k++) {
+            float h = h0 + (k + 0.5f) * step, sh = (float) Math.sin(h), chh = (float) Math.cos(h);
+            float[] f = yawFrame(h);
+            d.box(ix + sh * r * 0.5f, -0.25f, iz + chh * r * 0.5f, w, 0.25f, r * 0.5f, f, 0x5E4844, DrawList.ASPHALT);
+            float[] g = yawFrame(h + (float) Math.PI * 0.5f);
+            d.box(ix + sh * (r + 0.12f), -0.02f, iz + chh * (r + 0.12f), 0.12f, 0.02f, w * (r + 0.24f) / r, g, 0xC9BFAE, DrawList.STONE);
+        }
     }
 
     /** A turn about the up axis, row by row (a fresh array: boxes keep their own). */
@@ -1746,6 +1821,8 @@ final class City implements Ground {
         if (j == SHORE - 1) {
             if (woods(i)) wildShore(c, i, i * CELL, j * CELL);
             else promenade(c, i * CELL, j * CELL);
+            if (i == EAST_I + 1) promenadeEnd(c, 1);
+            if (i == WEST_I - 1) promenadeEnd(c, -1);
         }
         if (sea(j)) return c;
         if (country(j)) {
@@ -1759,8 +1836,9 @@ final class City implements Ground {
         DrawList d = c.boxes;
         Random rnd = new Random(hash(i, j, 0));
         float x0 = i * CELL, z0 = j * CELL, half = CELL * 0.5f;
-        // the crossing, then the two streets out of it, north and east
-        d.box(x0, -0.25f, z0, ROAD, 0.25f, ROAD, null, 0x5E4844, DrawList.ASPHALT);
+        // the crossing (the town's south-west corner rounded), then the two streets out of it, north and east
+        if (i == WEST_I && j == SHORE) corner(c, x0, z0, -1, -1);
+        else d.box(x0, -0.25f, z0, ROAD, 0.25f, ROAD, null, 0x5E4844, DrawList.ASPHALT);
         d.box(x0, -0.25f, z0 + half, ROAD, 0.25f, half - ROAD, null, 0x5E4844, DrawList.ROAD);
         d.box(x0 + half, -0.25f, z0, half - ROAD, 0.25f, ROAD, null, 0x5E4844, DrawList.ROAD);
         // the block: curbs round it, the pavement within
@@ -1990,14 +2068,17 @@ final class City implements Ground {
         float a = x0, b = x0 + CELL, ta = x0 + 2f, tb = x0 + CELL - 2f;
         if (i == EAST_I + 1) {
             // the last crossing, its street north; the curb along their east side
-            d.box(x0, -0.25f, z0, ROAD, 0.25f, ROAD, null, asphalt, DrawList.ASPHALT);
+            if (j == SHORE) corner(c, x0, z0, 1, -1);
+            else d.box(x0, -0.25f, z0, ROAD, 0.25f, ROAD, null, asphalt, DrawList.ASPHALT);
             if (j < EDGE_J) d.box(x0, -0.25f, z0 + half, ROAD, 0.25f, half - ROAD, null, asphalt, DrawList.ROAD);
-            d.box(x0 + ROAD + cw * 0.5f, -0.02f, z0 + half, cw * 0.5f, 0.02f, half + (j == SHORE ? ROAD : 0f), null, curb, DrawList.STONE);
+            float s0 = j == SHORE ? z0 + ROAD : z0, s1 = j == EDGE_J - 1 ? z0 + CELL - ROAD : z0 + CELL;
+            d.box(x0 + ROAD + cw * 0.5f, -0.02f, (s0 + s1) * 0.5f, cw * 0.5f, 0.02f, (s1 - s0) * 0.5f, null, curb, DrawList.STONE);
             a = x0 + CURB;
             ta = x0 + CURB + WOOD_BACK;
         } else if (i == WEST_I - 1) {
             // the curb along the west side of the town's last street
-            d.box(x0 + CELL - ROAD - cw * 0.5f, -0.02f, z0 + half, cw * 0.5f, 0.02f, half + (j == SHORE ? ROAD : 0f), null, curb, DrawList.STONE);
+            float s0 = j == SHORE ? z0 + ROAD : z0, s1 = j == EDGE_J - 1 ? z0 + CELL - ROAD : z0 + CELL;
+            d.box(x0 + CELL - ROAD - cw * 0.5f, -0.02f, (s0 + s1) * 0.5f, cw * 0.5f, 0.02f, (s1 - s0) * 0.5f, null, curb, DrawList.STONE);
             b = x0 + CELL - CURB;
             tb = x0 + CELL - CURB - WOOD_BACK;
         }
@@ -2070,6 +2151,7 @@ final class City implements Ground {
         // a bush or two on the grass by the bank's top
         for (int q = 0; q < 3; q++) {
             float bx = x0 + 3f + rnd.nextFloat() * (CELL - 6f), bz = gTop + 1f + rnd.nextFloat() * 3f, r = 0.6f + rnd.nextFloat() * 0.7f;
+            if (!Float.isNaN(promenadeEnd(bx, bz, 1.5f))) continue;
             c.detail.box(bx, r * 0.45f, bz, r, r * 0.5f, r * 0.8f, yawFrame(rnd.nextFloat() * 3f), 0x5A8540, DrawList.LEAVES);
         }
     }
@@ -2133,7 +2215,9 @@ final class City implements Ground {
         Random deco = new Random(hash(Math.round(x0 / CELL), Math.round(z0 / CELL), 10));
         float top = z0 + CELL, cw = CURB - ROAD, cy = (CURB_TOP - 0.25f) * 0.5f, ch = (CURB_TOP + 0.25f) * 0.5f;
         float mx = x0 + CELL * 0.5f, hx = CELL * 0.5f;
-        d.box(mx, cy, top - ROAD - cw * 0.5f, hx, ch, cw * 0.5f, null, 0xC9BFAE, DrawList.STONE);
+        int ci0 = Math.round(x0 / CELL);
+        float ka = ci0 == WEST_I ? x0 + ROAD : x0, kb = ci0 == EAST_I ? x0 + CELL - ROAD : x0 + CELL;
+        d.box((ka + kb) * 0.5f, cy, top - ROAD - cw * 0.5f, (kb - ka) * 0.5f, ch, cw * 0.5f, null, 0xC9BFAE, DrawList.STONE);
         float p0 = z0 + CELL + PARAPET + PARAPET_HALF, p1 = top - CURB;
         d.box(mx, (WALK_TOP - 0.25f) * 0.5f, (p0 + p1) * 0.5f, hx, (WALK_TOP + 0.25f) * 0.5f, (p1 - p0) * 0.5f,
                 null, 0xDCCDB2, DrawList.PROMENADE);

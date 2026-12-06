@@ -1,0 +1,15 @@
+# Over the high bridge at the wheel: from the road out past the great circle, the throttle held, up the ramp, over, on north.
+screen 1096 2560
+wait 0.4
+free
+hour 130
+drivein 17.4 760 0.02
+wait 0.3
+pedal 1 0 0 0 x
+pedal 1 0 0 0 x
+pedal 1 0 0 0 x
+pedal 1 0 0 0 x
+pedal 1 0 0 0 x
+pedal 1 0 0 0 x
+pedal 1 0 0 0 x
+pedal 1 0 0 0 x

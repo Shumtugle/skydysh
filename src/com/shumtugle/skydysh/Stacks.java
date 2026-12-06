@@ -431,7 +431,7 @@ final class Stacks {
     }
 
     // the least ground a building of a plan stands on to be built at all; how tall it may be for its width
-    static final float SHED = 40f, SHED_HIGH = 3.6f, SLENDER = 2.6f;
+    static final float SHED = 40f, SHED_HIGH = 3.6f, SLENDER = 2.6f, THIN = 4f;
 
     /** A building's height kept to its ground: no more than SLENDER times its width. */
     static float slender(float h, float area) {
@@ -485,6 +485,9 @@ final class Stacks {
             int b = Genes.rect(g, k, turns, mirror, bx0, bz0, q);
             if (b == drum || area[b] < SHED) continue;
             float x0 = q[0], z0 = q[1], x1 = q[2], z1 = q[3], h = height[b];
+            // a sliver of a plan (a wall, a passage between two houses) is left out in the town:
+            // built as a house it stands up as a thin slab
+            if (!tall && Math.min(x1 - x0, z1 - z0) < THIN) continue;
             float cx = (x0 + x1) * 0.5f, cz = (z0 + z1) * 0.5f, hx = (x1 - x0) * 0.5f, hz = (z1 - z0) * 0.5f;
             d.box(cx, h * 0.5f, cz, hx, h * 0.5f, hz, null, wall[b], facade[b]);
             c.wall(x0, z0, x1, z1, h);

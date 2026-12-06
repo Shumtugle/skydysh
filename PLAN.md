@@ -258,6 +258,7 @@ release, each seen on the stand before the phone.
 - 1.6.35 The pass's page says only what happened.
 - 1.6.36 No border round the town; the roads out through roundabouts: the great circle with gate towers, the laboratory's ring.
 - 1.6.37 The roundabouts off the street with roads in square; the road out straight between the towers; the mountain road's bend.
+- 1.6.38 The bridge no longer stops cars; no thin slabs; the promenade's ends ramp down; the town's corners rounded.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

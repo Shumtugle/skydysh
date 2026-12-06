@@ -868,8 +868,13 @@ final class Canal {
             float rx = mx + ax * e * (w - 0.1f), rz = mz + az * e * (w - 0.1f);
             small.box(rx, DECK_TOP + 0.95f, rz, 0.05f, 0.05f, hl, t, IRON, DrawList.PAINT);
             small.box(rx, DECK_TOP + 0.45f, rz, 0.1f, 0.45f, hl, t, 0x9A9286, DrawList.STONE);
-            float ex0 = Math.min(x0, x1) + ax * e * (w - 0.1f), ex1 = Math.max(x0, x1) + ax * e * (w - 0.1f);
-            c.wall(ex0 - 0.3f, z0 - 0.2f, ex1 + 0.3f, z1 + 0.2f, DECK_TOP + 0.95f, DECK_TOP - 0.6f);
+            // kept as walls in short pieces, so that, the bridge lying aslant, no piece reaches over the deck
+            int pieces = 16;
+            for (int q = 0; q < pieces; q++) {
+                float za = z0 - 0.2f + (z1 - z0 + 0.4f) * q / pieces, zb = z0 - 0.2f + (z1 - z0 + 0.4f) * (q + 1) / pieces;
+                float xa = x0 + (x1 - x0) * (za - z0) / (z1 - z0) + ax * e * (w - 0.1f), xb = x0 + (x1 - x0) * (zb - z0) / (z1 - z0) + ax * e * (w - 0.1f);
+                c.wall(Math.min(xa, xb) - 0.3f, za, Math.max(xa, xb) + 0.3f, zb, DECK_TOP + 0.95f, DECK_TOP - 0.6f);
+            }
         }
         // the abutments: stone, from the bank up under the deck's ends
         for (int e = -1; e <= 1; e += 2) {

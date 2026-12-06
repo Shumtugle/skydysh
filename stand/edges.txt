@@ -1,0 +1,16 @@
+# The town's ends: its north-east and south-west corners rounded, from above; the promenade's east
+# end going down its ramp, from the wild shore and from the promenade.
+screen 1096 2560
+wait 0.4
+free
+hour 130
+at 21 636 0
+wait 0.5
+eye 640 50 640 0 -1.5
+shot f2
+eye -512 50 0 0 -1.5
+shot f3
+eye 672 2 -11 -1.5708 0.0
+shot f4
+eye 630 3 -12 1.5708 -0.1
+shot f5
