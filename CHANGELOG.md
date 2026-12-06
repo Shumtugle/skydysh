@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.21
+
+- A job's words tell what to do and how, not what comes after: the next goal is given when its
+  time comes. Gone: the delivery's "the next goal shows at the warehouse" (in the briefing and on
+  its page in the book) and the night race's "you'll see the rest".
+
 ## 1.6.20
 
 - The delivery's briefing said "what next, I will tell you there": a speaker the game has not got.

@@ -241,6 +241,7 @@ release, each seen on the stand before the phone.
 - 1.6.18 The warehouse open on foot once the glass is brought: its racks, its back room, darts with Mila.
 - 1.6.19 The delivery's briefing no longer promises home at its end: what next is told at the warehouse.
 - 1.6.20 No one speaks in the jobs' words: the delivery's next goal shows at the warehouse.
+- 1.6.21 No promises of what comes next in the jobs' words: the delivery's and the night race's last lines gone.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.
