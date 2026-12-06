@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.24";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.25";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1366,7 +1366,7 @@ final class World {
         runner.recenter();
     }
 
-    /** For the desktop stand: the concert's panel, if open: so many of its pieces mended; or (pieces &lt; 0) its switch touched. */
+    /** For the desktop stand: the concert's panel, if open: so many of its pieces mended; or (-1) its switch touched, (-2) the way past. */
     String standPanel(int pieces) {
         Panel p = solo != null ? solo : concert != null && concert.panelOpen ? concert.panel : null;
         if (p == null) return "no panel open";
@@ -1374,10 +1374,11 @@ final class World {
             p.standMend(pieces);
             return p.whole ? "the panel mended" : p.lampsOnly() ? "the lamps lit, the panel not whole yet" : "the panel not whole yet";
         }
-        p.standLever(goal);
+        if (pieces == -2) p.standSkip(goal);
+        else p.standLever(goal);
         touch(DOWN, 0, goal[0], goal[1]);
         touch(UP, 0, goal[0], goal[1]);
-        return p.on ? "the switch thrown" : "the switch not thrown";
+        return p.on ? (p.skipped ? "gone past: the lights on" : "the switch thrown") : "the switch not thrown";
     }
 
     /** No mission now, the town hers till she goes home for the next (a game begun past the first, and the desktop stand). */

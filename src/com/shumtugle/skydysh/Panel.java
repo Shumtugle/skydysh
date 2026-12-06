@@ -51,6 +51,8 @@ final class Panel {
     boolean on;
     /** Let go of before it was done (by the sign of the way back). */
     boolean left;
+    /** Gone past: the wiring put right and the switch thrown for her, by the button high on the right. */
+    boolean skipped;
     private float t, onAt = -1f;
     private int turns;
 
@@ -170,6 +172,12 @@ final class Panel {
         out[1] = leverY + leverH * 0.5f;
     }
 
+    /** For the desktop stand: where the way past is over the frame (x, y into out), once drawn. */
+    void standSkip(float[] out) {
+        out[0] = skipX;
+        out[1] = skipY;
+    }
+
     void update(float dt) {
         t += dt;
     }
@@ -180,13 +188,25 @@ final class Panel {
     }
 
     // ---- the box over the frame: where it is, laid out last ----
-    private int gx, gy, cell, leverX, leverY, leverW, leverH, backX, backY;
+    private int gx, gy, cell, leverX, leverY, leverW, leverH, backX, backY, skipX = -100, skipY;
 
     /** A touch on the panel: a piece turned, or the main switch thrown; true if something was. */
     boolean touch(float x, float y, World.Host host) {
         if (on) return false;
         if (Math.abs(x - backX) < 18 && Math.abs(y - backY) < 18) {
             left = true;
+            return true;
+        }
+        if (Math.abs(x - skipX) < SKIP_NEAR && Math.abs(y - skipY) < SKIP_NEAR) {
+            // gone past: the wiring as it was grown, the power everywhere, the switch thrown
+            System.arraycopy(grown, 0, wires, 0, wires.length);
+            power();
+            skipped = true;
+            on = true;
+            onAt = t;
+            host.sound(Synth.LATCH, 0.9f, 0.8f);
+            host.sound(Synth.HUM, 0.4f, 1f);
+            host.buzz(40);
             return true;
         }
         if (whole && x >= leverX - 6 && x <= leverX + leverW + 6 && y >= leverY - 6 && y <= leverY + leverH + 6) {
@@ -302,6 +322,14 @@ final class Panel {
         for (int s = 0; s < 4; s++) {
             f.rect(backX - 5 + s, backY - 1 - s, backX - 3 + s, backY - s, INK);
             f.rect(backX - 5 + s, backY + s, backX - 3 + s, backY + 1 + s, INK);
+        }
+        // the way past, high on the right, while the lights are not yet on
+        if (on) {
+            skipX = -100;
+        } else {
+            skipX = w - margin - 10;
+            skipY = backY;
+            skipButton(f, skipX, skipY);
         }
     }
 }

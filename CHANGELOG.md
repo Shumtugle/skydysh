@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.25
+
+- The concert hall's panel had no way past: the only puzzle in a job without one. Now the button
+  high on the right, as on the others: touched, the wiring turns right, the switch goes up and the
+  lights come on; then to the chair as usual.
+
 ## 1.6.24
 
 - A job's page tells the job. What it leaves the player (the helicopter to fly when you like,

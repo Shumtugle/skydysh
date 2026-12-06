@@ -638,8 +638,8 @@ public final class Stand implements World.Host {
             Runner r = world.runner;
             System.out.println(String.format("%7.2fs  in the room at %.2f %.2f, feet %.2f", time, in.u(r.x, r.z), in.v(r.x, r.z), r.y));
         } else if (c.equals("panel")) {
-            // panel N: the open panel's first N pieces mended; panel switch: its main switch touched
-            System.out.println(String.format("%7.2fs  %s", time, world.standPanel(p[1].equals("switch") ? -1 : Integer.parseInt(p[1]))));
+            // panel N: the open panel's first N pieces mended; panel switch: its main switch touched; panel skip: the way past
+            System.out.println(String.format("%7.2fs  %s", time, world.standPanel(p[1].equals("switch") ? -1 : p[1].equals("skip") ? -2 : Integer.parseInt(p[1]))));
             step();
         } else if (c.equals("help")) {
             // help: a touch on the sign of a question by the briefing, if it is there, told

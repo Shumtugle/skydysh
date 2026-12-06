@@ -1,0 +1,19 @@
+# The concert's panel gone past: open over the frame with the way past high on the right; touched,
+# the wiring whole and the switch up, the lights on; the hall lit, the pianist playing.
+screen 1096 2560
+wait 0.4
+lang ru
+mission 7
+close
+at -96 265.6 0
+wait 2
+inroom -8.6 17.4
+wait 0.5
+shot s0
+panel skip
+panel skip
+wait 0.3
+shot s1
+wait 2
+where
+shot s2
