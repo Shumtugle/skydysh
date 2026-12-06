@@ -9,7 +9,9 @@ import java.util.Random;
  * before them; stopping at a red light and for people on a zebra. Something standing in the way
  * (a wreck, a pickup, someone in the road) they wait for a moment, then go round by the other lane
  * when it is clear. A pickup on the move coming at them, they get out of its way, aside and faster
- * or braking. Rammed, a car slides to a wreck, and a while later comes to and drives off. Not for a
+ * or braking. Stood jammed a while (in a knot, in a queue behind something, face to face with one
+ * that came round into their lane), a brum near, on foot or at the wheel of a brums' pickup, comes
+ * and sorts it out (see Crew). Rammed, a car slides to a wreck, and a while later comes to and drives off. Not for a
  * brum on the run: they run into it, stop short a while, and wait while it lies there or stands in
  * the road. They come from out of sight round the runner and go out of it behind her, and are put
  * back somewhere else round her.
@@ -149,6 +151,8 @@ final class Cars {
     // the cars before it waiting); something stands in its way (a wreck, a pickup, someone in the
     // road); it is caught in a knot of cars at a crossing
     static final int FREE = 0, WAIT = 1, BLOCK = 2, KNOT = 3;
+    /** Facing one that came round the cars before it into its lane, and stands there: neither gives way. */
+    static final int HEAD = 4;
     // held up by something in the way so long, it goes round it by the other lane when that is clear
     // so far ahead; a little faster than a crawl while it pulls out; given up after so long
     static final float PASS_AFTER = 0.9f, PASS_CLEAR = 34f, PASS_CREEP = 3.2f, PASS_MOST = 9f, PASS_ANYWAY = 5f;
@@ -188,6 +192,88 @@ final class Cars {
         return best;
     }
 
+    // ---- for the brums who clear a jam (see Crew) ----
+
+    /** Whether car c is a brums' pickup, one at its wheel; and its brick. */
+    boolean brums(int c) {
+        return live[c] && kind[c] == BRUMS && !wreck[c] && knocked[c] <= 0f && !held[c];
+    }
+
+    int paintOf(int c) {
+        return paint[c];
+    }
+
+    /** Why car c stands (FREE to HEAD). */
+    int whyOf(int c) {
+        return why[c];
+    }
+
+    /** How long car c has stood jammed. */
+    float stuckOf(int c) {
+        return stuck[c];
+    }
+
+    /**
+     * The front of the queue car c stands in: from it on to the car standing right before it going
+     * the same way, and on, while there is one; that car.
+     */
+    int headOf(int c) {
+        int at = c;
+        for (int tries = 0; tries < MOST; tries++) {
+            float fx = (float) Math.sin(heading[at]), fz = (float) Math.cos(heading[at]);
+            int next = -1;
+            float best = GAP;
+            for (int o = 0; o < MOST; o++) {
+                if (o == at || !live[o] || wreck[o] || speed[o] > 0.6f) continue;
+                if ((float) Math.cos(heading[o] - heading[at]) < 0.3f) continue;
+                float ox = x[o] - x[at], oz = z[o] - z[at];
+                float along = ox * fx + oz * fz, across = Math.abs(ox * fz - oz * fx);
+                if (along > 0f && along < best && across < 2.2f) {
+                    best = along;
+                    next = o;
+                }
+            }
+            if (next < 0 || next == c) return at;
+            at = next;
+        }
+        return at;
+    }
+
+    /** The car facing car c in its lane, standing, nearest before it; -1 if none. */
+    int headOnOf(int c) {
+        float fx = (float) Math.sin(heading[c]), fz = (float) Math.cos(heading[c]);
+        int best = -1;
+        float bd = 26f;
+        for (int o = 0; o < MOST; o++) {
+            if (o == c || !live[o] || wreck[o]) continue;
+            if ((float) Math.cos(heading[o] - heading[c]) > -0.3f) continue;
+            float ox = x[o] - x[c], oz = z[o] - z[c];
+            float along = ox * fx + oz * fz, across = Math.abs(ox * fz - oz * fx);
+            if (along > 0f && along < bd && across < 2.6f) {
+                bd = along;
+                best = o;
+            }
+        }
+        return best;
+    }
+
+    /** Where car c goes put aside out of the lane it stands in, to its right (side 1) or its left (-1), the way it faces: into out (x, z, heading). */
+    void asideOf(int c, float side, float[] out) {
+        float h = heading[c];
+        out[0] = x[c] + (float) Math.cos(h) * ASIDE * side;
+        out[1] = z[c] - (float) Math.sin(h) * ASIDE * side;
+        out[2] = h;
+    }
+
+    /** How far aside a car is put out of its lane, toward the curb. */
+    static final float ASIDE = 2.6f;
+
+    /** Whether car c stands near a crossing (its knot, if it is in one, is the crossing's). */
+    boolean atCrossing(int c) {
+        float ox = x[c] - Math.round(x[c] / City.CELL) * City.CELL, oz = z[c] - Math.round(z[c] / City.CELL) * City.CELL;
+        return Math.abs(ox) < 14f && Math.abs(oz) < 14f;
+    }
+
     /**
      * Where car c belongs: on its own lane's line, square along its street, kept back from the
      * crossing it is coming to (before its zebra) and clear of the other cars; into out (x, z, heading).
@@ -212,6 +298,36 @@ final class Cars {
             before += 5.8f;
         }
         out[2] = (float) Math.atan2(a, b);
+    }
+
+    /**
+     * For the desktop stand: a queue of four going east along the street through (cx, cz) (the
+     * third a brums' pickup), and one going west that came round into their lane before them and
+     * stands face to face with the first: all of them stood so a while already.
+     */
+    void standStandoff(float cx, float cz) {
+        int row = City.index(cz), col = City.index(cx);
+        for (int c = 0; c < 5; c++) {
+            boolean west = c == 0;
+            x[c] = west ? cx + 9f : cx - (c - 1) * 6.2f;
+            z[c] = cz - LANE;
+            di[c] = west ? -1 : 1;
+            dj[c] = 0;
+            ti[c] = west ? col : col + 1;
+            tj[c] = row;
+            heading[c] = (float) Math.atan2(di[c], 0);
+            speed[c] = 0f;
+            kind[c] = c == 3 ? BRUMS : c == 0 ? TAXI : SEDAN;
+            paint[c] = c == 3 ? BRUM[1] : c == 0 ? TAXI_BLACK : PAINT[c];
+            choose(c);
+            knocked[c] = 0f;
+            wreck[c] = false;
+            off[c] = passing[c] = dodging[c] = blocked[c] = halt[c] = 0f;
+            why[c] = c == 1 ? HEAD : west ? HEAD : KNOT;
+            live[c] = true;
+            held[c] = false;
+            stuck[c] = JAMMED + 1f;
+        }
     }
 
     /** For the desktop stand: three cars knotted in the crossing at (cx, cz), each jammed a while already. */
@@ -433,7 +549,7 @@ final class Cars {
             float most = Math.min(Math.min(others, byCars), Math.min(folk, headOn));
             if (most < want) {
                 want = most;
-                whyNow = most == others && others < CRUISE ? BLOCK : most == byCars ? byWhy : WAIT;
+                whyNow = most == others && others < CRUISE ? BLOCK : most == byCars ? byWhy : most == headOn && headOn < CRUISE ? HEAD : WAIT;
             }
             // something in its way a while: round it by the other lane, when that is clear
             if (whyNow == BLOCK && speed[c] < 1.2f) blocked[c] += dt;
@@ -938,7 +1054,7 @@ final class Cars {
     /** For the desktop stand: the cars within so far of (px, pz), each told: how fast, why it stands, going round, dodging, a wreck. */
     String told(float px, float pz, float far) {
         StringBuilder b = new StringBuilder();
-        String[] whys = {"free", "wait", "block", "knot"};
+        String[] whys = {"free", "wait", "block", "knot", "head"};
         for (int c = 0; c < MOST; c++) {
             if (!live[c]) continue;
             float dx = x[c] - px, dz = z[c] - pz;

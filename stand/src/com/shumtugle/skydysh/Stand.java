@@ -521,6 +521,10 @@ public final class Stand implements World.Host {
         } else if (c.equals("painter")) {
             // painter X Z: the town's painter of zebras out at the corner of the crossing nearest, about to paint its zebra
             world.crew.painter.standAt(world.city, f(p[1]), f(p[2]));
+        } else if (c.equals("standoff")) {
+            // standoff X Z: a queue going east face to face with one come round into its lane (see Cars.standStandoff)
+            world.cars.standStandoff(f(p[1]), f(p[2]));
+            step();
         } else if (c.equals("jam")) {
             // jam X Z: three cars knotted in the crossing nearest (x, z), jammed a while already
             float cx = Math.round(f(p[1]) / City.CELL) * City.CELL, cz = Math.round(f(p[2]) / City.CELL) * City.CELL;

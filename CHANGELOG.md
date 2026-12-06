@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.43
+
+- Jams: a car that came round a queue into its lane and stands face to face with its first car
+  (neither giving way) no longer counts as waiting: the two and the queue behind count as jammed.
+  A jam is sorted out by the nearest brum: on foot as before, or now the one at the wheel of a
+  brums' pickup in the traffic nearer (often in the queue itself): he stops, gets out and goes to
+  the car that holds the rest. Face to face: the one that came round is put aside to the curb of
+  the lane it stands in. At the front of a queue held by something before it: that car is put
+  aside to its curb. Either is held there a while (7 s), the queue going by, then let go; in a
+  knot at a crossing, its first car is pulled back onto its lane as before. Then the next car of
+  the jam, if any; then back to his wheel, and his pickup drives on.
+
 ## 1.6.42
 
 - Up the lift onto a roof with a helicopter on it (the town hall's), she comes out of the hut

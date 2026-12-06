@@ -9,10 +9,14 @@ package com.shumtugle.skydysh;
  * stays where he is and goes on as he was when she comes into another cell. They are drawn, not
  * walls.
  *
- * Cars knotted at a crossing a while (see Cars.jammedNear): the nearest of them on foot (not the
- * one up a ladder) leaves his work, walks to the first car, takes hold of it and pulls it back onto
- * its own lane, square along its street and clear of the crossing; then the next, if there is one
- * near; then back to his work. Brums are heavy and strong.
+ * Cars stood jammed a while (see Cars.jammedNear): the nearest brum, on foot (not the one up a
+ * ladder) or at the wheel of a brums' pickup in the traffic (he stops it and gets out), comes to
+ * sort it out, and takes hold of the car that holds the rest: in a knot at a crossing, the first
+ * car, pulled back onto its own lane, square along its street and clear of the crossing; at the
+ * front of a queue, that car, put aside to the curb a while till the queue has gone by; face to
+ * face with one that came round into its lane, that one, put aside to the curb of the lane it
+ * stands in. Then the next, if there is one near; then back to his work, or his wheel. Brums are
+ * heavy and strong.
  */
 final class Crew {
     static final int LAMP = 0, ERRAND = 2;
@@ -23,11 +27,12 @@ final class Crew {
     /** The ladder: how far out from the post its foot; how high he stands on it. */
     static final float LADDER_OUT = 1.1f, ON_LADDER = 1.9f;
 
-    final int[] job = new int[MOST], brick = new int[MOST];
-    final float[] x = new float[MOST], z = new float[MOST], yaw = new float[MOST];
+    // (one place more than the most at work: for a brum out of his pickup in the traffic, see DRIVER)
+    final int[] job = new int[MOST + 1], brick = new int[MOST + 1];
+    final float[] x = new float[MOST + 1], z = new float[MOST + 1], yaw = new float[MOST + 1];
     // each one's own: where his work is (a lamp and the ladder's foot, a pavement from a to b)
     private final float[] ax = new float[MOST], az = new float[MOST], bx = new float[MOST], bz = new float[MOST];
-    private final float[] u = new float[MOST], dir = new float[MOST], rest = new float[MOST], walked = new float[MOST];
+    private final float[] u = new float[MOST], dir = new float[MOST], rest = new float[MOST], walked = new float[MOST + 1];
     int n;
     private int ci = Integer.MIN_VALUE, cj;
     /** Each one's cell, as a key: kept on as he was when the cells round her are looked over again. */
@@ -38,7 +43,19 @@ final class Crew {
     final Painter painter = new Painter();
 
     // the one pulling cars out of a knot: who (-1, none), what he is doing, the car, from where to where
-    static final int TO_CAR = 0, PULLING = 1, BACK = 2;
+    static final int TO_CAR = 0, PULLING = 1, BACK = 2, HOLDING = 3;
+    /** The one who comes is the brum out of his pickup in the traffic: his place. */
+    static final int DRIVER = MOST;
+    // what is done with the car: pulled onto its lane, or put aside to the curb (to its right or left)
+    static final int LANE = 0, ASIDE = 1;
+    /** Put aside, it is held there so long, the queue going by. */
+    static final float ASIDE_FOR = 7f;
+    /** A brums' pickup comes from so far at most. */
+    static final float DRIVE_FROM = 70f;
+    /** The pickup the one out of it came from (-1, none). */
+    private int driverCar = -1;
+    private int act;
+    private float actSide = 1f;
     /** How far a brum comes to a knot from; how near her the knot is to be seen to; how fast he goes to it; how long a pull. */
     static final float FIX_FROM = 80f, FIX_NEAR = 110f, HURRY = 3.4f, PULL_S = 2.4f;
     int fixer = -1;
@@ -99,14 +116,41 @@ final class Crew {
         }
     }
 
-    /** The knot's puller let go of his car (she has gone on), and back at his work at once. */
+    /** The knot's puller let go of his car (she has gone on), and back at his work (or his wheel) at once. */
     private void letGo(Cars cars) {
         if (fixer < 0) return;
-        if (fixing == PULLING && cars != null) cars.hold(fixCar, false);
+        if ((fixing == PULLING || fixing == HOLDING) && cars != null) cars.hold(fixCar, false);
         x[fixer] = homeX;
         z[fixer] = homeZ;
         yaw[fixer] = homeYaw;
+        done(cars);
+    }
+
+    /** He is done: back at his work; or in at his wheel, his pickup let go on its way. */
+    private void done(Cars cars) {
+        if (fixer == DRIVER && driverCar >= 0 && cars != null && cars.live(driverCar)) cars.hold(driverCar, false);
+        driverCar = -1;
         fixer = -1;
+    }
+
+    /** What holds the jam car c stands in, and what is done with it: into fixCar, act, actSide. */
+    private void target(Cars cars, int c) {
+        int head = cars.headOf(c);
+        int o = cars.whyOf(head) == Cars.HEAD ? cars.headOnOf(head) : -1;
+        if (o >= 0) {
+            // the one that came round into the queue's lane: aside to the curb on its left, out of it
+            fixCar = o;
+            act = ASIDE;
+            actSide = -1f;
+        } else if (cars.atCrossing(head)) {
+            fixCar = head;
+            act = LANE;
+        } else {
+            // the front of a queue held by something before it: aside to its curb, the queue round it
+            fixCar = head;
+            act = ASIDE;
+            actSide = 1f;
+        }
     }
 
     /** A step of the knot's puller: a knot looked for now and then; to its car, the pull, the next, back. */
@@ -116,7 +160,8 @@ final class Crew {
             look = 1f;
             int c = cars.jammedNear(px, pz, FIX_NEAR);
             if (c < 0) return;
-            cars.where(c, carAt);
+            target(cars, c);
+            cars.where(fixCar, carAt);
             int best = -1;
             float bd = FIX_FROM * FIX_FROM;
             for (int k = 0; k < n; k++) {
@@ -127,12 +172,36 @@ final class Crew {
                     best = k;
                 }
             }
+            // a brums' pickup in the traffic nearer (in the queue itself, often): he stops it and gets out
+            int car = -1;
+            float cd = Math.min(bd, DRIVE_FROM * DRIVE_FROM);
+            for (int q = 0; q < Cars.MOST; q++) {
+                if (q == fixCar || !cars.brums(q)) continue;
+                cars.where(q, from);
+                float dx = from[0] - carAt[0], dz = from[1] - carAt[1], dd = dx * dx + dz * dz;
+                if (dd < cd) {
+                    cd = dd;
+                    car = q;
+                }
+            }
+            if (car >= 0) {
+                driverCar = car;
+                cars.hold(car, true);
+                cars.where(car, from);
+                // out at his door, on the left
+                float h = from[2], lx = -(float) Math.cos(h), lz = (float) Math.sin(h);
+                best = DRIVER;
+                x[best] = from[0] + lx * 1.5f;
+                z[best] = from[1] + lz * 1.5f;
+                yaw[best] = (float) Math.atan2(lx, lz);
+                brick[best] = cars.paintOf(car);
+                walked[best] = 0f;
+            }
             if (best < 0) return;
             fixer = best;
             homeX = x[best];
             homeZ = z[best];
             homeYaw = yaw[best];
-            fixCar = c;
             fixing = TO_CAR;
             fixT = 0f;
             return;
@@ -154,19 +223,27 @@ final class Crew {
                 float tx = carAt[0] + sx * side * 1.7f, tz = carAt[1] + sz * side * 1.7f;
                 if (walk(k, tx, tz, HURRY * dt) || fixT > 40f) {
                     if (fixT > 40f) {
-                        fixer = -1;
                         x[k] = homeX;
                         z[k] = homeZ;
+                        done(cars);
                         return;
                     }
                     cars.hold(fixCar, true);
                     cars.where(fixCar, from);
-                    cars.laneOf(fixCar, to);
+                    if (act == ASIDE) cars.asideOf(fixCar, actSide, to);
+                    else cars.laneOf(fixCar, to);
                     fixing = PULLING;
                     fixT = 0f;
                 }
                 break;
             }
+            case HOLDING:
+                // put aside: he stands by it, a hand on it, while the queue goes by; then lets it go
+                if (fixT > ASIDE_FOR) {
+                    cars.hold(fixCar, false);
+                    next(cars, k);
+                }
+                break;
             case PULLING: {
                 float u = Math.min(1f, fixT / PULL_S), e = u * u * (3f - 2f * u);
                 float cx = from[0] + (to[0] - from[0]) * e, cz = from[1] + (to[1] - from[1]) * e;
@@ -179,14 +256,13 @@ final class Crew {
                 yaw[k] = (float) Math.atan2(cx - x[k], cz - z[k]);
                 walked[k] += (float) Math.hypot(to[0] - from[0], to[1] - from[1]) / PULL_S * dt;
                 if (u >= 1f) {
+                    if (act == ASIDE) {
+                        fixing = HOLDING;
+                        fixT = 0f;
+                        break;
+                    }
                     cars.hold(fixCar, false);
-                    // the next of the knot, if one is near; else back to his work
-                    int c = cars.jammedNear(x[k], z[k], 22f);
-                    if (c >= 0) {
-                        fixCar = c;
-                        fixing = TO_CAR;
-                    } else fixing = BACK;
-                    fixT = 0f;
+                    next(cars, k);
                 }
                 break;
             }
@@ -195,10 +271,20 @@ final class Crew {
                     x[k] = homeX;
                     z[k] = homeZ;
                     yaw[k] = homeYaw;
-                    fixer = -1;
+                    done(cars);
                 }
                 break;
         }
+    }
+
+    /** The car done with: the next of the jam, if one is near; else back to his work (or his wheel). */
+    private void next(Cars cars, int k) {
+        int c = cars.jammedNear(x[k], z[k], 22f);
+        if (c >= 0) {
+            target(cars, c);
+            fixing = TO_CAR;
+        } else fixing = BACK;
+        fixT = 0f;
     }
 
     /** One a step of so far toward (tx, tz); true when he is there. */
@@ -320,6 +406,17 @@ final class Crew {
 
     void draw(DrawList d, float time, float ex, float ez, float fx, float fz) {
         painter.draw(d, time, ex, ez, fx, fz);
+        if (fixer == DRIVER) {
+            // out of his pickup, in the road: to the car, pulling it, holding it aside, back
+            int b = brick[DRIVER];
+            if (b == Frida.BLACK) Frida.black = true;
+            else if (b == Frida.VIOLET) Frida.violet = true;
+            else Frida.tint = b;
+            boolean pulling = fixing == PULLING || fixing == HOLDING;
+            Frida.draw(d, x[DRIVER], 0.01f, z[DRIVER], yaw[DRIVER] + (float) Math.PI, Chase.SIZE, pulling ? Frida.HOLD : "walk", pulling ? time : walked[DRIVER] * 1.1f);
+            Frida.black = Frida.violet = false;
+            Frida.tint = 0;
+        }
         for (int k = 0; k < n; k++) {
             float dx = x[k] - ex, dz = z[k] - ez;
             if (dx * fx + dz * fz < -6f || dx * dx + dz * dz > 150f * 150f) continue;
@@ -330,7 +427,7 @@ final class Crew {
             float g = City.WALK_TOP;
             if (k == fixer) {
                 // pulling a car out of a knot, or on his way to it or back: in the road
-                boolean pulling = fixing == PULLING;
+                boolean pulling = fixing == PULLING || fixing == HOLDING;
                 Frida.draw(d, x[k], 0.01f, z[k], yaw[k] + (float) Math.PI, Chase.SIZE, pulling ? Frida.HOLD : "walk", pulling ? time : walked[k] * 1.1f);
                 Frida.black = Frida.violet = false;
                 Frida.tint = 0;

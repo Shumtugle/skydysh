@@ -1,0 +1,30 @@
+# A queue going east face to face with a taxi come round into its lane, all stood a while: a brum
+# out of the brums' pickup in the queue comes, puts the taxi aside to the curb, the queue goes by.
+screen 1096 2560
+wait 0.4
+free
+at 100 135 3.1416
+wait 0.5
+standoff 96 128
+cars 40
+wait 2
+cars 40
+crew
+eye 110 14 140 -2.3 -0.55
+shot s0
+wait 3
+crew
+cars 40
+shot s1
+wait 3
+crew
+cars 40
+shot s2
+wait 4
+crew
+cars 40
+shot s3
+wait 6
+crew
+cars 40
+shot s4
