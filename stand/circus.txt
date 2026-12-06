@@ -1,18 +1,23 @@
 # The ways out of the town: the great circle where the road north leaves, from the street, from
-# above, from the street's east, from in it looking north; the laboratory's ring from the street.
+# above, from its east road, from in it looking north; the laboratory's ring from the street, from
+# above; the bend at its road's foot.
 screen 1096 2560
 wait 0.4
 free
 hour 130
 at 21 636 0
 wait 0.5
-eye 0 1.7 637 0 0.12
+eye 0 1.7 637 0 0.1
 shot e0
-eye 0 60 662 0 -1.5
+eye 0 90 680 0 -1.5
 shot e1
-eye 40 2 640 -0.75 0.1
+eye 50 2 650 -0.9 0.1
 shot e2
-eye -480 1.7 637 0 0.05
+eye 0 2.2 700 0 0.1
 shot e3
-eye 0 2 672 0 0.15
+eye -480 1.7 637 0 0.05
 shot e4
+eye -480 80 690 0 -1.5
+shot e5
+eye -465 1.8 703 0 0.02
+shot e6

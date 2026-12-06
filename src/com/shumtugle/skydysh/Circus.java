@@ -1,16 +1,19 @@
 package com.shumtugle.skydysh;
 
 /**
- * The town's ways out: where a road leaves its last street, a roundabout just off the street's
- * north side, the street running along its south edge. Two of them:
+ * The town's ways out: where a road leaves the town, a roundabout a short way up from its last
+ * street, roads into it from the street's crossings, each straight at its middle so that it comes
+ * in square, the road out leaving it north. Two of them:
  *
  *  - the great circle, where the road north leaves: a square more than a crossing, a ring of road
  *    round a wide island paved round a fountain, a tall column in the fountain's middle with three
  *    lesser ones round it, gilt on their tops, jets of water arching in; lamps round the island and
- *    round the ring; and where the road goes on north out of it, a tall tower of brick either side
- *    of it, square, with a belfry and a spire, a gate to the country;
+ *    round the ring; three roads in from the street (from the crossing under it and the one either
+ *    side); and where the road goes on north out of it, a tall tower of brick either side of it,
+ *    well off it, square, with a belfry and a spire, a gate to the country;
  *  - the laboratory's ring, where the road up its mountain leaves: smaller, plain, grass on its
- *    island and a dark pylon in the middle lit with the laboratory's colour.
+ *    island and a dark pylon in the middle lit with the laboratory's colour; two roads in, from
+ *    the crossings either side.
  *
  * Each ring is as wide as a street (two lanes), its island raised a kerb's height; one goes round
  * it keeping it on the left, the way the traffic goes.
@@ -20,20 +23,29 @@ final class Circus {
     }
 
     static final int GREAT = 0, LAB = 1, COUNT = 2;
-    /** Each ring's middle across, and its outer edge's radius. */
-    static final float[] X = {City.ROUTE_X, Mountain.MX};
-    static final float[] OUT = {28f, 20f};
     /** The ring's width: a street's. Its island stands so high. */
     static final float LANE = 2f * City.ROAD, ISLAND_TOP = 0.2f;
+    /** Where the last street's far side is: the roads into the rings start there. */
+    static final float STREET = City.EDGE_J * City.CELL + City.ROAD;
+    /** Each ring's middle (x, z) and its outer edge's radius: off the last street, a short way up from it. */
+    static final float[] X = {City.ROUTE_X, Mountain.MX};
+    static final float[] OUT = {28f, 20f};
+    static final float[] Z = {STREET + 8f + 28f, STREET + 14f + 20f};
+    /**
+     * The roads into each ring from the last street: from these crossings (x each, on the street's
+     * far side), straight at the ring's middle, so that each comes into it square. The great
+     * circle's from the crossing it stands over and the one either side; the laboratory's from the
+     * two either side of the road up its mountain.
+     */
+    static final float[][] ARMS = {{City.ROUTE_X - City.CELL, City.ROUTE_X, City.ROUTE_X + City.CELL}, {-8f * City.CELL, -7f * City.CELL}};
 
-    /** Ring k's middle, z: its outer edge running along the last street's far side. */
     static float midZ(int k) {
-        return City.EDGE_J * City.CELL - City.ROAD + OUT[k];
+        return Z[k];
     }
 
     /** Where the road out of ring k leaves it, north (z). */
     static float exitZ(int k) {
-        return midZ(k) + OUT[k];
+        return Z[k] + OUT[k];
     }
 
     /** Ring k's island's radius. */
@@ -42,7 +54,7 @@ final class Circus {
     }
 
     static float dist(int k, float x, float z) {
-        float dx = x - X[k], dz = z - midZ(k);
+        float dx = x - X[k], dz = z - Z[k];
         return (float) Math.sqrt(dx * dx + dz * dz);
     }
 
@@ -64,20 +76,44 @@ final class Circus {
         return k >= 0 && dist(k, x, z) > in(k) - more;
     }
 
-    /** Whether (x, z) is within so much of a ring or of the great one's towers: kept clear of trees. */
+    /** Where arm a of ring k meets the ring's outer edge, into out (x, z). */
+    static void armEnd(int k, int a, float[] out) {
+        float dx = ARMS[k][a] - X[k], dz = STREET - Z[k], l = (float) Math.sqrt(dx * dx + dz * dz);
+        out[0] = X[k] + dx / l * OUT[k];
+        out[1] = Z[k] + dz / l * OUT[k];
+    }
+
+    /** Whether (x, z) is on a road into a ring (so much wider either side). */
+    static boolean arm(float x, float z, float more) {
+        if (z < STREET - City.ROAD || z > STREET + 60f) return false;
+        float[] e = new float[2];
+        for (int k = 0; k < COUNT; k++)
+            for (int a = 0; a < ARMS[k].length; a++) {
+                armEnd(k, a, e);
+                float ax = ARMS[k][a], az = STREET - City.ROAD, bx = e[0], bz = e[1];
+                float vx = bx - ax, vz = bz - az, t = ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz);
+                t = Math.max(0f, Math.min(1f, t));
+                float px = ax + vx * t - x, pz = az + vz * t - z;
+                if (px * px + pz * pz < (City.ROAD + more) * (City.ROAD + more)) return true;
+            }
+        return false;
+    }
+
+    /** Whether (x, z) is within so much of a ring, of a road into one, or of the great one's towers: kept clear of trees. */
     static boolean near(float x, float z, float more) {
-        if (ring(x, z, more) >= 0) return true;
+        if (ring(x, z, more) >= 0 || arm(x, z, more)) return true;
         float tz = towerZ(), half = TOWER_W * 0.7f + more;
-        return Math.abs(z - tz) < half && Math.abs(Math.abs(x - X[GREAT]) - TOWER_GAP) < half;
+        return Math.abs(z - tz) < half && Math.abs(Math.abs(x - City.routeX(tz)) - TOWER_GAP) < half;
     }
 
     /**
-     * Going north round the great circle, the middle of its east lane at z; NaN off the ring's
-     * stretch (between the last street's middle and where the road leaves it).
+     * Going north through the great circle, where the way runs at z: up the road into it from the
+     * crossing, round its east lane; NaN past it, and before the last street's middle.
      */
     static float eastX(float z) {
-        float mid = OUT[GREAT] - LANE * 0.5f, dz = z - midZ(GREAT);
+        float mid = OUT[GREAT] - LANE * 0.5f, dz = z - Z[GREAT];
         if (z < City.EDGE_J * City.CELL || dz > mid) return Float.NaN;
+        if (dz < -mid) return X[GREAT];
         return X[GREAT] + (float) Math.sqrt(Math.max(0f, mid * mid - dz * dz));
     }
 
@@ -91,23 +127,28 @@ final class Circus {
         for (int q = 0; q <= steps && n * 2 + 2 <= out.length; q++) {
             float a = a0 + (a1 - a0) * q / steps;
             out[n * 2] = X[k] + mid * (float) Math.sin(a);
-            out[n * 2 + 1] = midZ(k) + mid * (float) Math.cos(a);
+            out[n * 2 + 1] = Z[k] + mid * (float) Math.cos(a);
             n++;
         }
         return n;
+    }
+
+    /** The heading from ring k's middle out along its arm a. */
+    static float armHeading(int k, int a) {
+        return (float) Math.atan2(ARMS[k][a] - X[k], STREET - Z[k]);
     }
 
     /** The way round ring k at (x, z), the traffic's (keeping the island on the left), as a heading; NaN off it. */
     static float round(float x, float z) {
         int k = ring(x, z, 1f);
         if (k < 0 || dist(k, x, z) < in(k) - 1f) return Float.NaN;
-        float dx = x - X[k], dz = z - midZ(k);
+        float dx = x - X[k], dz = z - Z[k];
         // round it the other way to a clock seen from above, north up: east of it northward
         return (float) Math.atan2(-dz, dx);
     }
 
     // ---- the great circle's towers: where they stand off the road out, how wide, how high ----
-    static final float TOWER_GAP = 10.4f, TOWER_W = 4.6f, TOWER_H = 28f, TOWER_IN = 7.5f;
+    static final float TOWER_GAP = 14.5f, TOWER_W = 4.6f, TOWER_H = 28f, TOWER_IN = 8f;
 
     static float towerZ() {
         return exitZ(GREAT) + TOWER_IN;
@@ -134,6 +175,7 @@ final class Circus {
         for (int k = 0; k < COUNT; k++) {
             if (!home(k, i, j)) continue;
             road(c, k);
+            for (int a = 0; a < ARMS[k].length; a++) arm(c, k, a);
             float cx = X[k], cz = midZ(k), r = in(k);
             DrawList d = c.boxes;
             // the island: its kerb, grass on it
@@ -152,7 +194,7 @@ final class Circus {
             float ro = OUT[k] + 1.6f;
             for (float a = 0f; a < 2f * Math.PI; a += step * 0.5f) {
                 float lx = cx + ro * (float) Math.sin(a), lz = cz + ro * (float) Math.cos(a);
-                if (lz < City.EDGE_J * City.CELL + City.CURB + 1.5f || lz > cz && Math.abs(lx - cx) < City.ROAD + 3f) continue;
+                if (lz > cz && Math.abs(lx - cx) < City.ROAD + 3f || arm(lx, lz, 2f)) continue;
                 if (n * 2 + 2 > lamps.length) break;
                 lamps[n * 2] = lx;
                 lamps[n * 2 + 1] = lz;
@@ -167,7 +209,7 @@ final class Circus {
         float cx = X[k], cz = midZ(k), mid = OUT[k] - LANE * 0.5f;
         int pieces = Math.max(32, (int) (OUT[k] * 2.3f));
         float halfLen = OUT[k] * (float) Math.tan(Math.PI / pieces) + 0.06f;
-        float street = City.EDGE_J * City.CELL + City.ROAD;
+        float street = STREET;
         for (int q = 0; q < pieces; q++) {
             float a = (q + 0.5f) * 2f * (float) Math.PI / pieces, sa = (float) Math.sin(a), ca = (float) Math.cos(a);
             float px = cx + sa * mid, pz = cz + ca * mid;
@@ -177,6 +219,30 @@ final class Circus {
             if (q % 2 == 0 && pz > street + 0.5f)
                 c.detail.box(px, 0.004f, pz, 0.07f, 0.01f, halfLen * 0.55f, f, 0xF2EEDF, DrawList.PAINT);
         }
+    }
+
+    /** Arm a of ring k: from the crossing straight into the ring, two lanes, a dashed line between, gravel verges. */
+    private static void arm(City.Cell c, int k, int a) {
+        float[] e = new float[2];
+        armEnd(k, a, e);
+        float ax = ARMS[k][a], az = City.EDGE_J * City.CELL, dx = e[0] - ax, dz = e[1] - az;
+        float len = (float) Math.sqrt(dx * dx + dz * dz) + 1.5f, h = (float) Math.atan2(dx, dz);
+        float ux = dx / (len - 1.5f), uz = dz / (len - 1.5f), mx = ax + ux * len * 0.5f, mz = az + uz * len * 0.5f;
+        float[] f = City.yawFrame(h);
+        c.boxes.box(mx, -0.13f, mz, City.ROAD, 0.126f, len * 0.5f, f, ASPHALT, DrawList.ASPHALT);
+        // the dashes, from the street's far side on
+        for (float t = (STREET - az) / Math.max(0.3f, uz) + 1f; t < len - 3f; t += 4f) {
+            float px = ax + ux * (t + 1f), pz = az + uz * (t + 1f);
+            c.detail.box(px, 0.004f, pz, 0.07f, 0.01f, 1f, f, 0xF2EEDF, DrawList.PAINT);
+        }
+        // the verges, past the street
+        float ox = uz, oz = -ux, from = (STREET + 0.5f - az) / Math.max(0.3f, uz) + City.ROAD * Math.abs(ux) / Math.max(0.3f, uz);
+        float vlen = len - 1.5f - from;
+        if (vlen > 0.5f)
+            for (int side = -1; side <= 1; side += 2) {
+                float vx = ax + ux * (from + vlen * 0.5f) + ox * side * (City.ROAD + 0.6f), vz = az + uz * (from + vlen * 0.5f) + oz * side * (City.ROAD + 0.6f);
+                c.boxes.box(vx, -0.11f, vz, 0.6f, 0.1f, vlen * 0.5f, f, 0xCDBB98, DrawList.GRAVEL);
+            }
     }
 
     /** The great circle's island: paving round a fountain, the column in it, the jets; the towers by the road out. */
@@ -230,7 +296,7 @@ final class Circus {
             s.box(x, w + 1.6f, z, 0.06f, 1.6f, 0.06f, null, SPRAY, DrawList.GLOW);
             s.box(x, w + 3.2f, z, 0.2f, 0.06f, 0.2f, City.yawFrame(a), SPRAY, DrawList.GLOW);
         }
-        Landmark.gateTowers(c, cx, towerZ(), TOWER_GAP, TOWER_H, TOWER_W);
+        Landmark.gateTowers(c, City.routeX(towerZ()), towerZ(), TOWER_GAP, TOWER_H, TOWER_W);
     }
 
     /** The laboratory's ring's island: a planter of dark stone, bushes in it, the pylon lit up its faces. */

@@ -19,7 +19,7 @@ final class Canal {
     // out as two stone piers either side of the water
     static final float MOUTH_Z = City.SHORE * City.CELL + City.WATERLINE - 105f;
     static final float[] CX = {-288f, -288f, -226f, 690f, 736f, 736f};
-    static final float[] CZ = {MOUTH_Z, 700f, 770f, 770f, 724f, MOUTH_Z};
+    static final float[] CZ = {MOUTH_Z, 730f, 800f, 800f, 754f, MOUTH_Z};
     static final float ROUND = 34f;
     static final int ARC = 4;
     static final float[] PX, PZ;
@@ -86,7 +86,7 @@ final class Canal {
 
     // the high bridge on the road out: where it crosses, the deck's top, how far its ramps run
     // south and north of the water, how far the deck runs flat past the water either side
-    static final float ROAD_Z = 770f, DECK_TOP = Island.YACHT_DECK + Island.MAST + 2.4f;
+    static final float ROAD_Z = 800f, DECK_TOP = Island.YACHT_DECK + Island.MAST + 2.4f;
     static final float FLAT = 4f, RAMP_N = 72f;
     // the south ramp starts where the road leaves the great circle (see Circus)
     static final float RAMP_S = ROAD_Z - HALF - COPING - FLAT - Circus.exitZ(Circus.GREAT) - 0.6f;

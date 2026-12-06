@@ -10,7 +10,7 @@ keep where 0
 restart
 free
 hour 92
-at -134.1 774 0
+at -134.1 804 0
 wait 1.5
 where
 shot w0

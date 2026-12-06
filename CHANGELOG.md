@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.6.37
+
+- The roundabouts no longer run along the last street: each stands a short way up from it, and
+  roads come into it from the street's crossings, each straight at its middle so it meets the ring
+  square. The great circle (now at z 682): roads in from the crossing under it and the one either
+  side; the laboratory's ring (z 680): from the two crossings either side of its road.
+- The road north leaves the great circle straight, between the gate towers, and only then wanders
+  as before; the towers stand well off it (14.5 m from its middle) instead of at its edge.
+- The road up the mountain turns off its foot onto its round on a curve, not a square corner; the
+  mountain stands 30 m further north again for the foot (MZ 1000).
+- The canal's stretch across the fields and its high bridge are 30 m further north (z 800), the
+  trail's jump with them, so the bridge's south ramp is as long as before the circle (74 m).
+
 ## 1.6.36
 
 - The town's border is gone: no raised curb along its last street on the north, east and west, no

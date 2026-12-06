@@ -20,7 +20,7 @@ final class Trail {
     /** Its corners (x, z) from the club's gate to the fields past the canal; its half width. */
     static final float[][] WAY = {
         {-190f, 1232f}, {-182f, 1160f}, {-170f, 1080f}, {-160f, 1010f}, {-156f, 960f}, {-154f, 900f},
-        {-151f, 850f}, {-150f, 800f}, {-150f, 782f}, {-150f, 759f}, {-150f, 735f}, {-138f, 700f},
+        {-151f, 856f}, {-150f, 830f}, {-150f, 812f}, {-150f, 789f}, {-150f, 765f}, {-140f, 725f},
         {-128f, 672f}, {-128f, 646f},
     };
     static final float W = 2.6f;
@@ -31,7 +31,7 @@ final class Trail {
     // the jump: the canal's line here (z), the quays' edges either side; the kicker from its foot to
     // its lip at the north coping, how high; the landing from the south coping, how high there, to its foot
     static final float JUMP_X = -150f;
-    static final float WATER_Z = 770f, NORTH_EDGE = WATER_Z + Canal.HALF + Canal.COPING, SOUTH_EDGE = WATER_Z - Canal.HALF - Canal.COPING;
+    static final float WATER_Z = Canal.ROAD_Z, NORTH_EDGE = WATER_Z + Canal.HALF + Canal.COPING, SOUTH_EDGE = WATER_Z - Canal.HALF - Canal.COPING;
     static final float KICK_FOOT = NORTH_EDGE + 6.5f, KICK_LIP = NORTH_EDGE + 0.3f, KICK_HIGH = 3.0f;
     static final float LAND_TOP = SOUTH_EDGE - 0.2f, LAND_HIGH = 1.7f, LAND_FOOT = SOUTH_EDGE - 12f;
     static final float RAMP_HALF = 1.9f;

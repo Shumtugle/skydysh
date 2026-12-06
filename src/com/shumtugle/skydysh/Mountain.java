@@ -21,7 +21,7 @@ final class Mountain {
     }
 
     // the mountain: its middle, its foot's reach, the flat on top (how high, how far across)
-    static final float MX = -480f, MZ = 970f, R = 270f, TOP = 150f, PLATEAU = 30f;
+    static final float MX = -480f, MZ = 1000f, R = 270f, TOP = 150f, PLATEAU = 30f;
     // the road: half its width, how many times round, where it starts (on the south side, a
     // heading as the town's go: 0 along +z), so far a piece
     static final float HALF = 4.5f, TURNS = 2f, A0 = (float) Math.PI, PIECE = 6f;
@@ -77,15 +77,16 @@ final class Mountain {
 
     private static void way() {
         if (way != null) return;
-        int turns = (int) Math.ceil(SPAN / WAY_STEP);
-        wayN = 2 + turns + 1 + 1;
+        float from = t0();
+        int turns = (int) Math.ceil((A0 + SPAN - from) / WAY_STEP);
+        wayN = 1 + BEND + 1 + turns + 1 + 1;
         way = new float[wayN * 3];
         wayAlong = new float[wayN];
         int n = 0;
         n = wayPut(n, MX, 0f, ARCH_Z - WAY_FROM);
-        n = wayPut(n, MX, 0f, footZ());
+        for (int q = 0; q <= BEND; q++) n = wayPut(n, bendX(q), 0f, bendZ(q));
         for (int k = 1; k <= turns; k++) {
-            float t = A0 + Math.min(SPAN, k * WAY_STEP), r = roadR(t);
+            float t = Math.min(A0 + SPAN, from + k * WAY_STEP), r = roadR(t);
             n = wayPut(n, MX + (float) Math.sin(t) * r, rise(t), MZ + (float) Math.cos(t) * r);
         }
         n = wayPut(n, DECK_X1 - 4f, TOP, AISLE_Z);
@@ -217,6 +218,34 @@ final class Mountain {
         return TOP * (R - r) / (R - PLATEAU);
     }
 
+    /** Where the foot turns onto the road round: on a curve so wide, from the foot's line onto the round's. */
+    static final float FILLET = 12f;
+
+    /** How far round (a heading) the road round starts, where the curve off the foot meets it. */
+    static float t0() {
+        return A0 + (float) Math.asin(FILLET / roadR(A0));
+    }
+
+    /** The curve off the foot onto the road round: its middle (x, z). */
+    static float filletX() {
+        return MX - FILLET;
+    }
+
+    static float filletZ() {
+        return footZ() - FILLET;
+    }
+
+    /** The curve in so many pieces: the q-th point along it from the foot (x, z). */
+    static final int BEND = 6;
+
+    static float bendX(int q) {
+        return filletX() + FILLET * (float) Math.cos(q * Math.PI * 0.5 / BEND);
+    }
+
+    static float bendZ(int q) {
+        return filletZ() + FILLET * (float) Math.sin(q * Math.PI * 0.5 / BEND);
+    }
+
     /** The road's foot: straight up from the ring off the town's last street to where it starts round. */
     static float footZ() {
         return MZ - roadR(A0);
@@ -225,7 +254,11 @@ final class Mountain {
     /** The road's height at (x, z); NaN if (x, z) is not on it. */
     static float road(float x, float z) {
         float dx = x - MX, dz = z - MZ;
-        if (Math.abs(dx) < HALF && z > Circus.exitZ(Circus.LAB) - 1f && z < footZ() + HALF) return 0f;
+        if (Math.abs(dx) < HALF && z > Circus.exitZ(Circus.LAB) - 1f && z < filletZ() + 0.5f) return 0f;
+        if (x > filletX() - 0.5f && x < MX + HALF && z > filletZ() - 0.5f && z < footZ() + HALF) {
+            float fx = x - filletX(), fz = z - filletZ(), fr = (float) Math.sqrt(fx * fx + fz * fz);
+            if (Math.abs(fr - FILLET) < HALF) return 0f;
+        }
         float r = (float) Math.sqrt(dx * dx + dz * dz);
         if (r > R + 2f * HALF + 1f || r < PLATEAU - 1f) return Float.NaN;
         float t = (float) Math.atan2(dx, dz);
@@ -282,7 +315,7 @@ final class Mountain {
                         t = u;
                     }
             }
-            while (t > A0 && n * 2 + 2 < out.length - 40) {
+            while (t > t0() && n * 2 + 2 < out.length - 60) {
                 float rr = roadR(t);
                 out[n * 2] = MX + rr * (float) Math.sin(t);
                 out[n * 2 + 1] = MZ + rr * (float) Math.cos(t);
@@ -290,12 +323,15 @@ final class Mountain {
                 t -= 12f / rr;
             }
         }
-        out[n * 2] = MX;
-        out[n * 2 + 1] = footZ();
-        n++;
-        // round the ring the traffic's way, by its west side, to the street
-        n = Circus.arc(Circus.LAB, 0f, -(float) Math.PI, out, n);
-        out[n * 2] = MX;
+        // the curve onto the foot, down the foot
+        for (int q = BEND; q >= 0; q--) {
+            out[n * 2] = bendX(q);
+            out[n * 2 + 1] = bendZ(q);
+            n++;
+        }
+        // round the ring the traffic's way, by its west side, out along its west road to the street
+        n = Circus.arc(Circus.LAB, 0f, Circus.armHeading(Circus.LAB, 0), out, n);
+        out[n * 2] = Circus.ARMS[Circus.LAB][0];
         out[n * 2 + 1] = City.EDGE_J * City.CELL;
         n++;
         return n;
@@ -846,11 +882,20 @@ final class Mountain {
      */
     private static void road(DrawList d) {
         int asphalt = 0x5E4844, stone = 0x9A8F80, rail = 0xD9D9D2, kerb = 0x8A8276;
-        float fz0 = Circus.exitZ(Circus.LAB) - 0.5f, fz1 = footZ();
-        d.box(MX, -0.12f, (fz0 + fz1) * 0.5f, HALF, 0.12f, (fz1 - fz0) * 0.5f + HALF, null, asphalt, DrawList.ASPHALT);
+        float fz0 = Circus.exitZ(Circus.LAB) - 0.5f, fz1 = filletZ();
+        d.box(MX, -0.12f, (fz0 + fz1) * 0.5f, HALF, 0.12f, (fz1 - fz0) * 0.5f + 0.1f, null, asphalt, DrawList.ASPHALT);
+        for (int q = (int) ((fz1 - fz0) / 4f) - 1; q >= 0; q -= 2)
+            d.box(MX, 0.005f, fz1 - 2f - q * 4f, 0.07f, 0.01f, 1.2f, null, 0xF2EEDF, DrawList.PAINT);
+        // the curve off it onto the road round, in pieces
+        for (int q = 0; q < BEND; q++) {
+            float ax = bendX(q), az = bendZ(q), bx = bendX(q + 1), bz = bendZ(q + 1);
+            float l = (float) Math.sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az));
+            d.box((ax + bx) * 0.5f, -0.12f, (az + bz) * 0.5f, HALF, 0.12f, l * 0.5f + 0.35f, along(ax, 0f, az, bx, 0f, bz), asphalt, DrawList.ASPHALT);
+            if (q % 2 == 0) d.box((ax + bx) * 0.5f, 0.005f, (az + bz) * 0.5f, 0.07f, 0.01f, l * 0.3f, along(ax, 0f, az, bx, 0f, bz), 0xF2EEDF, DrawList.PAINT);
+        }
         // it runs on onto the deck: drawn only up to the deck's edge
         float end = A0 + SPAN - (float) Math.asin((DECK_X1 - MX) / roadR(A0 + SPAN));
-        float t = A0;
+        float t = t0();
         int n = 0;
         while (t < end) {
             float rr = roadR(t), t1 = Math.min(end, t + PIECE / rr), r1 = roadR(t1);

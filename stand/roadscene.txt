@@ -11,7 +11,7 @@ keep where 0
 restart
 free
 navon
-drivein -480 668 0
+drivein -480 694 0
 wait 0.3
 pedal 1.6 0 0 0 x
 wheel
@@ -39,7 +39,7 @@ wait 2
 where
 shot u10
 wheel
-drivein -494 935.5 1.5708
+drivein -494 965.5 1.5708
 wait 0.3
 pedal 1.2 0 0 0 x
 wheel

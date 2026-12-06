@@ -118,8 +118,13 @@ final class City implements Ground {
     static float routeX(float z) {
         float t = Math.max(0f, z - EDGE_J * CELL);
         float k = Math.min(1f, t / 40f);
-        return ROUTE_X + ROUTE_SWING * k * (float) Math.sin(t / ROUTE_WAVE);
+        // straight out of the great circle north, then off on its wander
+        float out = smooth((z - Circus.exitZ(Circus.GREAT)) / ROUTE_STRAIGHT);
+        return ROUTE_X + ROUTE_SWING * k * out * (float) Math.sin(t / ROUTE_WAVE);
     }
+
+    /** How far the road out runs straight on out of the great circle before it wanders as before. */
+    static final float ROUTE_STRAIGHT = 44f;
 
     /**
      * Where the way north runs at z: round the great circle by its east lane, then the road out's
@@ -140,6 +145,7 @@ final class City implements Ground {
         if (z < EDGE_J * CELL - CURB) return false;
         // the roundabouts: their road; asked with room to spare (for what is kept off it), their islands too
         if (Circus.ring(x, z, margin) >= 0) return margin >= 0f || Circus.lane(x, z, margin);
+        if (Circus.arm(x, z, margin)) return true;
         if (z < Circus.exitZ(Circus.GREAT) && Math.abs(x - routeX(z)) < Circus.OUT[Circus.GREAT]) return false;
         if (Math.abs(z - VILLAGE_Z) < SQUARE_HALF + margin && Math.abs(x - villageX()) < SQUARE_HALF + margin) return true;
         return z < VILLAGE_Z && Math.abs(x - routeX(z)) < ROUTE_HALF + margin;

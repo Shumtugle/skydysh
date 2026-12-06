@@ -11,7 +11,7 @@ restart
 free
 drivetest
 wait 0.5
-testat 11 -150 800 3.1416
+testat 11 -150 830 3.1416
 wait 0.5
 pedal 1.3 0 0 0
 testwhere 2.6 0.4 j

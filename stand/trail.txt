@@ -21,7 +21,7 @@ testwhere 4.4 4.4
 shot t2
 testwhere 3.3 3.3
 shot t3
-eye -128 4 771 -1.5708 0.02
+eye -128 4 801 -1.5708 0.02
 wait 0.35
 shot t4
 wait 0.3

@@ -13,13 +13,13 @@ restart
 free
 at -480 600 0
 wait 0.3
-eye -463 5.5 661 -0.88 0.05
+eye -463 5.5 687 -0.88 0.05
 wait 0.1
 shot a0
 eye -276 38 690 -0.95 0.02
 wait 0.1
 shot a1
-eye -500 155 910 0.4 -0.18
+eye -500 155 940 0.4 -0.18
 wait 0.1
 shot a2
 eye off
@@ -28,12 +28,12 @@ keep where 0
 restart
 free
 mission 11
-drivein -482 935.5 -1.5708
+drivein -482 965.5 -1.5708
 wait 0.6
 shot d0
 getout
 wait 0.6
-at -480 948 0
+at -480 978 0
 wait 0.5
 tap 137 420
 wait 0.5
@@ -47,7 +47,7 @@ shot d3
 walk 1 0 w
 walk 7 0 w
 shot d4
-at -484.4 937.6 2.3
+at -484.4 967.6 2.3
 wait 0.7
 shot u0
 wait 1.2

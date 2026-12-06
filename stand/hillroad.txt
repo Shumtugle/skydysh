@@ -10,18 +10,18 @@ keep where 0
 restart
 free
 navon
-drivein -726 942 -0.11
+drivein -726 972 -0.11
 wait 0.3
 pedal 3 8 0 0 x
 shot k0
-drivein -770 890 1.25
+drivein -770 920 1.25
 wait 0.3
 pedal 4 0 0 0 x
 trace 1 0.5
 shot k1
 getout
 wait 0.5
-at -726 942 -1.5708
+at -726 972 -1.5708
 wait 0.3
 down 137 400
 wait 1.2
