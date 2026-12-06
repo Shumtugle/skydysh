@@ -1,0 +1,33 @@
+# The town's landmarks, each from its street at noon: the museum, the opera, the rotunda, the
+# winter garden, the south palace, the terraced palace; the sandstone church, the basilica, the
+# castle in the park, the basilica over the harbour, the clock tower, the white cathedral.
+screen 1096 2560
+wait 0.4
+free
+hour 140
+at -32 300 0
+wait 0.5
+eye -32 42 282 0 -0.5
+shot m5
+eye 96 42 346 0 -0.5
+shot m1
+eye -224 42 346 0 -0.5
+shot m2
+eye 160 42 346 0 -0.5
+shot m3
+eye 160 42 150 0 -0.5
+shot m4
+eye -160 42 474 0 -0.5
+shot m6
+eye -416 42 346 0 -0.5
+shot m7
+eye -224 42 90 0 -0.5
+shot m8
+eye 544 42 90 0 -0.5
+shot m12
+eye 544 42 -38 0 -0.5
+shot m13
+eye 480 42 -38 0 -0.5
+shot m14
+eye -416 42 218 0 -0.5
+shot m17

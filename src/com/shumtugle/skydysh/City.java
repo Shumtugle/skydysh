@@ -2193,6 +2193,11 @@ final class City implements Ground {
 
     /** A block of houses round its four sides, their fronts on the streets, a yard hidden in the middle. */
     private void block(Cell c, Random rnd, float x0, float z0, int i, int j) {
+        int landmark = Landmark.at(i, j);
+        if (landmark > 0) {
+            Landmark.build(c, landmark, x0, z0);
+            return;
+        }
         if (Stacks.in(i, j)) {
             Stacks.block(c, i, j);
             return;

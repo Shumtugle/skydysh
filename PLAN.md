@@ -249,6 +249,7 @@ release, each seen on the stand before the phone.
 - 1.6.26 The concert's pianist: a woman in a gown the colour of light, at a piano side on to the hall, playing fast and bright.
 - 1.6.27 The pianist's gown round, not a box; the piano and her bench in the way.
 - 1.6.28 The concert hall's new front: three arches, a balcony, a rose window; the old town in the river colours.
+- 1.6.29 Twelve landmarks in the town, each in a block of its own on a paved court.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.6.29
+
+- Twelve landmarks stand in the town now, each the whole of a block on a paved court with a tree
+  at each corner, built by recipe (Landmark): palaces with porticoes and pitched roofs, a round
+  hall under a dome, churches with domes or with two towers, a castle with round towers under
+  cones, a glass winter garden, a clock tower whose four faces keep the town's time.
+  - the museum with its balcony, north-east of the concert hall across the crossing;
+  - the opera with its dome and pavilions, north of the vets';
+  - the rotunda, round and brick, by the canal's east bank;
+  - the winter garden, glass, by the park with the water tower;
+  - the south palace, long, by the squares before the shop;
+  - the terraced palace, on two broad terraces, by the garden in the north-west;
+  - the sandstone church under its domes, west across the canal;
+  - the basilica, its great dome over the old town's roofs, west of it;
+  - the castle in the park, east, by the gardens;
+  - the basilica over the harbour, two towers, on the shore road east of the port;
+  - the clock tower, on its own square by the port;
+  - the white cathedral up its broad steps, in the west by the square.
+- Round is round: drums, columns and towers drawn as rods, domes as balls half sunk, cones in
+  gores of tilted boards.
+
 ## 1.6.28
 
 - The concert hall has a new front. A middle of honey stone between two plastered wings, salmon
