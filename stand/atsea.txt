@@ -1,0 +1,17 @@
+# Out of the town: the castle on the ridge over the pass, seen from the road; the second
+# lighthouse on the big island's far side, from the sea; the hill island and its two castles,
+# from the beach and from close by.
+screen 1096 2560
+wait 0.4
+free
+hour 140
+at -32 300 0
+wait 0.5
+eye 0 10 850 0.5 0.18
+shot r1
+eye 70 18 -545 -0.7 0.05
+shot r2
+eye -230 6 -40 -2.8 0.04
+shot r3
+eye -320 45 -190 3.1416 -0.32
+shot r4

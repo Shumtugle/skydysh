@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.30
+
+- The castle of the white ridge: white, four round towers under slate cones, a gatehouse, on a
+  rock of its own on the ridge's crest east of the pass, seen from the road all the way up.
+- A second lighthouse on the big island's far side, south, on a rock over the sand: tall, in
+  bands of white and brick, a gallery with its rail, the lantern lit, a dome over it.
+- The hill island out to sea west of the big one: a ring of sand, low rock, cliffs up to a broad
+  grassy top. On it two castles face the town: the coloured castle, ochre with rose towers, and
+  the port keep, sandstone and brick, their towers crenellated. Swum to as the big island is; its
+  cliffs have no way up yet.
+
 ## 1.6.29
 
 - Twelve landmarks stand in the town now, each the whole of a block on a paved court with a tree

@@ -23,6 +23,17 @@ final class Island {
     private static final float[] PH = {-7f - City.DROP, -2.1f - City.DROP, -1.15f - City.DROP, 0.4f - City.DROP, 3f, 16f, 18f, 36f, 38f, 56f, 58f, 76f, 80f, 84f};
     static final float REACH = PR[0];
 
+    // the hill island, west of the big one: its middle, its profile (sand, a ring of low rock, then
+    // cliffs up to a broad grassy top, a little rounded), its shore wobbling its own way
+    static final float HX = -320f, HZ = -295f;
+    private static final float[] HR = {92f, 82f, 76f, 70f, 66f, 50f, 44f, 0f};
+    private static final float[] HH = {-7f - City.DROP, -2.1f - City.DROP, -1.15f - City.DROP, 0.4f - City.DROP, 3f, 21f, 22.4f, 23f};
+    static final float HILL_REACH = HR[0];
+
+    static float hillWob(float a) {
+        return wob(a + 1.7f);
+    }
+
     // the spit: from the water's edge out to the island's shore; its crest, half its width there,
     // how far its sides run down to the bed
     static final float SPIT_FROM = City.SHORE * City.CELL + City.WATERLINE, SPIT_TO = IZ + 112f;
@@ -41,10 +52,14 @@ final class Island {
 
     /** The island's profile at so far in from its middle (before the wobble); NONE past its foot. */
     private static float profile(float r) {
-        if (r >= PR[0]) return NONE;
-        for (int k = 1; k < PR.length; k++)
-            if (r >= PR[k]) return PH[k] + (PH[k - 1] - PH[k]) * (r - PR[k]) / (PR[k - 1] - PR[k]);
-        return PH[PH.length - 1];
+        return profile(r, PR, PH);
+    }
+
+    private static float profile(float r, float[] pr, float[] ph) {
+        if (r >= pr[0]) return NONE;
+        for (int k = 1; k < pr.length; k++)
+            if (r >= pr[k]) return ph[k] + (ph[k - 1] - ph[k]) * (r - pr[k]) / (pr[k - 1] - pr[k]);
+        return ph[ph.length - 1];
     }
 
     static final float NONE = -1000f;
@@ -63,6 +78,13 @@ final class Island {
             float r = (float) Math.sqrt(r2), a = (float) Math.atan2(dx, dz);
             h = Math.max(h, profile(r / wob(a)));
         }
+        dx = x - HX;
+        dz = z - HZ;
+        r2 = dx * dx + dz * dz;
+        if (r2 < HILL_REACH * HILL_REACH * 1.3f) {
+            float r = (float) Math.sqrt(r2), a = (float) Math.atan2(dx, dz);
+            h = Math.max(h, profile(r / hillWob(a), HR, HH));
+        }
         return h;
     }
 
@@ -70,6 +92,8 @@ final class Island {
     static boolean near(float x, float z, float more) {
         float dx = x - IX, dz = z - IZ, reach = REACH * 1.2f + more;
         if (dx * dx + dz * dz < reach * reach) return true;
+        float hx = x - HX, hz = z - HZ, hr = HILL_REACH * 1.2f + more;
+        if (hx * hx + hz * hz < hr * hr) return true;
         return z < SPIT_FROM && z > SPIT_TO - 30f && Math.abs(x - spitX(z)) < CREST_HALF + SIDE + FOOT + more;
     }
 
@@ -335,6 +359,10 @@ final class Island {
     /** What stands solid of the pier and the yachts' decks in cell (i, j): squares along each. */
     static void solids(City.Cell c, int i, int j) {
         float x0 = i * City.CELL, z0 = j * City.CELL, x1 = x0 + City.CELL, z1 = z0 + City.CELL;
+        // what stands at sea of the town's landmarks: the second lighthouse, the hill island's castles
+        float lx = IX, lz = IZ - Landmark.SOUTH_LIGHT_R * wob(Landmark.SOUTH_LIGHT_A);
+        if (x1 > lx - 8f && x0 < lx + 8f && z1 > lz - 8f && z0 < lz + 8f
+                || x1 > HX - 50f && x0 < HX + 50f && z1 > HZ - 20f && z0 < HZ + 25f) Landmark.atSea(new DrawList(), c);
         if (x1 < IX - REACH * 1.3f || x0 > IX + REACH * 1.3f || z1 < IZ - REACH * 1.3f || z0 > IZ + REACH * 1.3f) return;
         float[] p = pier();
         for (float s = 0f; s <= PIER_LONG; s += 1.2f) {
@@ -392,6 +420,8 @@ final class Island {
         tunnelDrawn(far);
         pierDrawn(far);
         lighthouse(far);
+        // the second lighthouse on the far side, the castles on the hill island
+        Landmark.atSea(far, null);
     }
 
     // ---- the lighthouse on the top: its foot (how far round the plinth, how high), its tower
@@ -656,9 +686,15 @@ final class Island {
 
     /** The island in facets, ring on ring of its profile, round in sectors: sand, rock, grass. */
     private static void slopes(DrawList d) {
+        slopes(d, IX, IZ, PR, PH, 0f, true);
+        slopes(d, HX, HZ, HR, HH, 1.7f, false);
+    }
+
+    /** An island's slopes round its middle (cx, cz) by its profile, its shore wobbling by turn; the tunnel's mouths left out if it has them. */
+    private static void slopes(DrawList d, float IX, float IZ, float[] PR, float[] PH, float phase, boolean tunnel) {
         int sectors = SECTORS;
         for (int s = 0; s < sectors; s++) {
-            float a = (s + 0.5f) * 2f * (float) Math.PI / sectors, w = wob(a);
+            float a = (s + 0.5f) * 2f * (float) Math.PI / sectors, w = wob(a + phase);
             float sn = (float) Math.sin(a), cs = (float) Math.cos(a);
             for (int k = 1; k < PR.length; k++) {
                 float r0 = PR[k - 1] * w, r1 = PR[k] * w, h0 = PH[k - 1], h1 = PH[k];
@@ -687,7 +723,7 @@ final class Island {
                     mat = DrawList.GRASS;
                 }
                 // where the tunnel's mouths are, the rock's piece is left out: the portal stands there
-                if (s == Tunnel.SECTOR && k == Tunnel.IN_FACE || s == (Tunnel.SECTOR + sectors / 2) % sectors && k == Tunnel.OUT_FACE) continue;
+                if (tunnel && (s == Tunnel.SECTOR && k == Tunnel.IN_FACE || s == (Tunnel.SECTOR + sectors / 2) % sectors && k == Tunnel.OUT_FACE)) continue;
                 d.box(cx, cy, cz, wide, thick, longHalf, turn, color, mat);
             }
         }

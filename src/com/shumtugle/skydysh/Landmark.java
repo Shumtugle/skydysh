@@ -14,13 +14,13 @@ package com.shumtugle.skydysh;
  */
 final class Landmark {
     // ---- what each is, and where ----
-    static final int OPERA = 1, ROTUNDA = 2, WINTER_GARDEN = 3, SOUTH_PALACE = 4, MUSEUM = 5, BELVEDERE = 6,
+    static final int OPERA = 1, ROTUNDA = 2, WINTER_GARDEN = 3, SOUTH_PALACE = 4, MUSEUM = 5, TERRACE_PALACE = 6,
             SANDSTONE_CHURCH = 7, BASILICA = 8, COLOURED_CASTLE = 9, RIDGE_CASTLE = 10, PORT_KEEP = 11, PARK_CASTLE = 12,
             MARINA_BASILICA = 13, CLOCK_TOWER = 14, LIGHTHOUSE = 16, WHITE_CATHEDRAL = 17;
 
     /** The blocks the town's landmarks stand in: kind, column, row. */
     static final int[][] BLOCKS = {
-        {MUSEUM, -1, 5}, {OPERA, 1, 6}, {ROTUNDA, -4, 6}, {WINTER_GARDEN, 2, 6}, {SOUTH_PALACE, 2, 3}, {BELVEDERE, -3, 8},
+        {MUSEUM, -1, 5}, {OPERA, 1, 6}, {ROTUNDA, -4, 6}, {WINTER_GARDEN, 2, 6}, {SOUTH_PALACE, 2, 3}, {TERRACE_PALACE, -3, 8},
         {SANDSTONE_CHURCH, -7, 6}, {BASILICA, -4, 2}, {PARK_CASTLE, 8, 2}, {MARINA_BASILICA, 8, 0}, {CLOCK_TOWER, 7, 0},
         {WHITE_CATHEDRAL, -7, 4},
     };
@@ -45,15 +45,18 @@ final class Landmark {
 
     // ---- the frame: where the building's middle is set, how it is turned and scaled ----
     private final DrawList d, small;
+    /** Where its walls and roofs go for her; null when only drawn. */
     private final City.Cell cell;
     private float ox, oz, s = 1f;
-    // the building faces south: its x runs west (-x), its z south (-z)
+    // which way it faces: south (-1: its x runs west, its z south) or north (1)
+    private float f = -1f;
+
     private float wx(float x) {
-        return ox - x * s;
+        return ox + f * x * s;
     }
 
     private float wz(float z) {
-        return oz - z * s;
+        return oz + f * z * s;
     }
 
     // a height the recipe's ground is raised to (the terraced palace stands on its terraces)
@@ -68,6 +71,13 @@ final class Landmark {
         cell = c;
         d = c.boxes;
         small = c.detail;
+    }
+
+    /** Drawn into d (all of it), its walls into c if any. */
+    private Landmark(DrawList d, City.Cell c) {
+        cell = c;
+        this.d = d;
+        small = d;
     }
 
     // ---- the parts ----
@@ -106,13 +116,13 @@ final class Landmark {
      * side of them along (ax, az), so thick: the pack's frame, turned and scaled with the rest.
      */
     private void board(DrawList to, float fx, float fy, float fz, float hx, float hy, float hz, float ax, float az, float half, float thick, int col) {
-        float sx = -(hx - fx), sy = hy - fy, sz = -(hz - fz);
+        float sx = f * (hx - fx), sy = hy - fy, sz = f * (hz - fz);
         float len = (float) Math.sqrt(sx * sx + sy * sy + sz * sz);
         if (len < 1e-4f) return;
         sx /= len;
         sy /= len;
         sz /= len;
-        float bx = -ax, bz = -az, bl = (float) Math.sqrt(bx * bx + bz * bz);
+        float bx = f * ax, bz = f * az, bl = (float) Math.sqrt(bx * bx + bz * bz);
         bx /= bl;
         bz /= bl;
         float nx = -bz * sy, ny = bz * sx - bx * sz, nz = bx * sy;
@@ -191,6 +201,7 @@ final class Landmark {
 
     /** In her way: a footprint in the building's frame, up to so high. */
     private void wall(float x0, float z0, float x1, float z1, float top) {
+        if (cell == null) return;
         float ax = wx(x0), bx = wx(x1), az = wz(z0), bz = wz(z1);
         cell.wall(Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz), wy(top) + City.WALK_TOP);
     }
@@ -198,7 +209,7 @@ final class Landmark {
     /** A body she may stand on top of: its footprint and its roof, registered as the town's houses are. */
     private void house(float x, float z, float w, float dd, float top) {
         wall(x - w * 0.5f, z - dd * 0.5f, x + w * 0.5f, z + dd * 0.5f, top);
-        cell.house(wx(x), wz(z), w * 0.5f * s, dd * 0.5f * s, wy(top) + City.WALK_TOP, 0f, -1f, 0f);
+        if (cell != null) cell.house(wx(x), wz(z), w * 0.5f * s, dd * 0.5f * s, wy(top) + City.WALK_TOP, 0f, -1f, 0f);
     }
 
     // ---- the recipes ----
@@ -255,7 +266,7 @@ final class Landmark {
             }
             portico(r * 0.98f, r * 0.76f, 0.6f, h * 0.5f, 4, trim);
             wall(-r, -r * deep, r, r * deep, h);
-            cell.house(wx(0f), wz(0f), r * 0.8f * s, r * deep * 0.8f * s, wy(h) + City.WALK_TOP, 0f, -1f, 0f);
+            if (cell != null) cell.house(wx(0f), wz(0f), r * 0.8f * s, r * deep * 0.8f * s, wy(h) + City.WALK_TOP, 0f, -1f, 0f);
         } else {
             palace(2f * r, 1.34f * r, h, wall, trim, roof, 9, true, true);
             dome(0f, h * 0.94f, -r * 0.1f, r * 0.57f, h * 0.65f, roof, 0.84f);
@@ -373,7 +384,7 @@ final class Landmark {
             float px = fx * (w * 0.5f + 0.03f), pz = fz * (w * 0.5f + 0.03f);
             small.box(wx(px), wy(cy), wz(pz), (fz != 0f ? rr : 0.03f) * s, rr * s, (fx != 0f ? rr : 0.03f) * s, null, 0xFFF4D6, DrawList.GLOW);
             small.box(wx(px * 1.002f), wy(cy), wz(pz * 1.002f), (fz != 0f ? rr * 1.13f : 0.02f) * s, rr * 1.13f * s, (fx != 0f ? rr * 1.13f : 0.02f) * s, null, GOLD, DrawList.GOLD);
-            cell.clock(wx(px * 1.02f), wy(cy), wz(pz * 1.02f), -fx, -fz, rr * s, Clocks.HANDS);
+            if (cell != null) cell.clock(wx(px * 1.02f), wy(cy), wz(pz * 1.02f), f * fx, f * fz, rr * s, Clocks.HANDS);
         }
         wall(-w * 0.64f, -w * 0.64f, w * 0.64f, w * 0.64f, h * 0.82f);
     }
@@ -422,7 +433,7 @@ final class Landmark {
             case WINTER_GARDEN: l.winterGarden(19f, 31f, COPPER, IVORY, COPPER); break;
             case SOUTH_PALACE: l.palace(46f, 27f, 15f, IVORY, SAND, SLATE, 13, true, false); break;
             case MUSEUM: l.palace(26f, 15f, 12f, SAND, IVORY, COPPER, 7, false, true); break;
-            case BELVEDERE: l.belvedere(); break;
+            case TERRACE_PALACE: l.terracePalace(); break;
             case SANDSTONE_CHURCH: l.church(16f, 18f, SAND, IVORY, SLATE, true); break;
             case BASILICA: l.church(23f, 36f, WHITE, IVORY, COPPER, true); break;
             case PARK_CASTLE: l.castle(29f, 25f, 11f, IVORY, ROSE, COPPER, false); break;
@@ -434,8 +445,102 @@ final class Landmark {
         l.trees(x0, z0);
     }
 
+    // ---- out of the town ----
+
+    /** The castle of the white ridge: on the ridge's crest east of the pass, over the road, on a rock of its own. */
+    static final float RIDGE_X = 46f;
+
+    static float ridgeZ() {
+        return City.ridgeMid(RIDGE_X);
+    }
+
+    /** Whether (x, z) is under the ridge castle or its rock, give or take so much. */
+    static boolean onRidge(float x, float z, float more) {
+        return Math.abs(x - RIDGE_X) < 18f + more && Math.abs(z - ridgeZ()) < 11f + more;
+    }
+
+    /** The ridge castle, into the cell of the ridge it stands in. */
+    static void ridgeCastle(City.Cell c) {
+        Landmark l = new Landmark(c);
+        float z = ridgeZ(), top = City.ridge(RIDGE_X, z);
+        l.ox = RIDGE_X;
+        l.oz = z;
+        // the rock it stands on, from the slopes up to its floor
+        c.boxes.box(RIDGE_X, top - 5f, z, 18f, 5.4f, 10.5f, null, 0x9A8F80, DrawList.STONE);
+        c.boxes.box(RIDGE_X, top - 9f, z, 15f, 4f, 8.5f, null, 0x8E8476, DrawList.STONE);
+        c.wall(RIDGE_X - 18f, z - 10.5f, RIDGE_X + 18f, z + 10.5f, top + 0.4f);
+        l.lift = top;
+        l.castle(34f, 19f, 18f, WHITE, SAND, SLATE, false);
+    }
+
+    /**
+     * A lighthouse: a plinth, a tower narrowing up in bands of the wall and the trim by turns, a
+     * gallery with its rail round the lantern, the glass lit from within, a dome on it.
+     */
+    private void lighthouse(float h, float w, int wall, int trim, int roof) {
+        drum(0f, 0f, 0f, 0.5f, w * 0.69f, 1f, trim);
+        for (int i = 0; i < 5; i++) {
+            float r1 = w * (0.52f - 0.046f * i), r2 = r1 - w * 0.046f;
+            // each band a little narrower up it: two drums, the upper one the narrower
+            drum(0f, 0.5f + i * h * 0.138f, 0f, h * 0.069f, r1, 1f, i % 2 == 0 ? wall : trim);
+            drum(0f, 0.5f + i * h * 0.138f + h * 0.069f, 0f, h * 0.069f, (r1 + r2) * 0.5f, 1f, i % 2 == 0 ? wall : trim);
+        }
+        float g = 0.5f + h * 0.69f;
+        drum(0f, g, 0f, 0.56f, w * 0.43f, 1f, trim);
+        for (int i = 0; i < 16; i++) {
+            double a = 2 * Math.PI * i / 16;
+            column(w * 0.41f * (float) Math.cos(a), g + 0.56f, w * 0.41f * (float) Math.sin(a), 1f, 0.04f, DARK);
+        }
+        drum(0f, g + 0.56f, 0f, h * 0.11f, w * 0.29f, 1f, GLASS);
+        d.box(wx(0f), wy(g + 0.56f + h * 0.055f), wz(0f), w * 0.16f * s, h * 0.045f * s, w * 0.16f * s, null, 0xFFD45A, DrawList.GLOW);
+        for (int i = 0; i < 12; i++) {
+            double a = 2 * Math.PI * i / 12;
+            column(w * 0.28f * (float) Math.cos(a), g + 0.56f, w * 0.28f * (float) Math.sin(a), h * 0.11f, 0.06f, trim);
+        }
+        dome(0f, g + 0.56f + h * 0.11f, 0f, w * 0.34f, h * 0.1f, roof, 1f);
+        window(0f, 0.6f, w * 0.5f, 0.84f, 1.9f, trim, true);
+        wall(-w * 0.5f, -w * 0.5f, w * 0.5f, w * 0.5f, g + 0.56f);
+    }
+
+    // the second lighthouse: on the big island's far side, south, on the rocks over the sand
+    static final float SOUTH_LIGHT_A = (float) Math.PI, SOUTH_LIGHT_R = 104f;
+
+    private static float[] southLight() {
+        float w = Island.wob(SOUTH_LIGHT_A), x = Island.IX + (float) Math.sin(SOUTH_LIGHT_A) * SOUTH_LIGHT_R * w;
+        float z = Island.IZ + (float) Math.cos(SOUTH_LIGHT_A) * SOUTH_LIGHT_R * w;
+        return new float[]{x, Math.max(City.WATER, Island.height(x, z)) + 1.6f, z};
+    }
+
+    // the castles on the hill island: the coloured castle west, the port keep east, both facing the town
+    static final float COLOURED_X = Island.HX - 26f, KEEP_X = Island.HX + 25f, CASTLES_Z = Island.HZ + 3f;
+
+    /** What stands out at sea, drawn (into the island's picture); or its walls only, into the cell of the town c. */
+    static void atSea(DrawList d, City.Cell c) {
+        float[] p = southLight();
+        Landmark l = new Landmark(d, c);
+        l.ox = p[0];
+        l.oz = p[2];
+        l.lift = p[1];
+        if (c == null) {
+            // the rock it stands on, from the sea bed up
+            d.box(p[0], (p[1] + City.WATER - 6f) * 0.5f, p[2], 5f, (p[1] - City.WATER + 6f) * 0.5f, 5f, null, 0x8E8476, DrawList.STONE);
+        } else {
+            c.wall(p[0] - 5f, p[2] - 5f, p[0] + 5f, p[2] + 5f, p[1]);
+        }
+        l.lighthouse(27f, 5.4f, WHITE, BRICK, SLATE);
+        for (int k = 0; k < 2; k++) {
+            Landmark m = new Landmark(d, c);
+            m.f = 1f;
+            m.ox = k == 0 ? COLOURED_X : KEEP_X;
+            m.oz = CASTLES_Z;
+            m.lift = Island.height(m.ox, m.oz) - 0.2f;
+            if (k == 0) m.castle(27f, 20f, 14f, OCHRE, ROSE, BRICK, true);
+            else m.castle(23f, 16f, 17f, SAND, BRICK, SLATE, true);
+        }
+    }
+
     /** The terraced palace: the palace on two broad terraces of the trim, steps up their middle. */
-    private void belvedere() {
+    private void terracePalace() {
         float w = 34f, dd = 16f;
         for (int k = 0; k < 2; k++) {
             float tw = w + 6f + (1 - k) * 4f, tz = 2f + (1 - k) * 1.5f;

@@ -1244,7 +1244,7 @@ final class City implements Ground {
         for (int k = 0; k < trees; k++) {
             float tx = x0 + 4f + rnd.nextFloat() * (CELL - 8f), tz = z0 + 6f + rnd.nextFloat() * (CELL - 12f);
             float h = 6.5f + rnd.nextFloat() * 3.5f;
-            if (onRoute(tx, tz, 6f) || j == RIDGE_J + 1 && tz < z0 + CLIFF_ON + 3f && Math.abs(tx - routeX(tz)) < CLIFF_REACH + 3f || j == EDGE_J && tz < z0 + 10f || inQuarry(tx, tz, 3f) || Mountain.near(tx, tz) || Volcano.ground(tx, tz) > VOLCANO_TREES || Mine.near(tx, tz, Mine.CLEAR) || Club.near(tx, tz, 8f) || Club.onRoad(tx, tz, 3f) || Trail.on(tx, tz, 4f)) continue;
+            if (onRoute(tx, tz, 6f) || j == RIDGE_J + 1 && tz < z0 + CLIFF_ON + 3f && Math.abs(tx - routeX(tz)) < CLIFF_REACH + 3f || j == EDGE_J && tz < z0 + 10f || inQuarry(tx, tz, 3f) || Mountain.near(tx, tz) || Volcano.ground(tx, tz) > VOLCANO_TREES || Mine.near(tx, tz, Mine.CLEAR) || Club.near(tx, tz, 8f) || Club.onRoad(tx, tz, 3f) || Trail.on(tx, tz, 4f) || Landmark.onRidge(tx, tz, 3f)) continue;
             // on the ridge, up its slope where it stands; on the volcano's foot
             tree(c, c.detail, rnd, tx, Math.max(ridge(tx, tz), Volcano.ground(tx, tz)) - 0.1f, tz, h);
             c.wall(tx - 0.2f, tz - 0.2f, tx + 0.2f, tz + 0.2f);
@@ -1333,6 +1333,7 @@ final class City implements Ground {
             }
         }
         cliffs(c, x0, mid - depth, mid + depth, 0);
+        if (Landmark.RIDGE_X >= x0 && Landmark.RIDGE_X < x0 + CELL) Landmark.ridgeCastle(c);
     }
 
     // the cliffs either side of the pass: how far out from the road they reach at the foot, how
