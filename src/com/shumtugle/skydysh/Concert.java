@@ -429,7 +429,9 @@ final class Concert {
     static final float KEYS_IN = 1.17f, BENCH_U = PIANO_U - KEYS_IN - 0.42f;
     /** How high the middle of the piano's body is over the boards (its keys a little over that). */
     static final float BODY_UP = 0.76f;
-    static final int GOWN = 0xD9A84E, GOWN_FOLD = 0xC69440, TRAIN = 0x7E5622, SPANGLE = 0xFFF4D0;
+    static final int GOWN = 0xD9A84E, GOWN_LIGHT = 0xE6B860, GOWN_FOLD = 0xB8863A, TRAIN = 0x7E5622, SPANGLE = 0xFFF4D0;
+    /** The skirt in so many gores round her. */
+    static final int GORES = 16;
     private static final float[] tilt = new float[9];
 
     /** A number from 0 to 1 that does not follow from the one before. */
@@ -492,22 +494,30 @@ final class Concert {
         } else {
             FolkPack.sitter(d, m, x, y, z, face, 1f, 0f, 0f);
         }
-        // the gown: over the lap, then falling to the boards in four panels, an A all round the
-        // bench, before the knees furthest; its folds down the front; a short train behind
+        // the gown: gores of cloth all round her, from the waist out and down to the boards, an A
+        // that is round, not a box: before her each gore first runs out along the lap to the knee and
+        // falls from there, the furthest out; behind, it falls over the bench's back edge; a sash at
+        // the waist, a short train behind on the boards
+        float waist = seat + 0.2f;
+        for (int k = 0; k < GORES; k++) {
+            double a = (k + 0.5) * 2.0 * Math.PI / GORES;
+            float co = (float) Math.cos(a), si = (float) Math.sin(a), front = Math.max(0f, co);
+            // the waist (hips' width); where it leaves the body (the knee before her, the seat's edge else); the hem
+            float wf = 0.12f * co, ws = 0.16f * si;
+            float kf = co * (0.22f + 0.3f * front * front), ks = si * (0.24f + 0.04f * front), ky = seat + 0.05f + 0.07f * front;
+            float hr = 0.5f + 0.18f * front, hf = co * hr + 0.06f * front, hs = si * (0.46f + 0.06f * front);
+            float across = (float) (2.0 * Math.PI / GORES) * 0.9f;
+            float lean = 0.05f * (float) Math.sin(clock * 1.3f + k);
+            int tone = (k & 1) == 0 ? GOWN : GOWN_LIGHT;
+            panel(d, room, u + wf, waist, v + ws, u + kf, ky, v + ks, -si, co, across * 0.22f + 0.03f, tone);
+            panel(d, room, u + kf, ky, v + ks, u + hf + lean * co, stage, v + hs, -si, co, across * hr * 0.5f + 0.02f, tone);
+        }
+        // underneath, the lining: where gores part, cloth shows through, not the dark
+        room.box(d, u + 0.12f, (stage + seat) * 0.5f, v, 0.32f, (seat - stage) * 0.5f, 0.33f, GOWN_FOLD, DrawList.POLISHED);
+        room.box(d, u + 0.25f, seat + 0.06f, v, 0.25f, 0.06f, 0.18f, GOWN_FOLD, DrawList.POLISHED);
+        room.box(d, u, waist + 0.02f, v, 0.12f, 0.03f, 0.16f, GOWN_FOLD, DrawList.POLISHED);
+        room.box(d, u - 0.58f, stage + 0.01f, v - 0.05f, 0.22f, 0.01f, 0.18f, TRAIN, DrawList.POLISHED);
         float top = seat + 0.1f;
-        room.box(d, u + 0.24f, seat + 0.09f, v, 0.25f, 0.06f, 0.19f, GOWN, DrawList.POLISHED);
-        panel(d, room, u + 0.47f, seat + 0.13f, v, u + 0.64f, stage, v, 0f, 1f, 0.3f, GOWN);
-        panel(d, room, u - 0.12f, top, v, u - 0.3f, stage, v, 0f, 1f, 0.34f, GOWN);
-        for (int e = -1; e <= 1; e += 2)
-            panel(d, room, u + 0.18f, top, v + e * 0.3f, u + 0.18f, stage, v + e * 0.52f, 1f, 0f, 0.45f, GOWN);
-        // folds down the side the hall sees, and down the front
-        for (int k = -2; k <= 2; k++)
-            panel(d, room, u + 0.18f + k * 0.15f, top - 0.03f, v - 0.31f, u + 0.18f + k * 0.19f, stage, v - 0.535f, 1f, 0f, 0.014f, GOWN_FOLD);
-        for (int k = -2; k <= 2; k++)
-            panel(d, room, u + 0.49f, seat + 0.1f, v + k * 0.08f, u + 0.66f, stage, v + k * 0.11f, 0f, 1f, 0.012f, GOWN_FOLD);
-        // a sash at the waist, the colour of the folds
-        room.box(d, u, seat + 0.17f, v, 0.13f, 0.035f, 0.17f, GOWN_FOLD, DrawList.POLISHED);
-        room.box(d, u - 0.5f, stage + 0.01f, v - 0.08f, 0.2f, 0.01f, 0.2f, TRAIN, DrawList.POLISHED);
         // the spangles: points of light over the skirt and the train, brighter as the music grows
         if (!lit()) return;
         float shine = playing() ? 0.4f + 0.6f * loud : 0.25f;
@@ -521,10 +531,12 @@ final class Concert {
                 sy = stage + 0.025f;
                 sv = v - 0.08f + (a - 0.5f) * 0.36f;
             } else {
-                // on the skirt's side to the hall, a little out from it
-                su = u - 0.25f + a * 0.85f;
+                // on the skirt, on the side to the hall: round it at that height, a little out
+                double ang = -Math.PI * (0.15 + 0.7 * a);
+                float r = 0.5f - 0.28f * b + 0.03f;
+                su = u + (float) Math.cos(ang) * r;
                 sy = stage + 0.04f + b * (top - 0.04f - stage);
-                sv = v - 0.52f + 0.22f * b - 0.03f;
+                sv = v + (float) Math.sin(ang) * r;
             }
             room.box(d, su, sy, sv, 0.008f, 0.008f, 0.008f, SPANGLE, DrawList.GLOW);
         }

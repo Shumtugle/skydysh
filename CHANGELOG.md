@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.27
+
+- The pianist's gown was four flat boards round the bench: she sat in a box. Now sixteen gores
+  of cloth all round her, from the waist out and down to the boards, two golds by turns: before
+  her each runs along the lap to the knee and falls from there; behind, it falls over the bench's
+  edge. A lining under them where they part; the sash; a short train. The spangles sit on it.
+- The piano and the pianist on her bench are in the way now: no walking through them.
+
 ## 1.6.26
 
 - The pianist was not seen on the phone: a full hall is more people than a frame draws, and the

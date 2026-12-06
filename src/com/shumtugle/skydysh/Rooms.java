@@ -688,6 +688,9 @@ final class Rooms {
             in.box(d, pu - Concert.KEYS_IN + 0.03f, py + 0.08f, pv + v, 0.06f, 0.02f, 0.025f, 0x111114, DrawList.PLAIN);
         Concert.lid(d, in, pu, py, pv);
         in.box(d, Concert.BENCH_U, sy + 0.24f, pv, 0.2f, 0.24f, 0.28f, 0x111114, DrawList.POLISHED);
+        // the piano and the pianist on her bench, her gown round it, in her way
+        in.solid(pu - Concert.KEYS_IN - 0.12f, pv - 0.78f, pu + 1.58f, pv + 0.78f, sy + 1.05f);
+        in.solid(Concert.BENCH_U - 0.75f, pv - 0.62f, pu - Concert.KEYS_IN - 0.12f, pv + 0.62f, sy + 1.4f);
         in.done();
         return in;
     }
