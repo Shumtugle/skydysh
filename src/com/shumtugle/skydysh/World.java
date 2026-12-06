@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.31";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.32";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -11481,6 +11481,7 @@ final class World {
             if (p.truck() && dx * dx + dz * dz < 45f * 45f) kit.inBed(d, p, rescue != null && rescue.wanting());
         }
         shore.draw(d, city, eyeX, eyeZ, time);
+        if (indoors == null) Terrace.people(d, eyeX, eyeZ, time);
         if (archive != null) archive.draw(d, r);
         else if (mend != null) mend.draw(d, r, time);
         else if (parked != null) Archive.drawCopter(d, parked, parked.broken ? Archive.AT_CONTROLS : Archive.NOBODY);

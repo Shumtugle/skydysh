@@ -2207,6 +2207,7 @@ final class City implements Ground {
         if (g >= 0) {
             long h = hash(i, j, 13);
             Stacks.build(c, i, j, g, (int) (h & 3), ((h >>> 2) & 1) == 0, false, GENE_LO, GENE_HI);
+            if (Terrace.at(i, j)) Terrace.build(c);
             return;
         }
         float a = FRONT, b = CELL - FRONT;

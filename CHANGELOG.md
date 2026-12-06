@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.32
+
+- The open court of the block west of home, onto the street, is a café's terrace now (Terrace):
+  nine little tables, two teal chairs to each, parasols of cream and teal over every other one;
+  coffee in white cups on saucers, the crema on it, before those who sit there, a cake on a plate
+  here and there; pots of bay along the street's edge.
+- People sit at the tables, their hands at their cups, turned a little to whoever sits across as
+  they talk, now and then one lifting a cup.
+- Along the court's south wall the bar: a counter of wood under marble, the coffee machine with
+  cups warming on it, a jar of biscuits, the till; a striped awning, a cup drawn in light over it;
+  the barista behind it.
+- At its north end a cart of cakes: pink, on wheels, a glass case on it, two shelves of little
+  cakes in rows, cream and a berry on each; a striped awning on four posts; the seller behind it.
+
 ## 1.6.31
 
 - The blocks drawn from real plans had their sheds and kiosks built as the town builds: a box of

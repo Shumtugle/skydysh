@@ -1,0 +1,20 @@
+# The café's terrace in the open court west of home: from the street, from among the tables,
+# the bar, the cart of cakes, from above.
+screen 1096 2560
+wait 0.4
+free
+hour 130
+at 260 283 0
+wait 0.5
+eye 262 3 289 -1.5708 0.05
+shot t1
+eye 243 1.6 285 -1.2 -0.08
+shot t2
+eye 236 1.7 300 2.6 -0.12
+shot t3
+eye 230 1.7 280 3.1416 -0.08
+shot t4
+eye 238 1.7 297.5 0.35 -0.05
+shot t5
+eye 234 45 289 0 -1.5
+shot t6

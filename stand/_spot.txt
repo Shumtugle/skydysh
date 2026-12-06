@@ -1,0 +1,12 @@
+screen 1096 2560
+wait 0.4
+free
+hour 120
+at 260 283 0
+wait 0.5
+eye 262 3 283 -1.5708 0.1
+shot a1
+eye 262 3 283 0 0.1
+shot a2
+eye 225 70 283 0 -1.45
+shot a3
