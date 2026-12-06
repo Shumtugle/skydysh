@@ -256,6 +256,7 @@ release, each seen on the stand before the phone.
 - 1.6.33 The terrace fuller: twelve tables, more people, queues; its own bossa.
 - 1.6.34 The bossa kept for the shopping centre to come; the terrace sings its own lounge song.
 - 1.6.35 The pass's page says only what happened.
+- 1.6.36 No border round the town; the roads out through roundabouts: the great circle with gate towers, the laboratory's ring.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

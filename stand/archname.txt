@@ -9,12 +9,12 @@ restart
 free
 at -480 600 0
 wait 0.3
-eye -480 3 632 0 0.36
+eye -480 3 656 0 0.36
 wait 0.1
 shot n0
-eye -446 6 641 -1.36 0.12
+eye -446 6 665 -1.36 0.12
 wait 0.1
 shot n1
-eye -470 9 668 -2.6 -0.12
+eye -470 9 692 -2.6 -0.12
 wait 0.1
 shot n2

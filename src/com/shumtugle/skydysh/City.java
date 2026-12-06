@@ -121,6 +121,15 @@ final class City implements Ground {
         return ROUTE_X + ROUTE_SWING * k * (float) Math.sin(t / ROUTE_WAVE);
     }
 
+    /**
+     * Where the way north runs at z: round the great circle by its east lane, then the road out's
+     * middle. For what finds its way along the roads.
+     */
+    static float wayX(float z) {
+        float e = Circus.eastX(z);
+        return Float.isNaN(e) ? routeX(z) : e;
+    }
+
     /** The village square's middle, x. */
     static float villageX() {
         return routeX(VILLAGE_Z);
@@ -129,6 +138,9 @@ final class City implements Ground {
     /** Whether (x, z) is on the road out, or the village square. */
     static boolean onRoute(float x, float z, float margin) {
         if (z < EDGE_J * CELL - CURB) return false;
+        // the roundabouts: their road; asked with room to spare (for what is kept off it), their islands too
+        if (Circus.ring(x, z, margin) >= 0) return margin >= 0f || Circus.lane(x, z, margin);
+        if (z < Circus.exitZ(Circus.GREAT) && Math.abs(x - routeX(z)) < Circus.OUT[Circus.GREAT]) return false;
         if (Math.abs(z - VILLAGE_Z) < SQUARE_HALF + margin && Math.abs(x - villageX()) < SQUARE_HALF + margin) return true;
         return z < VILLAGE_Z && Math.abs(x - routeX(z)) < ROUTE_HALF + margin;
     }
@@ -656,7 +668,10 @@ final class City implements Ground {
         }
         // past the town's last street, the country: grass, the road out, the village square, all
         // level; but for the mountain and the road up it
-        if (z > EDGE_J * CELL + CURB) return Math.max(Math.max(Mountain.ground(x, z), ridge(x, z)), Math.max(Math.max(Volcano.ground(x, z), Club.ground(x, z)), Math.max(Trail.ground(x, z), Quarry.ground(x, z))));
+        if (z > EDGE_J * CELL + CURB) {
+            if (Circus.island(x, z)) return Circus.ISLAND_TOP;
+            return Math.max(Math.max(Mountain.ground(x, z), ridge(x, z)), Math.max(Math.max(Volcano.ground(x, z), Club.ground(x, z)), Math.max(Trail.ground(x, z), Quarry.ground(x, z))));
+        }
         // the woods: their grass level with the road
         if (woodsX(x)) return 0f;
         float ox = x - Math.round(x / CELL) * CELL, oz = z - Math.round(z / CELL) * CELL;
@@ -1159,36 +1174,26 @@ final class City implements Ground {
         if (j == EDGE_J && i == EAST_I + 1) {
             // the town's north-east corner: the last crossing, the streets coming into it from the west and the south
             d.box(x0, -0.25f, z0, ROAD, 0.25f, ROAD, null, asphalt, DrawList.ASPHALT);
-            d.box(x0 + (CURB - ROAD) * 0.5f + ROAD, (CURB_TOP - 0.25f) * 0.5f, z0, (CURB - ROAD) * 0.5f, (CURB_TOP + 0.25f) * 0.5f, CURB, null, 0xC9BFAE, DrawList.STONE);
+            d.box(x0 + (CURB - ROAD) * 0.5f + ROAD, -0.02f, z0, (CURB - ROAD) * 0.5f, 0.02f, CURB, null, 0xC9BFAE, DrawList.STONE);
         }
         if (j == EDGE_J && !woods(i)) {
-            // the town's last street, its crossing, a curb and a low wall along its north side
+            // the town's last street, its crossing; along its north side a strip of stone level
+            // with it, the fields open past it
             d.box(x0, -0.25f, z0, ROAD, 0.25f, ROAD, null, asphalt, DrawList.ASPHALT);
             d.box(x0 + half, -0.25f, z0, half - ROAD, 0.25f, ROAD, null, asphalt, DrawList.ROAD);
             float cz = z0 + ROAD + (CURB - ROAD) * 0.5f;
-            d.box(x0 + half, (CURB_TOP - 0.25f) * 0.5f, cz, half, (CURB_TOP + 0.25f) * 0.5f, (CURB - ROAD) * 0.5f, null, 0xC9BFAE, DrawList.STONE);
+            d.box(x0 + half, -0.02f, cz, half, 0.02f, (CURB - ROAD) * 0.5f, null, 0xC9BFAE, DrawList.STONE);
             g0 = z0 + CURB;
-            float wz = z0 + CURB + 1.2f;
-            // the wall, broken where the road out goes through, and where the road up the mountain does
-            float r0 = routeX(wz) - ROUTE_HALF - 1.5f, r1 = routeX(wz) + ROUTE_HALF + 1.5f;
-            float m0 = Mountain.MX - Mountain.HALF - 1.5f, m1 = Mountain.MX + Mountain.HALF + 1.5f;
-            float[] cut = r0 < m0 ? new float[]{r0, r1, m0, m1} : new float[]{m0, m1, r0, r1};
-            float a = x0 + ROAD + 0.5f;
-            for (int k = 0; k <= 2; k++) {
-                float b = k < 2 ? cut[k * 2] : x0 + CELL - ROAD - 0.5f;
-                float aa = Math.max(a, x0 + 0.5f), bb = Math.min(b, x0 + CELL - 0.5f);
-                if (bb - aa >= 0.5f) {
-                    d.box((aa + bb) * 0.5f, 0.45f, wz, (bb - aa) * 0.5f, 0.45f, 0.3f, null, 0xCBB89A, DrawList.STONE);
-                    c.wall(aa, wz - 0.3f, bb, wz + 0.3f, 0.9f);
-                }
-                if (k < 2) a = Math.max(a, cut[k * 2 + 1]);
-            }
         }
+        // the roundabouts the roads out leave the town by, and the lamps round them
+        float[] lamps = new float[64];
+        int lampN = Circus.build(c, i, j, lamps);
+        for (int k = 0; k < lampN; k++) lamp(c, c.detail, lamps[k * 2], lamps[k * 2 + 1]);
         // the grass, a little under the road
         d.box(x0 + half, -0.3f, (g0 + z0 + CELL) * 0.5f, half, 0.28f, (z0 + CELL - g0) * 0.5f, null, grass, DrawList.GRASS);
         // the road out, in short straight pieces along its curve, a dashed line down its middle
-        if (z0 + CELL > EDGE_J * CELL + ROAD && z0 < VILLAGE_Z) {
-            float from = Math.max(z0, EDGE_J * CELL + ROAD), to = Math.min(z0 + CELL, VILLAGE_Z - SQUARE_HALF);
+        if (z0 + CELL > Circus.exitZ(Circus.GREAT) && z0 < VILLAGE_Z) {
+            float from = Math.max(z0, Circus.exitZ(Circus.GREAT) - 0.5f), to = Math.min(z0 + CELL, VILLAGE_Z - SQUARE_HALF);
             for (float z = from; z < to; z += 4f) {
                 float za = z, zb = Math.min(to, z + 4f), xa = routeX(za), xb = routeX(zb);
                 if (Math.abs((xa + xb) * 0.5f - x0 - half) > half + ROUTE_HALF + 4f) continue;
@@ -1230,7 +1235,7 @@ final class City implements Ground {
     }
 
     /** A turn about the up axis, row by row (a fresh array: boxes keep their own). */
-    private static float[] yawFrame(float a) {
+    static float[] yawFrame(float a) {
         float cy = (float) Math.cos(a), sy = (float) Math.sin(a);
         return new float[]{cy, 0f, sy, 0f, 1f, 0f, -sy, 0f, cy};
     }
@@ -1244,7 +1249,7 @@ final class City implements Ground {
         for (int k = 0; k < trees; k++) {
             float tx = x0 + 4f + rnd.nextFloat() * (CELL - 8f), tz = z0 + 6f + rnd.nextFloat() * (CELL - 12f);
             float h = 6.5f + rnd.nextFloat() * 3.5f;
-            if (onRoute(tx, tz, 6f) || j == RIDGE_J + 1 && tz < z0 + CLIFF_ON + 3f && Math.abs(tx - routeX(tz)) < CLIFF_REACH + 3f || j == EDGE_J && tz < z0 + 10f || inQuarry(tx, tz, 3f) || Mountain.near(tx, tz) || Volcano.ground(tx, tz) > VOLCANO_TREES || Mine.near(tx, tz, Mine.CLEAR) || Club.near(tx, tz, 8f) || Club.onRoad(tx, tz, 3f) || Trail.on(tx, tz, 4f) || Landmark.onRidge(tx, tz, 3f)) continue;
+            if (onRoute(tx, tz, 6f) || Circus.near(tx, tz, 3f) || j == RIDGE_J + 1 && tz < z0 + CLIFF_ON + 3f && Math.abs(tx - routeX(tz)) < CLIFF_REACH + 3f || j == EDGE_J && tz < z0 + 10f || inQuarry(tx, tz, 3f) || Mountain.near(tx, tz) || Volcano.ground(tx, tz) > VOLCANO_TREES || Mine.near(tx, tz, Mine.CLEAR) || Club.near(tx, tz, 8f) || Club.onRoad(tx, tz, 3f) || Trail.on(tx, tz, 4f) || Landmark.onRidge(tx, tz, 3f)) continue;
             // on the ridge, up its slope where it stands; on the volcano's foot
             tree(c, c.detail, rnd, tx, Math.max(ridge(tx, tz), Volcano.ground(tx, tz)) - 0.1f, tz, h);
             c.wall(tx - 0.2f, tz - 0.2f, tx + 0.2f, tz + 0.2f);
@@ -1252,7 +1257,7 @@ final class City implements Ground {
         if (rnd.nextInt(2) == 0) {
             float bx = x0 + 6f + rnd.nextFloat() * (CELL - 12f), bz = z0 + 8f + rnd.nextFloat() * (CELL - 16f);
             float r = 0.8f + rnd.nextFloat() * 1.2f;
-            if (!onRoute(bx, bz, 4f) && !(j == EDGE_J && bz < z0 + 10f) && !inQuarry(bx, bz, 3f) && !Mountain.near(bx, bz) && !Volcano.near(bx, bz) && !Mine.near(bx, bz, Mine.CLEAR) && !Club.near(bx, bz, 8f) && !Club.onRoad(bx, bz, 3f) && !Trail.on(bx, bz, 3f) && ridge(bx, bz) < 0.2f) {
+            if (!onRoute(bx, bz, 4f) && !Circus.near(bx, bz, 2f) && !(j == EDGE_J && bz < z0 + 10f) && !inQuarry(bx, bz, 3f) && !Mountain.near(bx, bz) && !Volcano.near(bx, bz) && !Mine.near(bx, bz, Mine.CLEAR) && !Club.near(bx, bz, 8f) && !Club.onRoad(bx, bz, 3f) && !Trail.on(bx, bz, 3f) && ridge(bx, bz) < 0.2f) {
                 c.detail.box(bx, r * 0.55f, bz, r, r * 0.6f, r * 0.85f, yawFrame(rnd.nextFloat() * 3f), 0x9C968A, DrawList.STONE);
                 c.wall(bx - r * 0.8f, bz - r * 0.7f, bx + r * 0.8f, bz + r * 0.7f, r * 1.1f);
             }
@@ -1961,8 +1966,8 @@ final class City implements Ground {
 
     /**
      * A cell of the woods past the town's ends: grass, firs and broad trees close together, bushes
-     * under them, a boulder now and then; along the town's last street a curb, and the trees kept
-     * back from it. The east woods' first cell has the town's last crossing in it and its street
+     * under them, a boulder now and then; along the town's last street a strip of stone level with
+     * it, and the trees kept back from it. The east woods' first cell has the town's last crossing in it and its street
      * north; and by the sea it runs out onto the wild shore (see wildShore).
      */
     // the trees: on a grid so far apart, so many of its places left empty, shifted about so far
@@ -1974,19 +1979,19 @@ final class City implements Ground {
         Random rnd = new Random(hash(i, j, 12));
         float x0 = i * CELL, z0 = j * CELL, half = CELL * 0.5f;
         int grass = 0x6F9447, asphalt = 0x5E4844, curb = 0xC9BFAE;
-        float cw = CURB - ROAD, cy = (CURB_TOP - 0.25f) * 0.5f, ch = (CURB_TOP + 0.25f) * 0.5f;
+        float cw = CURB - ROAD;
         // where the grass begins and ends across the cell, and the trees, kept back from the street
         float a = x0, b = x0 + CELL, ta = x0 + 2f, tb = x0 + CELL - 2f;
         if (i == EAST_I + 1) {
             // the last crossing, its street north; the curb along their east side
             d.box(x0, -0.25f, z0, ROAD, 0.25f, ROAD, null, asphalt, DrawList.ASPHALT);
             if (j < EDGE_J) d.box(x0, -0.25f, z0 + half, ROAD, 0.25f, half - ROAD, null, asphalt, DrawList.ROAD);
-            d.box(x0 + ROAD + cw * 0.5f, cy, z0 + half, cw * 0.5f, ch, half + (j == SHORE ? ROAD : 0f), null, curb, DrawList.STONE);
+            d.box(x0 + ROAD + cw * 0.5f, -0.02f, z0 + half, cw * 0.5f, 0.02f, half + (j == SHORE ? ROAD : 0f), null, curb, DrawList.STONE);
             a = x0 + CURB;
             ta = x0 + CURB + WOOD_BACK;
         } else if (i == WEST_I - 1) {
             // the curb along the west side of the town's last street
-            d.box(x0 + CELL - ROAD - cw * 0.5f, cy, z0 + half, cw * 0.5f, ch, half + (j == SHORE ? ROAD : 0f), null, curb, DrawList.STONE);
+            d.box(x0 + CELL - ROAD - cw * 0.5f, -0.02f, z0 + half, cw * 0.5f, 0.02f, half + (j == SHORE ? ROAD : 0f), null, curb, DrawList.STONE);
             b = x0 + CELL - CURB;
             tb = x0 + CELL - CURB - WOOD_BACK;
         }

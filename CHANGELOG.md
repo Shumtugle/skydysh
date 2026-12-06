@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.6.36
+
+- The town's border is gone: no raised curb along its last street on the north, east and west, no
+  low wall past it; a strip of stone level with the road, the fields and woods open beyond.
+- The roads out leave through roundabouts off the last street (Circus). The great circle where the
+  road north leaves: a ring of two lanes round a wide island, paving round a fountain, a column on
+  a stepped plinth with three lesser ones round it, gilt tops, jets arching in, lamps round the
+  island and the ring; past it, two square brick gate towers either side of the road, belfries and
+  copper spires. The canal bridge's south ramp now starts where the road leaves the circle.
+- The laboratory's ring: smaller, grass on its island, a dark pylon lit in the laboratory's colour.
+  The mountain stands 40 m further north so the road's foot leaves the ring and passes the arch
+  (moved with it). The way down from the mountain goes round the ring by its west side.
+- The way north on the map goes round the great circle by its east lane (road nodes every 16 m);
+  the wheel, let go on a ring, settles to the way round it.
+
 ## 1.6.35
 
 - The pass's page in the book: "What happened" says only that there is a village beyond the ridge,

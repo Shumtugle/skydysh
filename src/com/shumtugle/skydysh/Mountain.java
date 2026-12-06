@@ -21,7 +21,7 @@ final class Mountain {
     }
 
     // the mountain: its middle, its foot's reach, the flat on top (how high, how far across)
-    static final float MX = -480f, MZ = 930f, R = 270f, TOP = 150f, PLATEAU = 30f;
+    static final float MX = -480f, MZ = 970f, R = 270f, TOP = 150f, PLATEAU = 30f;
     // the road: half its width, how many times round, where it starts (on the south side, a
     // heading as the town's go: 0 along +z), so far a piece
     static final float HALF = 4.5f, TURNS = 2f, A0 = (float) Math.PI, PIECE = 6f;
@@ -184,9 +184,9 @@ final class Mountain {
         return Math.abs(x - MX) < 1.6f && z > DOOR_Z - 1.6f && z < DOOR_Z + 0.2f && Math.abs(y - (TOP + PODIUM_HIGH)) < 1f;
     }
 
-    // ---- the arch over the road's foot, just off the town's last street, square to it: two
-    // piers, the name on the span between them ----
-    static final float ARCH_Z = City.EDGE_J * City.CELL + City.ROAD + 2.6f;
+    // ---- the arch over the road's foot, just past the ring it leaves the town's last street by
+    // (see Circus), square to it: two piers, the name on the span between them ----
+    static final float ARCH_Z = Circus.exitZ(Circus.LAB) + 2.6f;
     static final float PIER_OFF = HALF + 1.6f, PIER_HALF = 0.8f, ARCH_HIGH = 9f, SPAN_HALF = 0.9f, NAME_MARGIN = 0.45f;
 
     // ---- the name on the slope, toward the town: great white letters, each standing on the grass ----
@@ -217,7 +217,7 @@ final class Mountain {
         return TOP * (R - r) / (R - PLATEAU);
     }
 
-    /** The road's foot: straight up from the town's last street to where it starts round. */
+    /** The road's foot: straight up from the ring off the town's last street to where it starts round. */
     static float footZ() {
         return MZ - roadR(A0);
     }
@@ -225,7 +225,7 @@ final class Mountain {
     /** The road's height at (x, z); NaN if (x, z) is not on it. */
     static float road(float x, float z) {
         float dx = x - MX, dz = z - MZ;
-        if (Math.abs(dx) < HALF && z > City.EDGE_J * City.CELL && z < footZ() + HALF) return 0f;
+        if (Math.abs(dx) < HALF && z > Circus.exitZ(Circus.LAB) - 1f && z < footZ() + HALF) return 0f;
         float r = (float) Math.sqrt(dx * dx + dz * dz);
         if (r > R + 2f * HALF + 1f || r < PLATEAU - 1f) return Float.NaN;
         float t = (float) Math.atan2(dx, dz);
@@ -282,7 +282,7 @@ final class Mountain {
                         t = u;
                     }
             }
-            while (t > A0 && n * 2 + 2 < out.length - 4) {
+            while (t > A0 && n * 2 + 2 < out.length - 40) {
                 float rr = roadR(t);
                 out[n * 2] = MX + rr * (float) Math.sin(t);
                 out[n * 2 + 1] = MZ + rr * (float) Math.cos(t);
@@ -293,6 +293,8 @@ final class Mountain {
         out[n * 2] = MX;
         out[n * 2 + 1] = footZ();
         n++;
+        // round the ring the traffic's way, by its west side, to the street
+        n = Circus.arc(Circus.LAB, 0f, -(float) Math.PI, out, n);
         out[n * 2] = MX;
         out[n * 2 + 1] = City.EDGE_J * City.CELL;
         n++;
@@ -840,11 +842,11 @@ final class Mountain {
     /**
      * The road up, in pieces: the asphalt, a dashed line on it, the stone wall under its outer
      * edge down to the slope, the rail along that edge, a low kerb of rock along the inner; and the
-     * foot of it, straight from the town's last street.
+     * foot of it, straight from the ring off the town's last street.
      */
     private static void road(DrawList d) {
         int asphalt = 0x5E4844, stone = 0x9A8F80, rail = 0xD9D9D2, kerb = 0x8A8276;
-        float fz0 = City.EDGE_J * City.CELL + City.ROAD, fz1 = footZ();
+        float fz0 = Circus.exitZ(Circus.LAB) - 0.5f, fz1 = footZ();
         d.box(MX, -0.12f, (fz0 + fz1) * 0.5f, HALF, 0.12f, (fz1 - fz0) * 0.5f + HALF, null, asphalt, DrawList.ASPHALT);
         // it runs on onto the deck: drawn only up to the deck's edge
         float end = A0 + SPAN - (float) Math.asin((DECK_X1 - MX) / roadR(A0 + SPAN));

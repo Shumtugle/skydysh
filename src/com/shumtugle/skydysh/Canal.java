@@ -87,7 +87,9 @@ final class Canal {
     // the high bridge on the road out: where it crosses, the deck's top, how far its ramps run
     // south and north of the water, how far the deck runs flat past the water either side
     static final float ROAD_Z = 770f, DECK_TOP = Island.YACHT_DECK + Island.MAST + 2.4f;
-    static final float RAMP_S = 105f, RAMP_N = 72f, FLAT = 4f;
+    static final float FLAT = 4f, RAMP_N = 72f;
+    // the south ramp starts where the road leaves the great circle (see Circus)
+    static final float RAMP_S = ROAD_Z - HALF - COPING - FLAT - Circus.exitZ(Circus.GREAT) - 0.6f;
 
     private Canal() {
     }

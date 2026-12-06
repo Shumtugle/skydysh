@@ -12,26 +12,26 @@ restart
 free
 at -480 600 0
 wait 0.3
-eye -470 4 638 -0.4 0.16
+eye -470 4 662 -0.4 0.16
 wait 0.1
 shot a0
-eye -480 2.4 636 0 0.16
+eye -480 2.4 660 0 0.16
 wait 0.1
 shot a1
-eye -470 9 668 -2.6 -0.12
+eye -470 9 692 -2.6 -0.12
 wait 0.1
 shot a2
-eye -458 155 893 -1.45 -0.25
+eye -458 155 933 -1.45 -0.25
 wait 0.1
 shot t0
-eye -470 158 870 -0.75 -0.3
+eye -470 158 910 -0.75 -0.3
 wait 0.1
 shot t1
-eye -512 157 875 0.75 -0.3
+eye -512 157 915 0.75 -0.3
 wait 0.1
 shot t2
 eye off
-drivein -492 895.5 -1.5708
+drivein -492 935.5 -1.5708
 wait 0.4
 pedal 0.9 0 0 0 x
 pedal 0.8 160 0 0 x
@@ -41,7 +41,7 @@ shot r0
 pedal 1.6 0 0 0 x
 pedal 3 0 0 0 x
 where
-drivein -483.6 902.75 3.1416
+drivein -483.6 942.75 3.1416
 wait 0.4
 pedal 0.6 0 0 0 x
 pedal 1.2 -160 0 0 x

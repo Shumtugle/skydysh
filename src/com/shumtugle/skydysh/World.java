@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.35";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.36";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -5080,8 +5080,11 @@ final class World {
             if (p.z > City.EDGE_J * City.CELL + City.CURB) {
                 // out of the town: along the road out, if it is on it or near, the way it runs here
                 d = 9f;
-                if (Math.abs(p.x - City.routeX(p.z)) < City.ROUTE_HALF + 6f && p.z < City.VILLAGE_Z - City.SQUARE_HALF) {
-                    float run = (float) Math.atan2(City.routeX(p.z + 1f) - City.routeX(p.z - 1f), 2f);
+                float round = Circus.round(p.x, p.z);
+                if (!Float.isNaN(round) || Math.abs(p.x - City.routeX(p.z)) < City.ROUTE_HALF + 6f && p.z < City.VILLAGE_Z - City.SQUARE_HALF
+                        && p.z > Circus.exitZ(Circus.GREAT)) {
+                    // round a ring, its way round; on the road out, the way it runs
+                    float run = !Float.isNaN(round) ? round : (float) Math.atan2(City.routeX(p.z + 1f) - City.routeX(p.z - 1f), 2f);
                     for (int back = 0; back < 2; back++) {
                         float to = run + back * (float) Math.PI, e = to - p.heading;
                         while (e > Math.PI) e -= 2f * (float) Math.PI;

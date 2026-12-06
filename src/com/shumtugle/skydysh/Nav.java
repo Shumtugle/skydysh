@@ -21,7 +21,7 @@ final class Nav {
     // how often the way is found again (seconds); a turn counted as one past so much (radians)
     static final float AGAIN = 0.4f, TURN = 0.6f;
     // the road out, in nodes so far apart (meters)
-    static final float ROAD_STEP = 32f;
+    static final float ROAD_STEP = 16f;
     // columns to either side of her and the place, and at most so many in all
     static final int MARGIN = 2, COLUMNS = 160;
     // how long the line flashes once it is found anew off the old one (seconds)
@@ -135,7 +135,7 @@ final class Nav {
 
     private float nodeX(int n) {
         if (n < cols * rows) return (lo + n / rows) * City.CELL;
-        return City.routeX(roadZ(n - cols * rows));
+        return City.wayX(roadZ(n - cols * rows));
     }
 
     private float nodeZ(int n) {

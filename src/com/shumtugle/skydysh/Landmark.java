@@ -398,6 +398,45 @@ final class Landmark {
         boxSmall(px + fx * 0.05f, y, pz + fz * 0.05f, fz != 0f ? ww : 0.1f, hh, fx != 0f ? ww : 0.1f, GLASS);
     }
 
+    /**
+     * A gate tower: square, of brick, tall; a plinth and bands of pale stone up it, slits of
+     * windows; a belfry with two arched openings each side under a cornice, a spire of copper.
+     */
+    private void gateTower(float h, float w) {
+        box(0f, 0f, 0f, w * 1.2f, 1.1f, w * 1.2f, IVORY);
+        box(0f, 1.1f, 0f, w, h * 0.7f - 1.1f, w, BRICK);
+        for (float y : new float[]{h * 0.24f, h * 0.47f, h * 0.7f - 0.35f}) box(0f, y, 0f, w * 1.06f, 0.35f, w * 1.06f, IVORY);
+        for (int side = 0; side < 4; side++)
+            for (float y : new float[]{h * 0.3f, h * 0.53f}) sideWindow(side, w, y, w * 0.12f, h * 0.09f, IVORY);
+        // the belfry: a little narrower, its corners pale, two openings a side
+        float b0 = h * 0.7f, b1 = h * 0.84f;
+        box(0f, b0, 0f, w * 0.94f, b1 - b0, w * 0.94f, BRICK);
+        for (float x : new float[]{-0.42f, 0.42f})
+            for (float z : new float[]{-0.42f, 0.42f}) box(w * x, b0, w * z, w * 0.14f, b1 - b0, w * 0.14f, IVORY);
+        for (int side = 0; side < 4; side++) {
+            float fx = side == 1 ? 1f : side == 3 ? -1f : 0f, fz = side == 0 ? 1f : side == 2 ? -1f : 0f;
+            for (float o : new float[]{-0.2f, 0.2f}) {
+                float px = fx * w * 0.47f + fz * o * w, pz = fz * w * 0.47f + fx * o * w;
+                float ow = w * 0.15f, oh = (b1 - b0) * 0.62f;
+                boxSmall(px, b0 + (b1 - b0) * 0.18f, pz, fz != 0f ? ow : 0.12f, oh, fx != 0f ? ow : 0.12f, DARK);
+                boxSmall(px, b0 + (b1 - b0) * 0.18f + oh, pz, fz != 0f ? ow * 0.7f : 0.12f, ow * 0.35f, fx != 0f ? ow * 0.7f : 0.12f, DARK);
+            }
+        }
+        box(0f, b1, 0f, w * 1.1f, 0.45f, w * 1.1f, IVORY);
+        cone(0f, b1 + 0.45f, 0f, w * 0.6f, h - b1 - 0.45f, COPPER, 8);
+        wall(-w * 0.62f, -w * 0.62f, w * 0.62f, w * 0.62f, h);
+    }
+
+    /** The two gate towers either side of a road going north from (x, z), so far out each side of its middle. */
+    static void gateTowers(City.Cell c, float x, float z, float gap, float h, float w) {
+        for (int e = -1; e <= 1; e += 2) {
+            Landmark l = new Landmark(c);
+            l.ox = x + e * gap;
+            l.oz = z;
+            l.gateTower(h, w);
+        }
+    }
+
     // ---- setting one down ----
 
     /** The landmark of the block from (x0, z0) built into the cell: the court paved, the building on it. */
