@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.23";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.24";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1222,7 +1222,7 @@ final class World {
 
     private void openStory(int kind) {
         if (kind < 1) return;
-        story = Story.of(kind);
+        story = Story.of(kind, (kindsWon & (1 << kind)) != 0);
         letGo();
         host.buzz(20);
         host.sound(Synth.TOCK, 0.3f, 1.2f);
@@ -10845,7 +10845,7 @@ final class World {
         int kind = free ? 0 : kindOf(mission.round);
         String[] now = Lang.has("now." + kind + "." + wordKey) ? Lang.lines("now." + kind + "." + wordKey, mission.round, null)
                 : Lang.has("now." + wordKey) ? Lang.lines("now." + wordKey, mission.round, null) : new String[0];
-        story = Story.now(Lang.lines(wordKey, mission.round, null)[0], now, kind);
+        story = Story.now(Lang.lines(wordKey, mission.round, null)[0], now, kind, kind > 0 && (kindsWon & (1 << kind)) != 0);
         letGo();
         host.buzz(20);
         host.sound(Synth.TOCK, 0.3f, 1.2f);

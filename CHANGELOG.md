@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.24
+
+- A job's page tells the job. What it leaves the player (the helicopter to fly when you like,
+  the containers in the list at home, the navigator everywhere) is a part of its own, "Now", shown
+  on the page only once the job is won.
+- Gone: the black cherry's "Then" (the island opened, the way home) and the puppy's "then the way
+  home is yours": what comes after a job is told when it comes.
+
 ## 1.6.23
 
 - The concert briefing's lines fit the glass now: "to the north of the old town" had run off its

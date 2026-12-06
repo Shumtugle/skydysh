@@ -31,9 +31,13 @@ final class Story {
         this.lines = lines;
     }
 
-    /** The story of a mission of the kind (the hunt 1, the folder 2, the delivery 3, the call out 4). */
-    static Story of(int kind) {
-        String[] body = Lang.lines("story." + kind, 0, null);
+    /**
+     * The story of a mission of the kind (the hunt 1, the folder 2, the delivery 3, the call out 4).
+     * What the job leaves with the player (a part of its own, "story.N.then") is shown only once
+     * the job is done: the job's words tell the job, never what comes after it.
+     */
+    static Story of(int kind, boolean done) {
+        String[] body = body(kind, done);
         String[] call = Lang.lines("story.back", 0, null);
         String[] all = new String[body.length + 2];
         System.arraycopy(body, 0, all, 0, body.length);
@@ -46,12 +50,12 @@ final class Story {
      * What to do now: the word at the top as the title, what it asks this moment, then the job's
      * story (of its kind; 0, none) under a head of its own.
      */
-    static Story now(String word, String[] now, int kind) {
+    static Story now(String word, String[] now, int kind, boolean done) {
         java.util.ArrayList<String> all = new java.util.ArrayList<String>();
         all.add("#" + word);
         for (String l : now) all.add(l);
         if (kind > 0) {
-            String[] body = Lang.lines("story." + kind, 0, null);
+            String[] body = body(kind, done);
             all.add("");
             for (String l : body) all.add(l.startsWith("#") ? "=" + l.substring(1) : l);
         }
@@ -59,6 +63,17 @@ final class Story {
         all.add("");
         all.add("~" + call[0]);
         return new Story(all.toArray(new String[0]));
+    }
+
+    /** A job's page: its story, and once it is done, what it has left with the player. */
+    private static String[] body(int kind, boolean done) {
+        String[] body = Lang.lines("story." + kind, 0, null);
+        if (!done || !Lang.has("story." + kind + ".then")) return body;
+        String[] then = Lang.lines("story." + kind + ".then", 0, null);
+        String[] all = new String[body.length + then.length];
+        System.arraycopy(body, 0, all, 0, body.length);
+        System.arraycopy(then, 0, all, body.length, then.length);
+        return all;
     }
 
     void update(float dt) {
