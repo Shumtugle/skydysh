@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.20
+
+- The delivery's briefing said "what next, I will tell you there": a speaker the game has not got.
+  A job's words are its task told, nobody's voice. Now: "the next goal shows at the warehouse",
+  in the briefing and on the job's page in the book. No other line of the game speaks as anyone.
+
 ## 1.6.19
 
 - The delivery's briefing (and its page in the book of jobs) promised home at the end, but the
