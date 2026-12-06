@@ -430,6 +430,15 @@ final class Stacks {
         if (r.nextInt(3) == 0) blade(small, r, true, x - hx + 1.4f, z - hz, -1, base + 1.5f, 5 + r.nextInt(8));
     }
 
+    // the least ground a building of a plan stands on to be built at all; how tall it may be for its width
+    static final float SHED = 40f, SHED_HIGH = 3.6f, SLENDER = 2.6f;
+
+    /** A building's height kept to its ground: no more than SLENDER times its width. */
+    static float slender(float h, float area) {
+        if (area < SHED) return Math.min(h, SHED_HIGH);
+        return Math.min(h, Math.max(SHED_HIGH, SLENDER * (float) Math.sqrt(area)));
+    }
+
     /**
      * A block built from gene g into the cell (i, j), turned and mirrored so: every rectangle a
      * box of its building's height (kept between lo and hi), the building's own wall and facade;
@@ -454,6 +463,17 @@ final class Stacks {
         float[] q = new float[4];
         boolean laddered = false;
         int n = Genes.rects(g);
+        // a building of a real plan as small as a kiosk or a shed is left out: in the town's way of
+        // building it is a box with a shop window on it, standing alone; a little bigger, no taller
+        // than so many times its own width
+        float[] area = new float[nb];
+        for (int k = 0; k < n; k++) {
+            int b = Genes.rect(g, k, turns, mirror, bx0, bz0, q);
+            area[b] += (q[2] - q[0]) * (q[3] - q[1]);
+        }
+        // (in the stacks the towers stand as they are: their crowns are worked out from the plan alone)
+        if (!tall) for (int b = 0; b < nb; b++) height[b] = slender(height[b], area[b]);
+        else java.util.Arrays.fill(area, SHED);
         // the round building's block: its drum left out, built by itself with its foyer and lift
         int drum = -1;
         if (Tower.in(i, j))
@@ -463,7 +483,7 @@ final class Stacks {
             }
         for (int k = 0; k < n; k++) {
             int b = Genes.rect(g, k, turns, mirror, bx0, bz0, q);
-            if (b == drum) continue;
+            if (b == drum || area[b] < SHED) continue;
             float x0 = q[0], z0 = q[1], x1 = q[2], z1 = q[3], h = height[b];
             float cx = (x0 + x1) * 0.5f, cz = (z0 + z1) * 0.5f, hx = (x1 - x0) * 0.5f, hz = (z1 - z0) * 0.5f;
             d.box(cx, h * 0.5f, cz, hx, h * 0.5f, hz, null, wall[b], facade[b]);

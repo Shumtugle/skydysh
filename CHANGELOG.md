@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.31
+
+- The blocks drawn from real plans had their sheds and kiosks built as the town builds: a box of
+  a building's height with a shop window on it, standing alone at a corner, a door in it. A
+  building of a plan on less than 40 square metres is left out now; the rest rise no higher than
+  2.6 times their own width (a narrow one no longer a tower of a few metres across). The stacks
+  are as they were.
+
 ## 1.6.30
 
 - The castle of the white ridge: white, four round towers under slate cones, a gatehouse, on a
