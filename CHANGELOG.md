@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.23
+
+- The concert briefing's lines fit the glass now: "to the north of the old town" had run off its
+  right edge. Its page in the book says only where the hall stands; the colonnade, the lyre over
+  the door, the pianist's habits and "come back whenever you like" are gone.
+- Every line of the screen's messages, in both languages, measured in the screen's own letters
+  against the glass; the few that ran over (the factory delivery, and in English the tower herd,
+  the tow report, the safe, the mending and the folder report) are rewrapped.
+
 ## 1.6.22
 
 - Darts are thrown now, not aimed with a sight. A dart in her hand at the foot of the frame; a

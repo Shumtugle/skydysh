@@ -243,6 +243,7 @@ release, each seen on the stand before the phone.
 - 1.6.20 No one speaks in the jobs' words: the delivery's next goal shows at the warehouse.
 - 1.6.21 No promises of what comes next in the jobs' words: the delivery's and the night race's last lines gone.
 - 1.6.22 Darts thrown by a flick: a real flight, slowed close on good hits; Anna; the back room warmer.
+- 1.6.23 The concert's words fit the glass and say only the job; every screen line measured.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.
