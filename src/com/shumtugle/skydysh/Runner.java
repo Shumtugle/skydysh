@@ -1075,8 +1075,12 @@ final class Runner {
         return state == SWIM;
     }
 
+    /** Something small cradled at her chest in both arms (the puppy): walked with so, not run. */
+    boolean cradling;
+
     private String motion() {
         if (state == SWIM) return Frida.SWIM;
+        if (cradling && state != AIR && state != CLIMB && state != SLIDE) return speed > 0.4f ? Frida.CRADLE_WALK : Frida.CRADLE;
         if (state == CLIMB) return Frida.PULL;
         if (state == AIR && clock - beatAt < 0.35f) return "leap_air";
         if (throwing() >= 0f && state != AIR) return "throw";
@@ -1091,6 +1095,7 @@ final class Runner {
 
     private float motionTime() {
         if (state == SWIM) return strokes;
+        if (cradling && state != AIR && state != CLIMB && state != SLIDE) return speed > 0.4f ? stride * 2f * (float) Math.PI : 0f;
         if (state == CLIMB) return (clock - stateAt) * CLIMB_UP / (Stroll.PULL_RISE * SIZE);
         if (state == AIR && clock - beatAt < 0.35f) return 0.3f + (clock - beatAt) * 1.4f;
         if (throwing() >= 0f && state != AIR) return throwing();

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.41
+
+- The vets': on her way from the pickup to the door with the puppy she could get back into the
+  pickup (walked against it, or its wheel's sign tapped); the walk in then went on with her at the
+  wheel, and nothing moved any more. Now she cannot get in while she takes the puppy in, and if
+  she is in somehow, she is put out again and goes on to the door.
+- The puppy is carried at her chest in both arms, lying across her forearms, one hand under its
+  front, one under its back, her head bent to it; she walks so (a pose worked out, the legs
+  walking, the arms kept to it). Swimming back it is still under her arm.
+
 ## 1.6.40
 
 - At the heap, the charge set, she goes back to stand by the pickup's side at its bed, turned to

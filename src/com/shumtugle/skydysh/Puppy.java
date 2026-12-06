@@ -100,12 +100,12 @@ final class Puppy {
     // ---- drawing ----
 
     static final int COAT = 0xC8955E, PATCH = 0xF2E6D0, NOSE = 0x1A1614;
-    private final float[] rot = new float[9], hand = new float[3];
+    private final float[] rot = new float[9], hand = new float[3], other = new float[3];
     private float px, py, pz, c, sn, s;
 
     /**
-     * The puppy: in the water, its head and back over it, paddling; carried, under her arm; at the
-     * wheel, on the seat beside her.
+     * The puppy: in the water, its head and back over it, paddling; carried, at her chest in both
+     * arms (swimming back, under her arm); at the wheel, on the seat beside her.
      */
     void draw(DrawList d, Runner r, Pickup driving) {
         if (step == DONE || r.hidden) return;
@@ -123,6 +123,17 @@ final class Puppy {
             float cy = (float) Math.cos(driving.heading), sy = (float) Math.sin(driving.heading);
             float across = -2f * Pickup.SEAT_X;
             begin(hand[0] + cy * across, hand[1] + 0.05f, hand[2] - sy * across, driving.heading, 1f);
+            body(d, false);
+            return;
+        }
+        if (r.cradling) {
+            // at her chest, across it, on her two forearms: its head by her left hand
+            r.bone("hand_l", hand);
+            r.bone("hand_r", other);
+            float hx = hand[0] - other[0], hz = hand[2] - other[2];
+            // lying on them, not in them: a little over the hands and out from her
+            float fx = (float) Math.sin(r.heading) * 0.05f, fz = (float) Math.cos(r.heading) * 0.05f;
+            begin((hand[0] + other[0]) * 0.5f + fx, (hand[1] + other[1]) * 0.5f - 0.04f, (hand[2] + other[2]) * 0.5f + fz, (float) Math.atan2(hx, hz), 0.95f);
             body(d, false);
             return;
         }

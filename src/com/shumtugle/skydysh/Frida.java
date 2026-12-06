@@ -345,6 +345,10 @@ final class Frida {
     static final String LOUNGE = "lounge";
     /** Another: standing, a thing held in both hands before the chest (see Stroll.hold). */
     static final String HOLD = "hold";
+    /** Another: a small thing cradled at the chest in both arms, standing (see Stroll.cradle). */
+    static final String CRADLE = "cradle";
+    /** Another: the same, walking (t, the stride's point, radians). */
+    static final String CRADLE_WALK = "cradle_walk";
     /** Another: on a sofa, a book open in both hands, the head bent over it (see Stroll.read). */
     static final String READ = "read";
     /** Another: standing, the arms down, nodding once to someone (t, seconds; see Stroll.nod). */
@@ -394,6 +398,14 @@ final class Frida {
         }
         if (motion.equals(HOLD)) {
             Stroll.hold(moves, pq, pp);
+            return true;
+        }
+        if (motion.equals(CRADLE)) {
+            Stroll.cradle(moves, 0f, 0f, pq, pp);
+            return true;
+        }
+        if (motion.equals(CRADLE_WALK)) {
+            Stroll.cradle(moves, t, 1f, pq, pp);
             return true;
         }
         if (motion.equals(LOUNGE)) {

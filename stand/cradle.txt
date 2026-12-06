@@ -1,0 +1,48 @@
+# The puppy carried at her chest in both arms: out of the sea, on the promenade, from before her and from aside; then walking with it.
+# The puppy at sea (1.4.29): the crowd at the water's edge alive about it, shifting, walking,
+# talking in twos, calling out with cupped hands, wading in to the knee; seen a while. Then at the
+# vets' with the puppy: driven into the bay, out of the pickup, led to the door, the glass doors
+# sliding open, in through them, shut behind her; out on the pavement; the report and, on the same
+# screen, the archive next (1.4.31). In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+mission 5
+close
+at 540 -24 2.9
+wait 3
+shot c0
+wait 2.5
+shot c1
+wait 2.5
+shot c2
+at 552 -27 3.6
+wait 6
+shot c3
+at 527 -34.5 1.5708
+wait 2
+shot c4
+wait 3
+shot c5
+wait 4
+shot c6
+at 538 -38.5 0
+wait 1.5
+shot c7
+wait 2
+shot c8
+at 543.6 -55.6 3.1416
+wait 1
+where
+at 550 -14 0
+wait 1
+where
+eye 550 1.4 -11.2 3.1416 -0.08
+shot q0
+eye 552.2 1.3 -13 -1.5708 -0.05
+shot q1
+eye off
+finger down 0 548 1400
+wait 1.2
+shot q2
+finger up 0 548 1400

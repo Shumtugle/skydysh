@@ -299,6 +299,63 @@ final class Stroll {
         }
     }
 
+    // a small thing cradled at the chest in both arms: the hands so far under the shoulders and
+    // before them, the left under its front, the right under its back, so far out each side
+    static final float CRADLE_LOW = 0.4f, CRADLE_FORE = 0.24f, CRADLE_LEFT = 0.15f, CRADLE_RIGHT = 0.11f;
+
+    /** Her own way of walking with something cradled: an even stride, the arms kept to it. */
+    static final Way CRADLING = new Way();
+
+    static {
+        CRADLING.stride = 0.34f;
+        CRADLING.arms = 0f;
+        CRADLING.hips = 0.6f;
+        CRADLING.stoop = 0.02f;
+        CRADLING.elbows = 0.2f;
+        CRADLING.bounce = 0.6f;
+    }
+
+    /**
+     * Walking (so much: 0 standing, 1 walking) at a point of the stride, a small thing cradled at
+     * the chest in both arms, one under its front, one under its back, held close (see CRADLE_*):
+     * as pose() gives it.
+     */
+    static void cradle(Moves mv, float phase, float walking, float[] q, float[] p) {
+        int n = mv.bone.length;
+        if (turn == null || turn.length != n * 4) {
+            turn = new float[n * 4];
+            g = new float[n * 4];
+            pos = new float[n * 3];
+        }
+        Way w = CRADLING;
+        for (int b = 0; b < n; b++) set(b, 0f, 0f, 0f, 1f);
+        float a = walking, sl = (float) Math.sin(phase), cl = (float) Math.cos(phase);
+        leg(THIGH_L, CALF_L, FOOT_L, BALL_L, phase, w, a);
+        leg(THIGH_R, CALF_R, FOOT_R, BALL_R, phase + (float) Math.PI, w, a);
+        axis(PELVIS, 0f, 1f, 0f, -0.05f * w.hips * sl * a);
+        then(PELVIS, 0f, 0f, 1f, 0.03f * w.hips * cl * a);
+        // upright, a little back over what she carries; the head bent to it
+        axis(SPINE1, 1f, 0f, 0f, 0.02f);
+        axis(NECK, 1f, 0f, 0f, 0.12f);
+        axis(HEAD, 1f, 0f, 0f, 0.1f);
+        chain(mv, w.hips * sl * a * 0.6f);
+        float ty = pos[ARM_L * 3 + 1] - CRADLE_LOW, tz = pos[ARM_L * 3 + 2] - CRADLE_FORE;
+        reach(mv, ARM_L, FORE_L, HAND_L, -1f, -CRADLE_LEFT, ty, tz);
+        reach(mv, ARM_R, FORE_R, HAND_R, 1f, CRADLE_RIGHT, ty - 0.03f, tz);
+        float drop = Float.MAX_VALUE;
+        drop = Math.min(drop, pos[FOOT_L * 3 + 1] - mv.restP[FOOT_L * 3 + 1]);
+        drop = Math.min(drop, pos[BALL_L * 3 + 1] - mv.restP[BALL_L * 3 + 1]);
+        drop = Math.min(drop, pos[FOOT_R * 3 + 1] - mv.restP[FOOT_R * 3 + 1]);
+        drop = Math.min(drop, pos[BALL_R * 3 + 1] - mv.restP[BALL_R * 3 + 1]);
+        drop -= 0.006f * w.bounce * a * (float) Math.cos(2f * phase);
+        for (int b = 0; b < n; b++) {
+            mul(g, b, mv.restQ, b, q, b);
+            p[b * 3] = pos[b * 3];
+            p[b * 3 + 1] = pos[b * 3 + 1] - drop;
+            p[b * 3 + 2] = pos[b * 3 + 2];
+        }
+    }
+
     // calling out, hands cupped at the mouth: the hands so far over the head's root and before it,
     // so far apart; the head tipped up so much
     static final float CALL_UP = -0.05f, CALL_FORE = 0.13f, CALL_APART = 0.075f, CALL_TIP = 0.18f;

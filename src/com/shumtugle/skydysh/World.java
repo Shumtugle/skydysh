@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.40";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.41";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -2785,6 +2785,8 @@ final class World {
         }
         if (paused && opening == null && dispatch == null) return;
         time += dt;
+        // the puppy at her chest in both arms, on foot
+        runner.cradling = puppy != null && puppy.held() && driving == null && puppy.step != Puppy.DONE;
         // a point kept as a screen came on: its disk waits for the screen to go
         if (dispatch != null && pointKeptAt > time - POINT_SHOWN) pointKeptAt = time;
         if (opening != null) {
@@ -4845,6 +4847,8 @@ final class World {
         if (p == null || driving != null || lab != null && (lab.carrying() || lab.unpacking())) return;
         // at the heap, out to set the charge: not back in till it has gone off
         if (rescue != null && blastStage >= BLAST_TALK && blastStage <= BLAST_AFTER) return;
+        // at the vets', taking the puppy in: not back in on her way to the door
+        if (puppy != null && puppy.entering()) return;
         letGo();
         rail.reset();
         driving = p;
@@ -6492,6 +6496,11 @@ final class World {
             clinicT = 0f;
             clinicOpen = 0f;
             r.lead(doorX, doorZ - CLINIC_BEFORE, 0f);
+        }
+        // (got back in somehow on the way: out again, and on to the door)
+        if (driving != null) {
+            getOut();
+            if (clinicPart == 0) r.lead(doorX, doorZ - CLINIC_BEFORE, 0f);
         }
         clinicT += dt;
         float dx = r.x - doorX, dz = r.z - (doorZ - CLINIC_BEFORE);
