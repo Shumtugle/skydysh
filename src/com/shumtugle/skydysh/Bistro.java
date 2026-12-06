@@ -3,7 +3,8 @@ package com.shumtugle.skydysh;
 import java.util.Random;
 
 /**
- * The music of the terrace café west of home (see Terrace), made as it plays: a bossa of its own,
+ * The music of the shopping centre the town will have (not built yet; nothing plays it till then),
+ * made as it plays: a bossa of its own,
  * light and sunny, 132 beats a minute in straight eighths. It has a tune: a song of thirty-two bars,
  * A A B A, heard on a vibraphone; the next time round the vibraphone plays round the chords instead,
  * picking their notes in little runs and leaving gaps, and then the song again, now and then a tone

@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.33";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.34";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -203,8 +203,8 @@ final class World {
         float busker = lounge > 0f ? 0f : 0.7f / (1f + (mx * mx + mz * mz) / 196f);
         // the terrace café west of home plays its own song by day and into the evening
         float tx = (Terrace.X0 + Terrace.X1) * 0.5f - x, tz = (Terrace.Z0 + Terrace.Z1) * 0.5f - z;
-        float bistro = n < CAFE_NIGHT ? 0.8f / (1f + (tx * tx + tz * tz) / 350f) : 0f;
-        if (bistro < 0.03f) bistro = 0f;
+        float terrace = n < CAFE_NIGHT ? 0.8f / (1f + (tx * tx + tz * tz) / 350f) : 0f;
+        if (terrace < 0.03f) terrace = 0f;
         float bar = 0f;
         for (int j = cj - 1; j <= cj + 1; j++)
             for (int i = ci - 1; i <= ci + 1; i++) {
@@ -239,7 +239,7 @@ final class World {
             lifeOn = !lifeOn;
             lifeFor = lifeOn ? 12f + (float) Math.random() * 14f : 15f + (float) Math.random() * 30f;
         }
-        if (lifeOn && accent != Ambience.MUSIC && !stacks && lounge < 0.2f && bistro < 0.2f) {
+        if (lifeOn && accent != Ambience.MUSIC && !stacks && lounge < 0.2f && terrace < 0.2f) {
             float morning = hour > 112f && hour < 136f ? 1.4f : 1f;
             heard[life] = life == Ambience.CRICKETS ? 0.45f * n : life == Ambience.GULLS ? 0.8f * (1f - 0.8f * n)
                     : life == Ambience.CICADAS ? 0.25f : 0.5f * (1f - n) * morning;
@@ -252,8 +252,8 @@ final class World {
                 && (free || driving != null || piloting() || aboard() || chaseOn);
         // near the café its lounge has the air, and the beat gives way to it
         heard[Ambience.LOUNGE] = lounge;
-        heard[Ambience.BISTRO] = bistro;
-        float beatLevel = beat ? Math.max(0f, 1f - Math.max(lounge, bistro) * 1.6f) : 0f;
+        heard[Ambience.TERRACE] = terrace;
+        float beatLevel = beat ? Math.max(0f, 1f - Math.max(lounge, terrace) * 1.6f) : 0f;
         // at night, at the wheel, in the air or aboard (not on a chase), the neon has it instead
         boolean neon = n > NEON_NIGHT && !chaseOn && (driving != null || piloting() || aboard());
         // on a chase, and about the mine's yard, metal (fading out over the ground round it)

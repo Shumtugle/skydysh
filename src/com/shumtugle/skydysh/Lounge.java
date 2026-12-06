@@ -15,6 +15,10 @@ import java.util.Random;
  * now and then; the piano picks how it comps every two bars; now and then the drums thin to the
  * brushes' stir alone for a few bars, and come back.
  *
+ * Played as a song (the terrace café west of home has its own, see Terrace), it keeps to one: a
+ * tune of sixteen bars, A and B, in E flat, the electric piano singing it over its own chords;
+ * the next sixteen bars the chords alone; then the tune again. The turns and keys are the song's.
+ *
  * Every voice is a few lines of arithmetic: the piano a sine bent by another of the same pitch,
  * the bend dying quickly (a tine's bark, then the warm tone), a slow tremolo over all; the bass a
  * plucked tone of three partials, darkened; the brushes and the hat noise shaped and filtered.
@@ -71,8 +75,29 @@ final class Lounge {
     private int thinBars;
     private int nextRoot = -1;
 
+    // ---- the song: sixteen bars, a chord a bar, as (degree, kind); its tune, per bar, as
+    // (eighth it starts on, eighths it lasts, note), in E flat ----
+    private final boolean song;
+    private static final int SONG_KEY = 3;
+    private static final int[][] SONG = {{0, MAJ}, {5, MAJ}, {4, MIN}, {9, DOM}, {2, MIN}, {7, DOM}, {0, MAJ}, {7, DOM},
+            {5, MAJ}, {7, DOM}, {4, MIN}, {9, MIN}, {2, MIN}, {7, DOM}, {0, MAJ}, {0, MAJ}};
+    private static final int[][] TUNE = {
+        {0, 3, 67, 3, 1, 70, 4, 4, 74}, {0, 2, 72, 2, 2, 75, 4, 4, 67}, {0, 3, 70, 3, 1, 65, 4, 2, 74, 6, 2, 70},
+        {0, 4, 64, 4, 2, 67, 6, 2, 70}, {0, 3, 68, 3, 1, 72, 4, 4, 75}, {0, 2, 74, 2, 1, 72, 3, 1, 70, 4, 4, 68},
+        {0, 8, 67}, {4, 2, 65, 6, 2, 68},
+        {0, 2, 72, 2, 2, 75, 4, 2, 79, 6, 2, 75}, {0, 4, 74, 4, 4, 77}, {0, 3, 74, 3, 1, 70, 4, 4, 67},
+        {0, 2, 75, 2, 2, 74, 4, 4, 72}, {0, 2, 68, 2, 2, 72, 4, 2, 75, 6, 2, 74}, {0, 3, 74, 3, 1, 72, 4, 2, 70, 6, 2, 68},
+        {0, 8, 67}, {6, 2, 70}};
+
     Lounge(long s) {
+        this(s, false);
+    }
+
+    /** The lounge as it goes, or (song) keeping to its song. */
+    Lounge(long s, boolean song) {
+        this.song = song;
         rnd = new Random(s);
+        if (song) turnBar = -1;
         key = KEYS[rnd.nextInt(KEYS.length)];
         turn = rnd.nextInt(TURNS.length);
         comp = rnd.nextInt(COMPS.length);
@@ -91,10 +116,12 @@ final class Lounge {
 
     /** The chord of bar b of the turn: its root (a pitch class) and kind. */
     private int rootOf(int b) {
+        if (song) return (SONG_KEY + SONG[b % 16][0]) % 12;
         return (key + TURNS[turn][(b % 8) * 2]) % 12;
     }
 
     private int kindOf(int b) {
+        if (song) return SONG[b % 16][1];
         return TURNS[turn][(b % 8) * 2 + 1];
     }
 
@@ -121,7 +148,7 @@ final class Lounge {
         bar++;
         barAt = sample;
         turnBar++;
-        if (turnBar % 8 == 0 && turnBar > 0) {
+        if (!song && turnBar % 8 == 0 && turnBar > 0) {
             // a new turn now and then, a new key more seldom
             if (rnd.nextInt(3) > 0) turn = rnd.nextInt(TURNS.length);
             if (rnd.nextInt(5) == 0) key = KEYS[rnd.nextInt(KEYS.length)];
@@ -154,6 +181,12 @@ final class Lounge {
                 if (k == 3 && rnd.nextInt(4) == 0) continue;
                 event(t + k * (long) (0.004f * RATE), EV_PIANO, lastVoice[k], vel * (k == 3 ? 1.05f : 0.92f), hits[h + 1]);
             }
+        }
+        // the song's tune, every other time round, sung by the piano over its chords
+        if (song && (turnBar / 16) % 2 == 0) {
+            int[] line = TUNE[turnBar % 16];
+            for (int k = 0; k + 2 < line.length; k += 3)
+                event(at(line[k]), EV_PIANO, line[k + 2], 0.82f + rnd.nextFloat() * 0.08f, line[k + 1] * 0.5f);
         }
         // the bass: walking, a note a beat; or, at the turn's start, two to the bar
         int r = 36 + (root + 12 - 0) % 12;

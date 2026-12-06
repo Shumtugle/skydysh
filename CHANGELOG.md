@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.34
+
+- The bossa is the shopping centre's, for when the town has one: kept (Bistro), played nowhere yet.
+- The terrace café has its own song instead, in the café's way (warm, unhurried, the electric
+  piano, the walking bass, the brushes): a lounge keeping to one tune of sixteen bars, A and B, in
+  E flat, the electric piano singing it over its own chords; the next sixteen bars the chords
+  alone; then the tune again. The market café's lounge goes on as it did.
+
 ## 1.6.33
 
 - The terrace is fuller: twelve tables in four rows, every third with four chairs round it, most
