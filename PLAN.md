@@ -253,6 +253,7 @@ release, each seen on the stand before the phone.
 - 1.6.30 A castle on the ridge over the pass, a second lighthouse, the hill island with two castles.
 - 1.6.31 No sheds of the real plans standing alone as kiosks; no slivers taller than their width allows.
 - 1.6.32 A café's terrace in the open court west of home, with its bar and a cart of cakes.
+- 1.6.33 The terrace fuller: twelve tables, more people, queues; its own bossa.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

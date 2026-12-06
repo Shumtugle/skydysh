@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.6.33
+
+- The terrace is fuller: twelve tables in four rows, every third with four chairs round it, most
+  seats taken; two wait at the cake cart, two at the bar.
+- A frame draws up to 144 people now (it was 96): on a busy street the terrace's people and the
+  passers-by both stay.
+- The terrace has its own music (Bistro): a bossa of its own, 132 beats a minute in straight
+  eighths, with a tune, a song of thirty-two bars, A A B A, on a vibraphone; the next time round
+  the vibraphone plays round the chords instead, little runs with gaps, and then the song again,
+  now and then a tone higher. Under it a nylon-strung guitar plucks the chords in the bossa's push,
+  its thumb on the bass; an upright bass on the root and the fifth; a rim clicks the clave; a
+  shaker in sixteenths. Heard round the terrace by day and into the evening; the beat gives way to it.
+
 ## 1.6.32
 
 - The open court of the block west of home, onto the street, is a café's terrace now (Terrace):

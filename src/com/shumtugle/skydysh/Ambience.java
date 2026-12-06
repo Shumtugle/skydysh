@@ -15,6 +15,7 @@ import java.util.Random;
  *  - music: a busker's guitar, or an electric piano out of a bar's door, playing what the seed
  *    bank writes, piece after piece;
  *  - the café's lounge on the market square (see Lounge), played as it goes;
+ *  - the terrace café's bossa west of home (see Bistro), its own song;
  *  - the wind, high up;
  *  - and over it all, not of the town but of the game, the beat (see Groove), when the world
  *    wants it: never through the walls, never under a puzzle; at night at the wheel or in the
@@ -29,7 +30,7 @@ import java.util.Random;
 final class Ambience {
     static final int SEA = 0, ROUGH = 1, TRAFFIC = 2, FOUNTAIN = 3, BIRDS = 4, GULLS = 5, CICADAS = 6,
             CRICKETS = 7, MUSIC = 8, MUSIC_KIND = 9, WIND = 10, MUFFLE = 11, MASTER = 12, GROOVE = 13, DRIVE = 14,
-            LOUNGE = 15, NEON = 16, IRON = 17, SWAGGER = 18, CRUISE = 19, RIDE = 20, ENGINE = 21, REVS = 22, ORGAN = 23, CUE = 24, RAVE = 25, COUNT = 26;
+            LOUNGE = 15, NEON = 16, IRON = 17, SWAGGER = 18, CRUISE = 19, RIDE = 20, ENGINE = 21, REVS = 22, ORGAN = 23, CUE = 24, RAVE = 25, BISTRO = 26, COUNT = 27;
     /** CUE: the rink's moments, counted, and the last one (see Organ): so many times eight, and it. */
     static float cue(int count, int what) {
         return (count % 100000) * 8 + what;
@@ -63,6 +64,7 @@ final class Ambience {
     private final Iron iron = new Iron(System.nanoTime() ^ 0xC2B2AE3D27D4EB4FL);
     private final Neon neon = new Neon(System.nanoTime() ^ 0x9E3779B97F4A7C15L);
     private final Lounge lounge = new Lounge(System.nanoTime() ^ 0x5DEECE66DL);
+    private final Bistro bistro = new Bistro(System.nanoTime() ^ 0x2127599BF4325C37L);
     private final Ride ride = new Ride(System.nanoTime() ^ 0x94D049BB133111EBL);
     private final Organ organ = new Organ(System.nanoTime() ^ 0xD6E8FEB86659FD93L);
     private float cueWas = -1f, duck = 1f;
@@ -106,6 +108,7 @@ final class Ambience {
         if (now[CRICKETS] > 0.002f) s += crickets() * now[CRICKETS];
         if (now[MUSIC] > 0.002f && composer != null) s += music() * now[MUSIC] * (now[MUSIC_KIND] < 0.5f ? 1.7f : 0.75f);
         if (now[LOUNGE] > 0.002f) s += lounge.next() * now[LOUNGE] * 0.55f;
+        if (now[BISTRO] > 0.002f) s += bistro.next() * now[BISTRO] * 0.6f;
         if (now[WIND] > 0.002f) s += wind() * now[WIND] * 0.3f;
         // through the walls: the highs gone, the rest low
         float m = now[MUFFLE];

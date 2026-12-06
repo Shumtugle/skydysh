@@ -110,7 +110,7 @@ final class DrawList {
 
     /** Room for one more person; its floats start at folkAt(). Null if the list is full. */
     float[] person() {
-        if (folkN >= 96) return null;
+        if (folkN >= 144) return null;
         if ((folkN + 1) * FolkPack.PERSON > folk.length) {
             float[] more = new float[folk.length * 2];
             System.arraycopy(folk, 0, more, 0, folk.length);

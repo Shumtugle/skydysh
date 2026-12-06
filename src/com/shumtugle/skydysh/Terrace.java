@@ -2,14 +2,15 @@ package com.shumtugle.skydysh;
 
 /**
  * A café's terrace in the open court of a block west of home, the court that opens onto the
- * street: nine little tables under parasols, two chairs to each, coffee in cups on saucers before
+ * street: twelve little tables under parasols, two or four chairs to each, coffee in cups on saucers before
  * those who sit there, a pastry on a plate here and there; along the court's south wall the bar
  * under a striped awning, its coffee machine, its cups, the barista behind it; at the north end a
  * cart of cakes under glass, its own awning, the woman who sells them behind it.
  *
  * What stands there is built into the block's cell (build); the people are drawn as the eye comes
  * near (people): sitting at the tables with their hands at their cups, turned to one another,
- * now and then one lifting a cup; the barista and the seller standing at their counters.
+ * now and then one lifting a cup; the barista and the seller standing at their counters, two
+ * waiting at each.
  */
 final class Terrace {
     private Terrace() {
@@ -19,7 +20,7 @@ final class Terrace {
     static final int I = 3, J = 4;
     static final float X0 = 222f, X1 = 247f, Z0 = 272f, Z1 = 307f;
     // the tables: their middles across and along the court
-    static final float[] TX = {228f, 234f, 240f}, TZ = {281.5f, 289f, 296.5f};
+    static final float[] TX = {228f, 234f, 240f}, TZ = {279.6f, 285.6f, 291.6f, 297.6f};
     // a chair from its table's middle; the seat's height; the table's top
     static final float CHAIR_OFF = 0.78f, SEAT = 0.46f, TOP = 0.76f;
     // the bar along the south wall: its middle, half its length, its counter's height
@@ -64,23 +65,24 @@ final class Terrace {
         d.box(tx, y + 0.02f, tz, 0.26f, 0.02f, 0.26f, null, 0x2E2B28, DrawList.PLAIN);
         d.box(tx, y + 0.38f, tz, 0.04f, 0.36f, 0.04f, null, 0x2E2B28, DrawList.PLAIN);
         d.box(tx, y + TOP - 0.02f, tz, 0.4f, 0.02f, 0.4f, null, 0xF1ECE2, DrawList.POLISHED);
-        for (int e = -1; e <= 1; e += 2) {
-            float sx = tx + e * CHAIR_OFF;
-            small.box(sx, y + SEAT, tz, 0.22f, 0.025f, 0.22f, null, 0x2F6E6A, DrawList.PAINT);
-            small.box(sx + e * 0.21f, y + SEAT + 0.27f, tz, 0.02f, 0.26f, 0.21f, null, 0x2F6E6A, DrawList.PAINT);
+        for (int k = 0; k < seats(t); k++) {
+            float ax = SX[k], az = SZ[k], sx = tx + ax * CHAIR_OFF, sz = tz + az * CHAIR_OFF;
+            small.box(sx, y + SEAT, sz, 0.22f, 0.025f, 0.22f, null, 0x2F6E6A, DrawList.PAINT);
+            small.box(sx + ax * 0.21f, y + SEAT + 0.27f, sz + az * 0.21f, ax != 0f ? 0.02f : 0.21f, 0.26f, az != 0f ? 0.02f : 0.21f, null, 0x2F6E6A, DrawList.PAINT);
             for (int l = 0; l < 4; l++)
-                small.box(sx + (l % 2 == 0 ? -0.18f : 0.18f), y + SEAT * 0.5f, tz + (l < 2 ? -0.18f : 0.18f), 0.015f, SEAT * 0.5f, 0.015f, null, 0x3B3A36, DrawList.PLAIN);
+                small.box(sx + (l % 2 == 0 ? -0.18f : 0.18f), y + SEAT * 0.5f, sz + (l < 2 ? -0.18f : 0.18f), 0.015f, SEAT * 0.5f, 0.015f, null, 0x3B3A36, DrawList.PLAIN);
             // the cup on its saucer before the seat, if someone sits there; a cake on a plate now and then
-            if (sat(t, e)) {
-                float cx = tx + e * 0.22f, cz = tz + (e < 0 ? -0.08f : 0.08f);
+            if (sat(t, k)) {
+                float cx = tx + ax * 0.22f - az * 0.08f, cz = tz + az * 0.22f + ax * 0.08f;
                 cup(small, cx, y + TOP, cz);
                 if (r.nextInt(3) == 0) {
-                    float px = tx + e * 0.12f, pz = tz - (e < 0 ? -0.18f : 0.18f);
+                    float px = tx + ax * 0.13f + az * 0.16f, pz = tz + az * 0.13f - ax * 0.16f;
                     small.box(px, y + TOP + 0.006f, pz, 0.1f, 0.006f, 0.1f, null, 0xFFFFFF, DrawList.POLISHED);
                     cake(small, r, px, y + TOP + 0.012f, pz, 0.045f);
                 }
             }
         }
+        if (seats(t) == 4) c.wall(tx - 0.45f, tz - 1.05f, tx + 0.45f, tz + 1.05f, y + 0.9f);
         c.wall(tx - 1.05f, tz - 0.45f, tx + 1.05f, tz + 0.45f, y + 0.9f);
         // a parasol over every other table, cream or teal
         if (t % 2 == 0) {
@@ -183,10 +185,17 @@ final class Terrace {
         c.wall(x - CART_HALF - 0.15f, z - 0.6f, x + CART_HALF + 0.15f, z + 0.6f, y + 1.7f);
     }
 
-    /** Whether the seat at table t on side e (west -1, east 1) has someone in it. */
-    static boolean sat(int t, int e) {
-        int h = (t * 7 + (e + 1) * 3) % 10;
-        return h < 7;
+    // the seats round a table: west, east, south, north (which way from its middle)
+    static final float[] SX = {-1f, 1f, 0f, 0f}, SZ = {0f, 0f, -1f, 1f};
+
+    /** How many chairs table t has: four at every third, two at the rest. */
+    static int seats(int t) {
+        return t % 3 == 1 ? 4 : 2;
+    }
+
+    /** Whether seat k of table t has someone in it: most of them. */
+    static boolean sat(int t, int k) {
+        return (t * 7 + k * 3 + 1) % 10 < 8;
     }
 
     /** The people: at the tables, at the bar, at the cart; drawn while the eye is near. */
@@ -199,17 +208,17 @@ final class Terrace {
         int t = 0;
         for (float tz : TZ)
             for (float tx : TX) {
-                for (int e = -1; e <= 1; e += 2) {
-                    if (!sat(t, e)) continue;
-                    int m = (t * 11 + (e + 1) * 5 + 3) % n;
-                    float sx = tx + e * CHAIR_OFF, y = y0 + SEAT - Walkers.HIPS * FolkPack.town.size[m];
-                    // facing the table: west of it faces east (+x), east faces west
-                    float face = (float) Math.atan2(-e, 0f) + (float) Math.PI;
+                for (int k = 0; k < seats(t); k++) {
+                    if (!sat(t, k)) continue;
+                    int m = (t * 11 + k * 5 + 3) % n;
+                    float sx = tx + SX[k] * CHAIR_OFF, sz = tz + SZ[k] * CHAIR_OFF, y = y0 + SEAT - Walkers.HIPS * FolkPack.town.size[m];
+                    // facing the table
+                    float face = (float) Math.atan2(-SX[k], -SZ[k]) + (float) Math.PI;
                     // now and then a cup lifted; turned a little to whoever sits across, as they talk
-                    float phase = time * 0.23f + t * 1.7f + e;
+                    float phase = time * 0.23f + t * 1.7f + k;
                     float lift = Math.max(0f, (float) Math.sin(phase) - 0.86f) * 2.4f;
-                    float talk = 0.12f * (float) Math.sin(time * 0.7f + t * 2.1f + e * 0.9f);
-                    FolkPack.pianist(d, m, sx, y, tz, face, 1f, -0.06f, talk, 0.04f + 0.03f * (float) Math.sin(time * 1.3f + t),
+                    float talk = 0.12f * (float) Math.sin(time * 0.7f + t * 2.1f + k * 0.9f);
+                    FolkPack.pianist(d, m, sx, y, sz, face, 1f, -0.06f, talk, 0.04f + 0.03f * (float) Math.sin(time * 1.3f + t),
                             -0.08f, 0.1f, 0.01f, 0.01f + lift);
                 }
                 t++;
@@ -221,5 +230,14 @@ final class Terrace {
                 Stroll.way(0xBA51L, FolkPack.town.woman(bm)), time * 0.2f, 0f);
         FolkPack.walker(d, s, CART_X, y0, CART_Z + 0.85f, (float) Math.atan2(0f, -1f) + (float) Math.PI, 1f,
                 Stroll.way(0xCA4EL, FolkPack.town.woman(s)), time * 0.2f, 0f);
+        // two waiting at the cart, two at the bar, facing them
+        for (int q = 0; q < 4; q++) {
+            int m = (q * 13 + 21) % n;
+            boolean cart = q < 2;
+            float qx = cart ? CART_X - 0.4f + q * 1.1f : BAR_X + 1.6f + (q - 2) * 1.3f;
+            float qz = cart ? CART_Z - 1.25f - q * 0.25f : BAR_Z + 1f;
+            float face = (float) Math.atan2(0f, cart ? 1f : -1f) + (float) Math.PI;
+            FolkPack.walker(d, m, qx, y0, qz, face + (q % 2 == 0 ? 0.15f : -0.2f), 1f, Stroll.way(0x9E37L + q, FolkPack.town.woman(m)), time * 0.2f, 0f);
+        }
     }
 }
