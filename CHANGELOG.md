@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.39
+
+- The charge at the heap is taken out of her hands. Coming up to the heap at the wheel, the
+  pickup is braked to stand some 22 m short of it, the wheel kept on the road; told what it takes
+  (the charge in a bolted box in the bed; open the box), she gets out and goes to the bed's back by
+  herself, and cannot get back in till the charge has gone off. The box opened, the eye goes up
+  over the pass: she carries the charge to the heap and sets it, the eye close on it, its fuse
+  burning, sparks off it; she goes back to the pickup, and the blast is seen from up there before
+  the eye comes back to her. The fuse burns 9 s. No touches while it is shown; the wheel's sign
+  over the pickup is gone meanwhile.
+- The tow: the brum ties the rope back bumper to back bumper. Her pickup has to stand with its
+  back to his; his is drawn out of the mud backward, hers pulls going forward. The words on it say
+  so (back up to it).
+
 ## 1.6.38
 
 - The high bridge stopped a car just before its deck: its railings were kept as two walls the

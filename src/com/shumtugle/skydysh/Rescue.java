@@ -14,7 +14,7 @@ final class Rescue implements City.Extra {
     // what a step brought: nothing, come up to the heap the first time, the charge gone off, the way open
     static final int NONE = 0, AT_HEAP = 1, BLAST = 2, OPEN = 3;
     // how near the heap she is when it is first seen close; the fuse, seconds; a tick of it so often
-    static final float HEAP_NEAR = 34f, FUSE = 4f, TICK = 0.5f;
+    static final float HEAP_NEAR = 34f, FUSE = 9f, TICK = 0.5f;
 
     /** Whether mission n is a call out: the fourth, and every fifth after it. */
     static boolean its(int n) {
@@ -109,6 +109,17 @@ final class Rescue implements City.Extra {
         return true;
     }
 
+    /** A charge set at (x, y, z), facing a, wherever it is: carried there in the scene of it (see World). */
+    void forceCharge(float x, float y, float z, float a) {
+        if (!wanting()) return;
+        chargeSet = true;
+        fuse = FUSE;
+        cx = x;
+        cy = y;
+        cz = z;
+        ca = a;
+    }
+
     /** Wedged fast, the heap is a wall to what drives at it. */
     public boolean wall() {
         return fall.sealed;
@@ -136,7 +147,19 @@ final class Rescue implements City.Extra {
 
     void draw(DrawList d, Runner r, float ex, float ez) {
         fall.draw(d, r, ex, ez);
-        if (chargeSet) Kit.charge(d, cx, cy + 0.28f, cz, ca, fuse / FUSE);
+        if (chargeSet) {
+            float lit = fuse / FUSE;
+            Kit.charge(d, cx, cy + 0.28f, cz, ca, lit);
+            // the fuse burning: sparks thrown off its tip, a glow round it
+            float tip = cy + 0.28f + 0.28f + 0.08f + 0.22f * lit + 0.03f;
+            for (int k = 0; k < 6; k++) {
+                float t = fuse * 23f + k * 1.7f, sr = 0.06f + 0.1f * (0.5f + 0.5f * (float) Math.sin(t * 1.3f));
+                d.box(cx + sr * (float) Math.sin(t), tip + 0.04f + 0.08f * Math.abs((float) Math.sin(t * 0.7f)), cz + sr * (float) Math.cos(t),
+                        0.018f, 0.018f, 0.018f, null, k % 2 == 0 ? 0xFFF2B0 : 0xFF9A3A, DrawList.GLOW);
+            }
+            float pulse = 0.5f + 0.5f * (float) Math.sin(fuse * 18f);
+            d.box(cx, tip, cz, 0.08f + 0.04f * pulse, 0.08f + 0.04f * pulse, 0.08f + 0.04f * pulse, null, 0xFFB040, DrawList.GLOW);
+        }
         // the blast's light on the rocks of the pass, there and gone
         if (blastT >= 0f && blastT < FLASH) {
             float k = 1f - blastT / FLASH;

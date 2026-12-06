@@ -4,9 +4,8 @@ package com.shumtugle.skydysh;
  * The tow: out past the town and through the pass, in the fields east of the road to the village,
  * a brum's pickup has gone down into the quarry and sits in the mud at its bottom, and cannot get
  * out. It comes straight after the call out, the pass just open.
- * She takes a duty pickup there and stops by it, an end of hers to an end of his; the brum gets
- * out with his own rope from his bed, ties it to his pickup and to hers and gets back in at his
- * wheel. She tows it out and back to the brums' workshop at the town's last street, by the road
+ * She takes a duty pickup there and stops by it with her back to his; the brum gets out with
+ * his own rope from his bed, ties it to his back bumper and to hers and gets back in at his wheel. She tows it out and back to the brums' workshop at the town's last street, by the road
  * out, and leaves it in the bay painted before the workshop's gate. Then home.
  *
  * The pickup towed follows the one towing on its rope: slack, it stands; taut, it is drawn after
@@ -91,18 +90,26 @@ final class Tow {
     private final float[] door = new float[2], bedBack = new float[2], knotHis = new float[2], knotHers = new float[2];
     private float d1, d2, d3, d4, w1, w2, w3, w4;
 
-    /** How far apart the nearer ends of p and his pickup are. */
+    /**
+     * How far apart the backs of p and his pickup are, if p stands with its back to his (its back
+     * the nearer end to his); otherwise past any reach. The rope goes on back to back: his is drawn
+     * out of the mud backward, the way it went in, hers pulls going forward.
+     */
     float endsApart(Pickup p) {
-        end(p, nearerEnd(p, stuck.x, stuck.z), a);
-        end(stuck, nearerEnd(stuck, p.x, p.z), b);
+        if (nearerEnd(p, stuck.x, stuck.z) != BACK) return Float.MAX_VALUE;
+        end(p, BACK, a);
+        end(stuck, BACK, b);
         return (float) Math.hypot(a[0] - b[0], a[1] - b[1]);
     }
 
-    /** Hers stood by his: he gets out to tie them, the nearer ends. */
+    /** The end of each the rope is tied to: the back bumper. */
+    static final int BACK = -1;
+
+    /** Hers stood with her back to his: he gets out to tie them, back bumper to back bumper. */
     private void beginTying(Pickup p, World.Host host) {
         tug = p;
-        tugEnd = nearerEnd(p, stuck.x, stuck.z);
-        stuckEnd = nearerEnd(stuck, p.x, p.z);
+        tugEnd = BACK;
+        stuckEnd = BACK;
         step = TYING;
         tieT = 0f;
         // his door: out from his seat's side; his bed's back; a step out from each end to be tied

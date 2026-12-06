@@ -1,0 +1,52 @@
+# The charge at the heap, taken out of her hands: at the wheel toward the heap at full throttle the
+# pickup is stopped short of it; told what it takes, out, led to the bed's back; the box opened; from
+# up over the pass she carries the charge, sets it, the eye close on it lit, back to the pickup, the
+# blast; the eye back to her. In Russian.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 14
+restart
+mission 4
+close
+wait 0.5
+topass 110
+wait 0.3
+pedal 5 0 0 0
+where
+shot h0
+wait 3.5
+where
+shot h0b
+close
+wait 0.3
+shot h1
+wait 3
+where
+shot h2
+bolts all
+wait 0.5
+where
+wait 1.5
+shot h3
+wait 2
+shot h4
+wait 1.5
+where
+rescue
+shot h5
+wait 1.5
+shot h6
+wait 2.5
+shot h7
+wait 3
+where
+rescue
+shot h8
+wait 1.2
+shot h9
+wait 2
+where
+heap
+rescue
+shot h10

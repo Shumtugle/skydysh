@@ -71,7 +71,7 @@ final class Lang {
         EN.put("now.3.goal.home", "The crates are in the warehouse. Now home.");
         EN.put("now.4.goal.pickup", "Take the duty pickup: stand by it and you get in.");
         EN.put("now.4.goal.pass", "Drive north, out of town, to the pass. Past the town the pickup keeps to the road's bends by itself.");
-        EN.put("now.goal.charge", "A heap blocks the road. Get out and go to the back of the bed: the charge is in a box held by four bolts. Draw the bolts along their grooves till all are out of their eyes. The slotted disc turns at a touch, if no bolt lies on it.");
+        EN.put("now.goal.charge", "A heap blocks the road. The charge is in the bed, in a box held by four bolts. Draw the bolts along their grooves till all are out of their eyes. The slotted disc turns at a touch, if no bolt lies on it.");
         EN.put("now.goal.heap", "The charge is in your hands. Go up to the heap and stand by it: the charge is set, the fuse lit.");
         EN.put("now.goal.away", "The fuse is lit. Stand well clear: it goes off in a few seconds.");
         EN.put("now.goal.village", "The road is open. Drive on to the village.");
@@ -79,7 +79,7 @@ final class Lang {
         EN.put("now.5.goal.clinic", "The puppy is with you. Back to the pickup, and drive it to the vets': stop in the yellow bay before the door.");
         EN.put("now.6.goal.pickup", "Get into your pickup: stand by it and you get in. If the rope is tied, tow the brum's pickup to the workshop.");
         EN.put("now.6.goal.quarry", "The quarry is past the pass, east of the road to the village, in the fields. Drive up to the brum's pickup and stop by it.");
-        EN.put("now.goal.near", "Drive up to the brum's pickup and stop: your back or front to his back or front, a few meters at most. He ties the rope himself.");
+        EN.put("now.goal.near", "Drive up to the brum's pickup and stop: your back to his back, a few meters at most. He ties the rope himself.");
         EN.put("now.goal.tying", "The brum is tying the rope: to his pickup and to yours. Touch the screen not to wait.");
         EN.put("now.6.goal.workshop", "Tow the brum's pickup to the workshop and stop in the yellow bay before the gate.");
         EN.put("now.goal.concert", "The concert hall is where the mark points. Go in at the middle doors.");
@@ -202,7 +202,7 @@ final class Lang {
         EN.put("goal.archive", "ARCHIVE");
         EN.put("goal.duty", "DUTY DESK");
         EN.put("goal.light", "LIGHTS");
-        EN.put("goal.near", "PULL UP CLOSE");
+        EN.put("goal.near", "BACK UP TO IT");
         EN.put("goal.tying", "THE BRUM TIES THE ROPE");
         EN.put("fault.plate", "LIGHTS");
         EN.put("fault.works", "WORKING");
@@ -349,9 +349,9 @@ final class Lang {
         EN.put("goal.quarry", "QUARRY");
         EN.put("goal.workshop", "WORKSHOP");
         EN.put("brief.tow", "{kind}||Past the pass, east of the road|to the village, a brum's pickup|has gone down into the quarry|and cannot get out."
-                + "||Pull up close to it, an end|of yours to an end of his:|he ties the rope himself.|Tow it to the brums' workshop|by the town's last street,|by the road out.||Touch to go");
+                + "||Back up to it,|bumper to bumper:|he ties the rope himself.|Tow it to the brums' workshop|by the town's last street,|by the road out.||Touch to go");
         EN.put("report.tow", "{kind}||The pickup is at the workshop,|being mended.|The brum is left without wheels.||Time: {time}||Touch to go on");
-        EN.put("story.6", "#A pickup in the quarry|=What happened|Past the pass, in the fields east of the road to the village, there is the quarry: a long hill opened up from inside. Gravel on its floor, five benches round it, a haul road winding up them for the trucks; an excavator, a bulldozer, a loader and a crusher at work. A brum from the workshop drove out there for stone, and the pickup sank in the mud to its axles.||It cannot get out by itself: the wheels only dig deeper. There is no one else to call, so the service calls Freedie.||The brums' workshop is at the town's last street, by the road out: a dark brick house, two gates and a turquoise plate over them. Brums are put together there, and their things mended.||=The job|The quarry is past the pass, east of the road to the village, in the fields. The way in is a cut in the hill's west side, from the road. If you are not at the pass, take a duty pickup and drive north, out of town and through the pass.||Drive up to the brum's pickup and stop: your back or front to his back or front, a few meters at most. The brum gets out, takes the rope from his own bed, ties it to his pickup and to yours and gets back behind his wheel. Touch the screen not to wait.||Now drive: the brum's pickup follows on the rope. Bring it to the workshop and stop in the yellow bay on the road before the gates.");
+        EN.put("story.6", "#A pickup in the quarry|=What happened|Past the pass, in the fields east of the road to the village, there is the quarry: a long hill opened up from inside. Gravel on its floor, five benches round it, a haul road winding up them for the trucks; an excavator, a bulldozer, a loader and a crusher at work. A brum from the workshop drove out there for stone, and the pickup sank in the mud to its axles.||It cannot get out by itself: the wheels only dig deeper. There is no one else to call, so the service calls Freedie.||The brums' workshop is at the town's last street, by the road out: a dark brick house, two gates and a turquoise plate over them. Brums are put together there, and their things mended.||=The job|The quarry is past the pass, east of the road to the village, in the fields. The way in is a cut in the hill's west side, from the road. If you are not at the pass, take a duty pickup and drive north, out of town and through the pass.||Drive up to the brum's pickup and stop: your back to his back, a few meters at most. The brum gets out, takes the rope from his own bed, ties it to his pickup and to yours and gets back behind his wheel. Touch the screen not to wait.||Now drive: the brum's pickup follows on the rope. Bring it to the workshop and stop in the yellow bay on the road before the gates.");
         EN.put("kind.5", "Puppy at sea");
         EN.put("goal.puppy", "PUPPY");
         EN.put("goal.clinic", "VETS'");
@@ -406,8 +406,7 @@ final class Lang {
         EN.put("goal.heap", "THE CHARGE TO THE HEAP");
         EN.put("goal.away", "STAND CLEAR");
         EN.put("rescue.heap", "{kind}||The heap will not be driven through|or cleared by hand: it stands like a wall."
-                + "||Get out of the pickup and go to its bed:|the charge is there, in a bolted box."
-                + "||Set it at the heap and stand by it.|Then get well clear.||Touch to go on");
+                + "||The charge is in the bed,|in a bolted box.|Open the box.||Touch to go on");
     }
 
     private Lang() {

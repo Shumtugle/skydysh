@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.38";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.39";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1631,6 +1631,8 @@ final class World {
         }
         // the crates coming down or going up, seen from on high: nothing to touch till it is done
         if (show != null && type != LEFT && type != BACK) return;
+        // the charge carried to the heap and set, seen from up over the pass: nothing to touch till the blast
+        if (rescue != null && blastHeld() && type != LEFT && type != BACK) return;
         // the stock from above: the fingers are its; the way back leaves it
         if (crates != null) {
             if (type == BACK) crates.left = true;
@@ -3701,8 +3703,10 @@ final class World {
             signs[s + 9] = kind;
             k++;
         }
-        // the duty pickups: the wheel over each, from any side (none while the crates come or go)
-        for (int i = 0; i < duty.all.size() && k < 16 && show == null; i++) {
+        // the duty pickups: the wheel over each, from any side (none while the crates come or go,
+        // nor while she is out at the heap to set the charge)
+        boolean noWheel = show != null || rescue != null && blastStage >= BLAST_TALK && blastStage <= BLAST_AFTER;
+        for (int i = 0; i < duty.all.size() && k < 16 && !noWheel; i++) {
             Pickup p = duty.all.get(i);
             if (Math.abs(r.y - p.y) > 2.6f) continue;
             float ox = r.eyeX - p.x, oz = r.eyeZ - p.z;
@@ -4839,6 +4843,8 @@ final class World {
 
     private void getIn(Pickup p) {
         if (p == null || driving != null || lab != null && (lab.carrying() || lab.unpacking())) return;
+        // at the heap, out to set the charge: not back in till it has gone off
+        if (rescue != null && blastStage >= BLAST_TALK && blastStage <= BLAST_AFTER) return;
         letGo();
         rail.reset();
         driving = p;
@@ -4976,6 +4982,17 @@ final class World {
                 wheel = -wheel;
                 if (standStuck > 2f) standStuck = 0f;
             }
+        }
+        // coming up to the heap in the pass: the hands off, the wheel kept on the road, slowed to stand short of it
+        if (rescue != null && blastStage == BLAST_STOP && p == blastOf) {
+            float face = rescue.fall.pz - Rockfall.WALL_DEEP, d = Math.max(0.5f, face - (p.z + Pickup.HALF_LONG) - BLAST_GAP);
+            float need = p.speed * p.speed / (2f * d);
+            pull = p.speed > 0.2f ? -Math.min(1f, Math.max(0.15f, need / Pickup.BRAKE)) : 0f;
+            float a = (float) Math.atan2(City.routeX(p.z + 8f) - p.x, 8f) - p.heading;
+            while (a > Math.PI) a -= 2f * (float) Math.PI;
+            while (a < -Math.PI) a += 2f * (float) Math.PI;
+            wheel = Math.max(-1f, Math.min(1f, a * 2.5f));
+            standStuck = 0f;
         }
         // the village's feast being shown: the hands off, the brake on
         if (feastT >= 0f) {
@@ -10717,9 +10734,169 @@ final class World {
 
     // ---- the heap in the pass (see Rockfall) ----
 
+    // ---- the charge at the heap, its way taken out of her hands: coming up to the heap at the wheel
+    // the pickup is stopped short of it; told what it takes, she gets out and goes to the bed's back
+    // by herself, and cannot get back in till the charge has gone off; the box opened, the eye goes up
+    // over the pass: she carries the charge to the heap, sets it, the eye close on it lit, she goes
+    // back to the pickup, and the blast is seen from up there before the eye comes back to her ----
+    static final int BLAST_NONE = 0, BLAST_STOP = 1, BLAST_TALK = 2, BLAST_BED = 3, BLAST_CARRY = 4, BLAST_CLOSE = 5,
+            BLAST_BACK = 6, BLAST_AFTER = 7;
+    // where the pickup is stopped (its front so far short of the heap's face), how hard it is slowed
+    // at most; the eye close on the charge so long; the blast watched from up there so long; the eye
+    // going up or coming back so long; how long the carry may take at most before the charge is set
+    static final float BLAST_GAP = 22f, BLAST_EASE = 12f, BLAST_CLOSE_S = 2.4f, BLAST_AFTER_S = 1.8f, BLAST_EYE_IN = 0.9f,
+            BLAST_CARRY_MOST = 15f;
+    // the eye over the pass: so high, so far back from the middle between the pickup and the heap,
+    // looking down so steeply; close on the charge: so far back, up, aside
+    static final float BLAST_UP = 30f, BLAST_BACK_OFF = 16f, BLAST_PITCH = -1.0f, CLOSE_BACK = 0.8f, CLOSE_UP = 1.0f, CLOSE_ASIDE = 2.6f;
+    private int blastStage;
+    private float blastT, blastW, blastClose;
+    private Pickup blastOf;
+    private final float[] blastEye = new float[5], blastSpot = new float[3];
+
+    /** Whether her way at the heap is taken out of her hands: she cannot get in, and the fingers wait. */
+    boolean blastHeld() {
+        return blastStage >= BLAST_CARRY && blastStage <= BLAST_AFTER;
+    }
+
+    /** Where she stands at the back of pickup p's bed, into out (x, z). */
+    private static void bedBack(Pickup p, float[] out) {
+        out[0] = p.x - (float) Math.sin(p.heading) * (Pickup.HALF_LONG + 0.9f);
+        out[1] = p.z - (float) Math.cos(p.heading) * (Pickup.HALF_LONG + 0.9f);
+    }
+
+    /** The heap's scene a step on (see above); got is what the call out's step brought. */
+    private void blastStep(float dt, int got) {
+        Rescue rs = rescue;
+        blastT += dt;
+        float[] q = new float[2];
+        switch (blastStage) {
+            case BLAST_NONE: {
+                Pickup p = truck();
+                if (p == null || rs.step != Rescue.PASS || !rs.fall.sealed || rs.chargeSet || kit.held != Kit.NONE) break;
+                float face = rs.fall.pz - Rockfall.WALL_DEEP, d = face - (p.z + Pickup.HALF_LONG);
+                if (p.z < rs.fall.pz && d > 0f && (float) Math.cos(p.heading) > 0.3f
+                        && d < BLAST_GAP + p.speed * p.speed / (2f * BLAST_EASE) + 10f) {
+                    blastStage = BLAST_STOP;
+                    blastOf = p;
+                    blastT = 0f;
+                    rs.heapSaid = true;
+                    letGo();
+                    errand = NO_ERRAND;
+                }
+                break;
+            }
+            case BLAST_STOP:
+                // (the brake is in drive); stood, or got out of on the way: told what it takes
+                if (driving == null || Math.abs(blastOf.speed) < 0.2f) {
+                    blastStage = BLAST_TALK;
+                    blastT = 0f;
+                    letGo();
+                    dispatch = new Dispatch(host, Lang.lines("rescue.heap", mission.round, null));
+                }
+                break;
+            case BLAST_TALK:
+                if (dispatch != null) break;
+                if (driving != null) getOut();
+                bedBack(blastOf, q);
+                runner.lead(q[0], q[1], blastOf.heading);
+                blastStage = BLAST_BED;
+                blastT = 0f;
+                break;
+            case BLAST_BED:
+                if (kit.held == Kit.CHARGE) {
+                    // the charge in her hands: the eye goes up, she carries it to the heap
+                    rs.face(runner.x, runner.z, blastSpot);
+                    float sz = blastSpot[2] - CHARGE_AHEAD, sx = City.routeX(sz);
+                    runner.lead(sx, sz, (float) Math.atan2(blastSpot[0] - sx, blastSpot[2] - sz));
+                    blastStage = BLAST_CARRY;
+                    blastT = 0f;
+                    letGo();
+                }
+                break;
+            case BLAST_CARRY: {
+                float sz = blastSpot[2] - CHARGE_AHEAD, sx = City.routeX(sz);
+                float dx = runner.x - sx, dz = runner.z - sz;
+                if (dx * dx + dz * dz < 0.6f * 0.6f && Math.abs(runner.speed) < 1.2f || blastT > BLAST_CARRY_MOST) {
+                    runner.stopLead();
+                    rs.forceCharge(blastSpot[0], city.ground(blastSpot[0], sz + CHARGE_AHEAD * 0.9f), sz + CHARGE_AHEAD * 0.9f,
+                            (float) Math.atan2(blastSpot[0] - sx, blastSpot[2] - sz));
+                    kit.held = Kit.NONE;
+                    kit.from = null;
+                    host.sound(Synth.LATCH, 0.5f, 0.9f);
+                    host.sound(Synth.WHOOSH, 0.3f, 2f);
+                    host.buzz(40);
+                    blastStage = BLAST_CLOSE;
+                    blastT = 0f;
+                }
+                break;
+            }
+            case BLAST_CLOSE:
+                if (blastT > BLAST_CLOSE_S) {
+                    bedBack(blastOf, q);
+                    runner.lead(q[0], q[1], blastOf.heading + (float) Math.PI);
+                    blastStage = BLAST_BACK;
+                    blastT = 0f;
+                }
+                break;
+            case BLAST_BACK:
+                if (got == Rescue.BLAST || !rs.fall.sealed) {
+                    blastStage = BLAST_AFTER;
+                    blastT = 0f;
+                }
+                break;
+            case BLAST_AFTER:
+                if (blastT > BLAST_AFTER_S) {
+                    runner.stopLead();
+                    blastStage = BLAST_NONE;
+                    blastOf = null;
+                }
+                break;
+            default:
+                break;
+        }
+        // the eye up over the pass while she carries and sets it and goes back, and the blast; close on the charge
+        boolean up = blastStage >= BLAST_CARRY && blastStage <= BLAST_AFTER && !(blastStage == BLAST_AFTER && blastT > BLAST_AFTER_S - BLAST_EYE_IN);
+        blastW = Math.max(0f, Math.min(1f, blastW + (up ? dt : -dt) / BLAST_EYE_IN));
+        boolean close = blastStage == BLAST_CLOSE && blastT < BLAST_CLOSE_S - 0.4f;
+        blastClose = Math.max(0f, Math.min(1f, blastClose + (close ? dt : -dt) / 0.45f));
+    }
+
+    /** The eye of the heap's scene: up over the pass, or close on the charge, into blastEye. */
+    private void blastEyeAt() {
+        Rescue rs = rescue;
+        Pickup p = blastOf;
+        float hz = rs.fall.pz - Rockfall.WALL_DEEP, hx = City.routeX(hz);
+        float px = p != null ? p.x : runner.x, pz = p != null ? p.z : runner.z;
+        float mx = (hx + px) * 0.5f, mz = (hz + pz) * 0.5f;
+        float ux = hx - px, uz = hz - pz, ul = (float) Math.max(0.01, Math.hypot(ux, uz));
+        ux /= ul;
+        uz /= ul;
+        float ex = mx - ux * BLAST_BACK_OFF, ey = city.ground(mx, mz) + BLAST_UP, ez = mz - uz * BLAST_BACK_OFF;
+        float yaw = (float) Math.atan2(ux, uz), pitch = BLAST_PITCH;
+        if (blastClose > 0f && rs.chargeSet) {
+            // close on the charge: from aside it (she stands before it, on her side), a little back and up
+            float ax = (float) Math.cos(yaw), az = -(float) Math.sin(yaw);
+            float cx = rs.cx - ux * CLOSE_BACK + ax * CLOSE_ASIDE, cy = rs.cy + CLOSE_UP, cz = rs.cz - uz * CLOSE_BACK + az * CLOSE_ASIDE;
+            float lx = rs.cx - cx, ly = rs.cy + 0.45f - cy, lz = rs.cz - cz;
+            float k = blastClose * blastClose * (3f - 2f * blastClose);
+            ex += (cx - ex) * k;
+            ey += (cy - ey) * k;
+            ez += (cz - ez) * k;
+            yaw += turnTo(yaw, (float) Math.atan2(lx, lz)) * k;
+            pitch += ((float) Math.atan2(ly, Math.sqrt(lx * lx + lz * lz)) - pitch) * k;
+        }
+        blastEye[0] = ex;
+        blastEye[1] = ey;
+        blastEye[2] = ez;
+        blastEye[3] = yaw;
+        blastEye[4] = pitch;
+    }
+
     /** The call out a step on: the heap, and the mallet in hand at what lies in the pass. */
     private void rescueStep(float dt) {
         int got = rescue.update(dt, duty, truck(), runner, city, host);
+        blastStep(dt, got);
         if (got == Rescue.AT_HEAP) {
             letGo();
             dispatch = new Dispatch(host, Lang.lines("rescue.heap", mission.round, null));
@@ -11344,6 +11521,16 @@ final class World {
             eyeZ = showEye[2];
             eyeYaw = showEye[3];
             eyePitch = showEye[4];
+        }
+        // the charge at the heap: the eye up over the pass, or close on the charge, eased in and out
+        if (rescue != null && blastW > 0f) {
+            blastEyeAt();
+            float k = blastW * blastW * (3f - 2f * blastW);
+            eyeX += (blastEye[0] - eyeX) * k;
+            eyeY += (blastEye[1] - eyeY) * k;
+            eyeZ += (blastEye[2] - eyeZ) * k;
+            eyeYaw += turnTo(eyeYaw, blastEye[3]) * k;
+            eyePitch += (blastEye[4] - eyePitch) * k;
         }
         // at the wheel, from her own eyes
         boolean seat = fromSeat();
