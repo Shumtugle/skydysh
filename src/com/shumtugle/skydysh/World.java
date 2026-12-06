@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.39";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.40";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -10738,7 +10738,8 @@ final class World {
     // the pickup is stopped short of it; told what it takes, she gets out and goes to the bed's back
     // by herself, and cannot get back in till the charge has gone off; the box opened, the eye goes up
     // over the pass: she carries the charge to the heap, sets it, the eye close on it lit, she goes
-    // back to the pickup, and the blast is seen from up there before the eye comes back to her ----
+    // back to the pickup's side, turned to the heap, and the blast is seen from up there before the
+    // eye comes back to her ----
     static final int BLAST_NONE = 0, BLAST_STOP = 1, BLAST_TALK = 2, BLAST_BED = 3, BLAST_CARRY = 4, BLAST_CLOSE = 5,
             BLAST_BACK = 6, BLAST_AFTER = 7;
     // where the pickup is stopped (its front so far short of the heap's face), how hard it is slowed
@@ -10833,8 +10834,11 @@ final class World {
             }
             case BLAST_CLOSE:
                 if (blastT > BLAST_CLOSE_S) {
-                    bedBack(blastOf, q);
-                    runner.lead(q[0], q[1], blastOf.heading + (float) Math.PI);
+                    // back by the pickup's side, by its bed, turned to the heap to see it go
+                    Pickup p = blastOf;
+                    float fx = (float) Math.sin(p.heading), fz = (float) Math.cos(p.heading);
+                    float wx = p.x + fz * (Pickup.HALF_WIDE + 1.3f) - fx * 1.2f, wz = p.z - fx * (Pickup.HALF_WIDE + 1.3f) - fz * 1.2f;
+                    runner.lead(wx, wz, (float) Math.atan2(blastSpot[0] - wx, blastSpot[2] - wz));
                     blastStage = BLAST_BACK;
                     blastT = 0f;
                 }

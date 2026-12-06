@@ -260,6 +260,7 @@ release, each seen on the stand before the phone.
 - 1.6.37 The roundabouts off the street with roads in square; the road out straight between the towers; the mountain road's bend.
 - 1.6.38 The bridge no longer stops cars; no thin slabs; the promenade's ends ramp down; the town's corners rounded.
 - 1.6.39 The charge at the heap shown, out of her hands; the tow back bumper to back bumper.
+- 1.6.40 Turned to the heap before the blast; the tow's page says why back to back.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

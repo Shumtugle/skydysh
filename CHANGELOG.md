@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.40
+
+- At the heap, the charge set, she goes back to stand by the pickup's side at its bed, turned to
+  the heap, to see it go, not with her back to it.
+- The tow's page: what happened says the brum went down to the quarry's floor nose first, up to
+  the rock face; the job says how the tow goes: back bumper to back bumper, because his pickup faces
+  the rock and can only come out backward, while hers pulls going forward.
+
 ## 1.6.39
 
 - The charge at the heap is taken out of her hands. Coming up to the heap at the wheel, the
