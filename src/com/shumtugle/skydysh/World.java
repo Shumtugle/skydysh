@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.44";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.45";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -7795,9 +7795,38 @@ final class World {
         letGo();
     }
 
-    /** The drive test is due: likes past the mark, not won yet. It comes before any job left. */
+    /**
+     * The drive test is due: likes past the mark, not won yet, and no run of jobs that go on one
+     * into the next broken off midway. It comes before any job left.
+     */
     private boolean testDue() {
-        return !testWon && likes >= SCOOTER_LIKES;
+        return !testWon && likes >= SCOOTER_LIKES && !midRun();
+    }
+
+    /**
+     * The runs of jobs that go on one into the next, a story of their own each (the glass, the
+     * port, the concert hall; the puppy, the archive, the landing gear; the tow, the light): for
+     * each that is not the first of its run, the one it goes on from (0, none).
+     */
+    private static int goesOnFrom(int k) {
+        switch (k) {
+            case 10: return 3;
+            case 7: return 10;
+            case 8: return 5;
+            case 9: return 8;
+            case 14: return 6;
+            default: return 0;
+        }
+    }
+
+    /**
+     * Whether a run is broken off midway: the next job in its turn goes on from one already done
+     * (or put by). Nothing is put in between (the drive test waits) till the run is through, even
+     * if the game was left and come back to between them.
+     */
+    private boolean midRun() {
+        int next = nextKind(), from = goesOnFrom(next);
+        return from != 0 && passed(from);
     }
 
     /** Down on the sofa: the game kept, the screen to come on in a moment. */

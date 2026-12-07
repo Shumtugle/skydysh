@@ -1,0 +1,17 @@
+# A run of jobs not broken off by the drive test: the archive won, the landing gear not yet, likes
+# past the drive test's mark: home's screen offers the landing gear, not the drive test. Then the
+# landing gear won too: now the drive test.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 83454
+keep likes 2500000
+restart
+home
+wait 3
+shot r0
+keep kinds 83966
+restart
+home
+wait 3
+shot r1

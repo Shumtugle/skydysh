@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.45
+
+- The runs of jobs that go on one into the next (the glass, the port, the concert hall; the
+  puppy, the archive, the landing gear; the tow, the light) are not broken off midway by the
+  drive test any more: with likes past its mark, it waits till the run is through, even when the
+  game was left and come back to between two of its jobs.
+- The drive test's page is titled as it is named in the list: Night motocross.
+
 ## 1.6.44
 
 - The night drive test has a page of its own (Night races), opened from the sign of a question
