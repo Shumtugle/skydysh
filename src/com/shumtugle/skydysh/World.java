@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.43";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.44";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1225,9 +1225,17 @@ final class World {
     /** The page of a mission's story now open, or null. */
     Story story;
 
+    /** The night drive test's page (a story of its own, apart from the jobs' kinds). */
+    static final int TEST_STORY = 20;
+
+    /** Whether the job (or the drive test) whose page is of the kind is done. */
+    private boolean storyDone(int kind) {
+        return kind == TEST_STORY ? testWon : kind > 0 && (kindsWon & (1 << kind)) != 0;
+    }
+
     private void openStory(int kind) {
         if (kind < 1) return;
-        story = Story.of(kind, (kindsWon & (1 << kind)) != 0);
+        story = Story.of(kind, storyDone(kind));
         letGo();
         host.buzz(20);
         host.sound(Synth.TOCK, 0.3f, 1.2f);
@@ -1849,7 +1857,7 @@ final class World {
                 } else if (c == Dispatch.DRIVETEST) {
                     // the drive test: its briefing the first time; on the scooter by home's door once the walls have drawn back
                     testNext = true;
-                    if (!testWon) dispatch.then(Lang.lines("drivetest.brief", 0, null));
+                    if (!testWon) dispatch.then(Lang.lines("drivetest.brief", 0, null)).story(TEST_STORY);
                 } else if (c == Dispatch.YARD) {
                     // the containers, no way to go: at the crane once the walls have drawn back
                     yardNext = true;
@@ -4797,6 +4805,11 @@ final class World {
     /** For the stand: the drive test begun at once, as if picked on home's screen. */
     void standTest() {
         openTest();
+    }
+
+    /** For the desktop stand: the drive test's briefing on home's screen, its sign of a question over it. */
+    void standTestBrief() {
+        dispatch = new Dispatch(host, Lang.lines("drivetest.brief", 0, null)).story(TEST_STORY);
     }
 
     /** The pickup she drives, if it is a duty pickup (what the jobs go by): not the yacht, not her scooter. */
@@ -11062,10 +11075,10 @@ final class World {
      * kind, or any), then the job's story, if it has one.
      */
     private void openNow() {
-        int kind = free ? 0 : kindOf(mission.round);
+        int kind = testing ? TEST_STORY : free ? 0 : kindOf(mission.round);
         String[] now = Lang.has("now." + kind + "." + wordKey) ? Lang.lines("now." + kind + "." + wordKey, mission.round, null)
                 : Lang.has("now." + wordKey) ? Lang.lines("now." + wordKey, mission.round, null) : new String[0];
-        story = Story.now(Lang.lines(wordKey, mission.round, null)[0], now, kind, kind > 0 && (kindsWon & (1 << kind)) != 0);
+        story = Story.now(Lang.lines(wordKey, mission.round, null)[0], now, kind, storyDone(kind));
         letGo();
         host.buzz(20);
         host.sound(Synth.TOCK, 0.3f, 1.2f);

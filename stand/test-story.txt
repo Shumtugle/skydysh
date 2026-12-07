@@ -1,0 +1,11 @@
+# The night drive test's briefing from home's screen, the sign of a question over it, its page.
+screen 1096 2560
+wait 0.4
+lang ru
+testbrief
+wait 3
+shot t0
+help
+wait 0.6
+shot t1
+storytap

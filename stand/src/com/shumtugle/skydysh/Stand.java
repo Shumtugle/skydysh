@@ -1400,6 +1400,10 @@ public final class Stand implements World.Host {
                     Runner.standNoPlan ? " (no plan)" : "", got, tries, got > 0 ? spent / got : 0f, Runner.standPlanNanos / 1e6, Runner.standPlanWorst / 1e6));
             Runner.standPlanNanos = Runner.standPlanWorst = 0;
             Runner.standNoPlan = false;
+        } else if (c.equals("testbrief")) {
+            // testbrief: the drive test's briefing on home's screen, its sign of a question over it
+            world.standTestBrief();
+            step();
         } else if (c.equals("drivetest")) {
             // drivetest [auto PULL]: the night drive test begun at once; with auto, a rider of the stand's own
             world.standTest();

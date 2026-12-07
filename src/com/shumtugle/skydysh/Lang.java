@@ -170,7 +170,12 @@ final class Lang {
         EN.put("kind.flight", "Free flight");
         EN.put("drivetest.back", "TO THE SCOOTER");
         EN.put("drivetest.done", "Moto club||Night motocross: {time}.|The club leaves you the scooter:|it is in the garage.");
-        EN.put("drivetest.brief", "Home||The brums\u2019 moto club is holding|night races, and calls for you.||The pickup is in the garage.|Drive to the village: the club\u2019s|scooter waits there, and two|of the club with it.");
+        EN.put("drivetest.brief", "Home||The brums\u2019 moto club is holding|night races, and calls for you.||The pickup is in the garage.|Drive to the village: the club\u2019s|scooter waits there.");
+        EN.put("story.20", "#Night races|=What happened|The brums\u2019 moto club is holding night races and calls for Freedie."
+                + "|=The job|The pickup is in the garage. Drive to the village: the club\u2019s scooter waits there. On it, to the moto club, to the start."
+                + "||A race on the club\u2019s track, with the club\u2019s riders: laps and a loop, then the finish. The word at the top says where next."
+                + "||After the finish, the night motocross: up the hills, over the ridge, through the wood and over the canal, to the round building, onto its roof, the jump, and into the garage.");
+        EN.put("story.20.then", "=Now|The club\u2019s scooter is yours. It is in the garage.");
         EN.put("drivetest.place.1", "FIRST");
         EN.put("drivetest.place.2", "SECOND");
         EN.put("drivetest.place.3", "THIRD");

@@ -264,6 +264,7 @@ release, each seen on the stand before the phone.
 - 1.6.41 No getting stuck at the vets'; the puppy carried at the chest.
 - 1.6.42 Off the lift turned to the helicopter; the pilot out by the broken skid, off with the old one; the sticks told then.
 - 1.6.43 Brums at the wheel get out and clear jams; a face-to-face standoff counts as a jam.
+- 1.6.44 The night races' page behind the sign; the brief trimmed.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

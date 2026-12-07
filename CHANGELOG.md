@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.44
+
+- The night drive test has a page of its own (Night races), opened from the sign of a question
+  over its briefing on home's screen, and under the word at the top while it goes on: what
+  happened (the moto club calls), the job (the pickup to the village, the club's scooter to the
+  moto club, the race of laps and a loop with the club's riders, then the night motocross by the
+  ridge, the wood, the canal, the round building's roof and the jump into the garage); once won,
+  that the scooter is hers.
+- Its briefing no longer says two of the club wait with the scooter.
+
 ## 1.6.43
 
 - Jams: a car that came round a queue into its lane and stands face to face with its first car
