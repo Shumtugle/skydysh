@@ -9,10 +9,6 @@ package com.shumtugle.skydysh;
 final class Trials {
     /** What touching a row picks, besides a kind: leave the trial, or shut this screen. */
     static final int LEAVE = -1, SHUT = -2;
-    /** The mini-games under the jobs, each picked on its own: the stone ball over the clouds. */
-    static final int LANE = -3;
-    private static final int[] GAMES = {LANE};
-    private static final String[] GAME_KEYS = {"kind.lane"};
 
     static final int GROUND = 0xF2141A2E, HEAD = 0xFFF4E8D2, NOTE = 0xFF8A93B8, ROW = 0xFF7FE6D2,
             NOW = 0xFFFFD27F, OUT = 0xFFFFB48A, FAINT = 0xFF2A3354;
@@ -30,7 +26,7 @@ final class Trials {
 
     Trials(int now) {
         this.now = now;
-        int n = World.ORDER.length + (now != 0 ? 2 : 1) + 1 + 1 + GAMES.length;
+        int n = World.ORDER.length + (now != 0 ? 2 : 1) + 1;
         pick = new int[n];
         text = new String[n];
         rowTop = new int[n];
@@ -38,12 +34,6 @@ final class Trials {
         for (int k = 0; k < World.ORDER.length; k++) {
             pick[r] = World.ORDER[k];
             text[r++] = (k + 1) + "  " + Lang.lines("kind." + World.ORDER[k], 0, null)[0];
-        }
-        pick[r] = 0;
-        text[r++] = Lang.lines("trials.games", 0, null)[0];
-        for (int k = 0; k < GAMES.length; k++) {
-            pick[r] = GAMES[k];
-            text[r++] = Lang.lines(GAME_KEYS[k], 0, null)[0];
         }
         pick[r] = 0;
         text[r++] = "";

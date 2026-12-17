@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.46
+
+- The ball over the clouds is gone from the game: its way, its pins, its line on home's list and
+  the trials' screen, its report, its texts and its stand scenes.
+
 ## 1.6.45
 
 - The runs of jobs that go on one into the next (the glass, the port, the concert hall; the

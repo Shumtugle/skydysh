@@ -225,9 +225,6 @@ final class Dispatch {
     static final int CHUTE = 89;
     /** Home's list: a game on the rink, once its job is done. */
     static final int HOCKEY = 88;
-    /** Home's list: the stone ball over the clouds. */
-    static final int LANE = 79;
-
     /** A pick that opens the stories done, each to be played again. */
     static final int STORIES = 96;
     /** Home's list: the night drive test on her scooter, once she has it. */
@@ -488,12 +485,6 @@ final class Dispatch {
         return Lang.lines("report.arcade", round, time);
     }
 
-    /** The stone ball over the clouds: the pins down, the balls fallen, the time. */
-    static String[] laned(int down, int fell, String time) {
-        String[] r = Lang.lines(fell > 0 ? "report.lane" : "report.lane.clean", 0, time);
-        for (int k = 0; k < r.length; k++) r[k] = r[k].replace("{pins}", String.valueOf(down)).replace("{fell}", String.valueOf(fell));
-        return r;
-    }
 
     /** The rink's game played, won or not: the time. */
     static String[] rinked(int round, String time, boolean won) {

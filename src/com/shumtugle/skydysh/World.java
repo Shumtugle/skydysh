@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.45";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.46";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1561,12 +1561,6 @@ final class World {
                 if (p > 0) trialWanted = p;
                 else if (p == Trials.LEAVE) trialWanted = -1;
                 else if (p == Trials.SHUT) trials.closed = true;
-                else if (p == Trials.LANE) {
-                    // a mini-game on its own, from wherever she is: back there when it is left
-                    trials.closed = true;
-                    laneAway = true;
-                    openLane();
-                }
             }
             if (trials.closed) {
                 trials = null;
@@ -1622,19 +1616,6 @@ final class World {
             int e = type == BACK ? Encore.HOME : type == DOWN && id == 0 ? encore.touch(x, y) : Encore.NONE;
             if (e == Encore.AGAIN) encoreAgain();
             else if (e == Encore.HOME) encoreHome();
-            return;
-        }
-        // the stone ball over the clouds: the key back or the phone's back leaves it, the button goes past it,
-        // the first finger leads the ball
-        if (lane != null) {
-            if (type == BACK || type == DOWN && id == 0 && Rink.onKey(x, y, h)) {
-                lane.out = true;
-                host.sound(Synth.TOCK, 0.3f, 0.9f);
-            } else if (type == DOWN && id == 0 && lane.onSkip(x, y, W)) {
-                lane.skip();
-                host.sound(Synth.TOCK, 0.3f, 1.1f);
-                host.buzz(20);
-            } else if (id == 0) lane.touch(type, x);
             return;
         }
         // the crates coming down or going up, seen from on high: nothing to touch till it is done
@@ -1864,10 +1845,6 @@ final class World {
                 } else if (c == Dispatch.HOCKEY) {
                     // a game on the rink: in its hall, on the ice, once the walls have drawn back
                     hockeyNext = true;
-                } else if (c == Dispatch.LANE) {
-                    // the stone ball over the clouds: a new way, once the walls have drawn back
-                    laneNext = true;
-                    laneAway = false;
                 } else if (c > 0 && c < Dispatch.REST) {
                     chooseMission(c);
                     dispatch.then(briefing()).story(kindOf(mission.round)).pictures(pages(kindOf(mission.round)));
@@ -2743,10 +2720,7 @@ final class World {
         if (encore != null) {
             // a puzzle from home's list won: its board at rest under the report, the room still
             encore.update(dt);
-            if (lane != null) {
-                lane.update(dt);
-                lane.eye(dt, laneEye);
-            } else if (chuteSolo != null) chuteSolo.update(dt);
+            if (chuteSolo != null) chuteSolo.update(dt);
             else if (bolts != null) bolts.update(dt);
             else if (crates != null) crates.update(dt);
             else if (solo != null) solo.update(dt);
@@ -2756,11 +2730,6 @@ final class World {
             // the charge's box, its lid over everything; the call out's clock goes on
             boltsStep(dt);
             if (rescue != null) rescue.clock += dt;
-            return;
-        }
-        if (lane != null) {
-            // the stone ball over the clouds, from home's screen; the room stands still
-            laneStep(dt);
             return;
         }
         if (chuteSolo != null) {
@@ -2841,9 +2810,6 @@ final class World {
                 } else if (hockeyNext) {
                     hockeyNext = false;
                     openHockey();
-                } else if (laneNext) {
-                    laneNext = false;
-                    openLane();
                 } else if (testNext) {
                     testNext = false;
                     openTest();
@@ -8421,9 +8387,6 @@ final class World {
             l.add(Lang.lines("kind.chute", 0, null)[0]);
             p.add(Dispatch.CHUTE);
         }
-        // the stone ball over the clouds: a new way each time (its place in the town to come with its story)
-        l.add(Lang.lines("kind.lane", 0, null)[0]);
-        p.add(Dispatch.LANE);
         // a game on the rink, once its job is done or put by: the black brum a little other each time
         if (passed(16)) {
             l.add(Lang.lines("kind.hockey", 0, null)[0]);
@@ -8619,11 +8582,7 @@ final class World {
         trials.update(1f);
         if (p > 0) trialWanted = p;
         else if (p == Trials.LEAVE) trialWanted = -1;
-        else if (p == Trials.LANE) {
-            trials = null;
-            laneAway = true;
-            openLane();
-        } else trials = null;
+        else trials = null;
     }
 
     /** For the desktop stand: a flock in the sky now (1), or a plane that has flown so many seconds. */
@@ -9039,88 +8998,10 @@ final class World {
         }
     }
 
-    // ---- the stone ball over the clouds, from home's list: a new way each time; the room stands still ----
-    private Lane lane;
-    private boolean laneNext;
-    /** Opened from the trials' screen, not from home's list: left, back where she was, not to the list. */
-    private boolean laneAway;
-    private float laneClock;
-    private final float[] laneEye = new float[6], laneBall = new float[3];
-    static final String SAVE_LANES = "lanes";
-    /** Likes for each pin down, and over them for all ten. */
-    static final int LANE_PIN_LIKES = 300, LANE_ALL_LIKES = 2000;
-
-    private void openLane() {
-        int done = host.loadInt(SAVE_LANES);
-        lane = new Lane(host, 0x1A9EL + done * 0x9E3779B97F4A7C15L, done);
-        laneClock = 0f;
-        lane.eye(0f, laneEye);
-        letGo();
-        host.sound(Synth.LATCH, 0.5f, 1f);
-    }
-
-    private void laneStep(float dt) {
-        Lane g = lane;
-        g.update(dt);
-        g.eye(dt, laneEye);
-        laneClock += dt;
-        if (g.done()) {
-            host.saveInt(SAVE_LANES, host.loadInt(SAVE_LANES) + 1);
-            letGo();
-            int pay = g.down * LANE_PIN_LIKES + (g.down >= 10 ? LANE_ALL_LIKES : 0);
-            if (pay > 0) like(pay, Math.max(1, g.down));
-            saveLikes();
-            encore = new Encore(Encore.LANE, Dispatch.laned(g.down, g.fell, clockOf(laneClock)));
-        } else if (g.out) {
-            lane = null;
-            letGo();
-            if (laneAway) laneAway = false;
-            else sofaChoice(null);
-        }
-    }
-
-    /** The way over the clouds, the island far under it in the haze; over it, its own flat layer. */
-    private void drawLane(DrawList d) {
-        Lane g = lane;
-        g.ballAt(laneBall);
-        d.fogStart = 30f;
-        d.fogScale = 300f;
-        Daylight.light(d, 136f);
-        d.sun(d.sun[0], d.sun[1], d.sun[2], laneBall[0], laneBall[1], laneBall[2], 44f, 40f, 90f);
-        // the haze: the clouds' own pale white
-        DrawList.rgb(d.fog, 0xDCE4EA);
-        DrawList.rgb(d.skyHorizon, 0xE6ECF0);
-        java.util.Arrays.fill(d.flat, 0);
-        if (flatPx == null || flatPx.a != d.flat) flatPx = new Px(d.w, d.h, d.flat);
-        d.hudRows = 0;
-        d.cameraLook(laneEye[0], laneEye[1], laneEye[2], laneEye[3], laneEye[4], laneEye[5], 0f, 1f, 0f, W * 1.45f, 0.05f, FAR);
-        float ya = (float) Math.atan2(laneEye[3], laneEye[5]);
-        city.draw(d, laneEye[0], laneEye[2], (float) Math.sin(ya), (float) Math.cos(ya));
-        g.draw(d, g.eyeS());
-        g.flat(flatPx, W, h, Lang.lines("lane.how", 0, null)[0]);
-        if (encore != null) encore.draw(flatPx, Lang.lines("encore.again", 0, null)[0], Lang.lines("encore.home", 0, null)[0]);
-    }
-
-    /** For the desktop stand: the stone ball over the clouds opened (open), led by a hand (auto) or the finger (hand), gone past (skip), left (out); how it stands. */
-    String standLane(String what) {
-        if (what.equals("open")) {
-            if (encore != null) encoreClear();
-            dispatch = null;
-            openLane();
-        }
-        if (lane == null) return encore != null ? "report up" : "no lane";
-        if (what.equals("auto")) lane.auto = true;
-        else if (what.equals("hand")) lane.auto = false;
-        else if (what.equals("skip")) lane.skip();
-        else if (what.equals("out")) lane.out = true;
-        return lane.state();
-    }
-
     /** The won puzzle put away. */
     private void encoreClear() {
         encore = null;
         chuteSolo = null;
-        lane = null;
         if (boltsSolo) {
             bolts = null;
             boltsSolo = false;
@@ -9139,15 +9020,11 @@ final class World {
         else if (k == Encore.BOX) openBox();
         else if (k == Encore.STOCK) openStock();
         else if (k == Encore.PANEL) openSolo();
-        else if (k == Encore.LANE) openLane();
     }
 
     /** Enough: the screen in her head, the list on it. */
     private void encoreHome() {
-        boolean away = laneAway && lane != null;
-        laneAway = false;
         encoreClear();
-        if (away) return;
         sofaChoice(null);
     }
 
@@ -11540,10 +11417,6 @@ final class World {
             if (flatPx == null || flatPx.a != d.flat) flatPx = new Px(d.w, d.h, d.flat);
             d.hudRows = 0;
             opening.draw(d, flatPx, h);
-            return;
-        }
-        if (lane != null) {
-            drawLane(d);
             return;
         }
         Runner r = runner;
