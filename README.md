@@ -737,6 +737,13 @@ What is to come is in `PLAN.md`.
   part of the screen), its own shaders and pictures in `assets/freedie`, its saves under names of
   their own; `Guest` and `GuestScreen` are where the two meet.
 
+## Project page
+
+The project page lives in `docs`: the game's icon, a few frames from the stand, and a drive up the
+road out drawn live in the browser with the game's own shaders (`docs/drive`). The town for that
+drive is written out from the game on the stand by `stand/page/drive.py`; run it again after the
+town along the road out changes, and copy the shaders over if they change.
+
 ## Build
 
 ```sh

@@ -1264,8 +1264,10 @@ final class City implements Ground {
                     c.detail.box(mx, ym + 0.005f, mz, 0.07f, 0.01f, len * 0.3f, f, 0xF2EEDF, DrawList.PAINT);
                 float ax = (float) Math.cos(Math.atan2(dx, dz)), az = -(float) Math.sin(Math.atan2(dx, dz));
                 if (ym > 0.3f) {
-                    // the bank under it, its stone sides; a parapet along each edge, kept as a wall
-                    d.box(mx, ym * 0.5f - 0.2f, mz, ROUTE_HALF + 0.7f, ym * 0.5f, len * 0.5f + 0.06f, flat, 0x9A8E7C, DrawList.STONE);
+                    // the bank under it, its stone sides, level on top under the piece's low end (so its
+                    // top never comes up through the slope); a parapet along each edge, kept as a wall
+                    float bank = Math.min(ya, yb) - 0.13f;
+                    d.box(mx, (bank - 0.2f) * 0.5f, mz, ROUTE_HALF + 0.7f, (bank + 0.2f) * 0.5f, len * 0.5f + 0.06f, flat, 0x9A8E7C, DrawList.STONE);
                     for (int e = -1; e <= 1; e += 2) {
                         float ox = ax * e * (ROUTE_HALF + 0.45f), oz = az * e * (ROUTE_HALF + 0.45f);
                         d.box(mx + ox, ym + 0.4f, mz + oz, 0.25f, 0.45f, len * 0.5f + 0.06f, f, 0xB9AC94, DrawList.STONE);

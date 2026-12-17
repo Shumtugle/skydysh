@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.47
+
+- The bank under the road out's ramps up to the high bridge is level on top under each piece's low
+  end: its top no longer comes up through the slope in pale bands across the road.
+- A project page: the icon, frames from the stand, and the drive up the road out live in the
+  browser, from the driver's seat, at the hour picked.
+
 ## 1.6.46
 
 - The ball over the clouds is gone from the game: its way, its pins, its line on home's list and
