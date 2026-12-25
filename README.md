@@ -104,6 +104,11 @@ the ridge (it is let up there, see City.ridgeHolds); a grove of trees before the
 of planks at the north coping (the railing opened there) and a landing ramp from the south one,
 both ground; three lights before the kicker, the middle green at speed enough.
 
+The museum (see Museum, Landmark.museum), the town's westernmost block in its sixth row, right under
+the cable way: its dome on the ropes' line, some fifty metres under them; its front on the square south
+of it, whose fountain stands on a base with a hatch in its side. Museum keeps where its things are;
+the building is a landmark's recipe, its roofs and its balcony floors to stand on.
+
 The moto club (see Club), past the village on the plain to its north-west, a gravel road to it out
 of the square: a yard of concrete by the gate (the workshop, a van, tyres, a bench facing the
 track), a field of worked earth with banks round it and a cut of red clay at its far end,
@@ -125,7 +130,7 @@ together about its wheels (Pickup.tilt, Frida.tilt). Too slow, up only so far, b
 While she is on her way to the start in the drive test, the club's rider (a dark one) goes round it
 again and again.
 
-The time machine (see Rooms.timeRoom, World's machine): in the secret hall's end wall, left of the
+The portal, the time machine in the code (see Rooms.timeRoom, World's machine): in the secret hall's end wall, left of the
 mallet's board, a white door; past it a corridor (in, a turn, in again; Indoors.lanes keep the eye
 in it) to a white room with the machine in its middle: a round platform, a red circle, a stand and
 its console of small coloured buttons, rails. In the circle a blow of the mallet brings up the

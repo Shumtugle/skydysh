@@ -4217,7 +4217,10 @@ final class City implements Ground {
             return;
         }
         // the fountain, and round it benches looking at it, pots between them
-        float rim = Garden.fountain(c.boxes, mx, y, mz, 4.2f);
+        // (before the museum it stands on a base of its own, a hatch in the base's side)
+        boolean museum = Museum.square(x0, z0);
+        if (museum) Museum.walls(c, mx, y, mz);
+        float rim = Garden.fountain(c.boxes, mx, museum ? Museum.base(c, mx, y, mz) : y, mz, 4.2f);
         c.wall(mx - 3.9f, mz - 3.9f, mx + 3.9f, mz + 3.9f, rim);
         for (int k = 0; k < 8; k++) {
             float a = k * (float) (Math.PI / 4) + (float) (Math.PI / 8), ca = (float) Math.cos(a), sa = (float) Math.sin(a);
@@ -4225,6 +4228,8 @@ final class City implements Ground {
             bench(c, bx, y, bz, (float) Math.atan2(-ca, -sa));
             c.wall(bx - 0.75f, bz - 0.75f, bx + 0.75f, bz + 0.75f, y + 0.48f);
             float pa = a + (float) (Math.PI / 8), px = mx + (float) Math.cos(pa) * 8.4f, pz = mz + (float) Math.sin(pa) * 8.4f;
+            // (none before the hatch)
+            if (museum && k == 1) continue;
             Garden.pot(d, deco, px, y, pz, 0.32f);
             c.wall(px - 0.28f, pz - 0.28f, px + 0.28f, pz + 0.28f, y + 0.7f);
         }

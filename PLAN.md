@@ -269,6 +269,7 @@ release, each seen on the stand before the phone.
 - 1.6.46 The ball over the clouds taken out of the game.
 - 1.6.47 The ramps' bank under the slope; the project page with a live drive.
 - 1.6.48 The moto club shut and dark till the night races are won; a fence whole round it, that holds.
+- 1.6.49 The museum under the cable way: blue dome, balcony, the hatch in the fountain's base; the Portal's name.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.
@@ -311,8 +312,11 @@ release, each seen on the stand before the phone.
 ## Next
 
 - Some day, past the motocross: her scooter sunk in a river or the canal, a duty brum pulls it out.
-- Then the museum episode (the portal, the museum under the cable car, the mazes, the archive,
-  the jet pack, the buckets of snow).
+- The museum episode, between the hot heads and the black cherry; till its last part is made it is
+  played from the trials only. Each part a release: the place (done, 1.6.49); the way there over the
+  roofs after the blasts, the balcony, the door not to be opened; inside by the portal, the watch
+  that tells the heat, the painting; the mazes under it and out by the fountain's hatch; the
+  archive, its secret stair, the jet pack, the flight; the snow, the buckets, the cable way.
 
 - Points for the other jobs, one a release: the black cherry (each magnet), the archive, the landing gear, the call out, the light in the hall, the navigator; the hot heads last.
 - More for the beds, each with its job: a wrench and a battery (a car stalled in the street, a jam behind it); her ring as an arsenal: things kept, saved.

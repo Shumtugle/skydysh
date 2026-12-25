@@ -20,7 +20,7 @@ final class Landmark {
 
     /** The blocks the town's landmarks stand in: kind, column, row. */
     static final int[][] BLOCKS = {
-        {MUSEUM, -1, 5}, {OPERA, 1, 6}, {ROTUNDA, -4, 6}, {WINTER_GARDEN, 2, 6}, {SOUTH_PALACE, 2, 3}, {TERRACE_PALACE, -3, 8},
+        {MUSEUM, Museum.I, Museum.J}, {OPERA, 1, 6}, {ROTUNDA, -4, 6}, {WINTER_GARDEN, 2, 6}, {SOUTH_PALACE, 2, 3}, {TERRACE_PALACE, -3, 8},
         {SANDSTONE_CHURCH, -7, 6}, {BASILICA, -4, 2}, {PARK_CASTLE, 8, 2}, {MARINA_BASILICA, 8, 0}, {CLOCK_TOWER, 7, 0},
         {WHITE_CATHEDRAL, -7, 4},
     };
@@ -247,6 +247,258 @@ final class Landmark {
         house(0f, 0f, w, dd, h + 0.25f);
     }
 
+    /** The museum's own colours: its walls, its dome's glazed tiles, light and dark, its roofs. */
+    private static final int HONEY = 0xDDB57C, TILE = 0x2C5FA6, TILE_LIGHT = 0x6FA0D8, TILE_DARK = 0x1E4583, ROOF = 0xB5573A;
+
+    /**
+     * The museum: a tall hall under a dome of blue glazed tiles, its door in a stone front of two
+     * tiers up a few steps; west of it a long gallery, a balcony along its upper floor on the
+     * square, and at its far corner a tower with a tiled cap. Its roofs are flat, behind a parapet.
+     */
+    private void museum() {
+        float hx = -(Museum.DOME_X - Museum.X), hw = Museum.HALL_HALF * 2f, hd = Museum.HALL_DEEP * 2f, hh = Museum.HALL_HIGH, hz = Museum.HALL_DEEP;
+        float w0 = Museum.WING_X0, w1 = Museum.WING_X1, z0 = Museum.WING_Z0, z1 = Museum.WING_Z1, wh = Museum.WING_HIGH;
+        float wx = (w0 + w1) * 0.5f, ww = w1 - w0, wz = (z0 + z1) * 0.5f, wd = z1 - z0;
+        // the gallery: plinth, body, the floor's band and the cornice, a parapet round its flat roof
+        box(wx, 0f, wz, ww + 0.5f, 0.7f, wd + 0.5f, IVORY);
+        box(wx, 0.7f, wz, ww, wh - 0.7f, wd, HONEY);
+        box(wx, Museum.BALCONY_Y - 0.55f, wz, ww + 0.3f, 0.3f, wd + 0.3f, IVORY);
+        box(wx, wh - 0.35f, wz, ww + 0.7f, 0.35f, wd + 0.7f, IVORY);
+        box(wx, wh, wz, ww + 0.1f, 0.06f, wd + 0.1f, ROOF);
+        parapet(w0, w1, z0, z1, wh);
+        // the hall
+        box(hx, 0f, 0f, hw + 0.6f, 0.9f, hd + 0.6f, IVORY);
+        box(hx, 0.9f, 0f, hw, hh - 0.9f, hd, HONEY);
+        box(hx, wh - 0.35f, 0f, hw + 0.35f, 0.3f, hd + 0.35f, IVORY);
+        box(hx, hh - 0.4f, 0f, hw + 0.8f, 0.4f, hd + 0.8f, IVORY);
+        box(hx, hh, 0f, hw + 0.1f, 0.06f, hd + 0.1f, ROOF);
+        parapet(hx - hw * 0.5f, hx + hw * 0.5f, -hd * 0.5f, hd * 0.5f, hh);
+        for (int e = -1; e <= 1; e += 2)
+            for (int q = -1; q <= 1; q += 2) {
+                box(hx + e * (hw * 0.5f - 0.35f), 0.9f, q * (hd * 0.5f - 0.35f), 1.1f, hh - 1.3f, 1.1f, IVORY);
+                urn(hx + e * (hw * 0.5f - 0.4f), hh + 0.95f, q * (hd * 0.5f - 0.4f));
+            }
+        // the tower at the gallery's far corner
+        float tx = w1 - 2.6f, tz = z1 - 2.4f, th = 15f;
+        box(tx, 0f, tz, 6.2f, 0.7f, 6.2f, IVORY);
+        box(tx, 0.7f, tz, 5.6f, th - 0.7f, 5.6f, HONEY);
+        box(tx, wh - 0.35f, tz, 6.1f, 0.35f, 6.1f, IVORY);
+        box(tx, th - 0.3f, tz, 6.4f, 0.35f, 6.4f, IVORY);
+        drum(tx, th + 0.05f, tz, 0.9f, 2.45f, 1f, IVORY);
+        dome(tx, th + 0.9f, tz, 2.3f, 2.4f, TILE, 1f);
+        for (int e = -1; e <= 1; e += 2) for (int q = -1; q <= 1; q += 2) urn(tx + e * 2.6f, th + 0.55f, tz + q * 2.6f);
+        window(tx, wh + 0.9f, tz + 2.8f, 1.1f, 1.6f, IVORY, true);
+        window(tx, 1.7f, tz + 2.8f, 1.2f, 2f, IVORY, false);
+        window(tx, Museum.BALCONY_Y + 0.7f, tz + 2.8f, 1.2f, 2.4f, IVORY, true);
+        // the gallery's front: a row of windows below, tall arched ones above, the middle one the balcony's door
+        float bm = (Museum.BALCONY_X0 + Museum.BALCONY_X1) * 0.5f;
+        for (int k = -3; k <= 3; k++) {
+            float x = bm + k * 2.75f;
+            window(x, 1.7f, z1, 1.2f, 2f, IVORY, false);
+            window(x, Museum.BALCONY_Y + (k == 0 ? 0.06f : 0.7f), z1, k == 0 ? 1.7f : 1.25f, k == 0 ? 3.1f : 2.6f, IVORY, true);
+        }
+        for (int e = -1; e <= 1; e += 2) boxSmall(bm + e * 0.42f, Museum.BALCONY_Y + 0.05f, z1 + 0.2f, 0.78f, 1.1f, 0.07f, WOOD);
+        // the balcony on its corbels, a balustrade round it
+        float b0 = Museum.BALCONY_X0, b1 = Museum.BALCONY_X1, by = Museum.BALCONY_Y, bo = Museum.BALCONY_OUT, bw = b1 - b0;
+        box(bm, by - 0.32f, z1 + bo * 0.5f, bw, 0.32f, bo, IVORY);
+        for (int k = 0; k <= 5; k++) {
+            float x = b0 + 0.5f + (bw - 1f) * k / 5f;
+            box(x, by - 0.75f, z1 + 0.8f, 0.36f, 0.45f, 1.6f, IVORY);
+            box(x, by - 1.25f, z1 + 0.4f, 0.36f, 0.55f, 0.8f, IVORY);
+        }
+        rail(b0, b1, z1 + bo - 0.14f, by);
+        for (int e = 0; e < 2; e++) {
+            float x = e == 0 ? b0 + 0.12f : b1 - 0.12f;
+            box(x, by + 0.86f, z1 + bo * 0.5f, 0.2f, 0.14f, bo, IVORY);
+            for (int k = 0; k < 4; k++) column(x, by, z1 + 0.3f + k * 0.5f, 0.88f, 0.07f, IVORY);
+        }
+        // the sides and the back: plain windows in stone
+        for (int k = 0; k < 6; k++) {
+            float x = w0 + 3f + k * 4.4f;
+            for (int row = 0; row < 2; row++) pane(x, row == 0 ? 1.7f : by + 0.7f, z0, 1.2f, row == 0 ? 2f : 2.8f, 0);
+        }
+        for (int k = 0; k < 3; k++)
+            for (int row = 0; row < 2; row++) pane(w1, row == 0 ? 1.7f : by + 0.7f, z0 + 2.2f + k * 3.4f, 1.2f, row == 0 ? 2f : 2.8f, 1);
+        for (int k = -1; k <= 1; k++) {
+            pane(hx - hw * 0.5f, 3f, k * 6.5f, 1.4f, 5f, -1);
+            pane(hx + k * 4.6f, 3f, -hd * 0.5f, 1.4f, 5f, 0);
+        }
+        door(hx, hz);
+        drumAndDome(hx, hh);
+        // where she may stand and what is in her way
+        house(wx, wz, ww, wd, wh + 0.06f);
+        house(hx, 0f, hw, hd, hh + 0.06f);
+        house(tx, tz, 5.6f, 5.6f, th);
+        wall(hx - Museum.DRUM_R * 0.8f, -Museum.DRUM_R * 0.8f, hx + Museum.DRUM_R * 0.8f, Museum.DRUM_R * 0.8f, hh + Museum.DRUM_HIGH + Museum.DOME_HIGH);
+        if (cell != null) {
+            float up = City.WALK_TOP;
+            slab(b0, z1, b1, z1 + bo, by + up, by - 0.4f + up);
+            slab(b0, z1 + bo - 0.25f, b1, z1 + bo, by + 1f + up, by + up);
+            slab(b0, z1, b0 + 0.2f, z1 + bo, by + 1f + up, by + up);
+            slab(b1 - 0.2f, z1, b1, z1 + bo, by + 1f + up, by + up);
+            // two trees in the court behind
+            java.util.Random r = new java.util.Random(71L);
+            for (int e = -1; e <= 1; e += 2) {
+                float x = Museum.X + e * 17f, z = Museum.J * City.CELL + City.CELL - 13f;
+                Garden.tree(cell.detail, r, x, City.WALK_TOP, z, 5f + r.nextFloat());
+                cell.wall(x - 0.3f, z - 0.3f, x + 0.3f, z + 0.3f, City.WALK_TOP + 3f);
+            }
+        }
+    }
+
+    /** A thing of a floor's thickness in her way: its footprint in the building's frame, its top and its foot in the town. */
+    private void slab(float x0, float z0, float x1, float z1, float top, float bottom) {
+        float ax = wx(x0), bx = wx(x1), az = wz(z0), bz = wz(z1);
+        cell.wall(Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz), top, bottom);
+    }
+
+    /** A low parapet round a flat roof. */
+    private void parapet(float x0, float x1, float z0, float z1, float y) {
+        float mx = (x0 + x1) * 0.5f, mz = (z0 + z1) * 0.5f, w = x1 - x0, dd = z1 - z0;
+        for (int e = -1; e <= 1; e += 2) {
+            box(mx, y, mz + e * (dd * 0.5f - 0.1f), w + 0.3f, 0.5f, 0.3f, IVORY);
+            box(mx + e * (w * 0.5f - 0.1f), y, mz, 0.3f, 0.5f, dd + 0.3f, IVORY);
+        }
+    }
+
+    /** A stone urn on its foot. */
+    private void urn(float x, float y, float z) {
+        boxSmall(x, y - 0.5f, z, 0.7f, 0.5f, 0.7f, IVORY);
+        column(x, y, z, 0.3f, 0.14f, IVORY);
+        small.ellipsoid(wx(x), wy(y + 0.6f), wz(z), 0.32f * s, 0.4f * s, 0.32f * s, null, IVORY, DrawList.MATTE);
+    }
+
+    /** A balustrade along x at z, its foot at y. */
+    private void rail(float x0, float x1, float z, float y) {
+        box((x0 + x1) * 0.5f, y + 0.86f, z, x1 - x0, 0.14f, 0.24f, IVORY);
+        box((x0 + x1) * 0.5f, y, z, x1 - x0, 0.1f, 0.24f, IVORY);
+        int n = Math.round((x1 - x0) / 0.42f);
+        for (int k = 0; k <= n; k++) {
+            float x = x0 + 0.12f + (x1 - x0 - 0.24f) * k / n;
+            if (k % 6 == 0) boxSmall(x, y + 0.1f, z, 0.26f, 0.76f, 0.26f, IVORY);
+            else column(x, y + 0.1f, z, 0.76f, 0.07f, IVORY);
+        }
+    }
+
+    /** A window in the back (side 0) or in a side (1 to the west, -1 to the east): its middle, its sill, so wide, so high. */
+    private void pane(float x, float y, float z, float w, float h, int side) {
+        if (side == 0) {
+            boxSmall(x, y - 0.15f, z - 0.03f, w + 0.36f, h + 0.3f, 0.2f, IVORY);
+            boxSmall(x, y, z - 0.12f, w, h, 0.08f, GLASS);
+            boxSmall(x, y, z - 0.17f, 0.07f, h, 0.05f, IVORY);
+        } else {
+            boxSmall(x + side * 0.03f, y - 0.15f, z, 0.2f, h + 0.3f, w + 0.36f, IVORY);
+            boxSmall(x + side * 0.12f, y, z, 0.08f, h, w, GLASS);
+            boxSmall(x + side * 0.17f, y, z, 0.05f, h, 0.07f, IVORY);
+        }
+    }
+
+    /** The museum's door in its stone front: steps, a landing, pairs of columns either side of an arched door, a second tier with a round window under a gable. */
+    private void door(float x, float z) {
+        float y = Museum.LANDING, half = Museum.DOOR_HALF, high = Museum.DOOR_HIGH;
+        stair(x, z + 2.75f, 8.4f, 3, IVORY);
+        box(x, 0f, z + 0.72f, 8.4f, y, 1.7f, IVORY);
+        wall(x - 4.2f, z - 0.1f, x + 4.2f, z + 1.6f, y);
+        // the wall of the front, proud of the hall's
+        box(x, y, z + 0.1f, 9.4f, 7.4f, 0.5f, IVORY);
+        // the door: two leaves of studded wood under a fan, a ring of stones round the arch
+        for (int e = -1; e <= 1; e += 2) {
+            box(x + e * half * 0.5f, y, z + 0.4f, half - 0.03f, high, 0.12f, WOOD);
+            for (int r = 0; r < 3; r++) boxSmall(x + e * half * 0.5f, y + 0.3f + r * 1.1f, z + 0.47f, half - 0.4f, 0.8f, 0.05f, 0x6E4A36);
+            boxSmall(x + e * 0.16f, y + 1.55f, z + 0.52f, 0.1f, 0.3f, 0.08f, GOLD);
+        }
+        for (int k = 0; k < 5; k++) {
+            float dy = half * k / 5f, open = (float) Math.sqrt(half * half - dy * dy);
+            box(x, y + high + dy, z + 0.4f, open * 2f, half / 5f + 0.01f, 0.1f, DARK);
+        }
+        for (int k = 1; k < 6; k++) {
+            double t = Math.PI * k / 6;
+            board(small, x, y + high, z + 0.47f, x + (float) Math.cos(t) * half, y + high + (float) Math.sin(t) * half, z + 0.47f, 0f, 1f, 0.03f, 0.07f, GOLD);
+        }
+        for (int k = 0; k <= 12; k++) {
+            double t = Math.PI * k / 12;
+            float rr = half + 0.2f;
+            box(x + (float) Math.cos(t) * rr, y + high + (float) Math.sin(t) * rr - 0.2f, z + 0.42f, 0.42f, 0.42f, k == 6 ? 0.5f : 0.32f, SAND);
+        }
+        // the columns in pairs on their feet, the beam over them
+        for (int e = -1; e <= 1; e += 2) {
+            box(x + e * 3.15f, y, z + 1f, 2f, 1f, 1.1f, IVORY);
+            for (int q = -1; q <= 1; q += 2) {
+                column(x + e * 3.15f + q * 0.52f, y + 1f, z + 1.05f, 4.9f, 0.3f, SAND);
+                box(x + e * 3.15f + q * 0.52f, y + 5.9f, z + 1.05f, 0.76f, 0.26f, 0.76f, IVORY);
+            }
+            wall(x + e * 3.15f - 1f, z, x + e * 3.15f + 1f, z + 1.55f, y + 6.2f);
+        }
+        box(x, y + 6.16f, z + 0.8f, 9f, 0.7f, 1.7f, IVORY);
+        box(x, y + 6.86f, z + 0.9f, 9.5f, 0.24f, 2f, IVORY);
+        // the second tier: a round window between two columns, a gable over it
+        float ty = y + 7.1f;
+        box(x, ty, z + 0.25f, 4.6f, 3.6f, 0.6f, IVORY);
+        for (int k = 0; k < 12; k++) {
+            double t = 2 * Math.PI * k / 12;
+            boxSmall(x + (float) Math.cos(t) * 1.05f, ty + 1.75f + (float) Math.sin(t) * 1.05f - 0.17f, z + 0.6f, 0.42f, 0.34f, 0.2f, SAND);
+        }
+        for (int k = -3; k <= 3; k++) {
+            float dy = k * 0.27f, open = (float) Math.sqrt(1f - dy * dy);
+            boxSmall(x, ty + 1.75f + dy - 0.14f, z + 0.57f, open * 2f, 0.28f, 0.1f, TILE);
+        }
+        for (int e = -1; e <= 1; e += 2) {
+            column(x + e * 1.9f, ty + 0.1f, z + 0.85f, 3.2f, 0.2f, SAND);
+            urn(x + e * 3.9f, ty + 0.5f, z + 0.9f);
+        }
+        box(x, ty + 3.4f, z + 0.55f, 5.2f, 0.3f, 1.3f, IVORY);
+        gable(x, ty + 3.7f, z + 0.5f, 5f, 1.2f, 1.2f, IVORY);
+    }
+
+    /** The museum's drum with its windows, the dome of blue tiles with its ribs, and the lantern on it. */
+    private void drumAndDome(float x, float y) {
+        float r = Museum.DRUM_R, h = Museum.DRUM_HIGH, dr = Museum.DOME_R, dh = Museum.DOME_HIGH;
+        drum(x, y, 0f, h, r, 1f, HONEY);
+        drum(x, y, 0f, 0.4f, r + 0.35f, 1f, IVORY);
+        drum(x, y + h - 0.45f, 0f, 0.5f, r + 0.3f, 1f, IVORY);
+        for (int k = 0; k < 16; k++) {
+            float a = k * (float) (Math.PI / 8), ca = (float) Math.cos(a), sa = (float) Math.sin(a);
+            if ((k & 1) == 0) {
+                // a window, its glass dark, in stone
+                board(d, x + ca * (r + 0.02f), y + 0.7f, sa * (r + 0.02f), x + ca * (r + 0.02f), y + 3.5f, sa * (r + 0.02f), -sa, ca, 0.85f, 0.24f, IVORY);
+                board(d, x + ca * (r + 0.1f), y + 0.95f, sa * (r + 0.1f), x + ca * (r + 0.1f), y + 3.2f, sa * (r + 0.1f), -sa, ca, 0.58f, 0.2f, GLASS);
+            } else {
+                float cx = x + ca * (r + 0.15f), cz = sa * (r + 0.15f);
+                d.ellipsoid(wx(cx), wy(y + 0.4f + (h - 0.9f) * 0.5f), wz(cz), (h - 0.9f) * 0.5f * s, 0.3f * s, 0.3f * s, UP, IVORY, DrawList.ROD);
+            }
+        }
+        float dy = y + h;
+        d.ellipsoid(wx(x), wy(dy), wz(0f), dr * s, dh * s, dr * s, null, TILE, DrawList.MATTE);
+        // the ribs from the drum to the lantern; between them glazed tiles, lighter and darker, in rings
+        for (int k = 0; k < 8; k++) {
+            float a = (k + 0.5f) * (float) (Math.PI / 4), ca = (float) Math.cos(a), sa = (float) Math.sin(a);
+            for (int q = 0; q < 6; q++) {
+                double p0 = q * 1.42 / 6, p1 = (q + 1) * 1.42 / 6;
+                float r0 = dr * (float) Math.cos(p0), r1 = dr * (float) Math.cos(p1), y0 = dh * (float) Math.sin(p0), y1 = dh * (float) Math.sin(p1);
+                board(d, x + ca * r0, dy + y0, sa * r0, x + ca * r1, dy + y1, sa * r1, -sa, ca, 0.17f, 0.24f, IVORY);
+            }
+        }
+        for (int ring = 0; ring < 5; ring++) {
+            double p = 0.16 + ring * 0.235;
+            int n = 40 - ring * 7;
+            float rr = dr * (float) Math.cos(p), ry = dh * (float) Math.sin(p), r1 = dr * (float) Math.cos(p + 0.1), y1 = dh * (float) Math.sin(p + 0.1);
+            for (int k = 0; k < n; k++) {
+                float a = (k + (ring & 1) * 0.5f) * 2f * (float) Math.PI / n, ca = (float) Math.cos(a), sa = (float) Math.sin(a);
+                board(ring < 3 ? d : small, x + ca * rr, dy + ry, sa * rr, x + ca * r1, dy + y1, sa * r1, -sa, ca, 0.26f, 0.12f, (k & 1) == 0 ? TILE_LIGHT : TILE_DARK);
+            }
+        }
+        // the lantern: glass between small columns, a cap of its own, a gilt point
+        float ly = dy + dh - 0.25f;
+        drum(x, ly, 0f, 0.35f, 1.5f, 1f, IVORY);
+        drum(x, ly + 0.35f, 0f, 1.8f, 0.95f, 1f, GLASS);
+        for (int k = 0; k < 8; k++) {
+            float a = k * (float) (Math.PI / 4);
+            column(x + (float) Math.cos(a) * 1.15f, ly + 0.35f, (float) Math.sin(a) * 1.15f, 1.8f, 0.12f, IVORY);
+        }
+        drum(x, ly + 2.15f, 0f, 0.22f, 1.45f, 1f, IVORY);
+        dome(x, ly + 2.35f, 0f, 1.25f, 1.1f, TILE, 1f);
+    }
+
     /** A hall: round under a dome with a portico, or a palace with a dome and two pavilions. */
     private void hall(float r, float h, int wall, int trim, int roof, boolean round) {
         if (round) {
@@ -452,7 +704,7 @@ final class Landmark {
             case ROTUNDA: across = 27f; deep = 23f; front = 15f; break;
             case WINTER_GARDEN: across = 20f; deep = 32f; front = 16f; break;
             case SOUTH_PALACE: across = 47f; deep = 31f; front = 18f; break;
-            case MUSEUM: across = 27f; deep = 18f; front = 10.5f; break;
+            case MUSEUM: across = 42f; deep = 30f; front = 14f; break;
             case SANDSTONE_CHURCH: across = 17f; deep = 23f; front = 13f; break;
             case BASILICA: across = 24f; deep = 45f; front = 25f; break;
             case PARK_CASTLE: across = 30f; deep = 26f; front = 13f; break;
@@ -471,7 +723,7 @@ final class Landmark {
             case ROTUNDA: l.hall(13f, 10f, BRICK, IVORY, SLATE, true); break;
             case WINTER_GARDEN: l.winterGarden(19f, 31f, COPPER, IVORY, COPPER); break;
             case SOUTH_PALACE: l.palace(46f, 27f, 15f, IVORY, SAND, SLATE, 13, true, false); break;
-            case MUSEUM: l.palace(26f, 15f, 12f, SAND, IVORY, COPPER, 7, false, true); break;
+            case MUSEUM: l.museum(); return;
             case TERRACE_PALACE: l.terracePalace(); break;
             case SANDSTONE_CHURCH: l.church(16f, 18f, SAND, IVORY, SLATE, true); break;
             case BASILICA: l.church(23f, 36f, WHITE, IVORY, COPPER, true); break;

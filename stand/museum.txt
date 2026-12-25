@@ -1,0 +1,55 @@
+# The museum under the cable way: from the square, its door in the stone front under the blue dome,
+# the gallery's balcony, the dome near, the back; the ropes over it; the hatch in the base of the
+# square's fountain; her on the balcony, on the roofs and up on the fountain's base by the hatch.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep where 0
+restart
+free
+hour 140
+at -474 306 0
+wait 0.5
+shot m0
+lookat -480 7 345 46 12 0.2
+wait 0.3
+shot m1
+lookat -466 5 335 17 3 0.3
+wait 0.3
+shot m2
+lookat -466 21 347 24 8 -0.6
+wait 0.3
+shot m3
+lookat -480 7 347 44 18 2.7
+wait 0.3
+shot m4
+lookat -497 9 340 34 6 -0.5
+wait 0.3
+shot m8
+lookat -480 1 293 9 4 3.5
+wait 0.3
+shot m5
+lookat -470 30 347 120 40 -1.2
+wait 0.3
+shot m6
+hour 80
+lookat -480 7 345 46 12 -0.35
+wait 0.3
+shot m7
+eye off
+at -485 337 5.6
+wait 0.5
+where
+shot b0
+at -466 340 15
+wait 0.5
+where
+at -480 299 0
+face 3.1416
+down 137 420
+wait 1.2
+up 137 420
+where
+shot b1

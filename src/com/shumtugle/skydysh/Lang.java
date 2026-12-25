@@ -158,7 +158,7 @@ final class Lang {
         EN.put("report.box.clean", "The box of four bolts||The lid is open.||Moves: {n}. None fewer.|Time: {clock}||Touch to go on");
         EN.put("kind.drivetest", "Night motocross");
         EN.put("kind.walk", "A walk");
-        EN.put("jump.head", "Time machine||Where to?");
+        EN.put("jump.head", "Portal||Where to?");
         EN.put("jump.0", "LAB inc.'s hall");
         EN.put("jump.1", "The archive's far office");
         EN.put("jump.2", "Home");

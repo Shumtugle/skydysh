@@ -7,7 +7,7 @@ free
 hour 140
 at -32 300 0
 wait 0.5
-eye -32 42 282 0 -0.5
+eye -480 42 282 0 -0.5
 shot m5
 eye 96 42 346 0 -0.5
 shot m1

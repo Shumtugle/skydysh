@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.49
+
+- The museum has moved west, right under the cable way's ropes, and is a building of its own: a tall
+  hall under a dome of blue glazed tiles with a lantern on it, its door in a stone front of two
+  tiers, a long gallery with a balcony along its upper floor, a tower at the corner. Its roofs and
+  its balcony can be stood on. Where it stood there is a block of houses.
+- The fountain on the square before it stands on a base of dressed blocks, a sloping iron hatch in
+  the base's side toward the museum.
+- The time machine is called the Portal on the screen.
+
 ## 1.6.48
 
 - The moto club is shut till its night races are won: the gate's two leaves across it with a chain
