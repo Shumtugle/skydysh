@@ -500,19 +500,55 @@ final class Club {
         out[2] = CZ + gateV;
     }
 
-    // ---- drawn ----
-    private static DrawList drawn;
+    // ---- open or shut ----
+    /**
+     * Whether the club is open: on the night of its races and ever after they are won. Till then
+     * its gate is shut, a chain on it, its floodlights and its workshop dark.
+     */
+    static boolean open = true;
+    /** The fence round it all: how high, its south side's line (v), how far out of the field its other sides. */
+    static final float FENCE = 2.6f, FENCE_V = -HZ + 0.6f, FENCE_OUT = 0.4f;
+    /** She is let out before the gate is shut behind her: so far off it. */
+    static final float SHUT_FROM = 12f;
+
+    /** The gate opened or shut, the town's cells round it built again; true when it changed. */
+    static boolean set(boolean o, City city) {
+        if (open == o) return false;
+        open = o;
+        city.forget(CX + GATE_U - GATE_HALF, CZ + FENCE_V - 1f, CX + GATE_U + GATE_HALF, CZ + FENCE_V + 1f);
+        return true;
+    }
+
+    /** The fence's runs, (x0, z0, x1, z1) each: south either side of the gate, west, east, north. */
+    private static final float[][] RUNS = {
+        {CX - HX - FENCE_OUT, CZ + FENCE_V, CX + GATE_U - GATE_HALF, CZ + FENCE_V},
+        {CX + GATE_U + GATE_HALF, CZ + FENCE_V, CX + HX + FENCE_OUT, CZ + FENCE_V},
+        {CX - HX - FENCE_OUT, CZ + FENCE_V, CX - HX - FENCE_OUT, CZ + HZ + FENCE_OUT},
+        {CX + HX + FENCE_OUT, CZ + FENCE_V, CX + HX + FENCE_OUT, CZ + HZ + FENCE_OUT},
+        {CX - HX - FENCE_OUT, CZ + HZ + FENCE_OUT, CX + HX + FENCE_OUT, CZ + HZ + FENCE_OUT},
+    };
+    /** A length of the fence between two posts, about; its bars so many to a length; its wall in lengths of so many. */
+    static final float POST = 3f;
+    static final int BARS = 5, WALL_POSTS = 4;
+
+    // ---- drawn: open, and shut ----
+    private static final DrawList[] drawn = new DrawList[2];
+    /** Being built dark: no light on in it. */
+    private static boolean dark;
 
     /** The club, when she is within sight of it. */
     static void draw(DrawList d, float x, float z) {
         float dx = x - CX, dz = z - CZ;
         if (dx * dx + dz * dz > 700f * 700f) return;
-        if (drawn == null) {
+        int k = open ? 0 : 1;
+        if (drawn[k] == null) {
             ensure();
-            drawn = new DrawList();
-            build(drawn);
+            dark = !open;
+            drawn[k] = new DrawList();
+            build(drawn[k]);
+            dark = false;
         }
-        d.append(drawn);
+        d.append(drawn[k]);
     }
 
     // the floodlight towers (u, v): their light on the ground, how far it reaches
@@ -533,7 +569,13 @@ final class Club {
         }
     }
 
+    /** A lamp: aglow, or dark glass when the club is. */
+    private static void lamp(DrawList d, float x, float y, float z, float hx, float hy, float hz, int color) {
+        d.box(x, y, z, hx, hy, hz, null, dark ? Street.mix(color, 0x23282C, 0.8f) : color, dark ? DrawList.PAINT : DrawList.GLOW);
+    }
+
     private static int lit(float u, float v) {
+        if (dark) return 0;
         float best = 0f;
         for (float[] t : TOWERS) {
             float d = (float) Math.hypot(u - t[0], v - t[1]);
@@ -892,7 +934,7 @@ final class Club {
                 float side = at[2] + e * (LOOP_DECK + 0.6f), top = at[1] + 0.4f;
                 float x = at[0] + (float) Math.sin(a) * 0.6f;
                 d.box(x, top * 0.5f, side, 0.14f, top * 0.5f, 0.14f, null, steel, DrawList.PAINT);
-                d.box(x, 0.9f, side + e * 0.16f, 0.07f, 0.12f, 0.03f, null, amber, DrawList.GLOW);
+                lamp(d, x, 0.9f, side + e * 0.16f, 0.07f, 0.12f, 0.03f, amber);
             }
         // the drain under it, a dark slot with water in it
         d.box(lx, 0.01f, CZ + LOOP_V, 0.5f, 0.02f, LOOP_DECK + 1.5f, null, 0x23303A, DrawList.GLASS);
@@ -908,7 +950,7 @@ final class Club {
             d.box(x, g + TOWER_HIGH * 0.5f, z, 0.22f, TOWER_HIGH * 0.5f, 0.22f, null, steel, DrawList.PAINT);
             for (int k = 1; k < 6; k++) d.box(x, g + k * TOWER_HIGH / 6f, z, 0.32f, 0.05f, 0.32f, null, steel, DrawList.PAINT);
             d.box(x, g + TOWER_HIGH + 0.4f, z, 1.4f, 0.55f, 0.25f, null, 0x2A2F33, DrawList.PAINT);
-            for (int k = -2; k <= 2; k++) d.box(x + k * 0.5f, g + TOWER_HIGH + 0.4f, z, 0.2f, 0.4f, 0.28f, null, 0xFFF3D6, DrawList.GLOW);
+            for (int k = -2; k <= 2; k++) lamp(d, x + k * 0.5f, g + TOWER_HIGH + 0.4f, z, 0.2f, 0.4f, 0.28f, 0xFFF3D6);
         }
         // the white reflectors along both edges of the lap, now and then
         for (int k = 0; k < lapU.length; k += 10) {
@@ -916,7 +958,7 @@ final class Club {
                 float u = lapU[k] + lapDV[k] * e * (W + 0.5f), v = lapV[k] - lapDU[k] * e * (W + 0.5f);
                 float x = CX + u, z = CZ + v, g = ground(x, z);
                 d.box(x, g + 0.35f, z, 0.05f, 0.35f, 0.05f, null, white, DrawList.PAINT);
-                d.box(x, g + 0.62f, z, 0.07f, 0.06f, 0.07f, null, 0xFFFFFF, DrawList.GLOW);
+                d.box(x, g + 0.62f, z, 0.07f, 0.06f, 0.07f, null, 0xFFFFFF, dark ? DrawList.PAINT : DrawList.GLOW);
             }
         }
         // the finish line across the lap: a chequered strip, two posts and a banner over it
@@ -936,13 +978,10 @@ final class Club {
         float gx = CX + gateU, gz = CZ + gateV;
         for (int e = -1; e <= 1; e += 2) d.box(gx + e * (W + 0.3f), MOUND + 1.6f, gz, 0.12f, 1.6f, 0.12f, null, white, DrawList.PAINT);
         d.box(gx, MOUND + 3.3f, gz, W + 0.5f, 0.25f, 0.2f, null, 0x2A2F33, DrawList.PAINT);
-        // the yard: the fence along its south side, broken by the gate; the gate's posts and sign
-        float fz = CZ - HZ + 0.6f;
-        for (float u = YARD_U0; u < YARD_U1; u += 2.5f) {
-            if (Math.abs(u + 1.25f - GATE_U) < GATE_HALF + 0.6f) continue;
-            d.box(CX + u + 1.25f, 0.75f, fz, 1.25f, 0.04f, 0.04f, null, 0x8E9498, DrawList.PAINT);
-            d.box(CX + u, 0.7f, fz, 0.05f, 0.7f, 0.05f, null, 0x8E9498, DrawList.PAINT);
-        }
+        // the fence round it all, broken by the gate on the south side; the gate's leaves, posts and sign
+        float fz = CZ + FENCE_V;
+        for (float[] r : RUNS) fence(d, r[0], r[1], r[2], r[3]);
+        leaves(d, fz);
         for (int e = -1; e <= 1; e += 2) d.box(CX + GATE_U + e * GATE_HALF, 2.2f, fz, 0.18f, 2.2f, 0.18f, null, steel, DrawList.PAINT);
         d.box(CX + GATE_U, 4.6f, fz, GATE_HALF + 0.4f, 0.55f, 0.08f, null, 0xD9A066, DrawList.PAINT);
         d.box(CX + GATE_U, 4.6f, fz - 0.05f, GATE_HALF - 0.2f, 0.32f, 0.04f, null, 0xE8C9A0, DrawList.PAINT);
@@ -951,12 +990,15 @@ final class Club {
         d.box(wx, 2.1f, wz, 9f, 2.1f, 4.5f, null, 0xC8BFAE, DrawList.PLAIN);
         d.box(wx, 4.3f, wz, 9.3f, 0.12f, 4.8f, null, 0x5A5550, DrawList.PAINT);
         d.box(wx + 2f, 1.5f, wz + 4.52f, 2.4f, 1.5f, 0.04f, null, 0x2A2420, DrawList.PAINT);
-        d.box(wx + 2f, 1.5f, wz + 4.54f, 2.2f, 1.4f, 0.02f, null, 0xFFC97A, DrawList.GLOW);
+        if (dark) {
+            // its door rolled down
+            for (int k = 0; k < 7; k++) d.box(wx + 2f, 0.2f + k * 0.4f, wz + 4.56f, 2.2f, 0.19f, 0.03f, null, 0x7C8488, DrawList.PAINT);
+        } else d.box(wx + 2f, 1.5f, wz + 4.54f, 2.2f, 1.4f, 0.02f, null, 0xFFC97A, DrawList.GLOW);
         d.box(wx, 3.6f, wz + 6.2f, 9f, 0.08f, 1.8f, null, 0xB8442E, DrawList.AWNING);
         for (int e = -1; e <= 1; e += 2) d.box(wx + e * 8.6f, 1.8f, wz + 7.8f, 0.08f, 1.8f, 0.08f, null, steel, DrawList.PAINT);
         d.box(wx, 5.3f, wz + 3.6f, 6.5f, 0.9f, 0.1f, null, 0xD9A87A, DrawList.PAINT);
         d.box(wx - 1.5f, 5.3f, wz + 3.53f, 3.6f, 0.45f, 0.04f, null, 0xE6D3B8, DrawList.PAINT);
-        d.box(wx, 3.55f, wz + 6.5f, 2f, 0.05f, 0.4f, null, 0xFFE3B0, DrawList.GLOW);
+        lamp(d, wx, 3.55f, wz + 6.5f, 2f, 0.05f, 0.4f, 0xFFE3B0);
         // the van, its back ramp down onto the yard
         float vx = CX - 30f, vz = CZ - 79f;
         d.box(vx, 1.45f, vz, 1.1f, 1.15f, 2.9f, null, 0xE9ECEC, DrawList.PAINT);
@@ -980,6 +1022,43 @@ final class Club {
         for (int e = -1; e <= 1; e += 2) d.box(bx + e * 7.2f, 1.3f, bz - 1f, 0.06f, 1.3f, 0.06f, null, steel, DrawList.PAINT);
     }
 
+    /** A run of the fence, along x or along z: posts, three rails, upright bars. */
+    private static void fence(DrawList d, float x0, float z0, float x1, float z1) {
+        int steel = 0x5C666C, rail = 0x8E9498;
+        float dx = x1 - x0, dz = z1 - z0, len = Math.abs(dx) + Math.abs(dz);
+        int n = Math.max(1, Math.round(len / POST));
+        boolean along = Math.abs(dx) > Math.abs(dz);
+        for (int k = 0; k <= n; k++) d.box(x0 + dx * k / n, FENCE * 0.5f + 0.05f, z0 + dz * k / n, 0.07f, FENCE * 0.5f + 0.05f, 0.07f, null, steel, DrawList.PAINT);
+        for (int k = 0; k < n; k++) {
+            float t = (k + 0.5f) / n, half = len / n * 0.5f;
+            for (int r = 0; r < 3; r++)
+                d.box(x0 + dx * t, 0.2f + r * (FENCE - 0.3f) * 0.5f, z0 + dz * t, along ? half : 0.03f, 0.035f, along ? 0.03f : half, null, rail, DrawList.PAINT);
+            for (int b = 1; b <= BARS; b++) {
+                float s = (k + b / (BARS + 1f)) / n;
+                d.box(x0 + dx * s, FENCE * 0.5f, z0 + dz * s, 0.02f, FENCE * 0.5f - 0.1f, 0.02f, null, rail, DrawList.PAINT);
+            }
+        }
+    }
+
+    /** The gate's two leaves: across it with a chain when it is shut; open, folded back along the fence in the yard. */
+    private static void leaves(DrawList d, float fz) {
+        int frame = 0x3C444A, bar = 0xB8442E;
+        float mid = CX + GATE_U, half = GATE_HALF * 0.5f - 0.1f;
+        for (int e = -1; e <= 1; e += 2) {
+            float x = mid + e * GATE_HALF * (dark ? 0.5f : 1.5f), z = dark ? fz : fz + 0.3f;
+            for (int q = -1; q <= 1; q += 2) {
+                d.box(x + q * half, 1.45f, z, 0.07f, 1.35f, 0.07f, null, frame, DrawList.PAINT);
+                d.box(x, 1.45f + q * 1.3f, z, half, 0.06f, 0.06f, null, frame, DrawList.PAINT);
+            }
+            d.box(x, 0.75f, z, half, 0.55f, 0.03f, null, bar, DrawList.PAINT);
+            for (int b = -3; b <= 3; b++) d.box(x + b * half / 4f, 2.0f, z, 0.025f, 0.72f, 0.025f, null, frame, DrawList.PAINT);
+        }
+        if (!dark) return;
+        // the chain round the two middle posts, its lock hung in front
+        for (int k = 0; k < 3; k++) d.box(mid, 1.52f + k * 0.09f, fz, 0.22f, 0.03f, 0.13f, null, 0xC9CED2, DrawList.PAINT);
+        d.box(mid, 1.3f, fz - 0.16f, 0.13f, 0.14f, 0.05f, null, 0xD9A441, DrawList.PAINT);
+    }
+
     /** The walls of the yard's things in cell (i, j): kept in the cell its middle falls in. */
     static void solids(City.Cell c, int i, int j) {
         float x0 = i * City.CELL, z0 = j * City.CELL, x1 = x0 + City.CELL, z1 = z0 + City.CELL;
@@ -993,6 +1072,18 @@ final class Club {
             float mx = (q[0] + q[2]) * 0.5f, mz = (q[1] + q[3]) * 0.5f;
             if (mx >= x0 && mx < x1 && mz >= z0 && mz < z1) c.wall(q[0], q[1], q[2], q[3], q[4]);
         }
+        // the fence, in lengths of a few posts each; the gate when it is shut
+        for (float[] r : RUNS) {
+            float dx = r[2] - r[0], dz = r[3] - r[1];
+            int n = Math.max(1, Math.round((Math.abs(dx) + Math.abs(dz)) / (POST * WALL_POSTS)));
+            for (int k = 0; k < n; k++) {
+                float ax = r[0] + dx * k / n, az = r[1] + dz * k / n, bx = r[0] + dx * (k + 1) / n, bz = r[1] + dz * (k + 1) / n;
+                float mx = (ax + bx) * 0.5f, mz = (az + bz) * 0.5f;
+                if (mx >= x0 && mx < x1 && mz >= z0 && mz < z1) c.wall(ax - 0.07f, az - 0.07f, bx + 0.07f, bz + 0.07f, FENCE);
+            }
+        }
+        float gx = CX + GATE_U, gz = CZ + FENCE_V;
+        if (!open && gx >= x0 && gx < x1 && gz >= z0 && gz < z1) c.wall(gx - GATE_HALF, gz - 0.1f, gx + GATE_HALF, gz + 0.1f, FENCE + 0.2f);
         // the loop where its ring rises off the ground on either side of its foot: not to be passed under
         float[] at = new float[3];
         for (int q = 0; q < 2; q++) {

@@ -268,6 +268,7 @@ release, each seen on the stand before the phone.
 - 1.6.45 The drive test waits till a run of jobs is through.
 - 1.6.46 The ball over the clouds taken out of the game.
 - 1.6.47 The ramps' bank under the slope; the project page with a live drive.
+- 1.6.48 The moto club shut and dark till the night races are won; a fence whole round it, that holds.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

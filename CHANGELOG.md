@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.48
+
+- The moto club is shut till its night races are won: the gate's two leaves across it with a chain
+  and a lock, the floodlights and the workshop dark. The night of the races opens and lights it;
+  given up, it is shut again once she is out of it; won, it stays open. A game kept inside it from
+  before lets her out first.
+- A fence stands whole round the club, field and all, and holds: a pickup no longer drives through
+  it, nor through the banks from outside. The riders take the gate and turn up the start mound's
+  back inside the yard, where they used to cut through the fence.
+
 ## 1.6.47
 
 - The bank under the road out's ramps up to the high bridge is level on top under each piece's low

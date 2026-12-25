@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.47";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.48";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -541,6 +541,7 @@ final class World {
         plates = host.loadInt(SAVE_PLATES);
         likes = host.loadInt(SAVE_LIKES);
         testWon = host.loadInt(SAVE_TEST_WON) > 0;
+        Club.open = true;
         jumpsSeen = host.loadInt(SAVE_JUMPS);
         if (likes == 0) likes = host.loadInt(SAVE_MONEY);
         hearts.start(likes);
@@ -2990,6 +2991,7 @@ final class World {
         else if (driving != null) drive(dt);
         if (feastT >= 0f && (feastT += dt) >= Feast.ORBIT_S) feastT = -1f;
         if (testing) testStep(dt);
+        clubGate();
         towerStep(dt);
         lobby.update(dt, runner.x, runner.z);
         // the hot heads in the water: a hiss off it now and then
@@ -3995,6 +3997,12 @@ final class World {
                 host.sound(Synth.WHOOSH, 0.4f, 0.7f);
             }
         } else testFallFor = 0f;
+    }
+
+    /** The moto club open on the night of its races and once they are won; else shut, she and what she drives out of it. */
+    private void clubGate() {
+        if (testing || testWon) Club.set(true, city);
+        else if (Club.open && !Club.near(runner.x, runner.z, Club.SHUT_FROM) && (driving == null || !Club.near(driving.x, driving.z, Club.SHUT_FROM))) Club.set(false, city);
     }
 
     /** The test over: the hour back; won, the scooter hers, the dispatcher's word and her at home's door. */

@@ -112,6 +112,9 @@ three bumps, whoops, a hollow and a last kicker; gravel, clay, hard orange earth
 sand at the berms' feet, puddles, each slowing a scooter its own way. Its ground is worked out once
 into a grid of heights and drawn from it in tilted tiles; at night the floodlights' light is kept in
 each tile (the DIRT material).
+A fence stands round it all, broken by the gate, and holds. Till the night motocross is won the
+club is shut (Club.open, World.clubGate): the gate's leaves across it, every light in it out; the
+night of the races opens it, and won, it stays open. It is drawn once each way, open and shut.
 
 The loop (see Club's loop, World's loop steps): on the straight under the clay cut, in on the
 lane's near side, out on its far side; three lights before it, the middle one green when her speed

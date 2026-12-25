@@ -1,0 +1,70 @@
+# The moto club shut till its night races are won: the gate's leaves across it with a chain, the
+# fence whole round the field and holding a pickup off on every side, the floodlights and the
+# workshop dark. The night of the races opens it and lights it; given up, it is shut again once
+# she is out of it; won, it stays open. A game kept inside it lets her out first.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+keep mission 4
+keep where 0
+restart
+free
+hour 40
+at -190 1226 0
+wait 1
+shot s0
+lookat -190 1.5 1238 14 5 0.5
+wait 0.3
+shot s1
+hour 92
+wait 0.3
+shot s2
+lookat -190 3 1262 40 14 0.25
+wait 0.3
+shot s3
+eye off
+drivein -190 1222 0
+pedal 4 0 -1 9 g
+where
+drivein -285 1330 1.5708
+pedal 4 0 -1 9 w
+where
+# the night of the races
+drivetest
+wait 0.5
+at -190 1226 0
+wait 0.5
+lookat -190 1.5 1238 14 5 0.5
+wait 0.3
+shot t0
+lookat -190 3 1262 40 14 0.25
+wait 0.3
+shot t1
+eye off
+drivein -190 1222 0
+pedal 2 0 -1 9 o
+where
+# given up: off the club's scooter and far from it, and the gate is shut again
+testat 1 -150 1224 4.9
+wait 0.5
+getout
+wait 1
+at -190 900 0
+wait 2
+wallsnear -190 1238.6 1 0
+# kept inside it, not won: open till she is out of it
+at -190 1300 0
+wait 3
+restart
+wait 1
+wallsnear -190 1238.6 1 0
+at -190 1200 0
+wait 1
+wallsnear -190 1238.6 1 0
+# won: open
+keep drivetest.won 1
+restart
+free
+wait 1
+wallsnear -190 1238.6 1 0

@@ -109,12 +109,15 @@ final class Course {
                 out[1] = az;
             }
         } else if (k == START) {
-            // round to the mound's back, up it and over its top along the lead
-            float bu = Club.CX + Club.LEAD[0][0], bv = Club.CZ + Club.LEAD[0][1];
+            // in at the gate and clear of its post, then round to the mound's back, up it and over its top along the lead
+            float bu = Club.CX + Club.LEAD[0][0], bv = Club.CZ + Club.LEAD[0][1], gx = Club.CX + Club.GATE_U, gz = Club.CZ + Club.FENCE_V;
             boolean on = Math.abs(x - bu) < Club.W && z > bv - 1f;
-            if (!on && Math.hypot(x - bu, z - (bv - 6f)) > 2.5f) {
+            if (z < gz + 4f && x > gx - Club.GATE_HALF - 2f) {
+                out[0] = gx;
+                out[1] = gz + 7f;
+            } else if (!on && Math.hypot(x - bu, z - (bv - 1.5f)) > 2.5f) {
                 out[0] = bu;
-                out[1] = bv - 6f;
+                out[1] = bv - 1.5f;
             } else Club.leadAhead(x, z, 6f, out);
             out[2] = 0.6f;
         } else if (k == LOOP) {
