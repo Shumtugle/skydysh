@@ -157,6 +157,57 @@ function people(gl, p, frame, folk) {
   gl.bindVertexArray(null);
 }
 
+// the smoke of the frame over all that is drawn, as on the phone: tested against the depth, not
+// written to it, the farthest puff first (the world has sorted them)
+async function puffs(gl, src, frame, dir) {
+  const n = frame.puffN || 0;
+  if (!n) return;
+  const p = program(gl, src['smoke.vert'], src['smoke.frag']), u = k => gl.getUniformLocation(p, k);
+  const r = await fetch(dir + 'smoke.png');
+  if (!r.ok) return;
+  const img = await createImageBitmap(await r.blob(), { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' });
+  gl.activeTexture(gl.TEXTURE0);
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 4);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindVertexArray(gl.createVertexArray());
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(frame.puffs), gl.STATIC_DRAW);
+  for (let k = 0; k < 4; k++) {
+    gl.enableVertexAttribArray(k + 1);
+    gl.vertexAttribPointer(k + 1, 4, gl.FLOAT, false, 64, k * 16);
+    gl.vertexAttribDivisor(k + 1, 1);
+  }
+  gl.useProgram(p);
+  gl.uniformMatrix4fv(u('uViewProj'), false, frame.viewProj);
+  for (const [k, v] of [['uRight', 'right'], ['uUp', 'up'], ['uAhead', 'ahead'], ['uEye', 'eye'], ['uSun', 'sun'], ['uSunColor', 'sunColor'],
+    ['uAmbSky', 'ambientSky'], ['uAmbGround', 'ambientGround'], ['uFog', 'fog']]) gl.uniform3fv(u(k), frame[v]);
+  gl.uniform1f(u('uFogStart'), frame.fogStart);
+  gl.uniform1f(u('uFogScale'), frame.fogScale);
+  gl.uniform1f(u('uTime'), frame.time || 0);
+  gl.uniform1i(u('uSmoke'), 0);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthMask(false);
+  gl.colorMask(true, true, true, false);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+  gl.colorMask(true, true, true, true);
+  gl.depthMask(true);
+  gl.disable(gl.BLEND);
+  gl.bindVertexArray(null);
+}
+
 async function render(canvas, frame, flatImage, scale, shaderDir, hudImage, q, badgesImage) {
   const W = frame.w, H = frame.h;
   canvas.width = W * scale;
@@ -165,7 +216,7 @@ async function render(canvas, frame, flatImage, scale, shaderDir, hudImage, q, b
   if (!gl) throw new Error('no webgl2');
   const src = {};
   for (const n of ['box.vert', 'box.frag', 'shadow.vert', 'shadow.frag', 'full.vert', 'sky.frag', 'ink.frag', 'blit.frag',
-    'mesh.vert', 'mesh.frag', 'meshshadow.frag'])
+    'mesh.vert', 'mesh.frag', 'meshshadow.frag', 'smoke.vert', 'smoke.frag'])
     src[n] = await text(shaderDir + n);
   const boxP = program(gl, src['box.vert'], src['box.frag']);
   const shadowP = program(gl, src['shadow.vert'], src['shadow.frag']);
@@ -390,6 +441,7 @@ async function render(canvas, frame, flatImage, scale, shaderDir, hudImage, q, b
     gl.disable(gl.BLEND);
     gl.uniform1f(u(ballP, 'uClear'), 0);
   }
+  await puffs(gl, src, frame, shaderDir + '../');
 
   // 3. the print: grade, dots and ink, at the drawing size
   gl.bindFramebuffer(gl.FRAMEBUFFER, printFb);

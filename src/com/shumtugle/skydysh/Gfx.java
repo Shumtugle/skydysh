@@ -24,6 +24,9 @@ final class Gfx {
     private static final float[] CUBE = cube();
 
     private int boxP, shadowP, skyP, inkP, blitP, ballP, ballShadowP, meshP, meshShadowP;
+    // smoke: its shader, the sheet of its shapes (0, none), a square's corners, the puffs of the frame
+    private int smokeP, smokeTex, smokeVao, smokeBuf;
+    private FloatBuffer smokeInst;
     // the town's people as meshes, when the game has them: one buffer of corners for all, one of
     // indices, where each model's run starts and how long it is; their shared picture
     private int meshVao, meshBuf, meshIdx, pictureTex;
@@ -55,6 +58,7 @@ final class Gfx {
         meshShadowP = program(define(read(assets, "mesh.vert"), "SHADOW"), read(assets, "meshshadow.frag"));
         meshes(assets);
         skins(assets);
+        smoke(assets);
         int[] ids = new int[3];
         GLES30.glGenVertexArrays(3, ids, 0);
         vao = ids[0];
@@ -323,6 +327,7 @@ final class Gfx {
             GLES30.glDisable(GLES30.GL_BLEND);
             GLES30.glUniform1f(u(ballP, "uClear"), 0f);
         }
+        puffs(d);
 
         // 3. the print: grade, dots and ink, at the drawing size
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, printFb);
@@ -468,6 +473,89 @@ final class Gfx {
         GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR);
         GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE);
         GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE);
+    }
+
+    /** The sheet of smoke's sixteen shapes into a texture, premultiplied; without it, no smoke. */
+    private void smoke(AssetManager assets) {
+        smokeTex = 0;
+        smokeP = program(read(assets, "smoke.vert"), read(assets, "smoke.frag"));
+        android.graphics.Bitmap b;
+        try (InputStream in = assets.open("smoke.png")) {
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inPreferredConfig = android.graphics.Bitmap.Config.ARGB_8888;
+            b = android.graphics.BitmapFactory.decodeStream(in, null, o);
+        } catch (IOException e) {
+            return;
+        }
+        if (b == null) return;
+        int[] ids = new int[2];
+        GLES30.glGenTextures(1, ids, 0);
+        smokeTex = ids[0];
+        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, smokeTex);
+        android.opengl.GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, b, 0);
+        b.recycle();
+        params(GLES30.GL_LINEAR);
+        // (its smaller sizes only as far as the clear rims round the shapes keep them apart)
+        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAX_LEVEL, 4);
+        GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D);
+        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR_MIPMAP_LINEAR);
+        GLES30.glGenVertexArrays(1, ids, 0);
+        smokeVao = ids[0];
+        GLES30.glGenBuffers(2, ids, 0);
+        smokeBuf = ids[1];
+        GLES30.glBindVertexArray(smokeVao);
+        GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, ids[0]);
+        FloatBuffer q = floats(8);
+        q.put(new float[]{-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f}).position(0);
+        GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, 32, q, GLES30.GL_STATIC_DRAW);
+        GLES30.glEnableVertexAttribArray(0);
+        GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, 0);
+        GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, smokeBuf);
+        for (int k = 0; k < 4; k++) {
+            GLES30.glEnableVertexAttribArray(k + 1);
+            GLES30.glVertexAttribPointer(k + 1, 4, GLES30.GL_FLOAT, false, DrawList.PUFF * 4, k * 16);
+            GLES30.glVertexAttribDivisor(k + 1, 1);
+        }
+        GLES30.glBindVertexArray(0);
+    }
+
+    /** The smoke of the frame over all that is drawn: tested against the depth, not written to it, the farthest puff first. */
+    private void puffs(DrawList d) {
+        d.sorted();
+        int n = d.puffN;
+        if (smokeTex == 0 || n == 0) return;
+        if (smokeInst == null || smokeInst.capacity() < n * DrawList.PUFF) smokeInst = floats(Math.max(n, 64) * DrawList.PUFF * 2);
+        smokeInst.clear();
+        smokeInst.put(d.puffs, 0, n * DrawList.PUFF).position(0);
+        GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, smokeBuf);
+        GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, n * DrawList.PUFF * 4, smokeInst, GLES30.GL_DYNAMIC_DRAW);
+        int p = smokeP;
+        GLES30.glUseProgram(p);
+        GLES30.glUniformMatrix4fv(u(p, "uViewProj"), 1, false, d.viewProj, 0);
+        GLES30.glUniform3fv(u(p, "uRight"), 1, d.right, 0);
+        GLES30.glUniform3fv(u(p, "uUp"), 1, d.up, 0);
+        GLES30.glUniform3fv(u(p, "uAhead"), 1, d.ahead, 0);
+        GLES30.glUniform3fv(u(p, "uEye"), 1, d.eye, 0);
+        GLES30.glUniform3fv(u(p, "uSun"), 1, d.sun, 0);
+        GLES30.glUniform3fv(u(p, "uSunColor"), 1, d.sunColor, 0);
+        GLES30.glUniform3fv(u(p, "uAmbSky"), 1, d.ambientSky, 0);
+        GLES30.glUniform3fv(u(p, "uAmbGround"), 1, d.ambientGround, 0);
+        GLES30.glUniform3fv(u(p, "uFog"), 1, d.fog, 0);
+        GLES30.glUniform1f(u(p, "uFogStart"), d.fogStart);
+        GLES30.glUniform1f(u(p, "uFogScale"), d.fogScale);
+        GLES30.glUniform1f(u(p, "uTime"), d.time);
+        GLES30.glActiveTexture(GLES30.GL_TEXTURE0);
+        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, smokeTex);
+        GLES30.glUniform1i(u(p, "uSmoke"), 0);
+        GLES30.glEnable(GLES30.GL_BLEND);
+        GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA);
+        GLES30.glDepthMask(false);
+        GLES30.glColorMask(true, true, true, false);
+        GLES30.glBindVertexArray(smokeVao);
+        GLES30.glDrawArraysInstanced(GLES30.GL_TRIANGLE_STRIP, 0, 4, n);
+        GLES30.glColorMask(true, true, true, true);
+        GLES30.glDepthMask(true);
+        GLES30.glDisable(GLES30.GL_BLEND);
     }
 
     /** The town's people into buffers, and their picture into a texture; nothing if the game has none. */

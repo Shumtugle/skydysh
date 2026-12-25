@@ -104,6 +104,64 @@ final class DrawList {
     float[] balls = new float[STRIDE * 16];
     int ballCount;
 
+    // puffs of smoke: flat squares facing the eye with a shape off the sheet, half clear, laid
+    // over the rest from the farthest to the nearest (see puff, sorted)
+    static final int PUFF = 16;
+    float[] puffs = new float[PUFF * 64];
+    int puffN;
+    private float[] puffsBy = new float[PUFF * 64];
+    private long[] puffKey = new long[64];
+
+    /**
+     * A puff of smoke: its middle, half its side, its turn; how thick, 0 to 1; its shape (0 to 15,
+     * see the sheet) as it is born and the one it goes over to, how far it has; dark (0) to pale
+     * (1); how much the embers under it light it; its own number, 0 to 1; the height it comes out
+     * at, where it is cut off softly.
+     */
+    void puff(float x, float y, float z, float half, float turn, float thick, int from, int to, float mix, float pale, float warm, float own, float foot) {
+        if (thick < 0.01f || half < 0.01f) return;
+        if ((puffN + 1) * PUFF > puffs.length) {
+            float[] more = new float[puffs.length * 2];
+            System.arraycopy(puffs, 0, more, 0, puffs.length);
+            puffs = more;
+        }
+        int o = puffN++ * PUFF;
+        puffs[o] = x;
+        puffs[o + 1] = y;
+        puffs[o + 2] = z;
+        puffs[o + 3] = half;
+        puffs[o + 4] = turn;
+        puffs[o + 5] = thick;
+        puffs[o + 6] = from;
+        puffs[o + 7] = to;
+        puffs[o + 8] = mix;
+        puffs[o + 9] = pale;
+        puffs[o + 10] = warm;
+        puffs[o + 11] = own;
+        puffs[o + 12] = foot;
+        puffs[o + 13] = puffs[o + 14] = puffs[o + 15] = 0f;
+    }
+
+    /** The puffs put in order, the farthest ahead of the eye first; those behind it left out. */
+    void sorted() {
+        if (puffN == 0) return;
+        if (puffKey.length < puffN) puffKey = new long[puffN * 2];
+        if (puffsBy.length < puffs.length) puffsBy = new float[puffs.length];
+        int n = 0;
+        for (int k = 0; k < puffN; k++) {
+            int o = k * PUFF;
+            float off = (puffs[o] - eye[0]) * ahead[0] + (puffs[o + 1] - eye[1]) * ahead[1] + (puffs[o + 2] - eye[2]) * ahead[2];
+            if (off < 0.3f) continue;
+            puffKey[n++] = (100000000L - Math.min(99999999L, (long) (off * 1000f))) * 65536L + k;
+        }
+        java.util.Arrays.sort(puffKey, 0, n);
+        for (int k = 0; k < n; k++) System.arraycopy(puffs, (int) (puffKey[k] & 0xFFFF) * PUFF, puffsBy, k * PUFF, PUFF);
+        float[] was = puffs;
+        puffs = puffsBy;
+        puffsBy = was;
+        puffN = n;
+    }
+
     int[] flat;                                // the flat layer, ARGB, w * h; clear where the scene shows
 
     // people drawn as meshes (see FolkPack): each so many floats, the pose of its bones among them
@@ -183,6 +241,7 @@ final class DrawList {
         this.h = h;
         count = 0;
         ballCount = 0;
+        puffN = 0;
         flyN = 0;
         trailN = 0;
         badgeN = 0;
@@ -469,6 +528,12 @@ final class DrawList {
         for (int i = 0; i < ballCount * STRIDE; i++) {
             if (i > 0) s.append(',');
             s.append(balls[i]);
+        }
+        sorted();
+        s.append("],\"puffN\":").append(puffN).append(",\"puffs\":[");
+        for (int i = 0; i < puffN * PUFF; i++) {
+            if (i > 0) s.append(',');
+            s.append(puffs[i]);
         }
         s.append("]}");
         return s.toString();

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.52
+
+- Smoke is smoke: half clear puffs with torn edges, sixteen painted shapes, in place of clusters of
+  balls. Each always faces the eye, grows, turns, swirls and goes over from a thick shape to a torn
+  one as it climbs, dark at the foot, paler above; the light of the hour and the haze are on it.
+  Over the craters, out of the museum's dome and door, at its balcony, and in threads off the floor
+  of its hall.
+
 ## 1.6.51
 
 - The museum's job goes on, still in the trials only: from the balcony's door to the old house, up its

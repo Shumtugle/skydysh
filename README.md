@@ -113,6 +113,12 @@ Its job (see Smoulder, World's museumStep) is still in the making: World.DRAFT i
 jobs with it in its place, used by the trials; the game's own ORDER leaves it out. While it is
 played the museum is built burnt (Museum.burnt), the craters along the way are the job's own
 (Scars.place), and the smoke is worked out from the time alone (Smoulder.smoke).
+
+Smoke (see DrawList.puff, smoke.vert, smoke.frag) is laid over the finished scene in the same pass:
+squares facing the eye, each with a shape off a sheet of sixteen (smoke.png, four by four, clear rims
+between), sorted from the farthest to the nearest, tested against the depth and not written to it.
+A puff keeps its two shapes for its life, the one it is born as and the one it ends as; nothing of
+it is kept from frame to frame.
 Inside (see MuseumHall) the hall is one still list, built as she is set down in it; where the floor
 smoulders is a short table of places, and the heat, the watch's ring and what is drawn all come from
 it. The painting is a corner of the cars' skins' texture (DrawList.CANVAS). The winding stair (see

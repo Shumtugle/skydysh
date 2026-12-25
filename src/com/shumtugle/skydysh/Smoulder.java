@@ -200,12 +200,12 @@ final class Smoulder {
         blasts.draw(d, city, ex, ez);
         for (int k = 0; k < BLASTS.length; k++) {
             float dx = BLASTS[k][0] - ex, dz = BLASTS[k][1] - ez;
-            if (dx * dx + dz * dz < 260f * 260f) smoke(d, time + k * 3.1f, BLASTS[k][0], 0.3f, BLASTS[k][1], 0.35f, 1.5f, 13f, 8, k + 3);
+            if (dx * dx + dz * dz < 260f * 260f) smoke(d, time + k * 3.1f, BLASTS[k][0], 0.3f, BLASTS[k][1], 0.5f, 1.7f, 14f, 15, k + 3, 1f, 0.3f, 0.85f, false);
         }
-        smoke(d, time, Museum.DOME_X, Museum.HALL_HIGH + Museum.DRUM_HIGH + Museum.DOME_HIGH - 1f, Museum.Z, 1.1f, 6.5f, 62f, 26, 1);
+        smoke(d, time, Museum.DOME_X, Museum.HALL_HIGH + Museum.DRUM_HIGH + Museum.DOME_HIGH - 2.5f, Museum.Z, 2.0f, 8.0f, 66f, 40, 1, 1f, 0.1f, 1f, false);
         float mx = Museum.DOME_X - ex, mz = Museum.Z - ez;
         if (mx * mx + mz * mz > 260f * 260f) return;
-        smoke(d, time + 5f, Museum.DOME_X, 4.9f, Museum.Z - Museum.HALL_DEEP - 0.6f, 0.4f, 1.9f, 15f, 12, 2);
+        smoke(d, time + 5f, Museum.DOME_X, 4.9f, Museum.Z - Museum.HALL_DEEP - 1.9f, 0.7f, 2.2f, 16f, 18, 2, 0f, 0.35f, 0.95f, false);
         // the balcony's door: the glow behind its glass coming and going, a thread of smoke from under it
         float beat = 0.5f + 0.3f * (float) Math.sin(time * 2.3f) + 0.2f * (float) Math.sin(time * 5.9f + 1f);
         float hot = step == DOOR ? Math.min(1f, at / AT_HANDLE) : 0f;
@@ -216,34 +216,39 @@ final class Smoulder {
             int glow = Street.mix(0x7E2812, Street.mix(0xC24A1C, 0xF59A3C, hot), in * (0.55f + 0.45f * beat) + hot * 0.25f);
             d.box(bx, Museum.BALCONY_Y + 2.15f - in * 0.45f, fz - 0.185f - k * 0.003f, 0.82f - in * 0.42f, 0.98f - in * 0.5f, 0.001f, null, glow, DrawList.GLOW);
         }
-        smoke(d, time * 1.3f, bx, Museum.BALCONY_Y + 0.1f, fz - 0.35f, 0.12f, 0.45f, 3.2f, 9, 5);
+        smoke(d, time * 1.3f, bx, Museum.BALCONY_Y + 0.1f, fz - 0.35f, 0.16f, 0.5f, 3.2f, 8, 5, 0.3f, 0.4f, 0.6f, true);
     }
 
-    // three turns for the puffs' lumps, so no two together catch the light alike
-    private static final float[][] LUMP = {{0.8f, 0f, 0.6f, 0f, 1f, 0f, -0.6f, 0f, 0.8f}, {0.6f, -0.8f, 0f, 0.8f, 0.6f, 0f, 0f, 0f, 1f}, {1f, 0f, 0f, 0f, 0.8f, -0.6f, 0f, 0.6f, 0.8f}};
+    // the sheet's shapes by kind: thick ones a puff is born as, torn ones it ends as; threads for a thin wisp
+    private static final int[] THICK = {0, 1, 6, 12, 2, 1}, TORN = {7, 13, 8, 10, 13, 7}, THREAD = {5, 11, 5, 4}, LAST = {14, 15, 11, 14};
+
+    private static float chance(int a, int b, int c) {
+        int h = a * 374761393 + b * 668265263 + c * 1274126177;
+        h = (h ^ h >>> 13) * 1274126177;
+        return ((h ^ h >>> 16) & 0xFFFF) / 65536f;
+    }
 
     /**
-     * A column of smoke from (x, y, z): so many puffs one after another up it, each three lumps
-     * tumbling round one another, spreading from r0 to r1 as it climbs so high, leaning off with the
-     * wind from the sea, dark at its foot, paler and thinner at its head. Worked out from the time
-     * alone.
+     * A column of smoke from (x, y, z): so many puffs one after another up it, spreading from r0
+     * to r1 as it climbs so high, leaning off with the wind from the sea by lean; each turning
+     * slowly its own way, dark at the foot and lit by what glows there (warm, 0 to 1), paler and
+     * torn as it goes; so thick (0 to 1) at its thickest; a thin wisp of threads, or billows. Each
+     * time a puff comes round it is another. Worked out from the time alone.
      */
-    static void smoke(DrawList d, float time, float x, float y, float z, float r0, float r1, float high, int n, int salt) {
+    static void smoke(DrawList d, float time, float x, float y, float z, float r0, float r1, float high, int n, int salt, float lean, float warm, float thick, boolean wisp) {
         float life = 3f + high * 0.16f;
+        int[] born = wisp ? THREAD : THICK, ends = wisp ? LAST : TORN;
         for (int k = 0; k < n; k++) {
-            float u = (time / life + k / (float) n) % 1f;
-            float up = high * (0.65f * u + 0.35f * u * (2f - u)), wide = r0 + (r1 - r0) * (float) Math.sqrt(u);
-            float shown = Math.min(1f, u * 9f) * Math.min(1f, (1f - u) * 2.6f);
-            float cx = x + high * 0.30f * u * u + (float) Math.sin(k * 2.399f + salt) * wide * 0.3f, cz = z + high * 0.22f * u * u + (float) Math.cos(k * 2.399f + salt) * wide * 0.3f;
-            for (int q = 0; q < 3; q++) {
-                // (a lump of its own size and place, the same each time it comes round, turning slowly)
-                float own = ((k * 7 + q * 5 + salt) % 11) / 10f, a = q * 2.094f + k * 1.7f + time * (0.25f + 0.2f * own) * (k % 2 == 0 ? 1f : -1f);
-                float r = wide * (0.42f + 0.26f * own) * shown;
-                if (r < 0.03f) continue;
-                float off = wide * (0.55f - 0.15f * own);
-                d.ellipsoid(cx + (float) Math.sin(a) * off, y + up + ((k + q * 2) % 5 - 2) * wide * 0.13f, cz + (float) Math.cos(a) * off, r, r * 0.86f, r, LUMP[q],
-                        Street.mix(0x322D2F, 0x94908E, Math.min(1f, u * 1.15f + own * 0.12f)), DrawList.MATTE);
-            }
+            float t = time / life + k / (float) n;
+            int round = (int) Math.floor(t);
+            float u = t - round, a = chance(k, round, salt), b = chance(k, round, salt + 31), c = chance(k, round, salt + 67);
+            float up = high * (0.7f * u + 0.3f * u * (2f - u)), wide = r0 + (r1 - r0) * (float) Math.pow(u, 0.7);
+            float shown = Math.min(1f, u * high / Math.min(1.6f, high * 0.12f)) * Math.min(1f, (1f - u) / 0.48f);
+            float px = x + lean * high * 0.30f * u * u + (a - 0.5f) * wide * 0.9f, pz = z + lean * high * 0.22f * u * u + (b - 0.5f) * wide * 0.9f;
+            float half = wide * (1.5f + 0.7f * c), spin = (b - 0.5f) * 0.7f;
+            float turn = wisp ? (a - 0.5f) * 0.9f + spin * u * 1.2f : a * 6.283f + spin * u * life * 0.35f;
+            d.puff(px, y + half * 0.35f + up, pz, half, turn, shown * thick * (0.8f + 0.2f * c), born[(int) (c * born.length)], ends[(int) (a * ends.length)], u,
+                    Math.min(1f, 0.05f + u * 0.95f + (c - 0.5f) * 0.16f), warm * Math.max(0f, 1f - u * 5f), a, y - 0.25f);
         }
     }
 }

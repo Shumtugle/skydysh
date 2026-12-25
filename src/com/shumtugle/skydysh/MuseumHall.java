@@ -484,7 +484,7 @@ final class MuseumHall {
                 hottest = lit;
                 near = k;
             }
-            if (!ash) wisp(d, in, s[0], s[1], time, k);
+            if (!ash) Smoulder.smoke(d, time + k * 1.7f, in.wx(s[0], s[1]), f + 0.02f, in.wz(s[0], s[1]), 0.22f, 0.62f, 5.4f, 9, k + 11, 0f, 0.5f, 0.55f, true);
         }
         if (near >= 0) {
             float[] s = SPOTS[near];
@@ -494,20 +494,6 @@ final class MuseumHall {
             d.fire[3] = (0.75f + 0.12f * (float) Math.sin(time * 7f) + 0.08f * (float) Math.sin(time * 17f)) * Math.min(1f, 0.3f + hottest);
         }
         if (taken < 1f) onWall(d, in, taken);
-    }
-
-    /** A thread of smoke up off one of them: small puffs close after one another, swaying, thinning out over her head; none right by the eye. */
-    private static void wisp(DrawList d, Indoors in, float u, float v, float time, int salt) {
-        float x = in.wx(u, v), z = in.wz(u, v), high = 4.6f;
-        int n = 22;
-        for (int k = 0; k < n; k++) {
-            float q = (time * 0.13f + k / (float) n + salt * 0.37f) % 1f;
-            float up = high * q, sway = 0.05f + 0.34f * q, r = (0.035f + 0.075f * q) * Math.min(1f, q * 8f) * Math.min(1f, (1f - q) * 1.8f);
-            float px = x + sway * (float) Math.sin(up * 1.2f - time * 0.7f + salt), pz = z + sway * (float) Math.cos(up * 1f - time * 0.55f + salt * 2f), py = Indoors.FLOOR + 0.1f + up;
-            float ex = px - d.eye[0], ez = pz - d.eye[2];
-            if (r < 0.015f || ex * ex + ez * ez < 2.2f * 2.2f) continue;
-            d.ellipsoid(px, py, pz, r, 0.2f + r, r, null, Street.mix(0x4A4240, 0xA59A92, q), DrawList.MATTE);
-        }
     }
 
     /** One of the places the floor smoulders: flags of it burning through, darker to the edge; under ash, a grey crust. */

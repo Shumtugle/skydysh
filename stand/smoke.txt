@@ -1,0 +1,49 @@
+# Smoke: the crater at the street's side, as it goes on; the museum's from afar and from the square;
+# the balcony's; the hall's threads.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 122878
+keep where 0
+restart
+free
+mission 17
+close
+at -29 317 0
+face -1.5708
+wait 2
+shot a0
+wait 0.6
+shot a1
+wait 0.6
+shot a2
+at -380 318 0
+face -1.4
+wait 0.6
+shot b0
+at -466 292 0
+face 0
+wait 0.6
+shot b1
+at -484 324 0
+face 0
+wait 0.6
+shot b2
+at -40 317.5 0
+face -1.5708
+wait 0.5
+shot b3
+museumat hall
+wait 5
+close
+wait 0.6
+shot c0
+wait 0.5
+shot c1
+inroom -2.4 13.6
+face 0.3
+wait 0.6
+shot c2
+inroom -4 15.6
+wait 0.4
+shot c3
