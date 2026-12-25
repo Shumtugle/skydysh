@@ -29,7 +29,7 @@ final class Trial implements World.Host {
     /** The kinds that come before this one in the game's order, a bit each, as if all were won. */
     static int before(int kind) {
         int won = 0;
-        for (int k : World.ORDER) {
+        for (int k : World.DRAFT) {
             if (k == kind) break;
             won |= 1 << k;
         }

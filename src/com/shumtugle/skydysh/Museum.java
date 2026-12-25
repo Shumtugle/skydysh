@@ -27,6 +27,34 @@ final class Museum {
     /** The fountain's base in the square: how high, how far out; the hatch on its side toward the museum: half its width, how far out it slopes. */
     static final float BASE = 1.25f, BASE_R = 5f, HATCH_HALF = 1.15f, HATCH_OUT = 1.9f;
 
+    /**
+     * The blast at its door: the door and the lantern gone, embers behind the glass. The town's
+     * cell of it is built again when this changes.
+     */
+    static boolean burnt;
+
+    static void set(boolean b, City city) {
+        if (burnt == b) return;
+        burnt = b;
+        float x0 = I * City.CELL + 1f, z0 = J * City.CELL + 1f;
+        city.forget(x0, z0, x0 + 1f, z0 + 1f);
+    }
+
+    /** The balcony's middle, in the town. */
+    static float balconyX() {
+        return X - (BALCONY_X0 + BALCONY_X1) * 0.5f;
+    }
+
+    static float balconyZ() {
+        return Z - WING_Z1 - BALCONY_OUT * 0.5f;
+    }
+
+    /** Whether (x, y, z) is on the balcony's floor. */
+    static boolean onBalcony(float x, float y, float z) {
+        return Math.abs(x - balconyX()) < (BALCONY_X1 - BALCONY_X0) * 0.5f && Math.abs(z - balconyZ()) < BALCONY_OUT * 0.5f + 0.2f
+                && Math.abs(y - BALCONY_Y - City.WALK_TOP) < 0.5f;
+    }
+
     /** Whether the square whose cell begins at (x0, z0) is the one before the museum. */
     static boolean square(float x0, float z0) {
         return City.index(x0 + 1f) == I && City.index(z0 + 1f) == SQUARE_J;

@@ -270,6 +270,7 @@ release, each seen on the stand before the phone.
 - 1.6.47 The ramps' bank under the slope; the project page with a live drive.
 - 1.6.48 The moto club shut and dark till the night races are won; a fence whole round it, that holds.
 - 1.6.49 The museum under the cable way: blue dome, balcony, the hatch in the fountain's base; the Portal's name.
+- 1.6.50 The way to the museum, in the trials: the town after the blasts, the roofs, the balcony, the door left shut.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.
@@ -314,7 +315,7 @@ release, each seen on the stand before the phone.
 - Some day, past the motocross: her scooter sunk in a river or the canal, a duty brum pulls it out.
 - The museum episode, between the hot heads and the black cherry; till its last part is made it is
   played from the trials only. Each part a release: the place (done, 1.6.49); the way there over the
-  roofs after the blasts, the balcony, the door not to be opened; inside by the portal, the watch
+  roofs after the blasts, the balcony, the door not to be opened (done, 1.6.50); inside by the portal, the watch
   that tells the heat, the painting; the mazes under it and out by the fountain's hatch; the
   archive, its secret stair, the jet pack, the flight; the snow, the buckets, the cable way.
 

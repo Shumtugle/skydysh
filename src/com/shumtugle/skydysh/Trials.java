@@ -26,14 +26,14 @@ final class Trials {
 
     Trials(int now) {
         this.now = now;
-        int n = World.ORDER.length + (now != 0 ? 2 : 1) + 1;
+        int n = World.DRAFT.length + (now != 0 ? 2 : 1) + 1;
         pick = new int[n];
         text = new String[n];
         rowTop = new int[n];
         int r = 0;
-        for (int k = 0; k < World.ORDER.length; k++) {
-            pick[r] = World.ORDER[k];
-            text[r++] = (k + 1) + "  " + Lang.lines("kind." + World.ORDER[k], 0, null)[0];
+        for (int k = 0; k < World.DRAFT.length; k++) {
+            pick[r] = World.DRAFT[k];
+            text[r++] = (k + 1) + "  " + Lang.lines("kind." + World.DRAFT[k], 0, null)[0];
         }
         pick[r] = 0;
         text[r++] = "";

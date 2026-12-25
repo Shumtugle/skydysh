@@ -109,6 +109,11 @@ the cable way: its dome on the ropes' line, some fifty metres under them; its fr
 of it, whose fountain stands on a base with a hatch in its side. Museum keeps where its things are;
 the building is a landmark's recipe, its roofs and its balcony floors to stand on.
 
+Its job (see Smoulder, World's museumStep) is still in the making: World.DRAFT is the order of the
+jobs with it in its place, used by the trials; the game's own ORDER leaves it out. While it is
+played the museum is built burnt (Museum.burnt), the craters along the way are the job's own
+(Scars.place), and the smoke is worked out from the time alone (Smoulder.smoke).
+
 The moto club (see Club), past the village on the plain to its north-west, a gravel road to it out
 of the square: a yard of concrete by the gate (the workshop, a van, tyres, a bench facing the
 track), a field of worked earth with banks round it and a cut of red clay at its far end,

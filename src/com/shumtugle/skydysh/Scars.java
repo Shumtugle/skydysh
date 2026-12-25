@@ -58,6 +58,11 @@ final class Scars {
         for (int k = 0; k < n; k++) host.saveInt(SAVE_AT + k, packed[k]);
     }
 
+    /** A spot at (sx, sz) that is a job's own: gone with it, not kept. */
+    void place(float sx, float sz) {
+        put(((Math.round(sx) + 32768) & 0xFFFF) << 16 | (Math.round(sz) + 32768) & 0xFFFF);
+    }
+
     private void put(int p) {
         packed[n] = p;
         x[n] = ((p >>> 16) & 0xFFFF) - 32768;

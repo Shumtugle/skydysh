@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.49";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.50";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -60,6 +60,7 @@ final class World {
      * concert; the next day's from the morning after it, up to the chassis; then the night.
      */
     float storyHour() {
+        if (museum != null || nextKind() == Smoulder.KIND) return MUSEUM_HOUR;
         int e = storyEpisode();
         return e < EPISODES.length ? EPISODE_HOUR[e] : DUSK;
     }
@@ -325,6 +326,8 @@ final class World {
         host.sound(Synth.STEP, sand ? loud * 0.7f : loud, (sand ? 0.7f : 0.92f) + (float) Math.random() * 0.16f);
     }
 
+    /** The museum's hour: the afternoon after the hot heads' morning. */
+    static final float MUSEUM_HOUR = 30f;
     /** Noon, the sun high in the south; the afternoon; the low gold before the sunset; early morning; the sunset. */
     static final float NOON = 140f, AFTERNOON = 20f, GOLDEN = 45f, EARLY = 120f, SUNSET = 64f;
     /** The deep of the night: the arcade's. */
@@ -379,6 +382,7 @@ final class World {
     Herd herd;                               // the mission now, when it is the hot brums led off
     Cherry cherry;                           // the mission now, when it is the black hole in the collider hall
     Fault fault;                             // the mission now, when it is the light gone wrong
+    Smoulder museum;                         // the mission now, when it is the museum smouldering
     /** The lights gone wrong about the town between jobs, of themselves, by a car, or by her. */
     final java.util.ArrayList<Fault> strays = new java.util.ArrayList<Fault>();
     /** The nearest of them to her now (the one her screwdriver and its sign are about); null, none. */
@@ -614,7 +618,13 @@ final class World {
         if (concert != null) concert.stop();
         concert = null;
         city.extra = null;
-        if (Fault.its(n)) {
+        dropMuseum();
+        if (Smoulder.its(n)) {
+            mission.round = n;
+            folder = null;
+            museum = new Smoulder();
+            chase = nobody;
+        } else if (Fault.its(n)) {
             mission.round = n;
             folder = null;
             // a light near her gone wrong (the job's own: any between jobs put right first)
@@ -885,6 +895,7 @@ final class World {
         if (arcade != null) return arcade.doneAt;
         if (rink != null) return rink.doneAt;
         if (fault != null) return fault.doneAt;
+        if (museum != null) return museum.doneAt;
         if (concert != null) return concert.doneAt;
         if (tow != null) return tow.doneAt;
         if (puppy != null) return puppy.doneAt;
@@ -909,9 +920,9 @@ final class World {
      * when what one plays changes (its targets, its way, where it begins), so that a time kept
      * before is not set against one that is no longer the same task.
      */
-    static final int[] REVISION = {0, 4, 4, 3, 4, 2, 2, 4, 2, 2, 1, 3, 2, 1, 1, 1, 2};
+    static final int[] REVISION = {0, 4, 4, 3, 4, 2, 2, 4, 2, 2, 1, 3, 2, 1, 1, 1, 2, 1};
     /** How many kinds of mission there are; they come in turn, round and round. */
-    static final int KINDS = 16;
+    static final int KINDS = 17;
     /** How many kinds there were when the game was kept (none kept: fourteen, as before it was). */
     static final String SAVE_KINDS_N = "kinds.n";
 
@@ -1138,14 +1149,14 @@ final class World {
     /** The brums of the mission now. */
     Chase[] brums() {
         if (free || delivery != null || rescue != null || puppy != null || tow != null || concert != null || archive != null || mend != null || port != null || lab != null || herd != null || cherry != null || fault != null || arcade != null
-                || rink != null) return NONE;
+                || rink != null || museum != null) return NONE;
         return folder != null ? folder.rivals : mission.brums;
     }
 
     /** Whether the mission now is a hunt. */
     boolean hunt() {
         return !free && folder == null && delivery == null && rescue == null && puppy == null && tow == null && concert == null && archive == null && mend == null && port == null
-                && lab == null && herd == null && cherry == null && fault == null && arcade == null && rink == null;
+                && lab == null && herd == null && cherry == null && fault == null && arcade == null && rink == null && museum == null;
     }
 
     /** Whether the mission now is done with, won or not. */
@@ -1159,6 +1170,7 @@ final class World {
         if (arcade != null) return arcade.over();
         if (rink != null) return rink.over();
         if (fault != null) return fault.over();
+        if (museum != null) return museum.over();
         if (concert != null) return concert.over();
         if (tow != null) return tow.over();
         if (puppy != null) return puppy.over();
@@ -1279,7 +1291,7 @@ final class World {
     /** Whether the mission just over was lost: the hunt's time out, the folder taken first, the puppy got out by others. */
     private boolean failed() {
         if (puppy != null || tow != null || concert != null || archive != null || mend != null || port != null || lab != null || herd != null || cherry != null || fault != null || arcade != null
-                || rink != null) return false;
+                || rink != null || museum != null) return false;
         return hunt() ? mission.late : folder != null && folder.theirs;
     }
 
@@ -1301,6 +1313,7 @@ final class World {
         if (lab != null) return Dispatch.navigated(mission.round, clock(lab.doneAt), likes, paidNow);
         if (herd != null) return Dispatch.herded(mission.round, clock(herd.doneAt), likes, paidNow);
         if (fault != null) return Dispatch.faulted(mission.round, clock(fault.doneAt));
+        if (museum != null) return Dispatch.smouldered(mission.round, clock(museum.doneAt));
         if (cherry != null) return Dispatch.sealed(mission.round, clock(cherry.doneAt), likes, paidNow);
         if (arcade != null) return Dispatch.arcaded(mission.round, clock(arcade.doneAt));
         if (rink != null) return Dispatch.rinked(mission.round, clock(rink.doneAt), rink.wins > 0);
@@ -1415,6 +1428,7 @@ final class World {
         dropArcade();
         dropRink();
         dropFault();
+        dropMuseum();
         if (concert != null) concert.stop();
         concert = null;
         chase = nobody;
@@ -1623,6 +1637,7 @@ final class World {
         if (show != null && type != LEFT && type != BACK) return;
         // the charge carried to the heap and set, seen from up over the pass: nothing to touch till the blast
         if (rescue != null && blastHeld() && type != LEFT && type != BACK) return;
+        if (museum != null && museum.scene() && type != LEFT && type != BACK) return;
         // the stock from above: the fingers are its; the way back leaves it
         if (crates != null) {
             if (type == BACK) crates.left = true;
@@ -2898,6 +2913,7 @@ final class World {
             dropArcade();
         dropRink();
             fault = null;
+            dropMuseum();
             kit.putBack(city);
             bolts = null;
             settleIsland();
@@ -3188,6 +3204,8 @@ final class World {
                 host.sound(Synth.LATCH, 0.5f, 1.3f);
                 host.buzz(20);
             }
+        } else if (museum != null) {
+            museumStep(dt);
         } else if (port != null) {
             port.update(dt, craning, quay.solved);
         } else if (tow != null) {
@@ -3285,6 +3303,7 @@ final class World {
         if (mend != null && mend.scene()) mendEye();
         else if (mend != null && boardShow && mend.step == Mend.BOARD) boardEye();
         if (puppy != null && puppy.entering()) clinicEye();
+        if (museum != null && museum.scene()) museumEye(dt);
         if (tow != null && tow.tying()) towEye();
     }
 
@@ -5342,6 +5361,7 @@ final class World {
         if (tow != null) return DrawList.TINT_AMBER;
         if (archive != null || mend != null || port != null || lab != null || cherry != null || arcade != null || rink != null) return DrawList.TINT_TURQUOISE;
         if (fault != null) return DrawList.TINT_AMBER;
+        if (museum != null) return DrawList.TINT_CORAL;
         if (concert != null) return DrawList.TINT_CREAM;
         if (delivery != null) return DrawList.TINT_AMBER;
         if (folder != null) return DrawList.TINT_TURQUOISE;
@@ -7839,10 +7859,21 @@ final class World {
      * landing gear; the navigator, the hot heads, the black cherry.
      */
     static final int[] ORDER = {1, 2, 16, 3, 10, 7, 4, 6, 14, 5, 8, 9, 11, 15, 12, 13};
+    /** The order with what is still in the making in its place in it: the trials' (a job only they have comes next only in its own). */
+    static final int[] DRAFT = {1, 2, 16, 3, 10, 7, 4, 6, 14, 5, 8, 9, 11, 15, 12, 17, 13};
+
+    /** The order the jobs come in here: the game's, or, in a trial of one still in the making, with it in its place. */
+    private int[] order() {
+        if (trial != null) {
+            for (int k : ORDER) if (k == trial.kind) return ORDER;
+            return DRAFT;
+        }
+        return ORDER;
+    }
 
     /** The next job to come: the first kind, in order, not yet done (0: none left). */
     int nextKind() {
-        for (int k : ORDER) if (open(k)) return k;
+        for (int k : order()) if (open(k)) return k;
         return 0;
     }
 
@@ -7888,6 +7919,7 @@ final class World {
     private int pointNow() {
         if (free || over()) return 0;
         if (folder != null) return folder.point();
+        if (museum != null) return museum.step >= Smoulder.BALCONY ? POINT_ROOF : 0;
         return chainPoint ? POINT_CHAINED : 0;
     }
 
@@ -7896,6 +7928,8 @@ final class World {
      * from where it began: that is its point. Its own clock from nothing, the job as new.
      */
     static final int POINT_CHAINED = 1;
+    /** The museum's: up on its roof. */
+    static final int POINT_ROOF = 2;
     private boolean chainPoint;
 
     /** Where the job is taken up again from at its point now, into out (x, z, heading): the job's own place, or where she stands. */
@@ -7912,6 +7946,7 @@ final class World {
     /** The job's clock at its point now: what its time is taken up again from. */
     private float pointClock() {
         if (folder != null) return folder.doneAt;
+        if (museum != null) return museum.clock;
         return 0f;
     }
 
@@ -7932,7 +7967,7 @@ final class World {
         host.saveInt(SAVE_MISSION, mission.round);
         host.saveInt(SAVE_POINT_CLOCK, Float.floatToIntBits(pointClock()));
         host.saveInt(SAVE_POINT_X, Float.floatToIntBits(pointPlace[0]));
-        host.saveInt(SAVE_POINT_Y, Float.floatToIntBits(City.WALK_TOP));
+        host.saveInt(SAVE_POINT_Y, Float.floatToIntBits(museum != null ? runner.y : City.WALK_TOP));
         host.saveInt(SAVE_POINT_Z, Float.floatToIntBits(pointPlace[1]));
         host.saveInt(SAVE_POINT_H, Float.floatToIntBits(pointPlace[2]));
         host.saveInt(SAVE_POINT_DATA, pointData());
@@ -7984,9 +8019,13 @@ final class World {
         nextSlot = 0;
         struckSeen = 0;
         host.saveInt(SAVE_MISSION, n);
-        boolean taken = folder != null ? folder.fromPoint(p, clock) : p == POINT_CHAINED;
+        boolean taken = folder != null ? folder.fromPoint(p, clock) : museum != null ? p == POINT_ROOF : p == POINT_CHAINED;
         if (!taken) return;
-        chainPoint = folder == null;
+        chainPoint = folder == null && museum == null;
+        if (museum != null) {
+            museum.step = Smoulder.BALCONY;
+            museum.clock = clock;
+        }
         runner.put(x, Math.max(y, city.ground(x, z, y + 0.5f, 0f)), z, hd);
         runner.recenter();
         runner.update(0f, city, cars, walkers);
@@ -8260,6 +8299,7 @@ final class World {
         settleIsland();
         saveCopter();
         dropFault();
+        dropMuseum();
         if (concert != null) concert.stop();
         concert = null;
         city.extra = null;
@@ -10662,6 +10702,72 @@ final class World {
         }
     }
 
+    // ---- the museum smouldering (see Smoulder, Museum) ----
+
+    /** The museum's job done with or put by: the museum whole again. */
+    private void dropMuseum() {
+        museum = null;
+        Museum.set(false, city);
+    }
+
+    /** A step of the museum's job: over the roofs, and at the balcony's door, her way there her own no more. */
+    private void museumStep(float dt) {
+        Museum.set(true, city);
+        Smoulder m = museum;
+        if (m.step == Smoulder.BALCONY && driving == null && indoors == null) Smoulder.catchHer(runner);
+        int got = m.update(dt, runner, driving == null && indoors == null && !aboard() && !piloting());
+        float dx = Museum.balconyX(), dz = Museum.balconyZ() + Museum.BALCONY_OUT * 0.5f;
+        if (got == Smoulder.UP || got == Smoulder.ACROSS) {
+            host.sound(Synth.CHIME, 0.35f, got == Smoulder.UP ? 1f : 1.2f);
+            host.buzz(20);
+        } else if (got == Smoulder.CAME) {
+            errand = NO_ERRAND;
+            letGo();
+            runner.lead(dx, dz - DOOR_CLOSE, 0f);
+            runner.recenter();
+        } else if (got == Smoulder.HANDLE) {
+            host.sound(Synth.LATCH, 0.5f, 0.9f);
+            host.sound(Synth.ROAR, 0.3f, 0.6f);
+            host.buzz(60);
+        } else if (got == Smoulder.BACK) {
+            runner.lead(dx, dz - DOOR_BACK, 0f);
+        } else if (got == Smoulder.TOLD) {
+            runner.stopLead();
+            letGo();
+            dispatch = new Dispatch(host, Lang.lines("museum.door", mission.round, null)).story(Smoulder.KIND);
+        }
+    }
+
+    /** How far off the balcony's door she comes, and steps back to; the eye of it: how far aside, out and up. */
+    static final float DOOR_CLOSE = 0.75f, DOOR_BACK = 1.75f, DOOR_EYE_ASIDE = 4.4f, DOOR_EYE_OUT = 5.2f, DOOR_EYE_UP = 2.6f;
+    private final float[] museumEyeNow = new float[5];
+
+    /** At the balcony's door: the eye from the air off the balcony's end, on her and the door. */
+    private void museumEye(float dt) {
+        float tx = Museum.balconyX(), tz = Museum.balconyZ() + 0.6f, ty = Museum.BALCONY_Y + 1.7f;
+        float near = 1f - 0.12f * Math.min(1f, museum.at / Smoulder.AT_HANDLE);
+        float ex = tx + DOOR_EYE_ASIDE * near, ez = tz - DOOR_EYE_OUT * near, ey = Museum.BALCONY_Y + DOOR_EYE_UP;
+        float dx = tx - ex, dz = tz - ez;
+        museumEyeNow[0] = ex;
+        museumEyeNow[1] = ey;
+        museumEyeNow[2] = ez;
+        museumEyeNow[3] = (float) Math.atan2(dx, dz);
+        museumEyeNow[4] = (float) Math.atan2(ty - ey, Math.sqrt(dx * dx + dz * dz));
+        runner.eyeAt(museumEyeNow);
+    }
+
+    /** Over the frame, the museum's job: the clock in the corner; the way over the roofs, in a word and a mark. */
+    private void museumFlat(DrawList d, Px f) {
+        int ink = 0xFF232A4A, cream = 0xFFF4E8D2, green = 0xFF46D27E;
+        Smoulder m = museum;
+        String clock = clock(m.over() ? m.doneAt : m.clock);
+        shadowed(f, clock, W - PixelFont.width(clock, 2) - 8, 14, 2, cream, ink);
+        if (m.over() || m.scene()) return;
+        m.goal(goal);
+        wordAtTop(f, m.word(), mission.round, green, ink);
+        placeMark(d, f, goal[0], goal[1], goal[2], m.mark(), Marks.OPEN);
+    }
+
     /** Over the frame, the light gone wrong: the clock in the corner; the way to its box, in a word and a mark. */
     private void faultFlat(DrawList d, Px f) {
         int ink = 0xFF232A4A, cream = 0xFFF4E8D2, green = 0xFF46D27E;
@@ -11332,6 +11438,7 @@ final class World {
         else if (herd != null) herdFlat(d, f);
         else if (cherry != null) cherryFlat(d, f);
         else if (fault != null) faultFlat(d, f);
+        else if (museum != null) museumFlat(d, f);
         else if (tow != null) towFlat(d, f);
         else if (puppy != null) puppyFlat(d, f);
         else if (rescue != null) rescueFlat(d, f);
@@ -11611,6 +11718,7 @@ final class World {
         }
         Island.kept(d, time, eyeX, eyeZ);
         scars.draw(d, city, eyeX, eyeZ);
+        if (museum != null) museum.draw(d, city, eyeX, eyeZ, time);
         // the set showing the night at LAB: its hall, deep in the mountain
         if (dispatch != null && dispatch.inScene() && hallScene) setDrawn(d);
         if (lab != null) lab.draw(d, time, eyeX, eyeZ);
@@ -11727,6 +11835,7 @@ final class World {
         else if (herd != null) herdFlat(d, f);
         else if (cherry != null) cherryFlat(d, f);
         else if (fault != null) faultFlat(d, f);
+        else if (museum != null) museumFlat(d, f);
         else if (tow != null) towFlat(d, f);
         else if (puppy != null) puppyFlat(d, f);
         else if (rescue != null) rescueFlat(d, f);

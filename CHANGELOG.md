@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.50
+
+- The museum's job, as far as the balcony, in the trials only (it takes its place in the game's
+  order once its last part is made): the town after the blasts, craters and smoke along the street
+  west; the museum with its door blown in, its lantern gone, embers behind the glass and smoke out
+  of the dome; the lift in the block north of it, over the roofs, the jump over the street, down
+  onto the balcony, whose door is to be left shut.
+- Off the long roof's edge over the balcony she comes down on it, however fast she ran.
+- Its point: up on the museum's roof.
+
 ## 1.6.49
 
 - The museum has moved west, right under the cable way's ropes, and is a building of its own: a tall

@@ -331,7 +331,7 @@ final class Dispatch {
      * folder, the delivery, the call out, the puppy, the tow, the hall's light, the archive, the
      * skid, the containers, the navigator, the hotheads, the black cherry.
      */
-    static final int[] LIKES = { 0, 20000, 200000, 50000, 60000, 70000, 30000, 40000, 50000, 50000, 10000, 80000, 90000, 100000, 30000, 0, 40000 };
+    static final int[] LIKES = { 0, 20000, 200000, 50000, 60000, 70000, 30000, 40000, 50000, 50000, 10000, 80000, 90000, 100000, 30000, 0, 40000, 90000 };
     /** The panel on its own, put right from home's list: every time. */
     static final int PANEL_LIKES = 5000;
     /** Likes for a floor of the stock cleared from home's screen. */
@@ -381,6 +381,7 @@ final class Dispatch {
         if (Arcade.its(round)) return Lang.lines("brief.arcade", round, null);
         if (Rink.its(round)) return Lang.lines("brief.rink", round, null);
         if (Fault.its(round)) return Lang.lines("brief.fault", round, null);
+        if (Smoulder.its(round)) return Lang.lines("brief.museum", round, null);
         return Lang.lines(round <= 1 ? "brief.first" : "brief.more", round, null);
     }
 
@@ -478,6 +479,11 @@ final class Dispatch {
     /** The light gone wrong mended: the time. */
     static String[] faulted(int round, String time) {
         return Lang.lines("report.fault", round, time);
+    }
+
+    /** The museum's balcony come to: the time. */
+    static String[] smouldered(int round, String time) {
+        return Lang.lines("report.museum", round, time);
     }
 
     /** The arcade's broken machine mended and tried: the time. */

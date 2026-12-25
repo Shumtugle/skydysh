@@ -37,6 +37,7 @@ final class Landmark {
 
     private static int stuff(int colour) {
         if (colour == GLASS) return DrawList.GLASS;
+        if (colour == EMBER) return DrawList.GLOW;
         if (colour == GOLD) return DrawList.GOLD;
         if (colour == WOOD) return DrawList.WOOD;
         if (colour == SLATE || colour == COPPER || colour == ROSE || colour == OCHRE || colour == DARK) return DrawList.PAINT;
@@ -45,6 +46,8 @@ final class Landmark {
 
     // ---- the frame: where the building's middle is set, how it is turned and scaled ----
     private final DrawList d, small;
+    /** What is behind the panes of the windows set now: glass, or the glow of embers. */
+    private int pane = GLASS;
     /** Where its walls and roofs go for her; null when only drawn. */
     private final City.Cell cell;
     private float ox, oz, s = 1f;
@@ -160,14 +163,14 @@ final class Landmark {
     /** A window in a front: its middle across, its sill, its middle in z (the front), so wide, so high; arched on top or not. */
     private void window(float x, float y, float z, float w, float h, int trim, boolean arch) {
         boxSmall(x, y - 0.13f, z, w + 0.27f, h + (arch ? 0.13f : 0.26f), 0.23f, trim);
-        boxSmall(x, y, z + 0.13f, w, h, 0.10f, GLASS);
+        boxSmall(x, y, z + 0.13f, w, h, 0.10f, pane);
         boxSmall(x, y, z + 0.2f, 0.065f, h, 0.06f, trim);
         boxSmall(x, y - 0.16f, z + 0.13f, w + 0.40f, 0.14f, 0.38f, trim);
         if (arch) {
             // the round head: stepped glass, a ring of the trim round it
             for (int k = 0; k < 3; k++) {
                 float dy = w * 0.5f * k / 3f, open = (float) Math.sqrt(Math.max(0f, w * w * 0.25f - dy * dy));
-                boxSmall(x, y + h + dy, z + 0.13f, open * 2f, w * 0.5f / 3f + 0.01f, 0.10f, GLASS);
+                boxSmall(x, y + h + dy, z + 0.13f, open * 2f, w * 0.5f / 3f + 0.01f, 0.10f, pane);
             }
             for (int k = 0; k <= 6; k++) {
                 double t = Math.PI * k / 6;
@@ -248,7 +251,8 @@ final class Landmark {
     }
 
     /** The museum's own colours: its walls, its dome's glazed tiles, light and dark, its roofs. */
-    private static final int HONEY = 0xDDB57C, TILE = 0x2C5FA6, TILE_LIGHT = 0x6FA0D8, TILE_DARK = 0x1E4583, ROOF = 0xB5573A;
+    private static final int HONEY = 0xDDB57C, TILE = 0x2C5FA6, TILE_LIGHT = 0x6FA0D8, TILE_DARK = 0x1E4583, ROOF = 0xB5573A,
+            EMBER = 0x7E2812, CHAR = 0x1B1614, SOOT = 0x4A3A30;
 
     /**
      * The museum: a tall hall under a dome of blue glazed tiles, its door in a stone front of two
@@ -256,6 +260,7 @@ final class Landmark {
      * square, and at its far corner a tower with a tiled cap. Its roofs are flat, behind a parapet.
      */
     private void museum() {
+        boolean burnt = Museum.burnt;
         float hx = -(Museum.DOME_X - Museum.X), hw = Museum.HALL_HALF * 2f, hd = Museum.HALL_DEEP * 2f, hh = Museum.HALL_HIGH, hz = Museum.HALL_DEEP;
         float w0 = Museum.WING_X0, w1 = Museum.WING_X1, z0 = Museum.WING_Z0, z1 = Museum.WING_Z1, wh = Museum.WING_HIGH;
         float wx = (w0 + w1) * 0.5f, ww = w1 - w0, wz = (z0 + z1) * 0.5f, wd = z1 - z0;
@@ -295,8 +300,11 @@ final class Landmark {
         for (int k = -3; k <= 3; k++) {
             float x = bm + k * 2.75f;
             window(x, 1.7f, z1, 1.2f, 2f, IVORY, false);
+            // (embers behind the upper glass, nearest the hall the most)
+            pane = burnt && k < 2 ? EMBER : GLASS;
             window(x, Museum.BALCONY_Y + (k == 0 ? 0.06f : 0.7f), z1, k == 0 ? 1.7f : 1.25f, k == 0 ? 3.1f : 2.6f, IVORY, true);
         }
+        pane = GLASS;
         for (int e = -1; e <= 1; e += 2) boxSmall(bm + e * 0.42f, Museum.BALCONY_Y + 0.05f, z1 + 0.2f, 0.78f, 1.1f, 0.07f, WOOD);
         // the balcony on its corbels, a balustrade round it
         float b0 = Museum.BALCONY_X0, b1 = Museum.BALCONY_X1, by = Museum.BALCONY_Y, bo = Museum.BALCONY_OUT, bw = b1 - b0;
@@ -319,12 +327,15 @@ final class Landmark {
         }
         for (int k = 0; k < 3; k++)
             for (int row = 0; row < 2; row++) pane(w1, row == 0 ? 1.7f : by + 0.7f, z0 + 2.2f + k * 3.4f, 1.2f, row == 0 ? 2f : 2.8f, 1);
+        if (burnt) pane = EMBER;
         for (int k = -1; k <= 1; k++) {
             pane(hx - hw * 0.5f, 3f, k * 6.5f, 1.4f, 5f, -1);
             pane(hx + k * 4.6f, 3f, -hd * 0.5f, 1.4f, 5f, 0);
         }
-        door(hx, hz);
-        drumAndDome(hx, hh);
+        if (burnt) blownDoor(hx, hz);
+        else door(hx, hz);
+        drumAndDome(hx, hh, burnt);
+        pane = GLASS;
         // where she may stand and what is in her way
         house(wx, wz, ww, wd, wh + 0.06f);
         house(hx, 0f, hw, hd, hh + 0.06f);
@@ -384,11 +395,11 @@ final class Landmark {
     private void pane(float x, float y, float z, float w, float h, int side) {
         if (side == 0) {
             boxSmall(x, y - 0.15f, z - 0.03f, w + 0.36f, h + 0.3f, 0.2f, IVORY);
-            boxSmall(x, y, z - 0.12f, w, h, 0.08f, GLASS);
+            boxSmall(x, y, z - 0.12f, w, h, 0.08f, pane);
             boxSmall(x, y, z - 0.17f, 0.07f, h, 0.05f, IVORY);
         } else {
             boxSmall(x + side * 0.03f, y - 0.15f, z, 0.2f, h + 0.3f, w + 0.36f, IVORY);
-            boxSmall(x + side * 0.12f, y, z, 0.08f, h, w, GLASS);
+            boxSmall(x + side * 0.12f, y, z, 0.08f, h, w, pane);
             boxSmall(x + side * 0.17f, y, z, 0.05f, h, 0.07f, IVORY);
         }
     }
@@ -450,8 +461,63 @@ final class Landmark {
         gable(x, ty + 3.7f, z + 0.5f, 5f, 1.2f, 1.2f, IVORY);
     }
 
+    /**
+     * The door as the blast left it: the wall of the front torn open round a black hole, embers deep
+     * in it, two columns down, the others standing scorched, the stones of it all in a heap over the
+     * steps.
+     */
+    private void blownDoor(float x, float z) {
+        float y = Museum.LANDING;
+        java.util.Random q = new java.util.Random(41L);
+        stair(x, z + 2.75f, 8.4f, 3, IVORY);
+        box(x, 0f, z + 0.72f, 8.4f, y, 1.7f, IVORY);
+        wall(x - 4.2f, z - 0.1f, x + 4.2f, z + 1.6f, y);
+        // what is left of the front's wall, either side; the hall's wall over it black with soot
+        box(x - 3.6f, y, z + 0.1f, 2.2f, 5.6f, 0.5f, IVORY);
+        box(x + 3.9f, y, z + 0.1f, 1.6f, 3.4f, 0.5f, IVORY);
+        for (int k = 0; k < 9; k++) {
+            float w = 1.2f + q.nextFloat() * 1.8f, up = y + 4.4f + k * 0.62f;
+            box(x + (q.nextFloat() - 0.5f) * 3.4f, up, z + 0.03f + k * 0.004f, w, 1.3f, 0.06f, k % 2 == 0 ? CHAR : SOOT);
+        }
+        // the hole: black, wider at its foot, its edge of broken stones; embers in it
+        for (int k = 0; k < 7; k++) {
+            float half = 2.55f - k * k * 0.045f;
+            box(x + 0.15f, y + k * 0.75f, z + 0.12f, half * 2f, 0.77f, 0.5f, CHAR);
+            for (int e = -1; e <= 1; e += 2)
+                box(x + 0.15f + e * (half + q.nextFloat() * 0.25f), y + k * 0.75f, z + 0.3f, 0.5f + q.nextFloat() * 0.5f, 0.6f + q.nextFloat() * 0.2f, 0.45f, k % 2 == 0 ? HONEY : IVORY);
+        }
+        for (int k = 0; k < 6; k++) box(x - 1.7f + k * 0.65f, y + 5.1f + q.nextFloat() * 0.4f, z + 0.3f, 0.7f, 0.5f, 0.45f, k % 2 == 0 ? HONEY : IVORY);
+        for (int k = 0; k < 11; k++)
+            box(x + (q.nextFloat() - 0.5f) * 3.8f, y + 0.3f + q.nextFloat() * 2.6f, z + 0.37f, 0.18f + q.nextFloat() * 0.4f, 0.09f + q.nextFloat() * 0.12f, 0.03f, EMBER);
+        // the pair on one side stands, scorched, a piece of its beam on it; of the other, stumps
+        box(x - 3.15f, y, z + 1f, 2f, 1f, 1.1f, IVORY);
+        box(x + 3.15f, y, z + 1f, 2f, 1f, 1.1f, IVORY);
+        for (int e = -1; e <= 1; e += 2) {
+            column(x - 3.15f + e * 0.52f, y + 1f, z + 1.05f, 4.9f, 0.3f, e < 0 ? SAND : SOOT);
+            column(x + 3.15f + e * 0.52f, y + 1f, z + 1.05f, e < 0 ? 0.9f : 1.9f, 0.3f, SOOT);
+        }
+        box(x - 3.2f, y + 5.9f, z + 0.9f, 2.3f, 0.8f, 1.6f, IVORY);
+        wall(x - 4.2f, z, x - 2.1f, z + 1.55f, y + 6.2f);
+        wall(x + 2.1f, z, x + 4.2f, z + 1.55f, y + 2.4f);
+        // the round window over it, blown in
+        for (int k = -3; k <= 3; k++) {
+            float dy = k * 0.27f, open = (float) Math.sqrt(1f - dy * dy);
+            boxSmall(x, y + 8.85f + dy - 0.14f, z + 0.12f, open * 2f, 0.28f, 0.1f, k < 0 ? EMBER : CHAR);
+        }
+        // the heap over the steps and out on the court: blocks, drums of the columns, a leaf of the door
+        for (int k = 0; k < 46; k++) {
+            float out = q.nextFloat() * q.nextFloat() * 5.2f, side = (q.nextFloat() - 0.5f) * (7.5f - out * 0.5f), s = (0.55f - out * 0.06f) * (0.5f + q.nextFloat());
+            float foot = Math.max(0f, 1.5f - out * 0.55f) * q.nextFloat() + (out < 1.7f ? y : 0f);
+            float a = q.nextFloat() * 3.14f, lx = (float) Math.cos(a), lz = (float) Math.sin(a), px = x + side, pz = z + 0.6f + out;
+            board(d, px - lx * s, foot + s * 0.4f, pz - lz * s, px + lx * s, foot + s * (0.3f + q.nextFloat() * 0.6f), pz + lz * s, -lz, lx, s * 0.55f, s * 0.8f,
+                    k % 5 == 0 ? SAND : k % 5 == 1 ? SOOT : k % 5 == 2 ? HONEY : IVORY);
+        }
+        board(d, x - 1.2f, 0.5f, z + 4.4f, x + 1.9f, 1.3f, z + 3.4f, 0.3f, 1f, 0.75f, 0.13f, WOOD);
+        wall(x - 3f, z + 0.4f, x + 3f, z + 2.6f, y + 1.3f);
+    }
+
     /** The museum's drum with its windows, the dome of blue tiles with its ribs, and the lantern on it. */
-    private void drumAndDome(float x, float y) {
+    private void drumAndDome(float x, float y, boolean burnt) {
         float r = Museum.DRUM_R, h = Museum.DRUM_HIGH, dr = Museum.DOME_R, dh = Museum.DOME_HIGH;
         drum(x, y, 0f, h, r, 1f, HONEY);
         drum(x, y, 0f, 0.4f, r + 0.35f, 1f, IVORY);
@@ -461,7 +527,7 @@ final class Landmark {
             if ((k & 1) == 0) {
                 // a window, its glass dark, in stone
                 board(d, x + ca * (r + 0.02f), y + 0.7f, sa * (r + 0.02f), x + ca * (r + 0.02f), y + 3.5f, sa * (r + 0.02f), -sa, ca, 0.85f, 0.24f, IVORY);
-                board(d, x + ca * (r + 0.1f), y + 0.95f, sa * (r + 0.1f), x + ca * (r + 0.1f), y + 3.2f, sa * (r + 0.1f), -sa, ca, 0.58f, 0.2f, GLASS);
+                board(d, x + ca * (r + 0.1f), y + 0.95f, sa * (r + 0.1f), x + ca * (r + 0.1f), y + 3.2f, sa * (r + 0.1f), -sa, ca, 0.58f, 0.2f, pane);
             } else {
                 float cx = x + ca * (r + 0.15f), cz = sa * (r + 0.15f);
                 d.ellipsoid(wx(cx), wy(y + 0.4f + (h - 0.9f) * 0.5f), wz(cz), (h - 0.9f) * 0.5f * s, 0.3f * s, 0.3f * s, UP, IVORY, DrawList.ROD);
@@ -489,6 +555,24 @@ final class Landmark {
         }
         // the lantern: glass between small columns, a cap of its own, a gilt point
         float ly = dy + dh - 0.25f;
+        if (burnt) {
+            // blown out: a black hole in the crown, its rim broken, soot down between the ribs
+            drum(x, dy + dh - 0.75f, 0f, 0.85f, 2.05f, 1f, CHAR);
+            drum(x, dy + dh + 0.1f, 0f, 0.03f, 1.1f, 1f, EMBER);
+            java.util.Random q = new java.util.Random(9L);
+            for (int k = 0; k < 15; k++) {
+                float a = k * 2f * (float) Math.PI / 15f, ca = (float) Math.cos(a), sa = (float) Math.sin(a), up = 0.55f + q.nextFloat() * 0.8f;
+                board(d, x + ca * 2.1f, dy + dh - 0.85f, sa * 2.1f, x + ca * (1.95f + q.nextFloat() * 0.35f), dy + dh - 0.35f + up, sa * (1.95f + q.nextFloat() * 0.35f),
+                        -sa, ca, 0.3f + q.nextFloat() * 0.14f, 0.2f, k % 3 == 0 ? IVORY : k % 3 == 1 ? TILE_DARK : CHAR);
+            }
+            for (int k = 0; k < 9; k++) {
+                float a = k * 0.7f + 0.2f, ca = (float) Math.cos(a), sa = (float) Math.sin(a);
+                double p0 = 1.2, p1 = 0.95 - q.nextFloat() * 0.4;
+                float e = 0.1f, r0 = (dr + e) * (float) Math.cos(p0), r1 = (dr + e) * (float) Math.cos(p1);
+                board(d, x + ca * r1, dy + (dh + e) * (float) Math.sin(p1), sa * r1, x + ca * r0, dy + (dh + e) * (float) Math.sin(p0), sa * r0, -sa, ca, 0.22f + q.nextFloat() * 0.2f, 0.16f, SOOT);
+            }
+            return;
+        }
         drum(x, ly, 0f, 0.35f, 1.5f, 1f, IVORY);
         drum(x, ly + 0.35f, 0f, 1.8f, 0.95f, 1f, GLASS);
         for (int k = 0; k < 8; k++) {

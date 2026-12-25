@@ -1,0 +1,81 @@
+# The way to the museum (played from the trials only): the trials' list with it in its place, the
+# briefing, the craters along the street west, the museum with its door blown in and its lantern
+# gone, smoke out of both.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 30
+keep likes 12345
+restart
+wait 1
+trial 0
+wait 0.4
+shot l0
+trial 17
+wait 8
+shot l1
+pick 17
+wait 6
+shot l2
+# the job itself, begun out of doors
+keep kinds 122878
+trial -1
+wait 0.4
+restart
+free
+mission 17
+close
+wait 1
+drivein 118 318 -1.5708
+wait 0.5
+shot r0
+drivein -118 322 -1.5708
+wait 0.5
+shot r1
+drivein -330 318 -1.5708
+wait 0.5
+shot r2
+getout
+at -474 296 0
+wait 0.5
+shot w0
+lookat -466 5 335 19 4 0.35
+wait 0.3
+shot w1
+lookat -466 24 347 26 9 -0.7
+wait 0.3
+shot w2
+eye off
+# up by the lift, over the street from the high roof, onto the long roof
+at -479.8 446 3.1416
+face 3.1416
+wait 0.6
+tapsign lift
+errand 14 0 x
+where
+shot u0
+at -484 401 24.5
+face 3.1416
+wait 0.3
+down 137 420
+wait 0.55
+up 137 420
+swipe 137 420
+wait 0.35
+swipe 137 420
+wait 1.2
+shot u1
+wait 6
+where
+# off its edge onto the balcony, and at the door
+at -484 341 11.4
+face 3.1416
+wait 0.6
+down 137 420
+wait 0.9
+up 137 420
+wait 4.6
+where
+shot u2
+wait 7
+shot u3
