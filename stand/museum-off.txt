@@ -1,0 +1,40 @@
+# Off the museum's balcony, its door left shut; down the winding stair into the flat; the chain across it.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 122878
+keep where 0
+restart
+free
+mission 17
+close
+museumat house
+at -484 336.6 5.3
+face 3.1416
+wait 0.6
+where
+stick 0 -60
+wait 0.3
+press jump
+wait 1.2
+stick off
+wait 1
+where
+shot o0
+restart
+free
+keep secret 1
+secrethall
+roomlead 1 4.5 2.3 3
+wait 6
+where
+shot o1
+free
+mission 12
+close
+oldflat
+roomat -0.6 6.8 0.3 -1 0.1
+wait 0.4
+eye 33.6 2.4 13.2 0.4 -0.25
+wait 0.1
+shot o2

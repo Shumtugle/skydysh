@@ -1317,7 +1317,8 @@ final class Rooms {
      * coral rug; a back door of glass on the yard, so the room is a way through from the street
      * to the yard as the house is from outside; against one side wall, wide enough for her, a
      * teal sofa with cream cushions, a lamp on a little table at either end, a picture of the sea
-     * over it; a shelf of books on the other side wall; plants in the corners by the back door.
+     * over it; a shelf of books on the other side wall, past it the winding stair up to the hall
+     * behind the balcony; a plant in the other corner by the back door.
      */
     static Indoors oldFlat(float doorX, float doorZ) {
         Indoors in = new Indoors(doorX, doorZ, 0f, -1f, 4.8f, 8.6f, 1, 4f, 2);
@@ -1378,9 +1379,10 @@ final class Rooms {
                         spines[(k + r * 2) % spines.length], DrawList.PLAIN);
         in.solid(-half, bv - 1.15f, -(half - 0.45f), bv + 1.15f, f + 4f);
         Random rnd = new Random(0x40AEL);
-        // plants in the two corners by the back door
-        piece(in, rnd, PLANT, -1, deep - w - 0.6f, low);
+        // a plant in the corner by the back door
+        // (but for the winding stair's corner)
         piece(in, rnd, PLANT, 1, deep - w - 0.6f, low);
+        Winder.flat(in, d);
         in.done();
         return in;
     }
@@ -2110,6 +2112,7 @@ final class Rooms {
         }
         globe(in, d, 0f, f, deep * 0.52f, 0.55f, gold, deep_);
         innerDoor(in, d);
+        Winder.hall(in, d);
         in.done();
         return in;
     }

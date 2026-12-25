@@ -46,7 +46,7 @@ const float PLAIN = 0.0, GRAIN = 1.0, STONE = 2.0, ASPHALT = 3.0, WOOD = 4.0, PA
 const float FACADE = 8.0, FROND = 9.0, TRUNK = 10.0, ROAD = 11.0, GLASS = 12.0, GLOW = 13.0, SEA = 14.0, RAIL = 15.0;
 const float PROMENADE = 16.0, AWNING = 17.0, SQUARE = 18.0, LANE = 19.0;
 const float POLISHED = 20.0, RUBBER = 21.0, LEAVES = 22.0, GRASS = 23.0, GRAVEL = 24.0, MATTE = 26.0, CLEAR = 27.0;
-const float ROD = 28.0, HEAD = 29.0, FIRE = 30.0, TILES = 31.0, CAR = 32.0, TYRE = 25.0, DIRT = 33.0, OLD_FRONT = 34.0;
+const float ROD = 28.0, HEAD = 29.0, FIRE = 30.0, TILES = 31.0, CAR = 32.0, TYRE = 25.0, DIRT = 33.0, OLD_FRONT = 34.0, CANVAS = 35.0;
 
 const vec3 INK = vec3(0.137, 0.165, 0.290);
 
@@ -513,6 +513,12 @@ void main() {
     }
     if (mat == CAR) {
         base = carSkin(seed);
+    } else if (mat == CANVAS) {
+        // the museum's painting, on the box's near face (its own -z); its back and its edges bare cloth
+        if (vFace.z < -0.5) {
+            base = texture(uCars, vec2(0.7421875, 0.5909091) + vec2(0.25, 0.3490909) * vec2(uv.x / ext.x * 0.5 + 0.5, 0.5 - uv.y / ext.y * 0.5)).rgb;
+            emit = base * 0.3;
+        }
     } else if (mat == ROAD) {
         // the long way of the stretch is the way it runs; dashes counted from the world, so stretches meet in step
         base = vHalf.x > vHalf.z ? road(vLocal.z, vWorld.x, vHalf.z, vColor) : road(vLocal.x, vWorld.z, vHalf.x, vColor);

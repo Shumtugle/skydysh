@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.50";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.51";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -382,6 +382,7 @@ final class World {
     Herd herd;                               // the mission now, when it is the hot brums led off
     Cherry cherry;                           // the mission now, when it is the black hole in the collider hall
     Fault fault;                             // the mission now, when it is the light gone wrong
+    private final Smoulder spare = new Smoulder();
     Smoulder museum;                         // the mission now, when it is the museum smouldering
     /** The lights gone wrong about the town between jobs, of themselves, by a car, or by her. */
     final java.util.ArrayList<Fault> strays = new java.util.ArrayList<Fault>();
@@ -3067,6 +3068,7 @@ final class World {
         // in the tunnel through the island: its floor, walls and roof hers
         if (indoors == null) runner.room = Island.tunnel().holds(runner.x, runner.y, runner.z) ? Island.tunnel() : null;
         if (swapT < 0f && driving == null && !seated() && !inChair() && !aboard() && !piloting() && !craning) runner.update(dt, city, cars, walkers);
+        stairEye();
         if (swapT < 0f) rail(dt);
         lighthouseIn(dt);
         // into deep water: a splash, and she swims
@@ -3347,7 +3349,7 @@ final class World {
     static final float SWAP = 0.3f;          // the dark coming down at a door, and lifting again
     static final int TO_HALL = 1, TO_CABIN = 2, TO_ROOF = 3, TO_STREET = 4, TO_YARD = 5, TO_HOME = 6, TO_CONCERT = 7, TO_SECRET = 8, TO_LOBBY = 9, TO_TOWER = 10,
             TO_COLLIDER = 11, TO_LOBBY_UP = 12, TO_OLD = 13, TO_ARCHIVE = 14, TO_STOCK = 15, TO_SHOW = 16, TO_JUMP = 17,
-            TO_MACHINE = 18, TO_SECRET_BACK = 19, TO_ARCADE = 20, TO_RINK = 21, TO_STORE = 22;
+            TO_MACHINE = 18, TO_SECRET_BACK = 19, TO_ARCADE = 20, TO_RINK = 21, TO_STORE = 22, TO_STAIR_UP = 23, TO_STAIR_DOWN = 24;
     /** The place indoors she is in; null out of doors. */
     Indoors indoors;
     private float swapT = -1f;
@@ -3401,6 +3403,7 @@ final class World {
         if (indoors != null && indoors.home && sofa(dt)) return;
         if (indoors != null && indoors.concert && chair(dt)) return;
         if (indoors != null && indoors.timeRoom && machine(dt)) return;
+        if (indoors != null && (indoors.oldFlat || indoors.secret) && stair()) return;
         if (indoors != null && indoors.secret && !r.inAir() && Rooms.atInner(indoors, r.x, r.z)
                 && Math.cos(r.heading - indoors.heading(0f, 1f)) > 0.3f) {
             // through the inner door: the corridor to the time machine
@@ -4139,7 +4142,8 @@ final class World {
 
     /**
      * The places, as (x, y, z, heading, how): how 0, out of doors, on the ground there; 1, LAB
-     * inc.'s hall, in at its door; 2, the archive, at its far end. Their names in "jump.N".
+     * inc.'s hall, in at its door; 2, the archive, at its far end; 3, the town hall's upper floor; 4,
+     * the museum's hall. Their names in "jump.N".
      */
     static final float[][] JUMPS = {
         {0f, 0f, 0f, 0f, 1f},
@@ -4149,7 +4153,10 @@ final class World {
         {-301f, 9.6f, 191.6f, (float) (Math.PI / 2), 0f},
         {Mine.MX - Mine.HX + 14f, 0f, Mine.MZ - 10f, (float) (Math.PI / 2), 0f},
         {0f, 0f, 0f, 0f, 3f},
+        {0f, 0f, 0f, 0f, 4f},
     };
+    /** The museum's hall among them: only while its job waits for her there. */
+    static final int JUMP_MUSEUM = 7;
     /** The places it has set her down, a bit each, kept: their cubes stand there from then on. */
     int jumpsSeen;
     static final String SAVE_JUMPS = "jumps.seen";
@@ -4216,14 +4223,18 @@ final class World {
     /** The console's screen: the places, each a line; nothing picked, she stays. */
     private void jumpScreen() {
         String[] head = Lang.lines("jump.head", 0, null);
-        String[] l = new String[head.length + 1 + JUMPS.length];
+        // (the museum's hall first, while its job leads there; else not among them)
+        boolean hall = museum != null && museum.step == Smoulder.HOUSE;
+        int n = JUMPS.length - (hall ? 0 : 1);
+        String[] l = new String[head.length + 1 + n];
         int[] p = new int[l.length];
         java.util.Arrays.fill(p, -1);
         System.arraycopy(head, 0, l, 0, head.length);
         l[head.length] = "";
-        for (int k = 0; k < JUMPS.length; k++) {
-            l[head.length + 1 + k] = Lang.lines("jump." + k, 0, null)[0];
-            p[head.length + 1 + k] = Dispatch.JUMP + k;
+        for (int k = 0; k < n; k++) {
+            int j = !hall ? k : k == 0 ? JUMP_MUSEUM : k - 1;
+            l[head.length + 1 + k] = Lang.lines("jump." + j, 0, null)[0];
+            p[head.length + 1 + k] = Dispatch.JUMP + j;
         }
         dispatch = new Dispatch(host, l).choices(p);
         letGo();
@@ -4237,6 +4248,8 @@ final class World {
         if (how == 1) {
             indoors = Rooms.lobby(Mountain.MX, Mountain.DOOR_Z, colliderOpen());
             indoors.enter(r, false);
+        } else if (how == 4) {
+            intoMuseum(true);
         } else if (how == 3) {
             // the town hall's upper floor: on the gallery by the top of the grand stair, looking down the hall
             float dx = (City.TOWNHALL_I + 0.5f) * City.CELL, dz = City.TOWNHALL_J * City.CELL + City.FRONT - 1.5f;
@@ -4258,8 +4271,10 @@ final class World {
             r.put(j[0], y, j[2], j[3]);
         }
         r.recenter();
-        jumpsSeen |= 1 << jumpTo;
-        host.saveInt(SAVE_JUMPS, jumpsSeen);
+        if (how != 4) {
+            jumpsSeen |= 1 << jumpTo;
+            host.saveInt(SAVE_JUMPS, jumpsSeen);
+        }
         jumpCube = jumpTo;
         jumpAt = time;
         host.sound(Synth.CHIME, 0.6f, 0.8f);
@@ -4307,13 +4322,18 @@ final class World {
             if (dx * dx + dz * dz > CUBE_FAR * CUBE_FAR) continue;
             float y = (JUMPS[k][1] > 0f ? city.ground(x, z, JUMPS[k][1] + 0.5f, 1f) : city.ground(x, z, 0.5f, 1f)) + CUBE_UP;
             float flare = k == jumpCube ? Math.max(0f, 1f - (time - jumpAt) / 1.2f) : 0f;
-            float s = CUBE_HALF * (1f + 1.5f * flare), a = time * 0.6f + k;
-            for (int e = 0; e < 2; e++) {
-                float t = a + e * 0.785f, ct = (float) Math.cos(t), st = (float) Math.sin(t), tilt = 0.6155f;
-                float cp = (float) Math.cos(tilt), sp = (float) Math.sin(tilt);
-                float[] rot = {ct, -st * sp, st * cp, 0f, cp, sp, -st, -ct * sp, ct * cp};
-                d.box(x, y + 0.12f * (float) Math.sin(time * 1.7f + k), z, s, s, s, rot, e == 0 ? 0x8FE8FF : 0xC9A4FF, DrawList.GLOW);
-            }
+            gem(d, x, y, z, k, flare);
+        }
+    }
+
+    /** One of them. */
+    private void gem(DrawList d, float x, float y, float z, int k, float flare) {
+        float s = CUBE_HALF * (1f + 1.5f * flare), a = time * 0.6f + k;
+        for (int e = 0; e < 2; e++) {
+            float t = a + e * 0.785f, ct = (float) Math.cos(t), st = (float) Math.sin(t), tilt = 0.6155f;
+            float cp = (float) Math.cos(tilt), sp = (float) Math.sin(tilt);
+            float[] rot = {ct, -st * sp, st * cp, 0f, cp, sp, -st, -ct * sp, ct * cp};
+            d.box(x, y + 0.12f * (float) Math.sin(time * 1.7f + k), z, s, s, s, rot, e == 0 ? 0x8FE8FF : 0xC9A4FF, DrawList.GLOW);
         }
     }
 
@@ -4329,6 +4349,27 @@ final class World {
             runner.heading = (float) Math.atan2(knobAt[0] - runner.x, knobAt[2] - runner.z);
             runner.recenter();
         }
+    }
+
+    /** For the desktop stand: her in the old flat, in at its door. */
+    void standOldFlat() {
+        city.liftNear(City.OLD_DOOR_X, City.OLD_DOOR_Z - 1f, 0f, 8f, liftOf, houseOf, true);
+        swapTo = TO_OLD;
+        swap();
+        swapT = -1f;
+    }
+
+    /** For the desktop stand: the museum's job on to the old house, or into the hall. */
+    String standMuseum(boolean hall) {
+        if (museum == null) return "no museum's job now";
+        museum.step = Smoulder.HOUSE;
+        if (hall) {
+            jumpTo = JUMP_MUSEUM;
+            swapTo = TO_JUMP;
+            swap();
+            swapT = -1f;
+        }
+        return hall ? "in the museum's hall" : "to the old house";
     }
 
     /** For the stand: the time machine's screen, a place picked (as a touch on its line would). */
@@ -5503,7 +5544,7 @@ final class World {
 
     // ---- errands: a sign touched, she goes where it says by herself ----
     static final int NO_ERRAND = 0, ERRAND_CLIMB = 1, ERRAND_UP = 2, ERRAND_DOWN = 3, ERRAND_DRIVE = 4, ERRAND_THROUGH = 5, ERRAND_SOFA = 6,
-            ERRAND_FLY = 8, ERRAND_SEAT = 9, ERRAND_PASSENGER = 10, ERRAND_BOX = 11;
+            ERRAND_FLY = 8, ERRAND_SEAT = 9, ERRAND_PASSENGER = 10, ERRAND_BOX = 11, ERRAND_STAIR = 12;
     private boolean errandIn;                  // through a house: she has been inside
     static final int MARK_PICKUP = 4;          // a sign's kind beside the town's (see City.marks)
     static final int MARK_SOFA = 7;            // the sign over home's sofa
@@ -5593,6 +5634,7 @@ final class World {
 
     static final int MARK_BOOK = 9;            // the sign over the green brum's book
     static final int MARK_CHAIR = 10;          // the sign over her chair in the concert hall
+    static final int MARK_STAIR = 16;          // the sign at the winding stair in the old flat and the hall over it
     static final int MARK_HALL_LIFT = 11;      // the sign over the lift's doors in the town hall's hall
     static final int MARK_PASSENGER = 12;      // the sign over a helicopter someone else flies: a seat beside him
     static final int MARK_FOLDER = 13;         // the sign over the folder on its roof, she near it there
@@ -5635,6 +5677,12 @@ final class World {
             sz = in.wz(u, in.liftV);
             pic = Badges.LIFT;
             kind = MARK_HALL_LIFT;
+        } else if ((in.oldFlat || in.secret) && stairOpen() && !runner.winding()) {
+            Winder.before(in, in.oldFlat, 0.9f, stairAt);
+            sx = stairAt[0];
+            sz = stairAt[1];
+            pic = in.oldFlat ? Badges.UP : Badges.DOWN;
+            kind = MARK_STAIR;
         } else return;
         float bob = 0.08f * (float) Math.sin(time * 2.2f + 2f);
         if (!d.project(sx, Indoors.FLOOR + ROOM_SIGN_Y + bob, sz, markAt) || markAt[2] < 0.5f) return;
@@ -5675,7 +5723,7 @@ final class World {
         int sgn = signAt(x, y);
         if (sgn < 0 || indoors == null) return sgn;
         int kind = (int) shown[sgn * 10 + 9];
-        return kind == MARK_SOFA || kind == MARK_BOOK || kind == MARK_CHAIR || kind == MARK_HALL_LIFT || kind == MARK_CONSOLE ? sgn : -1;
+        return kind == MARK_SOFA || kind == MARK_BOOK || kind == MARK_CHAIR || kind == MARK_HALL_LIFT || kind == MARK_CONSOLE || kind == MARK_STAIR ? sgn : -1;
     }
 
     /** For the desktop stand: a touch on the sign of a kind (see MARK_...), if it is there. */
@@ -5793,6 +5841,12 @@ final class World {
             indoors.goal(r, way);
             r.lead(way[0], way[1], (float) Math.atan2(way[0] - r.x, way[1] - r.z));
             errand = ERRAND_UP;
+        } else if (kind == MARK_STAIR) {
+            if (indoors == null || !indoors.oldFlat && !indoors.secret) return;
+            // up to it: it takes her on from there
+            Winder.before(indoors, indoors.oldFlat, 1.75f, stairAt);
+            r.lead(stairAt[0], stairAt[1], stairAt[2]);
+            errand = ERRAND_STAIR;
         } else if (kind == MARK_PASSENGER) {
             Copter cp = seatOffered();
             if (cp == null) return;
@@ -5880,6 +5934,12 @@ final class World {
             case ERRAND_BOX:
                 // to a light's box: done once it is open (or gone, or she let go)
                 if (stray == null || stray.step != Fault.GO || !r.led() && !arrived) {
+                    errand = NO_ERRAND;
+                    r.stopLead();
+                }
+                break;
+            case ERRAND_STAIR:
+                if (indoors == null || r.winding() || !r.led()) {
                     errand = NO_ERRAND;
                     r.stopLead();
                 }
@@ -5999,6 +6059,59 @@ final class World {
         host.sound(Synth.CLANG, 0.25f, 1.5f);
     }
 
+    // ---- the winding stair between the old flat and the hall behind the balcony (see Winder) ----
+    private boolean windUp;
+    private final float[] stairAt = new float[3], stairEyeNow = new float[5];
+    private int stairStep;
+
+    /** Whether the stair is hers to take: the hall found, or the museum's job on; not while the hot heads are after her. */
+    private boolean stairOpen() {
+        return herd == null && (museum != null || host.loadInt(SAVE_SECRET) != 0);
+    }
+
+    /** At the stair, going to it: onto it; on it, round it by herself, through to the other room. True while it has her. */
+    private boolean stair() {
+        Runner r = runner;
+        boolean flat = indoors.oldFlat;
+        if (r.winding()) {
+            int s = (int) (r.wound() * 13f);
+            if (s != stairStep) host.sound(Synth.TOCK, 0.14f, 0.8f + 0.1f * (s % 2));
+            stairStep = s;
+            if (windUp == flat) {
+                if (r.wound() > 0.85f) go(windUp ? TO_STAIR_UP : TO_STAIR_DOWN);
+            } else if (r.wound() >= 1f) {
+                r.unwind();
+                Winder.before(indoors, flat, Winder.OUT, stairAt);
+                // (in the flat turned to the front door, so that the eye has the room's length behind her, not the stair)
+                r.put(stairAt[0], Indoors.FLOOR, stairAt[1], flat ? indoors.heading(0.25f, -1f) : stairAt[2] + (float) Math.PI);
+                r.recenter();
+            }
+            return true;
+        }
+        if (!stairOpen() || r.inAir() || !Winder.at(indoors, r.x, r.z, r.heading, flat)) return false;
+        errand = NO_ERRAND;
+        r.stopLead();
+        letGo();
+        windUp = flat;
+        Winder.ride(indoors, r, flat, windUp);
+        return true;
+    }
+
+    /** She is on the stair: the eye on her from across the room. */
+    private void stairEye() {
+        if (indoors == null || !runner.winding()) return;
+        Winder.eye(indoors, runner, indoors.oldFlat, stairEyeNow);
+        runner.eyeAt(stairEyeNow);
+    }
+
+    /** The hall behind the balcony found the first time: the stream goes wild. */
+    private void foundSecret() {
+        if (host.loadInt(SAVE_SECRET) != 0) return;
+        host.saveInt(SAVE_SECRET, 1);
+        like(SECRET_LIKES, SECRET_HEARTS);
+        saveLikes();
+    }
+
     private void go(int to) {
         swapTo = to;
         swapT = 0f;
@@ -6114,12 +6227,21 @@ final class World {
                 indoors = Rooms.secret(City.OLD_DOOR_X, City.OLD_DOOR_Z);
                 indoors.enter(r, false);
                 if (herd != null) herd.inHall();
-                // found the first time: the stream goes wild
-                if (host.loadInt(SAVE_SECRET) == 0) {
-                    host.saveInt(SAVE_SECRET, 1);
-                    like(SECRET_LIKES, SECRET_HEARTS);
-                    saveLikes();
-                }
+                foundSecret();
+                break;
+            case TO_STAIR_UP:
+                // up out of the flat: out of the hall's floor
+                indoors = Rooms.secret(City.OLD_DOOR_X, City.OLD_DOOR_Z);
+                r.room = indoors;
+                Winder.ride(indoors, r, false, true);
+                foundSecret();
+                break;
+            case TO_STAIR_DOWN:
+                // down out of the hall: into the flat, its doors the old house's
+                city.liftNear(City.OLD_DOOR_X, City.OLD_DOOR_Z - 1f, 0f, 8f, liftOf, houseOf, true);
+                indoors = Rooms.oldFlat(City.OLD_DOOR_X, City.OLD_DOOR_Z);
+                r.room = indoors;
+                Winder.ride(indoors, r, true, false);
                 break;
             case TO_ROOF: {
                 leave();
@@ -6145,6 +6267,13 @@ final class World {
                     arcadeOutAt = time;
                     liftArmed = false;
                     host.sound(Synth.DOOR, 0.35f, 1.15f);
+                    break;
+                }
+                if (indoors != null && indoors.museum) {
+                    // out of the museum's hall (the job put by): on the pavement before it, facing the square
+                    leave();
+                    r.put(Museum.DOME_X, City.WALK_TOP, MUSEUM_OUT_Z, (float) Math.PI);
+                    r.recenter();
                     break;
                 }
                 if (indoors != null && indoors.store) {
@@ -7919,7 +8048,7 @@ final class World {
     private int pointNow() {
         if (free || over()) return 0;
         if (folder != null) return folder.point();
-        if (museum != null) return museum.step >= Smoulder.BALCONY ? POINT_ROOF : 0;
+        if (museum != null) return museum.step >= Smoulder.HALL ? POINT_HALL : museum.step == Smoulder.HOUSE ? POINT_DOOR : museum.step >= Smoulder.BALCONY ? POINT_ROOF : 0;
         return chainPoint ? POINT_CHAINED : 0;
     }
 
@@ -7928,14 +8057,21 @@ final class World {
      * from where it began: that is its point. Its own clock from nothing, the job as new.
      */
     static final int POINT_CHAINED = 1;
-    /** The museum's: up on its roof. */
-    static final int POINT_ROOF = 2;
+    /** The museum's: up on its roof; at the balcony's door, it left shut; in the hall. */
+    static final int POINT_ROOF = 2, POINT_DOOR = 3, POINT_HALL = 4;
     private boolean chainPoint;
 
     /** Where the job is taken up again from at its point now, into out (x, z, heading): the job's own place, or where she stands. */
     private void pointWhere(float[] out) {
         if (folder != null) {
             folder.pointAt(out);
+            return;
+        }
+        if (museum != null && museum.step >= Smoulder.HALL) {
+            // (indoors: out of doors, before it)
+            out[0] = Museum.DOME_X;
+            out[1] = MUSEUM_OUT_Z;
+            out[2] = (float) Math.PI;
             return;
         }
         out[0] = runner.x;
@@ -7967,7 +8103,7 @@ final class World {
         host.saveInt(SAVE_MISSION, mission.round);
         host.saveInt(SAVE_POINT_CLOCK, Float.floatToIntBits(pointClock()));
         host.saveInt(SAVE_POINT_X, Float.floatToIntBits(pointPlace[0]));
-        host.saveInt(SAVE_POINT_Y, Float.floatToIntBits(museum != null ? runner.y : City.WALK_TOP));
+        host.saveInt(SAVE_POINT_Y, Float.floatToIntBits(museum != null && indoors == null ? runner.y : City.WALK_TOP));
         host.saveInt(SAVE_POINT_Z, Float.floatToIntBits(pointPlace[1]));
         host.saveInt(SAVE_POINT_H, Float.floatToIntBits(pointPlace[2]));
         host.saveInt(SAVE_POINT_DATA, pointData());
@@ -8019,14 +8155,15 @@ final class World {
         nextSlot = 0;
         struckSeen = 0;
         host.saveInt(SAVE_MISSION, n);
-        boolean taken = folder != null ? folder.fromPoint(p, clock) : museum != null ? p == POINT_ROOF : p == POINT_CHAINED;
+        boolean taken = folder != null ? folder.fromPoint(p, clock) : museum != null ? p >= POINT_ROOF && p <= POINT_HALL : p == POINT_CHAINED;
         if (!taken) return;
         chainPoint = folder == null && museum == null;
         if (museum != null) {
-            museum.step = Smoulder.BALCONY;
+            museum.step = p == POINT_ROOF ? Smoulder.BALCONY : Smoulder.HOUSE;
             museum.clock = clock;
         }
         runner.put(x, Math.max(y, city.ground(x, z, y + 0.5f, 0f)), z, hd);
+        if (museum != null && p == POINT_HALL) intoMuseum(false);
         runner.recenter();
         runner.update(0f, city, cars, walkers);
         // kept still: shown again, as it was when it was come to
@@ -10710,12 +10847,67 @@ final class World {
         Museum.set(false, city);
     }
 
+    /** Out of its hall without a door: before it on the pavement, clear of the stones. */
+    static final float MUSEUM_OUT_Z = Museum.Z - Museum.HALL_DEEP - 6.5f;
+
+    /** Set down in the museum's hall by the Portal, facing down it; shown round it first, or not. */
+    private void intoMuseum(boolean shown) {
+        indoors = MuseumHall.room(Museum.DOME_X, Museum.Z - Museum.HALL_DEEP);
+        runner.put(indoors.wx(0f, MuseumHall.ENTER_V), Indoors.FLOOR, indoors.wz(0f, MuseumHall.ENTER_V), indoors.heading(0f, 1f));
+        runner.room = indoors;
+        runner.recenter();
+        if (museum != null) museum.arrive(shown);
+    }
+
+    /** A step of the museum's job in its hall: the heat, the watch; too hot, set down by the Portal's cube again. */
+    private void museumInside(float dt) {
+        Runner r = runner;
+        Indoors in = indoors;
+        Smoulder m = museum;
+        float u = in.u(r.x, r.z), v = in.v(r.x, r.z);
+        r.speed = Math.min(r.speed, MuseumHall.SMOKE_SPEED);
+        m.hall.read(in, u, v, r.eyeYaw, time, dt);
+        boolean cool = m.hall.here <= 0f;
+        int got = m.inside(dt, u, v, time);
+        if (cool && m.hall.here > 0f && m.look >= Smoulder.LOOK_S) {
+            // a foot on it: the tiles hiss
+            host.sound(Synth.SAND, 0.4f, 0.7f);
+            host.buzz(60);
+        }
+        if (m.hall.heat > 0.55f && (museumBeep -= dt) <= 0f) {
+            museumBeep = 0.42f - 0.25f * m.hall.heat;
+            host.sound(Synth.DTMF + 9, 0.22f, 1.5f);
+            host.buzz(25);
+        }
+        if (got == Smoulder.LOOKED) {
+            r.recenter();
+            dispatch = new Dispatch(host, Lang.lines("museum.hall", mission.round, null)).story(Smoulder.KIND);
+        } else if (got == Smoulder.HOT) {
+            host.sound(Synth.ROAR, 0.5f, 0.8f);
+            host.buzz(240);
+            whiteOut = WHITE_OUT;
+            errand = NO_ERRAND;
+            r.stopLead();
+            letGo();
+            r.put(in.wx(0f, MuseumHall.ENTER_V), Indoors.FLOOR, in.wz(0f, MuseumHall.ENTER_V), in.heading(0f, 1f));
+            r.recenter();
+            dispatch = new Dispatch(host, Lang.lines("museum.hot", mission.round, null));
+        } else if (got == Smoulder.REACHED) {
+            letGo();
+            host.sound(Synth.CHIME, 0.35f, 1.1f);
+            r.lead(in.wx(0f, MuseumHall.ART_V - 1.55f), in.wz(0f, MuseumHall.ART_V - 1.55f), in.heading(0f, 1f));
+        }
+    }
+
+    private float museumBeep;
+
     /** A step of the museum's job: over the roofs, and at the balcony's door, her way there her own no more. */
     private void museumStep(float dt) {
         Museum.set(true, city);
         Smoulder m = museum;
         if (m.step == Smoulder.BALCONY && driving == null && indoors == null) Smoulder.catchHer(runner);
         int got = m.update(dt, runner, driving == null && indoors == null && !aboard() && !piloting());
+        if (indoors != null && indoors.museum && swapT < 0f) museumInside(dt);
         float dx = Museum.balconyX(), dz = Museum.balconyZ() + Museum.BALCONY_OUT * 0.5f;
         if (got == Smoulder.UP || got == Smoulder.ACROSS) {
             host.sound(Synth.CHIME, 0.35f, got == Smoulder.UP ? 1f : 1.2f);
@@ -10735,6 +10927,18 @@ final class World {
             runner.stopLead();
             letGo();
             dispatch = new Dispatch(host, Lang.lines("museum.door", mission.round, null)).story(Smoulder.KIND);
+        } else if (got == Smoulder.LIFTED) {
+            host.sound(Synth.LATCH, 0.6f, 0.8f);
+            host.sound(Synth.WOOD, 0.5f, 0.9f);
+            host.buzz(70);
+        } else if (got == Smoulder.TOOK) {
+            // for now the way on from here is not told: she is at home with it
+            host.sound(Synth.CHIME, 0.6f, 1f);
+            host.buzz(60);
+            if (indoors != null) leave();
+            runner.stopLead();
+            runner.put(City.HOME_DOOR_X, City.WALK_TOP, City.HOME_DOOR_Z - START_BACK, 0f);
+            runner.recenter();
         }
     }
 
@@ -10744,6 +10948,10 @@ final class World {
 
     /** At the balcony's door: the eye from the air off the balcony's end, on her and the door. */
     private void museumEye(float dt) {
+        if (indoors != null && indoors.museum) {
+            hallEye();
+            return;
+        }
         float tx = Museum.balconyX(), tz = Museum.balconyZ() + 0.6f, ty = Museum.BALCONY_Y + 1.7f;
         float near = 1f - 0.12f * Math.min(1f, museum.at / Smoulder.AT_HANDLE);
         float ex = tx + DOOR_EYE_ASIDE * near, ez = tz - DOOR_EYE_OUT * near, ey = Museum.BALCONY_Y + DOOR_EYE_UP;
@@ -10756,6 +10964,43 @@ final class World {
         runner.eyeAt(museumEyeNow);
     }
 
+    /**
+     * In the museum's hall: first the dome, its stars and the hole in it, the eye coming down off it
+     * to her; before the painting, on it over her shoulder, then, it on her back, back from her.
+     */
+    private void hallEye() {
+        Runner r = runner;
+        Indoors in = indoors;
+        float f = Indoors.FLOOR;
+        float[] e = museumEyeNow;
+        if (museum.step == Smoulder.HALL) {
+            float t = Math.max(0f, (museum.look - 1.7f) / (Smoulder.LOOK_S - 1.7f)), k = t * t * (3f - 2f * t);
+            float yaw = in.heading(0f, 1f), sway = 0.05f * (float) Math.sin(museum.look * 0.8f);
+            e[0] = in.wx(0.4f, 9.6f - museum.look * 0.12f);
+            e[1] = f + 2.4f;
+            e[2] = in.wz(0.4f, 9.6f - museum.look * 0.12f);
+            e[0] += (r.eyeX - e[0]) * k;
+            e[1] += (r.eyeY - e[1]) * k;
+            e[2] += (r.eyeZ - e[2]) * k;
+            e[3] = yaw + sway * (1f - k) + turnTo(yaw, r.eyeYaw) * k;
+            e[4] = 1.27f + (r.eyePitch - 1.27f) * k;
+        } else {
+            float t = Math.max(0f, Math.min(1f, (museum.at - Smoulder.AT_LIFT - 0.5f) / 1.4f)), k = t * t * (3f - 2f * t), near = Math.min(1f, museum.at / 2.3f) * 0.7f;
+            float eu = 0.75f + 0.55f * k, ev = 19.5f + near - 1.5f * k, ey = f + 3.5f + 0.6f * k;
+            float tu = 0f, tv = MuseumHall.ART_V, ty = f + MuseumHall.ART_Y - 0.1f - 1.5f * k;
+            e[0] = in.wx(eu, ev);
+            e[1] = ey;
+            e[2] = in.wz(eu, ev);
+            float dx = in.wx(tu, tv) - e[0], dz = in.wz(tu, tv) - e[2];
+            e[3] = (float) Math.atan2(dx, dz);
+            e[4] = (float) Math.atan2(ty - ey, Math.sqrt(dx * dx + dz * dz));
+        }
+        r.eyeAt(e);
+    }
+
+    /** The watch's place over the frame: under the clock, clear of it. */
+    static final int WATCH_X = 38, WATCH_Y = 78;
+
     /** Over the frame, the museum's job: the clock in the corner; the way over the roofs, in a word and a mark. */
     private void museumFlat(DrawList d, Px f) {
         int ink = 0xFF232A4A, cream = 0xFFF4E8D2, green = 0xFF46D27E;
@@ -10764,8 +11009,40 @@ final class World {
         shadowed(f, clock, W - PixelFont.width(clock, 2) - 8, 14, 2, cream, ink);
         if (m.over() || m.scene()) return;
         m.goal(goal);
-        wordAtTop(f, m.word(), mission.round, green, ink);
-        placeMark(d, f, goal[0], goal[1], goal[2], m.mark(), Marks.OPEN);
+        String word = m.word();
+        int mark = m.mark();
+        Indoors in = indoors;
+        if (m.step == Smoulder.HALL && in != null && in.museum) {
+            m.hall.watch(f, W - WATCH_X, WATCH_Y, time);
+            goal[0] = in.wx(0f, MuseumHall.ART_V - 0.3f);
+            goal[1] = Indoors.FLOOR + 5.2f;
+            goal[2] = in.wz(0f, MuseumHall.ART_V - 0.3f);
+        } else if (m.step == Smoulder.HOUSE && in != null) {
+            // in the old house: the stair, the door to the Portal, its console
+            if (runner.winding() || beamT >= 0f) return;
+            if (in.oldFlat) {
+                Winder.before(in, true, 0f, stairAt);
+                goal[0] = stairAt[0];
+                goal[1] = Indoors.FLOOR + 4.5f;
+                goal[2] = stairAt[1];
+                word = "goal.museum.stair";
+                mark = Marks.STAIR;
+            } else if (in.secret) {
+                goal[0] = in.wx(Rooms.INNER_U, in.deep - 0.5f);
+                goal[1] = Indoors.FLOOR + 2.2f;
+                goal[2] = in.wz(Rooms.INNER_U, in.deep - 0.5f);
+                word = "goal.museum.portal";
+                mark = Marks.PORTAL;
+            } else if (in.timeRoom) {
+                goal[0] = in.wx(Rooms.PLAT_U, Rooms.CIRCLE_V);
+                goal[1] = Indoors.FLOOR + 2f;
+                goal[2] = in.wz(Rooms.PLAT_U, Rooms.CIRCLE_V);
+                word = "goal.museum.portal";
+                mark = Marks.PORTAL;
+            }
+        }
+        wordAtTop(f, word, mission.round, green, ink);
+        placeMark(d, f, goal[0], goal[1], goal[2], mark, Marks.OPEN);
     }
 
     /** Over the frame, the light gone wrong: the clock in the corner; the way to its box, in a word and a mark. */
@@ -11267,6 +11544,7 @@ final class World {
         machine.draw();
         indoors.light(d);
         if (indoors.dark) torchLight(d);
+        if (indoors.museum) MuseumHall.light(d, indoors);
         boolean inHome = indoors.home;
         if (inHome) {
             // home stands in the town: the light from overhead over a wider ground, the town through
@@ -11366,6 +11644,16 @@ final class World {
         // the switch in the secret hall: down once the island is shut, going down as she throws it
         if (indoors.timeRoom && beamT >= 0f) beam(d);
         if (indoors.secret) Rooms.lever(d, indoors, Island.shut ? 1f : leverAt >= 0f ? Math.min(1f, leverAt / LEVER_S) : 0f);
+        // the museum's hall: the heat in its floor, the smoke, the painting; the cube she came out of
+        if (indoors.museum) {
+            Smoulder m = museum != null ? museum : spare;
+            m.hall.draw(d, indoors, indoors.u(r.x, r.z), indoors.v(r.x, r.z), time, m.taken());
+            // (not right by the eye)
+            if (Math.hypot(indoors.u(d.eye[0], d.eye[2]) - MuseumHall.GEM_U, indoors.v(d.eye[0], d.eye[2]) - MuseumHall.GEM_V) > 2.6f)
+                gem(d, indoors.wx(MuseumHall.GEM_U, MuseumHall.GEM_V), Indoors.FLOOR + CUBE_UP, indoors.wz(MuseumHall.GEM_U, MuseumHall.GEM_V), JUMP_MUSEUM,
+                    jumpCube == JUMP_MUSEUM ? Math.max(0f, 1f - (time - jumpAt) / 1.2f) : 0f);
+        }
+        if (indoors.oldFlat && !stairOpen()) Winder.chain(indoors, d);
         // the old flat: the brum who lives there, on the sofa, looking at the room
         if (indoors.oldFlat) {
             indoors.seat(lodger);
@@ -11417,6 +11705,10 @@ final class World {
             }
             if (archive != null && archive.carrying()) archive.carried(d, r);
             if (folder != null && folder.carried()) folder.inHand(d, r);
+            if (indoors.museum && museum != null) {
+                museum.hall.worn(d, r);
+                if (museum.taken() >= 1f) MuseumHall.carried(d, r);
+            }
             if (lab != null && lab.carrying()) {
                 r.bone("hand_l", handTo);
                 LabTop.box(d, handTo[0], handTo[1] - LabTop.BOX_Y - 0.03f, handTo[2], r.heading, 0f);

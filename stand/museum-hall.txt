@@ -1,0 +1,80 @@
+# Into the museum's hall (from the trials): the old flat with the winding stair, up it to the hall
+# behind the balcony, the Portal's list with the museum first, the look round the hall from the
+# dome down, the screen, the heat and the watch, the painting taken down.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 122878
+keep secret 0
+restart
+free
+mission 17
+close
+wait 0.5
+museumat house
+oldflat
+wait 0.6
+shot h0
+roomat 1.2 3.2 0.3 -1 0.8
+wait 0.4
+shot h6
+tapsign up
+errand 1.6 0 x
+shot h1
+errand 1.2 0 x
+shot h2
+errand 1.6 0 x
+shot h3
+errand 1.6 0 x
+where
+shot h4
+secrethall console
+wait 2.4
+shot h5
+pick 87
+wait 2.6
+shot i0
+wait 1.6
+shot i1
+wait 1.5
+shot i2
+wait 1.6
+shot i3
+close
+wait 0.5
+museumhall
+shot i4
+inroom 3.8 6
+wait 0.3
+shot i5
+inroom -3.8 9.4
+face 0.4
+wait 0.4
+shot i6
+inroom -2.4 13.6
+wait 0.4
+shot i7
+inroom 0 7.6
+wait 0.35
+museumhall
+shot i8
+wait 2
+shot i9
+close
+inroom 0 21.5
+wait 0.5
+face 0
+wait 1.2
+inroom 0 22
+wait 1.4
+shot j0
+wait 1.4
+shot j1
+wait 1
+shot j2
+wait 1.8
+shot j3
+wait 3
+museumhall
+where
+shot j4

@@ -8,7 +8,7 @@ package com.shumtugle.skydysh;
  */
 final class Marks {
     static final int HOUSE = 0, PAW = 1, FACTORY = 2, WAREHOUSE = 3, TRUCK = 4, PASS = 5, VILLAGE = 6, CLINIC = 7, QUARRY = 8, WORKSHOP = 9, CONCERT = 10, PANEL = 11, CHAIR = 12,
-            TOWNHALL = 13, DESK = 14, LIFT = 15, COPTER = 16, ARCHIVE = 17, CRANE = 18, LAB = 19, PIN = 20, ARCADE = 21, RINK = 22, MUSEUM = 23;
+            TOWNHALL = 13, DESK = 14, LIFT = 15, COPTER = 16, ARCHIVE = 17, CRANE = 18, LAB = 19, PIN = 20, ARCADE = 21, RINK = 22, MUSEUM = 23, STAIR = 24, PORTAL = 25, PAINTING = 26;
     static final int OPEN = 0xFF46D27E, SHUT = 0xFFF0583C;
     /** The pictures' squares: each this many frame pixels. */
     static final int SCALE = 1;
@@ -352,6 +352,48 @@ final class Marks {
             "#.##.###.##.#",
             "#############",
             "#.##.###.##.#",
+            "#############"},
+        { // a stair, up to the right
+            "..........###",
+            "..........###",
+            ".......######",
+            ".......######",
+            "....#########",
+            "....#########",
+            ".############",
+            ".############",
+            "#############",
+            "#############",
+            "#############",
+            "#############",
+            "............."},
+        { // the Portal: a ring round a star
+            "....#####....",
+            "..###...###..",
+            ".##.......##.",
+            ".#....#....#.",
+            "##....#....##",
+            "#....###....#",
+            "#..#######..#",
+            "#....###....#",
+            "##....#....##",
+            ".#....#....#.",
+            ".##.......##.",
+            "..###...###..",
+            "....#####...."},
+        { // the painting: a frame, a roof in it and a sun
+            "#############",
+            "#############",
+            "##.........##",
+            "##......##.##",
+            "##......##.##",
+            "##..#......##",
+            "##.###.....##",
+            "##.####....##",
+            "##.######..##",
+            "##.#######.##",
+            "##.##########",
+            "#############",
             "#############"},
     };
 

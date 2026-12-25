@@ -166,6 +166,7 @@ final class Lang {
         EN.put("jump.4", "The footbridge");
         EN.put("jump.5", "The mine");
         EN.put("jump.6", "Town hall, upper floor");
+        EN.put("jump.7", "The museum, inside");
         EN.put("herd.again", "The island||The island has not forgotten you.|The hot heads are back in town.|From the start.");
         EN.put("kind.flight", "Free flight");
         EN.put("drivetest.back", "TO THE SCOOTER");
@@ -290,13 +291,25 @@ final class Lang {
         EN.put("kind.14", "Traffic Lights");
         EN.put("kind.17", "The Museum");
         EN.put("brief.museum", "{kind}||In the night brums went off|not only by the sea: one of them|at the museum\u2019s door.|The way in is blocked, and|the hall is smouldering.||Drive west, over the canal.|A lift in the block north of|the museum goes up to the roofs.|Jump over onto the museum\u2019s roof,|then down onto the balcony.||Touch to begin");
-        EN.put("museum.door", "{kind}||Leave the door shut!||The hall smoulders behind it.|Open it, and the air rushes in|and it all goes up at once.||Touch to go on");
-        EN.put("report.museum", "{kind}||The balcony is reached.|Its door stays shut.||Time: {time}||Touch to go on");
+        EN.put("museum.door", "{kind}||Leave the door shut!||The hall smoulders behind it.|Open it, and the air rushes in|and it all goes up at once.||The Portal goes past every door,|right into the hall. It is in|the old house on the seafront:|through the flat downstairs,|up the winding stair.||Touch to go on");
+        EN.put("museum.hall", "{kind}||The floor smoulders here and there.|It glows, or it hides under ash.||The watch shows the heat all round:|the top of its ring is ahead.|Keep off where the ring is red.||Take the painting down|from the far wall.||Touch to go on");
+        EN.put("museum.hot", "{kind}||Too hot.||Once more from the Portal\u2019s cube.|Watch the ring and go round|where it is red.||Touch to go on");
+        EN.put("report.museum", "{kind}||The painting is off its wall|and out of the heat.||Time: {time}||Touch to go on");
         EN.put("story.17", "#The Museum|=What happened|The night the hot heads came down from the mountain, brums went off in other parts of the town as well. There are craters along the streets, and one of them is at the museum\u2019s door: the stone front came down over the steps, and the blast blew the lantern off the blue dome.||Nothing burns in the open. The hall smoulders: hot, full of smoke, and short of air."
-                + "|=The job|The museum stands at the west end of the town, under the cable way. The smoke shows it from far off.||The door is blocked. In the block north of the museum a lift goes up to the roof: its door is on the far street. Up there, cross the block over its roofs, by the ladders between them, to the high roof on the museum\u2019s side.||From its edge, jump and glide over the street onto the museum\u2019s roof. The balcony is on the side of the square, below the long roof: step off the edge right over it.||Down in the street again, take the lift once more.");
+                + "|=The job|The museum stands at the west end of the town, under the cable way. The smoke shows it from far off.||The door is blocked. In the block north of the museum a lift goes up to the roof: its door is on the far street. Up there, cross the block over its roofs, by the ladders between them, to the high roof on the museum\u2019s side.||From its edge, jump and glide over the street onto the museum\u2019s roof. The balcony is on the side of the square, below the long roof: step off the edge right over it.||Down in the street again, take the lift once more."
+                + "|=The Portal|The balcony\u2019s door must stay shut: it would let the air in. The Portal needs no door. It is in the old house on the seafront, where the green brum reads on the sofa. Past the shelf of books a winding stair goes up to the hall with the golden mallet, and there, through the white door, is the Portal. On its list the museum comes first."
+                + "|=The hall|The floor smoulders in places. Some of them glow; others lie under ash and show only from close to. The watch on the hand feels them all: the ring round its face is the heat round about, its top the way ahead. The face fills up as Freedie gets hotter, and cools down clear of the heat.||The painting hangs on the far wall, in the middle arch.");
         EN.put("goal.museum.up", "UP TO THE ROOFS");
         EN.put("goal.museum.roof", "TO THE MUSEUM");
         EN.put("goal.museum.balcony", "TO THE BALCONY");
+        EN.put("goal.museum.house", "TO THE OLD HOUSE");
+        EN.put("goal.museum.stair", "UP THE STAIR");
+        EN.put("goal.museum.portal", "TO THE PORTAL");
+        EN.put("goal.museum.painting", "TO THE PAINTING");
+        EN.put("now.17.goal.museum.house", "The old house stands on the seafront. In at its door, to the flat where the green brum reads.");
+        EN.put("now.17.goal.museum.stair", "The winding stair is in the corner, past the shelf of books. It goes up to the hall with the golden mallet.");
+        EN.put("now.17.goal.museum.portal", "The white door at the end of the hall, then along the corridor to the red circle. Pick the museum.");
+        EN.put("now.17.goal.museum.painting", "It hangs on the far wall, in the middle arch. The ring round the watch shows the heat round about, its top the way ahead: go where it is not red.");
         EN.put("now.17.goal.museum.up", "The museum\u2019s door is blocked. The lift is in the block north of the museum, its door on the far street.");
         EN.put("now.17.goal.museum.roof", "Over the roofs, by the ladders, to the high roof on the museum\u2019s side. From its edge jump toward the dome and glide.");
         EN.put("now.17.goal.museum.balcony", "The balcony is on the side of the square, under the edge of the long roof. Step off right over it.");

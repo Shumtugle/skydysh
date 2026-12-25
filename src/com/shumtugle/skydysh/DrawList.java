@@ -36,6 +36,8 @@ final class DrawList {
     static final int DIRT = 33;
     // a front of a house in an old town by the river: as FACADE, its shutters olive, iron rails under most windows
     static final int OLD_FRONT = 34;
+    // the museum's painting on the box's own -z face, two wide to three high; the other faces bare cloth
+    static final int CANVAS = 35;
     // per box: middle (3), half sizes (3), the turn as three columns (9), color (3), material (1)
     static final int STRIDE = 19;
 

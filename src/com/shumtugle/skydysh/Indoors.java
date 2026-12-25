@@ -510,6 +510,8 @@ final class Indoors implements Ground {
     boolean collider, shiftBack;
     /** Whether this is the old house's flat, where a brum lives now, on its sofa. */
     boolean oldFlat;
+    /** The museum's hall (see MuseumHall), in it by the Portal alone. */
+    boolean museum;
     float sofaU, sofaV, sofaFaceU, sofaFaceV = -1f;
     /** Where the eye stands while she sits (across, in). */
     float sofaEyeU, sofaEyeV;

@@ -1,0 +1,118 @@
+# The museum's job from the balcony's door on, as played: the door's screen, off the balcony, in at
+# the old house's door, up the winding stair, through the white door, along the corridor, the
+# Portal's list, down the hall clear of the heat to the painting; and taken up again at its points;
+# the stair down and out of the door again; the chain on it while the hot heads are about.
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 122878
+keep where 0
+restart
+free
+mission 17
+close
+at -484 341 11.4
+face 3.1416
+wait 0.6
+down 137 420
+wait 0.9
+up 137 420
+wait 4.6
+wait 1
+where
+shot r0
+wait 6
+shot r1
+close
+wait 0.4
+museumhall
+where
+shot r2
+# over the balustrade, down to the square
+face 3.1416
+wait 0.3
+down 137 420
+wait 0.6
+swipe 137 420
+wait 2.5
+up 137 420
+wait 1
+where
+at 32 6.4 0
+face 0
+wait 0.3
+shot r3
+down 137 420
+wait 1.6
+up 137 420
+wait 1
+where
+shot r4
+roomlead -1.2 5 -2.4 6.1
+wait 6
+where
+shot r5
+roomlead 0.9 3.6 -1.6 5 -3.4 9.4
+face 0
+down 137 420
+wait 1.2
+up 137 420
+wait 1
+where
+shot r6
+roomlead 0.05 6.6 2.7 7 2.7 13 0 17 0 19.7
+wait 2.5
+shot r7
+wait 5
+shot r8
+pick 87
+wait 9
+shot r9
+wait 6
+shot s0
+close
+wait 0.3
+museumhall
+roomlead 4 5.4 3.6 8.8 0.9 9.9 -1.7 10.2
+shot s1
+roomlead -2.3 12 -1.9 13.7 1.6 14.4 2.2 16.3 0.4 17.3
+shot s2
+roomlead -2.6 18.1 -2.6 20.3 -1 20.95 0 21.6 0 22.3
+wait 3
+museumhall
+restart
+wait 1
+where
+museumhall
+shot s3
+putby
+wait 1
+where
+shot s4
+close
+oldflat
+wait 0.4
+roomlead -1.2 5 -2.4 6.1
+wait 6
+where
+roomlead 1 4.5 2.3 3
+wait 6
+where
+shot s5
+roomlead 0 4 0 1
+down 137 420
+wait 1
+up 137 420
+wait 1
+where
+shot s6
+free
+mission 12
+close
+oldflat
+roomat 1.2 3.2 0.3 -1 0.8
+wait 0.4
+shot s7
+roomlead -1.2 5 -2.4 6.1
+wait 4
+where

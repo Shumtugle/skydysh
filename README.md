@@ -113,6 +113,10 @@ Its job (see Smoulder, World's museumStep) is still in the making: World.DRAFT i
 jobs with it in its place, used by the trials; the game's own ORDER leaves it out. While it is
 played the museum is built burnt (Museum.burnt), the craters along the way are the job's own
 (Scars.place), and the smoke is worked out from the time alone (Smoulder.smoke).
+Inside (see MuseumHall) the hall is one still list, built as she is set down in it; where the floor
+smoulders is a short table of places, and the heat, the watch's ring and what is drawn all come from
+it. The painting is a corner of the cars' skins' texture (DrawList.CANVAS). The winding stair (see
+Winder) is the same in both the rooms it joins; she goes round it by herself (Runner.wind).
 
 The moto club (see Club), past the village on the plain to its north-west, a gravel road to it out
 of the square: a yard of concrete by the gate (the workshop, a van, tyres, a bench facing the

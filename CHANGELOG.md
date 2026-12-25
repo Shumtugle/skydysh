@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.6.51
+
+- The museum's job goes on, still in the trials only: from the balcony's door to the old house, up its
+  stair, by the Portal into the museum's hall, and to the painting at its far end.
+- A winding stair of iron and brass in the old house's flat, past the shelf of books, up to the hall
+  behind the balcony; up and down by itself, a sign at either end. It is open once that hall has been
+  found, a chain across it till then and while the hot heads are about.
+- The museum's hall: two tiers of arches, a dome of stars with a hole where its lantern was, the
+  lantern on the floor. The floor smoulders in places, in some under ash; a watch on her hand shows
+  how hot it is each way round her and how hot she is. Too hot, she is back at the Portal's cube.
+- The Portal's list has the museum first while its job leads there.
+- Points of the job: at the balcony's door, and in the hall.
+
 ## 1.6.50
 
 - The museum's job, as far as the balcony, in the trials only (it takes its place in the game's

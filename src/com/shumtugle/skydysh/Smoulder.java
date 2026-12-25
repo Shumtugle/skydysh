@@ -6,9 +6,12 @@ import java.util.Random;
  * The museum smouldering: the night the hot heads came down, others of them went off elsewhere in
  * the town, one at the museum's door. The way in is a heap of its own stones, the hall behind it
  * full of heat; so the way is over the roofs: up by the lift in the block north of it, over that
- * block's roofs, over the street onto the museum's, down onto the balcony. The balcony's door is not to be opened: let the
- * air in and the hall goes up. A story, the seventeenth kind; for now it is told as far as that
- * door, and played only from the trials (see World.DRAFT).
+ * block's roofs, over the street onto the museum's, down onto the balcony. The balcony's door is
+ * not to be opened: let the air in and the hall goes up. The Portal lets none in: to the old house,
+ * up its winding stair (see Winder), and by the Portal into the hall itself, where the floor
+ * smoulders and the watch shows where (see MuseumHall), to the painting at its far end. A story,
+ * the seventeenth kind; for now it is told as far as the painting, and played only from the trials
+ * (see World.DRAFT).
  */
 final class Smoulder {
     /** Whether mission n is the museum's: the seventeenth kind. */
@@ -19,10 +22,11 @@ final class Smoulder {
     static final int KIND = 17;
 
     // the steps: to the house with the lift; over the roofs to the museum's; down to the
-    // balcony; at its door; done
-    static final int GO = 0, ROOFS = 1, BALCONY = 2, DOOR = 3, DONE = 4;
-    // what a step on brought: the roofs, the museum's roof, the balcony, at the door's handle, away from it, told
-    static final int NONE = 0, UP = 1, ACROSS = 2, CAME = 3, HANDLE = 4, BACK = 5, TOLD = 6;
+    // balcony; at its door; to the old house and its Portal; in the hall; taking the painting; done
+    static final int GO = 0, ROOFS = 1, BALCONY = 2, DOOR = 3, HOUSE = 4, HALL = 5, TAKE = 6, DONE = 7;
+    // what a step on brought: the roofs, the museum's roof, the balcony, at the door's handle, away from it, told;
+    // the hall looked round, too hot in it, before the painting, it off its wall, it hers
+    static final int NONE = 0, UP = 1, ACROSS = 2, CAME = 3, HANDLE = 4, BACK = 5, TOLD = 6, LOOKED = 7, HOT = 8, REACHED = 9, LIFTED = 10, TOOK = 11;
 
     /** The house with the lift, its street door; how high a roof is, at least; how near the block (its middle, half). */
     static final float LIFT_X = -479.8f, LIFT_Z = 439.3f, HIGH = 9.5f, BLOCK_X = -480f, BLOCK_Z = 416f, BLOCK_HALF = 27f;
@@ -32,7 +36,14 @@ final class Smoulder {
     /** At the balcony's door: how long till her hand is at it, till she steps back, till it is told. */
     static final float AT_HANDLE = 1.5f, AT_BACK = 2.5f, AT_TOLD = 4.1f;
 
+    /** In the hall: the look round it first; before the painting: till it comes off the wall, how long it is on its way to her back, till done. */
+    static final float LOOK_S = 4.6f, AT_LIFT = 2.3f, LIFT_S = 0.9f, AT_TAKEN = 6f;
+
     int step = GO;
+    /** The hall's heat and her watch. */
+    final MuseumHall hall = new MuseumHall();
+    /** How long she has been in the hall, of the look round it. */
+    float look;
     float clock, doneAt = -1f;
     /** How long at the door. */
     float at;
@@ -51,9 +62,21 @@ final class Smoulder {
         return step == DONE;
     }
 
-    /** Whether her way is taken out of her hands now: at the balcony's door. */
+    /** Set down in the hall by the Portal; shown round it first, or not (taken up again there). */
+    void arrive(boolean shown) {
+        step = HALL;
+        look = shown ? 0f : LOOK_S;
+        hall.heat = 0f;
+    }
+
+    /** How far the painting has come off its wall toward her back, 0 to 1. */
+    float taken() {
+        return step == DONE ? 1f : step == TAKE ? Math.max(0f, Math.min(1f, (at - AT_LIFT) / LIFT_S)) : 0f;
+    }
+
+    /** Whether her way is taken out of her hands now: at the balcony's door, looking round the hall, before the painting. */
     boolean scene() {
-        return step == DOOR;
+        return step == DOOR || step == TAKE || step == HALL && look < LOOK_S;
     }
 
     /** Whether (x, y, z) is on the museum's roofs. */
@@ -88,13 +111,23 @@ final class Smoulder {
             if (was < AT_HANDLE && at >= AT_HANDLE) return HANDLE;
             if (was < AT_BACK && at >= AT_BACK) return BACK;
             if (at >= AT_TOLD) {
-                step = DONE;
-                doneAt = clock;
+                step = HOUSE;
                 return TOLD;
             }
             return NONE;
         }
-        if (!onFoot) return NONE;
+        if (step == TAKE) {
+            float was = at;
+            at += dt;
+            if (was < AT_LIFT && at >= AT_LIFT) return LIFTED;
+            if (at >= AT_TAKEN) {
+                step = DONE;
+                doneAt = clock;
+                return TOOK;
+            }
+            return NONE;
+        }
+        if (step == HOUSE || step == HALL || !onFoot) return NONE;
         if (Museum.onBalcony(r.x, r.y, r.z) && !r.inAir()) {
             step = DOOR;
             at = 0f;
@@ -114,6 +147,25 @@ final class Smoulder {
         return NONE;
     }
 
+    /** A step on in the hall, she at (u, v) in it, on her feet or not. */
+    int inside(float dt, float u, float v, float time) {
+        if (step != HALL) return NONE;
+        if (look < LOOK_S) {
+            look += dt;
+            return look >= LOOK_S ? LOOKED : NONE;
+        }
+        if (hall.update(dt, u, v, time)) return HOT;
+        if (v > REACH_V && Math.abs(u) < 1.5f) {
+            step = TAKE;
+            at = 0f;
+            return REACHED;
+        }
+        return NONE;
+    }
+
+    /** So far in, she is before the painting. */
+    static final float REACH_V = 21.7f;
+
     /** Where the way goes now, into out (x, y, z). */
     void goal(float[] out) {
         if (step == GO) {
@@ -124,6 +176,10 @@ final class Smoulder {
             out[0] = ROOF_X;
             out[1] = Museum.HALL_HIGH + 2f;
             out[2] = ROOF_Z;
+        } else if (step >= HOUSE) {
+            out[0] = City.OLD_DOOR_X;
+            out[1] = City.WALK_TOP + 3.4f;
+            out[2] = City.OLD_DOOR_Z - 0.6f;
         } else {
             out[0] = Museum.balconyX();
             out[1] = Museum.BALCONY_Y + 2.4f;
@@ -132,11 +188,11 @@ final class Smoulder {
     }
 
     String word() {
-        return step == GO ? "goal.museum.up" : step == ROOFS ? "goal.museum.roof" : "goal.museum.balcony";
+        return step == GO ? "goal.museum.up" : step == ROOFS ? "goal.museum.roof" : step == HOUSE ? "goal.museum.house" : step >= HALL ? "goal.museum.painting" : "goal.museum.balcony";
     }
 
     int mark() {
-        return step == GO ? Marks.LIFT : Marks.MUSEUM;
+        return step == GO ? Marks.LIFT : step == HOUSE ? Marks.HOUSE : step >= HALL ? Marks.PAINTING : Marks.MUSEUM;
     }
 
     /** The craters along the way; the smoke of each, thin, and the museum's, thick, out of its dome and its door. */

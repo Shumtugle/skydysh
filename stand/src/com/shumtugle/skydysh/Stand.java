@@ -1460,6 +1460,35 @@ public final class Stand implements World.Host {
                     next += every;
                 }
             }
+        } else if (c.equals("roomlead")) {
+            // roomlead U V [U V ...]: she goes by herself, one place after another in the room she is in; what came of each
+            for (int k = 1; k + 1 < p.length; k += 2) {
+                Indoors in = world.indoors;
+                if (in == null) break;
+                float u = f(p[k]), v = f(p[k + 1]), x = in.wx(u, v), z = in.wz(u, v), most = 0f;
+                Runner r = world.runner;
+                r.lead(x, z, (float) Math.atan2(x - r.x, z - r.z));
+                int i = 0;
+                for (; i < 420 && Math.hypot(r.x - x, r.z - z) > 0.5 && world.indoors == in; i++) {
+                    step();
+                    if (world.museum != null) most = Math.max(most, world.museum.hall.heat);
+                }
+                System.out.println(String.format("%7.2fs  to %.1f %.1f: at %.1f %.1f after %.1f s, hottest %.2f", time, u, v, in.u(r.x, r.z), in.v(r.x, r.z), i * DT, most));
+            }
+        } else if (c.equals("museumhall")) {
+            // museumhall: whether a cool way leads through the museum's hall; what its job stands at
+            Smoulder m = world.museum;
+            System.out.println(String.format("%7.2fs  hall: way %d steps; step %d, heat %.2f, here %.2f, taken %.2f; still boxes %d balls %d", time,
+                    world.indoors != null && world.indoors.museum ? MuseumHall.way(world.indoors) : -2, m == null ? -1 : m.step, m == null ? 0f : m.hall.heat,
+                    m == null ? 0f : m.hall.here, m == null ? 0f : m.taken(), world.indoors == null ? 0 : world.indoors.still().count, world.indoors == null ? 0 : world.indoors.still().ballCount));
+        } else if (c.equals("oldflat")) {
+            // oldflat: her in the old house's flat, in at its door
+            world.standOldFlat();
+            step();
+        } else if (c.equals("museumat")) {
+            // museumat house|hall: the museum's job on to the old house, or into the hall with the look round it
+            System.out.println(String.format("%7.2fs  %s", time, world.standMuseum(p[1].equals("hall"))));
+            step();
         } else if (c.equals("secrethall")) {
             // secrethall [console]: in the secret hall at once (at the time machine's console)
             world.standSecret(p.length > 1 && p[1].equals("console"));

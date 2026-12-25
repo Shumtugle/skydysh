@@ -161,6 +161,52 @@ final class Runner {
         holding = false;
     }
 
+    // round a winding stair by herself: its middle and room, how far out, from an angle to an angle, from a height to a height
+    private Indoors windIn;
+    private float windU, windV, windR, windA0, windA1, windY0, windY1, windS, windT;
+
+    /** Up or down a winding stair in a room, by herself: round (u, v) so far out, angles as the stair's (see Winder), in so long. */
+    void wind(Indoors in, float u, float v, float out, float a0, float a1, float y0, float y1, float seconds) {
+        windIn = in;
+        windU = u;
+        windV = v;
+        windR = out;
+        windA0 = a0;
+        windA1 = a1;
+        windY0 = y0;
+        windY1 = y1;
+        windS = seconds;
+        windT = 0f;
+        led = false;
+        holding = false;
+        gliding = false;
+        state = RUN;
+        vy = 0f;
+        windOn(0f);
+    }
+
+    /** Whether she is on a winding stair, and how far along it, 0 to 1. */
+    boolean winding() {
+        return windIn != null;
+    }
+
+    float wound() {
+        return windIn == null ? 0f : Math.min(1f, windT / windS);
+    }
+
+    /** Off the winding stair. */
+    void unwind() {
+        windIn = null;
+    }
+
+    private void windOn(float k) {
+        float a = windA0 + (windA1 - windA0) * k, su = (float) Math.sin(a), sv = (float) Math.cos(a), way = Math.signum(windA1 - windA0);
+        x = windIn.wx(windU + su * windR, windV + sv * windR);
+        z = windIn.wz(windU + su * windR, windV + sv * windR);
+        y = windY0 + (windY1 - windY0) * k;
+        heading = windIn.heading(sv * way, -su * way);
+    }
+
     // running in at a door: so fast
     static final float RUN_IN = 6.5f;
     private float inSpeed = WALK_IN;
@@ -732,6 +778,7 @@ final class Runner {
         auto = false;
         led = false;
         goingIn = false;
+        windIn = null;
         riding = false;
         tapped = false;
         beats = 0;
@@ -833,6 +880,13 @@ final class Runner {
         if (held) {
             holding = false;
             speed = 0f;
+        }
+        if (windIn != null) {
+            windT += dt;
+            windOn(wound());
+            speed = windR * Math.abs(windA1 - windA0) / windS;
+            stride += dt * speed / strideSpeed();
+            return;
         }
         if (goingIn) {
             // in at the door: turned to it, a walk straight on, the stride with it
