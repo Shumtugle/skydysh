@@ -29,11 +29,17 @@ final class Gfx {
     private FloatBuffer smokeInst;
     // the town's people as meshes, when the game has them: one buffer of corners for all, one of
     // indices, where each model's run starts and how long it is; their shared picture
-    private int meshVao, meshBuf, meshIdx, pictureTex;
-    private int[] meshFirst, meshCount;
+    private int meshVao, meshBuf, meshIdx;
+    int pictureTex;
+    int[] meshFirst;
+    private int[] meshCount;
     private final float[] boneQ = new float[FolkPack.BONES * 4], boneT = new float[FolkPack.BONES * 3];
-    private int vao, empty, cubeBuf, instBuf, ballVao, ballBuf;
-    private int shadowTex, shadowFb, sceneTex, sceneFb, depthTex, printTex, printFb, flatTex, hudTex, hudW, hudH;
+    int vao, ballVao;
+    private int empty, cubeBuf, instBuf, ballBuf;
+    /** The street in its true light; null, as it has been. */
+    private Lux lux;
+    private int shadowTex, shadowFb, sceneTex, sceneFb, depthTex, printTex, flatTex, hudTex, hudW, hudH;
+    int printFb;
     private int frameW, frameH, drawW, drawH;
     private FloatBuffer inst, ballInst;
     private IntBuffer flat, hudBuf;
@@ -46,7 +52,7 @@ final class Gfx {
     private int[] swizzled;
 
     /** Everything that belongs to a GL context; called again whenever the context is new. */
-    void create(AssetManager assets) {
+    void create(final AssetManager assets) {
         boxP = program(read(assets, "box.vert"), read(assets, "box.frag"));
         shadowP = program(read(assets, "shadow.vert"), read(assets, "shadow.frag"));
         skyP = program(read(assets, "full.vert"), read(assets, "sky.frag"));
@@ -90,6 +96,15 @@ final class Gfx {
         GLES30.glDrawBuffers(1, new int[]{GLES30.GL_NONE}, 0);
         GLES30.glReadBuffer(GLES30.GL_NONE);
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0);
+        Daylight.trueLight = false;
+        try {
+            lux = new Lux(this, new Lux.Files() {
+                public String read(String name) { return Gfx.read(assets, name); }
+            });
+        } catch (RuntimeException e) {
+            // a phone that cannot: the street as it has been
+            lux = null;
+        }
         frameW = frameH = drawW = drawH = 0;
         hudTex = 0;
         badgesTex = 0;
@@ -273,6 +288,12 @@ final class Gfx {
             people(meshShadowP, d);
         }
 
+        if (d.outdoors && lux != null && d.spot[4] < 0.97f) {
+            lux.draw(d, sceneW, sceneH, scale, n, nb);
+            screen(d, screenW, screenH, screenScale);
+            return;
+        }
+
         // 2. the sky, then the boxes, at the drawing size
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, sceneFb);
         GLES30.glViewport(0, 0, sceneW, sceneH);
@@ -349,7 +370,12 @@ final class Gfx {
         GLES30.glBindVertexArray(empty);
         GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3);
 
-        // 4. onto the screen: the print scaled up, the layers and the aim over it
+        screen(d, screenW, screenH, screenScale);
+    }
+
+    /** Onto the screen: the print scaled up, the layers and the aim over it. */
+    private void screen(DrawList d, int screenW, int screenH, float screenScale) {
+        GLES30.glDisable(GLES30.GL_DEPTH_TEST);
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0);
         GLES30.glViewport(0, 0, screenW, screenH);
         GLES30.glUseProgram(blitP);
@@ -520,7 +546,10 @@ final class Gfx {
     }
 
     /** The smoke of the frame over all that is drawn: tested against the depth, not written to it, the farthest puff first. */
-    private void puffs(DrawList d) {
+    void puffs(DrawList d) { puffs(d, 0f); }
+
+    /** The same, into the true light: white is so much of it. */
+    void puffs(DrawList d, float white) {
         d.sorted();
         int n = d.puffN;
         if (smokeTex == 0 || n == 0) return;
@@ -544,6 +573,7 @@ final class Gfx {
         GLES30.glUniform1f(u(p, "uFogStart"), d.fogStart);
         GLES30.glUniform1f(u(p, "uFogScale"), d.fogScale);
         GLES30.glUniform1f(u(p, "uTime"), d.time);
+        GLES30.glUniform1f(u(p, "uTrue"), white);
         GLES30.glActiveTexture(GLES30.GL_TEXTURE0);
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, smokeTex);
         GLES30.glUniform1i(u(p, "uSmoke"), 0);
@@ -641,7 +671,7 @@ final class Gfx {
     }
 
     /** The people of the list, one draw each, with program p (already in use and made ready). */
-    private void people(int p, DrawList d) {
+    void people(int p, DrawList d) {
         if (meshFirst == null || d.folkN == 0) return;
         int locQ = u(p, "uBoneQ"), locT = u(p, "uBoneT"), locPlace = u(p, "uPlace"), locSize = u(p, "uSize"), locId = u(p, "uIdent");
         GLES30.glBindVertexArray(meshVao);
@@ -670,7 +700,7 @@ final class Gfx {
     }
 
     /** A program that draws lit boxes, made ready: the eye, the sun and its depth map, the haze. */
-    private void lit(int p, DrawList d) {
+    void lit(int p, DrawList d) {
         GLES30.glUseProgram(p);
         GLES30.glUniformMatrix4fv(u(p, "uViewProj"), 1, false, d.viewProj, 0);
         GLES30.glUniformMatrix4fv(u(p, "uLight"), 1, false, d.lightProj, 0);
@@ -744,7 +774,7 @@ final class Gfx {
         }
     }
 
-    private static int program(String vs, String fs) {
+    static int program(String vs, String fs) {
         int p = GLES30.glCreateProgram();
         GLES30.glAttachShader(p, shader(GLES30.GL_VERTEX_SHADER, vs));
         GLES30.glAttachShader(p, shader(GLES30.GL_FRAGMENT_SHADER, fs));

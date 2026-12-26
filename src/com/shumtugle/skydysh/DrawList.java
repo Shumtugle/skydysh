@@ -58,6 +58,7 @@ final class DrawList {
     final float[] fog = new float[3];
     float fogStart = 8f, fogScale = 150f;      // the haze begins so far off, and thickens over so many meters
     float time;                                // seconds of game time, for what drifts in the sky
+    boolean outdoors;                          // on the street, under the sky of the hour (see Daylight)
     float night;                               // on the street: lamps and windows lit, stars out, 0 to 1
     final float[] grade = {1f, 1f, 0f};        // the hour's grade: contrast, saturation, warmth
     // the aim, drawn smooth over everything: the ring's middle (frame pixels), the wind-up,
@@ -239,6 +240,7 @@ final class DrawList {
         if (flat == null || flat.length != w * h) flat = new int[w * h];
         this.w = w;
         this.h = h;
+        outdoors = false;
         count = 0;
         ballCount = 0;
         puffN = 0;

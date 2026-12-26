@@ -49,6 +49,29 @@ const float POLISHED = 20.0, RUBBER = 21.0, LEAVES = 22.0, GRASS = 23.0, GRAVEL 
 const float ROD = 28.0, HEAD = 29.0, FIRE = 30.0, TILES = 31.0, CAR = 32.0, TYRE = 25.0, DIRT = 33.0, OLD_FRONT = 34.0, CANVAS = 35.0;
 
 const vec3 INK = vec3(0.137, 0.165, 0.290);
+#ifdef LUX
+flat in vec3 vAx0, vAx1, vAx2;
+// what a front tells of the spot it was asked for: how open to the sky, whether the sun gets in
+float gOpen = 1.0, gSun = 1.0;
+vec3 gEye = vec3(0.0, 0.0, 1.0), gLight = vec3(0.0, 0.0, 1.0);   // the way to the eye and to the sun, along the front, up it, out of it
+
+/** An opening so deep in a front (its sides x0, x1, y0, y1): where at its back the eye looks, or, on its sides, true. */
+bool sunk(inout vec2 p, vec4 r, float deep) {
+    vec2 q = p - gEye.xy / max(gEye.z, 0.12) * deep;
+    if (q.x < r.x || q.x > r.y || q.y < r.z || q.y > r.w) {
+        gOpen = 0.55;
+        gSun = 0.35;
+        return true;
+    }
+    vec2 s = q + gLight.xy / max(gLight.z, 0.08) * deep;
+    vec2 e = min(vec2(q.x - r.x, r.w - q.y), vec2(r.y - q.x, q.y - r.z));
+    gOpen = 0.6 + 0.4 * smoothstep(0.0, 0.35, min(e.x, e.y));
+    vec2 w = min(vec2(s.x - r.x, s.y - r.z), vec2(r.y - s.x, r.w - s.y));
+    gSun = gLight.z > 0.0 ? smoothstep(-0.02, 0.03, min(w.x, w.y)) : 0.0;
+    p = q;
+    return false;
+}
+#endif
 
 float hash(vec3 p) {
     p = fract(p * vec3(0.1031, 0.1030, 0.0973));
@@ -57,6 +80,8 @@ float hash(vec3 p) {
 }
 
 // smooth value noise, and a few octaves of it
+//LUX
+#ifndef LUX
 float vnoise(vec3 p) {
     vec3 i = floor(p), f = fract(p);
     f = f * f * (3.0 - 2.0 * f);
@@ -64,6 +89,8 @@ float vnoise(vec3 p) {
     float e = hash(i + vec3(0.0, 0.0, 1.0)), g = hash(i + vec3(1.0, 0.0, 1.0)), h = hash(i + vec3(0.0, 1.0, 1.0)), k = hash(i + vec3(1.0));
     return mix(mix(mix(a, b, f.x), mix(c, d, f.x), f.y), mix(mix(e, g, f.x), mix(h, k, f.x), f.y), f.z);
 }
+
+#endif
 
 float fbm(vec3 p) {
     return vnoise(p) * 0.55 + vnoise(p * 2.03 + 7.1) * 0.3 + vnoise(p * 4.1 + 3.3) * 0.15;
@@ -189,6 +216,14 @@ vec3 facade(float u, float v, vec3 base, int seed, bool old, out float glass) {
         vec3 stone = mix(base, vec3(0.78, 0.74, 0.68), 0.55) * (0.88 + vnoise(sp * vec3(1.6, 3.0, 1.0)) * 0.16);
         if (fv < 0.35) stone *= 0.78;
         if (fu > 0.3 && fu < 2.6 && fv < 2.75) {
+#ifdef LUX
+            vec2 at = vec2(fu, fv);
+            if (nz(bay, 99, seed) <= 150 || fv <= 1.7) {
+                if (sunk(at, vec4(0.3, 2.6, 0.0, 2.75), 0.32)) return stone * 0.9;
+                fu = at.x;
+                fv = at.y;
+            }
+#endif
             if (fu < 0.42 || fu > 2.48 || fv > 2.62 || fv < 0.14) return vec3(0.25, 0.22, 0.2);
             glass = 1.0;
             if (uNight > 0.0 && float(nz(bay, 77, seed)) < 255.0 * 0.7 * uNight) glass = 2.0;
@@ -215,6 +250,12 @@ vec3 facade(float u, float v, vec3 base, int seed, bool old, out float glass) {
     if (fv < 0.3 && fu > 1.05 && fu < 1.85) wall *= 0.9 + 0.1 * smoothstep(0.0, 0.3, fv);
     if (fv > 0.36 && fv < 2.7) {
         if (fu > 0.95 && fu < 1.95) {
+#ifdef LUX
+            vec2 at = vec2(fu, fv);
+            if (sunk(at, vec4(0.95, 1.95, 0.36, 2.7), closed ? 0.08 : 0.22)) return wall * 0.95;
+            fu = at.x;
+            fv = at.y;
+#endif
             if (fu < 1.04 || fu > 1.86 || fv < 0.45 || fv > 2.61) return frame;   // the frame
             if (closed) return shutter * (fract(fv / 0.12) < 0.2 ? 0.8 : 1.0);
             glass = 1.0;
@@ -260,9 +301,9 @@ vec3 road(float across, float along, float hw, vec3 base) {
  * turned inward (an open cab's insides) or downward keeps the colour the box brought.
  */
 vec3 carSkin(int kind) {
-    vec3 packed = floor(vColor + 0.5);
-    vec3 cm = floor(packed / 256.0);
-    vec3 tone = (packed - cm * 256.0) / 255.0;
+    vec3 both = floor(vColor + 0.5);
+    vec3 cm = floor(both / 256.0);
+    vec3 tone = (both - cm * 256.0) / 255.0;
     vec3 mid = (cm - 400.0) * 0.01;
     vec3 p = mid + vLocal;
     vec3 n = vFace;
@@ -455,6 +496,18 @@ void sphere(float mat) {
         hole = max(max(dot(l, H0), dot(l, H1)), dot(l, H2)) > 0.988;
         if (hole) base = INK;
     }
+#ifdef LUX
+    {
+        float r = polished ? 0.12 : mat == RUBBER ? 0.55 : mat == TYRE ? 0.85 : mat == ROD || mat == HEAD ? 0.5 : mat == MATTE ? 0.9 : 0.62;
+        vec3 b = lin(base), e = vec3(vnoise(l * hs * 34.0), vnoise(l * hs * 34.0 + 9.0), vnoise(l * hs * 34.0 + 21.0)) - 0.5;
+        if (!polished) { n = normalize(n + e * 0.10); b *= 0.90 + 0.20 * vnoise(l * hs * 14.0); }
+        vec3 c = shine(b, n, v, r, vec3(0.04), 0.65 + 0.35 * clamp(n.y + 0.6, 0.0, 1.0), sunAt(uLight * vec4(world + n * 0.05, 1.0)));
+        c += b * ((lin(clamp(fireLight(world, n), 0.0, 1.0)) * 5.0 + hallLight(world, n)) * uLamp + lamps(world, n, v, 0.0));
+        c = darken(airTo(c, world), world);
+        outColor = vec4(c, distance(world, uEye));
+        return;
+    }
+#endif
     float sh = shadowAt(uLight * vec4(world + n * 0.04, 1.0));
     vec3 c = toon(base, n, max(dot(n, uSun), 0.0) * sh);
     c += base * (fireLight(world, n) + hallLight(world, n));
@@ -493,6 +546,31 @@ void main() {
     vec3 v = normalize(uEye - vWorld);
     vec3 face = vFace;
 
+#ifdef LUX
+    vec3 aT = abs(vFace.x) > 0.5 ? vAx2 : vAx0, aB = abs(vFace.y) > 0.5 ? vAx2 : vAx1, aN = normalize(vNormal);
+    float far = distance(vWorld, uEye);
+    // how fast the place changes from dot to dot, asked before the ways part
+    vec3 wx = dFdx(vWorld), wy = dFdy(vWorld);
+    vec2 ux = dFdx(uv), uy = dFdy(uv);
+    gEye = vec3(dot(v, aT), dot(v, aB), dot(v, aN));
+    gLight = vec3(dot(uSun, aT), dot(uSun, aB), dot(uSun, aN));
+    if (mat == LEAVES || mat == FROND) {
+        // a mass of leaves has no straight edge: torn along its rims
+        vec2 e = ext - abs(uv);
+        float rag = 0.34 * vnoise(vWorld * 5.5) + 0.16 * vnoise(vWorld * 15.0);
+        if (mat == LEAVES && min(e.x, e.y) < rag * min(1.0, min(ext.x, ext.y))) discard;
+    }
+    if (mat == GLOW) {
+        outColor = vec4(airTo(lin(min(base * 1.1, vec3(1.0))) * mix(1.6, 5.0, uNight) * uLamp, vWorld), far);
+        return;
+    }
+    if (mat == SEA) {
+        float off = seed == 1 ? -35.0 - vWorld.z : 99.0;
+        vec3 w = water(vWorld, v, off, seed == 1 ? 0.03 + max(off, 0.0) * 0.16 : vHalf.x < 6.0 && vHalf.z < 6.0 ? 0.35 : 4.0, sunAt(vLightPos));
+        outColor = vec4(darken(airTo(w, vWorld), vWorld), far);
+        return;
+    }
+#endif
     if (mat == GLOW) {
         // lit from inside: no sun, no shade, only the haze
         outColor = vec4(haze(min(base * 1.25, vec3(1.0)), vWorld), ident(vColor, mat, face));
@@ -508,6 +586,10 @@ void main() {
         float wave = sin(vWorld.y * 6.0 - uTime * 9.0 + sin(vWorld.x * 2.3 + vWorld.z * 1.9) * 2.0);
         float tip = vFace.y > 0.5 ? 0.12 : 0.0;
         float t = h - 0.42 + core * 0.48 + wave * 0.08 + tip;
+#ifdef LUX
+        outColor = vec4(airTo(lin(heat(t)) * 7.0 * uLamp, vWorld), distance(vWorld, uEye));
+        return;
+#endif
         outColor = vec4(haze(heat(t), vWorld), ident(vColor, mat, face));
         return;
     }
@@ -629,6 +711,81 @@ void main() {
     } else if (mat == GOLD) {
         gloss = 1.0;
     }
+#ifdef LUX
+    {
+        // its stuff: which of the painted ones, laid by where it stands (or, on what moves, by the thing itself)
+        int layer = mat == STONE ? 1 : mat == ASPHALT || mat == ROAD || mat == LANE ? 4 : mat == PAVING || mat == PROMENADE ? 2 : mat == FACADE || mat == OLD_FRONT ? 3
+                : mat == GRASS ? 5 : mat == WOOD ? 6 : mat == TRUNK ? 8 : mat == GRAVEL || mat == DIRT ? 0 : mat == SQUARE || mat == GRAIN ? 9 : mat == TILES ? 9 : -1;
+        vec3 n = aN, b = lin(clamp(base, 0.0, 1.0)), f0 = vec3(0.04);
+        float r = 0.72, ao = gOpen, sun = sunAt(vLightPos) * gSun;
+        if (mat == PAVING || mat == PROMENADE) k = 0.97;
+        if (mat == GRASS || mat == LANE || mat == ROAD) k = mix(k, 1.0, 0.6);
+        b *= k * k;
+        // (read for the whole face, panes too: neighbours in a dot's square must go the same way)
+        if (layer >= 0) {
+            bool own = mat == WOOD || mat == GRAIN || mat == TRUNK;
+            vec2 q = own ? uv + vec2(vMaterial) : abs(aN.y) > 0.7 ? vWorld.xz : vec2(dot(vWorld, aT), dot(vWorld, aB));
+            vec2 gx = own ? ux : abs(aN.y) > 0.7 ? wx.xz : vec2(dot(wx, aT), dot(wx, aB)), gy = own ? uy : abs(aN.y) > 0.7 ? wy.xz : vec2(dot(wy, aT), dot(wy, aB));
+            if (mat == WOOD && ext.y > ext.x) { q = q.yx; gx = gx.yx; gy = gy.yx; }
+            float tile = layer == 1 ? 6.0 : layer == 2 ? 2.8 : layer == 3 ? 3.0 : layer == 4 ? 2.2 : layer == 5 ? 2.4 : layer == 6 ? 1.5 : layer == 8 ? 0.9 : layer == 9 ? (mat == GRAIN ? 0.33 : 1.1) : 2.4;
+            gx /= tile;
+            gy /= tile;
+            vec4 a = textureGrad(uStuff, vec3(q / tile, float(layer)), gx, gy), e = textureGrad(uRelief, vec3(q / tile, float(layer)), gx, gy);
+            if (glass > 0.0) { a = vec4(0.8, 0.8, 0.8, 0.5); e = vec4(0.5, 0.5, 1.0, 0.5); }
+            vec2 lean = e.xy * 2.0 - 1.0;
+            if (mat == WOOD && ext.y > ext.x) lean = lean.yx;
+            n = leaned(aN, aT, aB, lean * (mat == GRAIN ? 0.25 : layer == 2 ? 0.5 : layer == 8 ? 0.6 : 0.8));
+            vec3 t = lin(a.rgb);
+            // the painted stuff gives its unevenness; its own colour only a little
+            float lum = dot(t, vec3(0.3, 0.6, 0.1)), mean = layer == 1 ? 0.34 : layer == 4 ? 0.095 : layer == 5 ? 0.13 : layer == 8 ? 0.30 : layer == 0 ? 0.62 : 0.60;
+            float much = mat == GRAIN ? 0.3 : mat == WOOD ? 0.6 : layer == 1 ? 0.6 : layer == 2 || layer == 3 ? 0.75 : 1.0;
+            if (layer == 4) b = mix(b, vec3(dot(b, vec3(0.3, 0.6, 0.1))), 0.85);
+            b *= mix(vec3(lum), t, 0.35) / mean * much + 1.0 - much;
+            r = clamp(a.a, 0.2, 1.0);
+            ao *= mix(1.0, e.z, 0.8);
+        } else if (leaf > 0.0) {
+            vec3 e = vec3(vnoise(vWorld * 7.0), vnoise(vWorld * 7.0 + 11.0), vnoise(vWorld * 7.0 + 23.0)) - 0.5;
+            n = normalize(aN + e * (mat == LEAVES ? 2.2 : 0.4));
+            ao = mat == LEAVES ? 0.45 + 0.55 * smoothstep(0.7, 1.15, k) : 0.8;
+        } else {
+            vec3 e = vec3(vnoise(vLocal * 21.0), vnoise(vLocal * 21.0 + 9.0), vnoise(vLocal * 21.0 + 21.0)) - 0.5;
+            n = normalize(aN + e * 0.05);
+        }
+        // grime and sun, in broad stains, on what stands
+        if (layer >= 0 && layer < 6 && layer != 0) b *= 0.80 + 0.34 * vnoise(vWorld * vec3(0.31, 0.2, 0.31) + 3.0);
+        // darker toward the ground and in under what stands over it
+        if (abs(aN.y) < 0.5 && (mat == FACADE || mat == OLD_FRONT)) ao *= 0.72 + 0.28 * smoothstep(0.0, 1.8, uv.y + ext.y);
+        // the sand by the sea: wet to where the waves run up
+        if (vWorld.z < -29.0 && vWorld.z > -36.0 && vWorld.y < -3.9 && aN.y > 0.7) {
+            float wet = smoothstep(-31.5, -34.0, vWorld.z + 1.2 * vnoise(vec3(vWorld.xz * 0.3, 1.0)));
+            b *= mix(1.0, 0.45, wet);
+            r = mix(r, 0.10, wet);
+            n = normalize(mix(n, aN, wet * 0.9));
+        }
+        vec3 c;
+        if (leaf > 0.0) c = leafy(b, n, v, ao, sun);
+        else if (glass > 0.0) {
+            // a pane: the sky in it, a dim room or a lamp behind
+            vec3 w = vec3(vnoise(vWorld * 1.3), vnoise(vWorld * 1.3 + 9.0), 0.0) - 0.5;
+            n = normalize(aN + w * 0.012);
+            float nv = max(dot(n, v), 0.0), f = max(0.05 + 0.95 * pow(1.0 - nv, 5.0), 0.30);
+            vec3 rd = reflect(-v, n);
+            c = vec3(0.05, 0.066, 0.072) * around(aN) * ao + skyAt(normalize(vec3(rd.x, abs(rd.y) + 0.02, rd.z)), 1.5) * f * 0.85;
+            c += uSunLux * pow(max(dot(n, normalize(uSun + v)), 0.0), 900.0) * 14.0 * sun;
+            if (glass > 1.5) c += vec3(1.0, 0.48, 0.16) * uLamp * smoothstep(0.05, 0.42, uNight) * (0.35 + 0.8 * float(nz(seed, int(vWorld.y / 3.3), int(vWorld.x + vWorld.z) / 3)) / 255.0);
+        } else if (mat == CAR) {
+            float nv = max(dot(n, v), 0.02), f = 0.04 + 0.96 * min(pow(1.0 - nv, 5.0), 0.30);
+            c = shine(b, n, v, 0.4, f0, 0.85, sun) * (1.0 - f) + skyAt(reflect(-v, n), 1.2) * f * 0.8;
+            c += uSunLux * pow(max(dot(n, normalize(uSun + v)), 0.0), 400.0) * 5.0 * sun;
+        } else if (mat == GOLD) c = shine(b * 0.1, n, v, 0.28, b, ao, sun);
+        else if (mat == AWNING) c = b * (uSunLux * sun * (max(dot(n, uSun), 0.0) + 0.3 * max(-dot(n, uSun), 0.0) + 0.06) + around(n) * ao);
+        else c = shine(b, n, v, mat == PAINT ? 0.35 : mat == TILES ? 0.25 : r, f0, ao, sun);
+        c += b * ((lin(clamp(fireLight(vWorld, aN), 0.0, 1.0)) * 5.0 + hallLight(vWorld, aN)) * uLamp + lamps(vWorld, n, v, mat == PAVING || mat == PROMENADE || mat == ROAD || mat == ASPHALT || mat == LANE ? 1.0 : 0.0));
+        if (glass < 0.5) c += lin(clamp(emit, 0.0, 1.0)) * 1.8 * uLamp;
+        outColor = vec4(darken(airTo(c, vWorld), vWorld), far);
+        return;
+    }
+#endif
     vec3 albedo = base * k;
     vec3 n = normalize(vNormal);
     float sh = shadowAt(vLightPos);

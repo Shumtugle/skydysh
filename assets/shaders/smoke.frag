@@ -21,6 +21,7 @@ uniform vec3 uFog;
 uniform float uFogStart;
 uniform float uFogScale;
 uniform float uTime;
+uniform float uTrue;          // in the true light, how much light the screen's white is; 0, plain colours
 
 out vec4 outColor;
 
@@ -51,5 +52,7 @@ void main() {
     float far = length(vWorld - uEye);
     float h = (1.0 - exp(-max(far - uFogStart, 0.0) / uFogScale)) * (1.0 - 0.72 * smoothstep(25.0, 140.0, vWorld.y));
     c = mix(c, uFog, h);
-    outColor = vec4(clamp(c, 0.0, 1.0) * thick, thick);
+    c = clamp(c, 0.0, 1.0);
+    if (uTrue > 0.0) c = c * (c * (c * 0.305306 + 0.682171) + 0.012522) * uTrue;
+    outColor = vec4(c * thick, thick);
 }

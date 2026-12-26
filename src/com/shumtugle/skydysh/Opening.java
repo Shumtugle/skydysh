@@ -211,7 +211,8 @@ final class Opening {
         d.fogStart = 60f;
         d.fogScale = 400f;
         double el = Math.toRadians(38), tu = Math.toRadians(-155);
-        d.sun((float) (Math.cos(el) * Math.sin(tu)), (float) Math.sin(el), (float) (Math.cos(el) * Math.cos(tu)),
+        if (Daylight.trueLight) d.sun(d.sun[0], d.sun[1], d.sun[2], 0f, 6f, 10f, 150f, 90f, 300f);
+        else d.sun((float) (Math.cos(el) * Math.sin(tu)), (float) Math.sin(el), (float) (Math.cos(el) * Math.cos(tu)),
                 0f, 6f, 10f, 130f, 80f, 200f);
         d.camera(eye[0], eye[1], eye[2], eye[3], eye[4], World.W * eye[5], 0.1f, 500f);
         if (eye[10] <= 0f) {
@@ -368,7 +369,8 @@ final class Opening {
         d.fogStart = 30f;
         d.fogScale = 320f;
         double el = Math.toRadians(34), tu = Math.toRadians(-150);
-        d.sun((float) (Math.cos(el) * Math.sin(tu)), (float) Math.sin(el), (float) (Math.cos(el) * Math.cos(tu)),
+        if (Daylight.trueLight) d.sun(d.sun[0], d.sun[1], d.sun[2], 0f, 6f, 10f, 150f, 90f, 300f);
+        else d.sun((float) (Math.cos(el) * Math.sin(tu)), (float) Math.sin(el), (float) (Math.cos(el) * Math.cos(tu)),
                 0f, 6f, 10f, 130f, 80f, 200f);
         d.camera(e[0], e[1], e[2], yaw, pitch, World.W * 1.2f, 0.1f, 500f);
         // the dark, and the one light left: on her, then up on the name

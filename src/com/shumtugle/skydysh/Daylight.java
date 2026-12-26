@@ -17,6 +17,9 @@ final class Daylight {
     private Daylight() {
     }
 
+    /** The street is drawn in its true light (see Lux): the sun is then left where the hour has it. */
+    static boolean trueLight;
+
     // the moments, by the number on the level's plate
     private static final float[] AT = {1f, 40f, 60f, 75f, 88f, 101f, 114f, 128f, 140f};
     // the sun (then the moon): height over the horizon and the turn from straight ahead, degrees; its strength
@@ -86,6 +89,7 @@ final class Daylight {
         d.grade[1] = lerp(SATURATION, i, u);
         d.grade[2] = lerp(WARMTH, i, u);
         d.night = lerp(NIGHT, i, u);
+        d.outdoors = true;
     }
 
     private static float lerp(float[] a, int i, float u) {

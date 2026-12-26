@@ -20,6 +20,9 @@ out vec4 vLightPos;
 flat out vec3 vHalf;
 flat out vec3 vFace;
 flat out float vMaterial;
+#ifdef LUX
+flat out vec3 vAx0, vAx1, vAx2;         // the box's own three ways
+#endif
 #ifdef SPHERE
 // a ball: the sphere inside the cube is found again for every pixel, in the ball's own frame
 flat out vec3 vCenter;
@@ -33,6 +36,11 @@ void main() {
     vTurn0 = iCol0;
     vTurn1 = iCol1;
     vTurn2 = iCol2;
+#endif
+#ifdef LUX
+    vAx0 = iCol0;
+    vAx1 = iCol1;
+    vAx2 = iCol2;
 #endif
     vec3 local = aPos * iHalf;
     vec3 world = iCenter + turn * local;

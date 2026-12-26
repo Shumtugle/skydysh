@@ -1331,7 +1331,10 @@ final class World {
 
     /** The version in the corner; in a trial, the word for it over the version. */
     private void cornerFlat(Px f) {
-        PixelFont.draw(f, VERSION, W - PixelFont.width(VERSION, 1) - 3, h - 10, 1, 0x88FFFFFF);
+        String corner = VERSION;
+        // the preview of the true light tells how fast it goes, and how fine
+        if (Daylight.trueLight) corner = Math.round(1000f / Math.max(frameMs, 1f)) + " / " + Math.round(drawScale * 100f) + "  " + VERSION;
+        PixelFont.draw(f, corner, W - PixelFont.width(corner, 1) - 3, h - 10, 1, 0x88FFFFFF);
         if (trial == null) return;
         String w = Lang.lines("trials.mark", 0, null)[0];
         shadowed(f, w, W - PixelFont.width(w, 1) - 3, h - 20, 1, 0xFFFFD27F, 0xFF232A4A);
@@ -7536,6 +7539,7 @@ final class World {
             Daylight.light(d, hour);
         } else in.light(d);
         table.light(d, in);
+        d.outdoors = false;
         float focal = table.eye(in, eyeNow, W);
         camIn(d, eyeNow, focal, false);
         if (in == null) {
@@ -12258,7 +12262,11 @@ final class World {
         // the town is open on every side: the sun higher than over the old street, from the left
         // and behind, so a street running away from it is lit down its length
         double e = Math.toRadians(40), t = Math.toRadians(-140);
-        d.sun((float) (Math.cos(e) * Math.sin(t)), (float) Math.sin(e), (float) (Math.cos(e) * Math.cos(t)),
+        // in the true light it stands where the hour has it, its shadows as long as they come
+        // (the room in her head keeps the light it was drawn for: a cut each way)
+        if (dispatch != null) d.outdoors = false;
+        if (Daylight.trueLight && d.outdoors) d.sun(d.sun[0], d.sun[1], d.sun[2], r.x + fx * 30f, 6f, r.z + fz * 30f, 120f, 60f, 260f);
+        else d.sun((float) (Math.cos(e) * Math.sin(t)), (float) Math.sin(e), (float) (Math.cos(e) * Math.cos(t)),
                 r.x + fx * 30f, 6f, r.z + fz * 30f, 110f, 70f, 170f);
         java.util.Arrays.fill(d.flat, 0);
         if (flatPx == null || flatPx.a != d.flat) flatPx = new Px(d.w, d.h, d.flat);

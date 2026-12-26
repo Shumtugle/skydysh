@@ -554,6 +554,7 @@ final class Indoors implements Ground {
     /** The light indoors: lamps overhead, the light pooled under them, no haze. */
     void light(DrawList d) {
         Daylight.light(d, 1f);
+        d.outdoors = false;
         float cu = poolV >= 0f ? poolU : 0f, cv = poolV >= 0f ? poolV : deep * 0.5f;
         // the light from overhead, its depth map starting under the ceiling so the ceiling casts nothing
         d.sun(0.18f * ax + 0.12f * bx, 1f, 0.18f * az + 0.12f * bz, wx(cu, cv), FLOOR + 1.6f, wz(cu, cv), 30f, 30f, 4.6f);

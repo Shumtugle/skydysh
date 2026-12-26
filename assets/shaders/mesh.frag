@@ -27,6 +27,10 @@ uniform vec4 uBeam;
 uniform float uIdent;         // which person, as the alpha (never 0, which is the sky)
 
 out vec4 outColor;
+#ifdef LUX
+uniform float uTime, uNight;
+#endif
+//LUX
 
 float shadowAt(vec4 lp) {
     vec3 p = lp.xyz * 0.5 + 0.5;
@@ -48,9 +52,14 @@ void main() {
     float up = n.y * 0.5 + 0.5;
     vec3 amb = mix(vec3(0.46, 0.38, 0.34) + uAmbGround * 0.25, vec3(0.38, 0.45, 0.52) + uAmbSky * 0.33, up);
     vec3 sun = (vec3(0.5, 0.41, 0.29) + uSunColor * 0.36) * light;
+#ifdef LUX
+    vec3 v0 = normalize(uEye - vWorld);
+    vec3 c = airTo(shine(lin(base) * 1.05, n, v0, 0.78, vec3(0.04), 0.8, sunAt(vLightPos)) + lin(base) * lamps(vWorld, n, v0, 0.0), vWorld);
+#else
     vec3 c = base * (amb + sun);
     float dist = length(vWorld - uEye);
     c = mix(c, uFog, 1.0 - exp(-max(dist - uFogStart, 0.0) / uFogScale));
+#endif
     if (uDark > 0.0) {
         vec3 v = vWorld - uSpot.xyz;
         float dist = length(v);
@@ -62,5 +71,9 @@ void main() {
         }
         c *= mix(1.0, lit * 1.15, uDark);
     }
+#ifdef LUX
+    outColor = vec4(c, distance(vWorld, uEye));
+#else
     outColor = vec4(c, uIdent);
+#endif
 }
