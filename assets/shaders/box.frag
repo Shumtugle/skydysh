@@ -229,6 +229,9 @@ vec3 facade(float u, float v, vec3 base, int seed, bool old, out float glass) {
             if (uNight > 0.0 && float(nz(bay, 77, seed)) < 255.0 * 0.7 * uNight) glass = 2.0;
             // a striped blind half down over some of the shop windows
             if (nz(bay, 99, seed) > 150 && fv > 1.7) {
+#ifdef LUX
+                glass = 0.0;                    // cloth, not a pane
+#endif
                 vec3 st = mod(floor(fu * 3.0), 2.0) == 0.0 ? rgb(0xD9503A) : rgb(0xF3E9D6);
                 return st * (fv > 2.5 ? 0.85 : 1.0);
             }
