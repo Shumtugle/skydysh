@@ -50,7 +50,9 @@ final class Badges {
     static final int BOARD = 40;
     /** The dominoes: a bone, a line across its middle, a one and a three on it. */
     static final int DOMINOES = 41;
-    static final int COUNT = 42, CELLS = 7, SIZE = 160;
+    /** Chess: a knight's head. */
+    static final int CHESS = 42;
+    static final int COUNT = 43, CELLS = 7, SIZE = 160;
     // the pane's edge, and how much of it the sign takes up, as parts of half a cell
     private static final float PANE = 0.8f, SIGN = 0.45f;
 
@@ -241,6 +243,16 @@ final class Badges {
                 float legs = Math.min(box(x, y, -0.6f, -0.5f, 0.07f, 0.12f), box(x, y, 0.6f, -0.5f, 0.07f, 0.12f));
                 float gap = box(x, y, 0f, -0.04f, 0.46f, 0.035f);
                 return Math.min(Math.max(min(back, arms, seat), -gap), legs);
+            }
+            case CHESS: {
+                // the foot; the neck, narrowing up; the head forward of it, down to the muzzle; an ear; the eye cut out
+                float foot = rbox(x, y, 0f, -0.74f, 0.52f, 0.12f, 0.05f);
+                float a = x * 0.966f + y * 0.259f, b = y * 0.966f - x * 0.259f;
+                float neck = rbox(a, b, 0.06f, -0.14f, 0.3f, 0.52f, 0.12f);
+                float p = (x + 0.12f) * 0.843f + (y - 0.36f) * 0.537f, q = (y - 0.36f) * 0.843f - (x + 0.12f) * 0.537f;
+                float head = rbox(p, q, -0.06f, 0f, 0.5f, 0.24f, 0.12f);
+                float ear = rbox(a, b, 0.24f, 0.52f, 0.1f, 0.2f, 0.05f);
+                return Math.max(min(foot, neck, head, ear), -circle(x, y, -0.02f, 0.46f, 0.075f));
             }
             case DOMINOES: {
                 float q = 0.819f, w = 0.574f, a = x * q + y * w, b = y * q - x * w;

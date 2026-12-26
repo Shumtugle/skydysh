@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.56";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.57";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1863,6 +1863,8 @@ final class World {
                     tableNext = DRAUGHTS;
                 } else if (c == Dispatch.DOMINOES) {
                     tableNext = DOMINOES;
+                } else if (c == Dispatch.CHESS) {
+                    tableNext = CHESS;
                 } else if (c == Dispatch.GAMES) {
                     dispatch.then(gamesChoice(), storyPicks);
                 } else if (c == Dispatch.STOCK) {
@@ -3793,6 +3795,28 @@ final class World {
                 k++;
             }
         }
+        // Jose's table on the market, no job on
+        if (free && driving == null && table != null && tableKind == MATES && !tableOn && k < 16 && Math.abs(r.y - City.WALK_TOP) < 1.5f) {
+            float ox = r.eyeX - ChessTable.X, oz = r.eyeZ - ChessTable.Z;
+            float dist = (float) Math.sqrt(ox * ox + oz * oz);
+            float shown = Math.min(1f, (SIGN_FAR - dist) / 10f) * Math.min(1f, Math.max(0f, (dist - 2.5f) / 3f));
+            float bob = 0.06f * (float) Math.sin(time * 2.2f);
+            if (shown > 0.02f && d.project(ChessTable.X, City.WALK_TOP + 2.15f + bob, ChessTable.Z, markAt) && markAt[2] >= 1f
+                    && markAt[0] >= -20f && markAt[0] <= W + 20f && markAt[1] >= -20f && markAt[1] <= h + 20f) {
+                int o = k * 10;
+                signs[o] = markAt[0];
+                signs[o + 1] = markAt[1];
+                signs[o + 2] = Math.max(9f, Math.min(18f, W * 1.6f * 0.75f / markAt[2]));
+                signs[o + 3] = Badges.CHESS;
+                signs[o + 4] = shown;
+                signs[o + 5] = ChessTable.X;
+                signs[o + 6] = ChessTable.Z;
+                signs[o + 7] = 0f;
+                signs[o + 8] = 0f;
+                signs[o + 9] = MARK_CHESS;
+                k++;
+            }
+        }
         // the helicopter with the pilot in it, on the town hall's roof: a seat beside him
         Copter sc = seatOffered();
         if (sc != null && k < 16 && Math.abs(r.y - sc.y) < 2.6f) {
@@ -5585,7 +5609,7 @@ final class World {
 
     // ---- errands: a sign touched, she goes where it says by herself ----
     static final int NO_ERRAND = 0, ERRAND_CLIMB = 1, ERRAND_UP = 2, ERRAND_DOWN = 3, ERRAND_DRIVE = 4, ERRAND_THROUGH = 5, ERRAND_SOFA = 6,
-            ERRAND_FLY = 8, ERRAND_SEAT = 9, ERRAND_PASSENGER = 10, ERRAND_BOX = 11, ERRAND_STAIR = 12, ERRAND_BOARD = 13, ERRAND_SOFIA = 14;
+            ERRAND_FLY = 8, ERRAND_SEAT = 9, ERRAND_PASSENGER = 10, ERRAND_BOX = 11, ERRAND_STAIR = 12, ERRAND_BOARD = 13, ERRAND_SOFIA = 14, ERRAND_CHESS = 15;
     private boolean errandIn;                  // through a house: she has been inside
     static final int MARK_PICKUP = 4;          // a sign's kind beside the town's (see City.marks)
     static final int MARK_SOFA = 7;            // the sign over home's sofa
@@ -5676,6 +5700,7 @@ final class World {
     static final int MARK_BOOK = 9;            // the sign over the green brum's book
     static final int MARK_CHAIR = 10;          // the sign over her chair in the concert hall
     static final int MARK_STAIR = 16;          // the sign at the winding stair in the old flat and the hall over it
+    static final int MARK_CHESS = 19;          // the sign over Jose's table on the market
     static final int MARK_SOFIA = 18;          // the sign over Sofia's little table, or the dominoes', no job on
     static final int MARK_BOARD = 17;          // the sign over the draughts on the archive's counter
     static final int MARK_HALL_LIFT = 11;      // the sign over the lift's doors in the town hall's hall
@@ -5908,6 +5933,10 @@ final class World {
             Winder.before(indoors, indoors.oldFlat, 1.75f, stairAt);
             r.lead(stairAt[0], stairAt[1], stairAt[2]);
             errand = ERRAND_STAIR;
+        } else if (kind == MARK_CHESS) {
+            if (tableHere() != MATES || table == null) return;
+            r.lead(ChessTable.X, ChessTable.Z - JOSE_STAND, 0f);
+            errand = ERRAND_CHESS;
         } else if (kind == MARK_SOFIA) {
             Indoors in = indoors;
             if (in == null || tableHere() != DOMINOES) return;
@@ -6019,6 +6048,17 @@ final class World {
                     errand = NO_ERRAND;
                     r.stopLead();
                     openTable(DRAUGHTS, false);
+                } else if (!r.led()) errand = NO_ERRAND;
+                break;
+            case ERRAND_CHESS:
+                if (tableHere() != MATES || table == null) {
+                    errand = NO_ERRAND;
+                    r.stopLead();
+                } else if (arrived) {
+                    errand = NO_ERRAND;
+                    r.stopLead();
+                    host.saveInt(SAVE_CHESS, 1);
+                    openTable(MATES, false);
                 } else if (!r.led()) errand = NO_ERRAND;
                 break;
             case ERRAND_SOFIA:
@@ -7332,10 +7372,11 @@ final class World {
     }
 
     // ---- the table games: the draughts on the archive's counter, the dominoes on the town hall's
-    // upper floor; played there or from home's list, the same game in both (see Tabletop) ----
-    static final int DRAUGHTS = 0, DOMINOES = 1;
+    // upper floor, played there or from home's list, the same game in both; Jose's chess problems on
+    // the old town's market, the whole game of chess from home's list (see Tabletop) ----
+    static final int DRAUGHTS = 0, DOMINOES = 1, MATES = 2, CHESS = 3;
     /** Each one's name among what is kept, and in the words. */
-    private static final String[] TABLES = {"draughts", "dominoes"};
+    private static final String[] TABLES = {"draughts", "dominoes", "mates", "chess"};
 
     /** The game on the table before her: while she is in its room, or plays from home; which; whether she is at it. */
     Tabletop table;
@@ -7345,7 +7386,10 @@ final class World {
     private int tableNext = -1;
     private Indoors tableRoom;
     /** Where she stands to the archive's board, so far before its middle; to the folders' table, so far before Sofia. */
-    private static final float TABLE_STAND = 0.78f, SOFIA_STAND = 1.65f;
+    private static final float TABLE_STAND = 0.78f, SOFIA_STAND = 1.65f, JOSE_STAND = 1.75f;
+    /** So near the market Jose is at his table; that she has sat down to it once. */
+    private static final float MARKET_SEEN = 44f;
+    static final String SAVE_CHESS = "chess.met";
     /** Sofia has asked her up once; Sofia is up there still, till she goes out of the hall; on their way up. */
     static final String SAVE_ASKED = "dominoes.asked";
     private boolean sofiaUp;
@@ -7356,7 +7400,7 @@ final class World {
         String name = TABLES[kind];
         int games = host.loadInt(name + "games"), level = host.loadInt(name + "level");
         long seed = 0xD4A6L + kind * 977L + games * 0x9E3779B97F4A7C15L;
-        Tabletop t = kind == DOMINOES ? new DominoTable(seed, level) : new DraughtsTable(seed, level);
+        Tabletop t = kind >= MATES ? new ChessTable(seed, level, kind == MATES ? games : -1) : kind == DOMINOES ? new DominoTable(seed, level) : new DraughtsTable(seed, level);
         int[] k = new int[t.kept().length];
         for (int q = 0; q < k.length; q++) k[q] = host.loadInt(name + q);
         if (!t.take(k)) t.fresh(games % 2 == 0);
@@ -7371,7 +7415,8 @@ final class World {
     /** Which game the room she is in has for her now, no job there: -1 none. */
     private int tableHere() {
         Indoors in = indoors;
-        if (in == null) return -1;
+        // (once there, till she is a little further off than where he came)
+        if (in == null) return Math.hypot(runner.x - ChessTable.X, runner.z - ChessTable.Z) < MARKET_SEEN + (table != null ? 6f : 0f) ? MATES : -1;
         if (in.archive && archive == null) return DRAUGHTS;
         return in.townHall && free && passed(2) ? DOMINOES : -1;
     }
@@ -7415,7 +7460,7 @@ final class World {
             table = laidTable(kind);
         }
         table.left = false;
-        tableRoom = !solo ? indoors : kind == DOMINOES ? townHallRoom() : Rooms.archive(City.archiveDoorX(), City.archiveWallZ());
+        tableRoom = kind >= MATES ? null : !solo ? indoors : kind == DOMINOES ? townHallRoom() : Rooms.archive(City.archiveDoorX(), City.archiveWallZ());
         tableOn = true;
         swapT = -1f;
         letGo();
@@ -7435,7 +7480,7 @@ final class World {
     private void tableStep(float dt) {
         Tabletop t = table;
         t.update(dt);
-        if (tableRoom.townHall) Rooms.townHallStep(tableRoom, dt, runner);
+        if (tableRoom != null && tableRoom.townHall) Rooms.townHallStep(tableRoom, dt, runner);
         int heard = t.heard();
         if ((heard & Tabletop.UP) != 0) host.sound(Synth.TOCK, 0.14f, 1.9f);
         if ((heard & Tabletop.SET) != 0) {
@@ -7460,7 +7505,7 @@ final class World {
                 like(Dispatch.CRATES_LIKES, WIN_HEARTS / 2);
                 saveLikes();
             }
-            encore = new Encore(tableKind == DOMINOES ? Encore.DOMINOES : Encore.DRAUGHTS, t.report());
+            encore = new Encore(tableKind == DOMINOES ? Encore.DOMINOES : tableKind == MATES ? Encore.MATES : tableKind == CHESS ? Encore.CHESS : Encore.DRAUGHTS, t.report());
         } else if (t.left) {
             saveTable();
             boolean solo = tableSolo;
@@ -7485,12 +7530,20 @@ final class World {
         Px f = flatPx;
         d.hudRows = 0;
         Indoors in = tableRoom;
-        in.light(d);
+        if (in == null) {
+            d.fogStart = 8f;
+            d.fogScale = 150f;
+            Daylight.light(d, hour);
+        } else in.light(d);
         table.light(d, in);
         float focal = table.eye(in, eyeNow, W);
         camIn(d, eyeNow, focal, false);
-        in.draw(d);
-        if (in.townHall) Rooms.townHallFolk(d, in, time + table.clock, false, false, handsAt);
+        if (in == null) {
+            // the market round it, the town going by as it stood
+            city.draw(d, eyeNow[0], eyeNow[2], 0f, 1f);
+            if (!tableSolo) walkers.draw(d, eyeNow[0], eyeNow[2], 0f, 1f);
+        } else in.draw(d);
+        if (in != null && in.townHall) Rooms.townHallFolk(d, in, time + table.clock, false, false, handsAt);
         table.draw(d, in, true);
         table.other(d, in, true);
         table.flat(f, W, h, host.loadInt(TABLES[tableKind] + "games") == 0);
@@ -8887,6 +8940,8 @@ final class World {
         // the dominoes with Sofia, once the folder is back at the town hall; the draughts with David, once the archive's job is done
         game(name, pick, (kindsWon & (1 << 2)) != 0, "kind.dominoes", Dispatch.DOMINOES);
         game(name, pick, (kindsWon & (1 << 8)) != 0, "kind.draughts", Dispatch.DRAUGHTS);
+        // the whole game of chess, once she has sat down to a problem of Jose's
+        game(name, pick, host.loadInt(SAVE_CHESS) > 0, "kind.chess", Dispatch.CHESS);
         // a game on the rink, once its job is done or put by: the black brum a little other each time
         game(name, pick, passed(16), "kind.hockey", Dispatch.HOCKEY);
         if (small && name.size() > GAMES_SHOWN) {
@@ -9542,6 +9597,8 @@ final class World {
         else if (k == Encore.PANEL) openSolo();
         else if (k == Encore.DRAUGHTS) openTable(DRAUGHTS, away);
         else if (k == Encore.DOMINOES) openTable(DOMINOES, away);
+        else if (k == Encore.MATES) openTable(MATES, away);
+        else if (k == Encore.CHESS) openTable(CHESS, away);
     }
 
     /** Enough: the screen in her head, the list on it. */
@@ -12380,6 +12437,10 @@ final class World {
         Crossings.lamps(d, eyeX, eyeZ, ex, ez);
         felled.draw(d, eyeX, eyeZ, ex, ez);
         villagers.draw(d, city, eyeX, eyeZ);
+        if (table != null && tableKind == MATES && indoors == null) {
+            table.draw(d, null, false);
+            table.other(d, null, false);
+        }
         Brumville.draw(d, city, eyeX, eyeZ, time);
         if (rescue != null) {
             rescue.draw(d, r, eyeX, eyeZ);

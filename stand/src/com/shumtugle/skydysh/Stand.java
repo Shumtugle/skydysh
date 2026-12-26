@@ -608,6 +608,18 @@ public final class Stand implements World.Host {
             // dominoes [LEVEL]: the dominoes from home's list, Sofia so good
             world.standTable(World.DOMINOES, p.length > 1 ? Integer.parseInt(p[1]) : -1);
             step();
+        } else if (c.equals("chess") || c.equals("mates")) {
+            // chess [LEVEL]: the whole game, Jose so good; mates [K]: his K-th problem at once
+            if (c.equals("mates") && p.length > 1) kept.put("matesgames", Integer.parseInt(p[1]));
+            world.standTable(c.equals("chess") ? World.CHESS : World.MATES, c.equals("chess") && p.length > 1 ? Integer.parseInt(p[1]) : -1);
+            step();
+        } else if (c.equals("chessmove")) {
+            // chessmove M...: moves of hers by the squares' names, each once it is her turn
+            for (int k = 1; k < p.length; k++) {
+                int guard = 0;
+                while (world.table instanceof ChessTable && !((ChessTable) world.table).standMove(p[k]) && guard++ < 600) step();
+                System.out.println(String.format("%7.2fs  %s", time, world.table == null ? "no table" : world.table.stands()));
+            }
         } else if (c.equals("dominoesat")) {
             // dominoesat both|none: played on till one of hers goes at both ends (and is taken up), or none does
             int guard = 0;

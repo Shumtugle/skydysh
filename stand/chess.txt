@@ -1,0 +1,36 @@
+# The whole game of chess from home's list: the first moves; the game well on; its end
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 131070 chess.met 1
+restart
+sofa
+wait 2
+chess 3
+wait 0.5
+shot c0
+chessmove e2e4
+wait 0.2
+shot c1
+wait 1.6
+shot c2
+draughtsmove 7
+wait 4
+draughtsmove 7
+wait 4
+draughtsmove 7
+wait 4
+draughtsmove 7
+wait 4
+draughtsmove 7
+wait 4
+draughtsmove 7
+wait 4
+draughtsmove 7
+wait 4
+draughtsmove 7
+wait 4
+shot c3
+back
+wait 5
+shot c4

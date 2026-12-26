@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.57
+
+- Chess on the old town's market. Jose sits at a little table under the market's roof, and with no job
+  on there is a sign over it: he has seventy-two problems, white to mate in one, two or three moves,
+  one after another. A move that lets the mate go is taken back; the question in the corner shows the
+  man to move, and touched again, where to. He answers with what holds out longest.
+- Once she has sat down to one, the whole game is on home's list, among the games: Jose plays better
+  after each game he loses, worse after each he wins, the colours change hands, the game waits. All the
+  rules are there: castling, a pawn taken in passing, a pawn at the end changed for any of four.
+- The problems are the game's own: found by its player at games with itself, cleared of what has no
+  part in them, and each checked to have one first move only (`ChessMaker` on the desktop stand).
+- The market: a roof of round baked tiles in place of a shining floor's, crates of fruit on the two
+  stalls, a rug and a lamp by the table. Its music is as it was.
+
 ## 1.6.56
 
 - Dominoes with Sofia of the town hall's secretariat. With no job on and the folder brought back, she

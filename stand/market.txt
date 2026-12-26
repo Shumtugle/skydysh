@@ -1,0 +1,31 @@
+# The old town's market: Jose at his little table under the tiled roof, the fruit on the stalls; the
+# sign over the table touched, she goes up to it, a problem; a wrong move taken back, the question,
+# the right one; the report, one more
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 6
+restart
+free
+at -96 146 0
+wait 1.2
+where
+shot m0
+at -92 153.5 -0.5
+wait 1
+shot m1
+sign 19
+wait 4
+where
+shot m2
+back
+wait 0.5
+where
+shot m3
+hour 92
+at -96 149 0
+wait 1
+shot m4
+sign 19
+wait 4
+shot m5

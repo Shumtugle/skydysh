@@ -1,0 +1,36 @@
+# Jose's problems: a mate in one; a wrong move, taken back, the question asked twice; his answer; a
+# pawn at the board's end
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 6
+restart
+free
+at -96 150 0
+wait 0.5
+mates 0
+wait 0.4
+shot p0
+chessmove e1f1
+wait 0.6
+shot p1
+wait 1.4
+tap 247 600
+wait 0.2
+tap 247 600
+wait 0.3
+shot p2
+draughtsmove 0
+wait 2.3
+shot p3
+wait 1.5
+back
+wait 0.3
+mates 60
+wait 0.3
+chessmove c7c8
+wait 0.4
+shot p4
+chessmove c7c8q
+wait 2.2
+shot p5

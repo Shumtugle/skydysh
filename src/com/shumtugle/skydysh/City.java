@@ -1167,21 +1167,42 @@ final class City implements Ground {
             d.box(px, WALK_TOP + 1.8f, pz, 0.14f, 1.8f, 0.14f, null, 0x6A4A33, DrawList.WOOD);
             c.wall(px - 0.14f, pz - 0.14f, px + 0.14f, pz + 0.14f, top);
         }
+        // the roof: two slopes of baked tiles, course beside course from the ridge down, a cap along the ridge
         for (int e = -1; e <= 1; e += 2) {
             float t = 0.42f * e, ct = (float) Math.cos(t), st = (float) Math.sin(t);
             float[] r = {1f, 0f, 0f, 0f, ct, -st, 0f, st, ct};
-            d.box(mx, top + 0.6f, mz + e * hz * 0.5f, hx + 0.5f, 0.1f, hz * 0.6f, r, 0xB24A36, DrawList.TILES);
+            d.box(mx, top + 0.6f, mz + e * hz * 0.5f, hx + 0.5f, 0.07f, hz * 0.6f, r, 0x9C4E38, DrawList.MATTE);
+            tiles(c, mx - hx - 0.38f, mx + hx + 0.38f, top + 0.6f + 0.07f * ct, mz + e * (hz * 0.5f + 0.07f * Math.abs(st)), hz * 0.6f, t, 24);
         }
+        c.detail.ellipsoid(mx, top + 0.6f + hz * 0.5f * (float) Math.tan(0.42f) + 0.1f, mz, hx + 0.52f, 0.13f, 0.13f, null, 0xB4583E, DrawList.ROD);
         // (the two boards' slope, from their eaves to where they meet)
         float eaves = hz * 0.5f + hz * 0.6f * (float) Math.cos(0.42f), slope = (float) Math.tan(0.42f);
         c.roof(Cell.RIDGE_X, mx, mz, hx + 0.5f, eaves, top + 0.6f + 0.1f / (float) Math.cos(0.42f) - (eaves - hz * 0.5f) * slope, eaves * slope);
-        // the stalls under it: awnings of coral and teal, crates of fruit
-        for (int k = 0; k < 3; k++) {
-            float sx = mx + (k - 1) * 3.4f;
-            c.detail.box(sx, WALK_TOP + 0.45f, mz, 1.2f, 0.45f, 0.6f, null, 0x8A5E3C, DrawList.WOOD);
-            c.detail.box(sx, WALK_TOP + 0.95f, mz, 1.1f, 0.06f, 0.5f, null, k % 2 == 0 ? 0xF6B54A : 0xE0644A, DrawList.PLAIN);
+        // the stalls under it, one each side, crates of fruit on them; between them Jose's little table
+        int[] fruit = {0xE8862E, 0xC8402E, 0xE9C23C, 0x7FA03C, 0xD9603A, 0x8E3A52};
+        for (int k = 0; k < 2; k++) {
+            float sx = mx + (k == 0 ? -3.4f : 3.4f);
+            c.detail.box(sx, WALK_TOP + 0.42f, mz, 1.2f, 0.42f, 0.6f, null, 0x8A5E3C, DrawList.WOOD);
+            c.detail.box(sx, WALK_TOP + 0.86f, mz, 1.26f, 0.02f, 0.66f, null, k == 0 ? 0xF6E3BC : 0x4E9A94, DrawList.MATTE);
+            for (int q = 0; q < 3; q++) {
+                float bx = sx + (q - 1) * 0.78f, by = WALK_TOP + 0.88f;
+                for (int e = -1; e <= 1; e += 2) {
+                    c.detail.box(bx + e * 0.34f, by + 0.09f, mz, 0.015f, 0.09f, 0.45f, null, 0xC79A62, DrawList.WOOD);
+                    c.detail.box(bx, by + 0.09f, mz + e * 0.45f, 0.35f, 0.09f, 0.015f, null, 0xC79A62, DrawList.WOOD);
+                }
+                for (int i = 0; i < 12; i++) {
+                    float h = ((i * 7 + q * 5 + k * 3) % 5) * 0.01f;
+                    c.detail.ellipsoid(bx + (i % 3 - 1) * 0.205f, by + 0.13f + h, mz + (i / 3 - 1.5f) * 0.205f, 0.1f, 0.095f, 0.1f, null,
+                            Street.scale(fruit[k * 3 + q], 0.92f + h * 3f), DrawList.PLAIN);
+                }
+            }
             c.wall(sx - 1.2f, mz - 0.6f, sx + 1.2f, mz + 0.6f, WALK_TOP + 1f);
         }
+        ChessTable.furnish(c);
+        // a lamp over it, from the ridge
+        c.detail.box(mx, WALK_TOP + 3.75f, mz, 0.008f, 0.75f, 0.008f, null, 0x2B2F3A, DrawList.PLAIN);
+        c.detail.ellipsoid(mx, WALK_TOP + 2.98f, mz, 0.06f, 0.24f, 0.24f, new float[]{0f, -1f, 0f, 1f, 0f, 0f, 0f, 0f, 1f}, 0x2F5755, DrawList.ROD);
+        c.detail.ellipsoid(mx, WALK_TOP + 2.92f, mz, 0.09f, 0.06f, 0.09f, null, 0xFFE2A8, DrawList.GLOW);
         // the clock tower: stone, a clock on each face, a little tiled cap; seen down the lanes
         float tx = mx, tz = mz + hz + 3.2f, th = 21f;
         d.box(tx, WALK_TOP + th * 0.5f, tz, 1.6f, th * 0.5f, 1.6f, null, 0xE2CFA8, DrawList.STONE);
@@ -1192,9 +1213,20 @@ final class City implements Ground {
                     null, 0xFFF4D6, DrawList.GLOW);
             c.clock(tx + fx * 1.94f, WALK_TOP + th + 1.2f, tz + fz * 1.94f, fx, fz, 0.75f, Clocks.HANDS);
         }
-        d.box(tx, WALK_TOP + th + 3.1f, tz, 1.4f, 0.7f, 1.4f, null, 0xB24A36, DrawList.TILES);
+        d.box(tx, WALK_TOP + th + 3.1f, tz, 1.4f, 0.7f, 1.4f, null, 0xA8523C, DrawList.MATTE);
         c.wall(tx - 1.6f, tz - 1.6f, tx + 1.6f, tz + 1.6f, WALK_TOP + th + 2.4f);
         c.wall(tx - 1.4f, tz - 1.4f, tx + 1.4f, tz + 1.4f, WALK_TOP + th + 3.8f, WALK_TOP + th + 2.4f);
+    }
+
+    /** Courses of round tiles from the ridge down a slope tipped by t about x: over x0..x1, their middles at (y, z), so long each way. */
+    private static void tiles(Cell c, float x0, float x1, float y, float z, float half, float t, int n) {
+        float ct = (float) Math.cos(t), st = (float) Math.sin(t);
+        // a rod along the slope: its own x goes down it
+        float[] r = {0f, 0f, 1f, -st, ct, 0f, ct, st, 0f};
+        for (int k = 0; k < n; k++) {
+            float x = x0 + (x1 - x0) * (k + 0.5f) / n, w = (x1 - x0) / n * 0.36f;
+            c.detail.ellipsoid(x, y, z, half, w * 0.8f, w, r, Street.scale(0xB4583E, 0.88f + 0.2f * ((k * 7 + 3) % 5) / 4f), DrawList.ROD);
+        }
     }
 
     /** The café's terrace: its middle, off the market's middle (south of the market roof). */

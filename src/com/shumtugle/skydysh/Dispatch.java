@@ -228,7 +228,7 @@ final class Dispatch {
     /** Home's list: a game of draughts, as on the archive's counter, no way to go. */
     static final int DRAUGHTS = 100;
     /** Home's list: a game of dominoes, as on the town hall's upper floor, no way to go; the games, on a screen of their own. */
-    static final int DOMINOES = 101, GAMES = 102;
+    static final int DOMINOES = 101, GAMES = 102, CHESS = 103;
     /** A pick that opens the stories done, each to be played again. */
     static final int STORIES = 96;
     /** Home's list: the night drive test on her scooter, once she has it. */
@@ -245,7 +245,7 @@ final class Dispatch {
 
     static {
         // every pick its own number: two picks sharing one take the same way (a walk once led back to the list)
-        int[] all = {SOLO, YARD, STOCK, BOX, CHUTE, HOCKEY, DRAUGHTS, DOMINOES, GAMES, STORIES, DRIVETEST, WALK, FLIGHT, TO_LIST, REST};
+        int[] all = {SOLO, YARD, STOCK, BOX, CHUTE, HOCKEY, DRAUGHTS, DOMINOES, GAMES, CHESS, STORIES, DRIVETEST, WALK, FLIGHT, TO_LIST, REST};
         for (int a = 0; a < all.length; a++) {
             if (all[a] < JUMP + 8 || all[a] <= World.KINDS) throw new IllegalStateException("pick " + all[a] + " among the jobs or the places");
             for (int b = a + 1; b < all.length; b++)

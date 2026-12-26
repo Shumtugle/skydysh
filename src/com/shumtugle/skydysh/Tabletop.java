@@ -89,13 +89,8 @@ abstract class Tabletop {
     }
 
     void keys(Px f, int w, int h) {
-        int kx = KEY_IN, ky = h - KEY_UP, cy = ky + KEY / 2;
-        plate(f, kx, ky);
-        f.rect(kx + 11, cy - 1, kx + KEY - 9, cy + 2, CREAM);
-        for (int k = 0; k < 8; k++) {
-            f.rect(kx + 9 + k, cy - k, kx + 12 + k, cy + 1 - k, CREAM);
-            f.rect(kx + 9 + k, cy + k, kx + 12 + k, cy + 1 + k, CREAM);
-        }
+        leaveKey(f, h);
+        int ky = h - KEY_UP;
         int fx = w - KEY_IN - KEY;
         plate(f, fx, ky);
         int c = sure() ? COPPER_INK : CREAM;
@@ -104,7 +99,17 @@ abstract class Tabletop {
         f.rect(fx + 19, ky + 10, fx + 25, ky + 19, c);
     }
 
-    private static void plate(Px f, int x, int y) {
+    static void leaveKey(Px f, int h) {
+        int kx = KEY_IN, ky = h - KEY_UP, cy = ky + KEY / 2;
+        plate(f, kx, ky);
+        f.rect(kx + 11, cy - 1, kx + KEY - 9, cy + 2, CREAM);
+        for (int k = 0; k < 8; k++) {
+            f.rect(kx + 9 + k, cy - k, kx + 12 + k, cy + 1 - k, CREAM);
+            f.rect(kx + 9 + k, cy + k, kx + 12 + k, cy + 1 + k, CREAM);
+        }
+    }
+
+    static void plate(Px f, int x, int y) {
         f.rect(x + 1, y + 2, x + KEY + 1, y + KEY + 2, 0x66000000);
         f.rect(x + 1, y, x + KEY - 1, y + KEY, 0xC0262A30);
         f.rect(x, y + 1, x + KEY, y + KEY - 1, 0xC0262A30);
