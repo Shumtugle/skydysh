@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.56
+
+- Dominoes with Sofia of the town hall's secretariat. With no job on and the folder brought back, she
+  has a sign over her little table: she asks Freedie up, and the two go across the hall and up the
+  grand stair to a table by the gallery's balustrade. The way up is shown once and may be gone past;
+  after that the game begins at once. She stays up there till Freedie leaves the hall.
+- Touch a bone and it goes to the line; when it goes at both ends, two lights ask which. The bones
+  that go stand a little forward; with none that goes, the stock is lit: touch it for one more. A
+  blocked game goes to the fewer points in hand. Sofia plays better after each game lost, worse after
+  each won; the game waits on the table when Freedie goes.
+- Home's list: the games that need no way to go (the panel, the drive test, the crates, the box, the
+  coin chute, the dominoes, the draughts, the rink) have a screen of their own, once there are more
+  than two of them.
+
 ## 1.6.55
 
 - Draughts on the archive's counter, with David, the clerk on duty. Russian rules, eight by eight: men

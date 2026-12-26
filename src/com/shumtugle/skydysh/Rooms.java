@@ -348,6 +348,8 @@ final class Rooms {
             for (int b = -1; b <= 1; b += 2)
                 in.box(d, tu + a * TABLE_HU, f + (TABLE_TOP - 0.04f) * 0.5f, CLERK_V + b * TABLE_HV, 0.025f, (TABLE_TOP - 0.04f) * 0.5f, 0.025f, wood, DrawList.WOOD);
         in.solid(Math.min(tu - TABLE_HU, tu + TABLE_HU) - 0.05f, CLERK_V - TABLE_HV - 0.05f, Math.max(tu - TABLE_HU, tu + TABLE_HU) + 0.05f, CLERK_V + TABLE_HV + 0.05f, f + TABLE_TOP);
+        // the dominoes' table on the gallery by the balustrade, on the secretariat's side
+        DominoTable.furnish(in, d);
         in.folkAt = new float[WALKS.length];
         in.folkGo = new float[WALKS.length];
         java.util.Arrays.fill(in.folkGo, 1f);
@@ -416,7 +418,7 @@ final class Rooms {
         {-4.4f, 2.4f, -4.4f, 12.6f, -6.6f, 12.6f, -6.6f, 5.8f},
         {-1.4f, 12.6f, 2.4f, 12.6f, 2.4f, 10.6f, -1.4f, 10.6f},
         {-6.6f, 22.6f, 6.6f, 22.6f},
-        {6.7f, 12.2f, 6.7f, 22.6f},
+        {6.7f, 15f, 6.7f, 22.6f},
         {-6.7f, 22f, -6.7f, 12.2f},
     };
     private static final float[] WALK_LEVEL = {0f, 0f, 0f, 0f, 1f, 1f, 1f};
@@ -474,10 +476,11 @@ final class Rooms {
     /**
      * The town hall's people: walking about the hall and the gallery, two on the bench, a clerk
      * sitting behind the secretariat's counter, and inside its door the one who gives out the
-     * folders, behind her little table; where a folder lies on the table into hands (holding: not
-     * used, the folders are never in the people's hands).
+     * folders, Sofia, behind her little table, unless she is away from it (sofia: she is there);
+     * where a folder lies on the table into hands (holding: not used, the folders are never in the
+     * people's hands).
      */
-    static void townHallFolk(DrawList d, Indoors in, float time, boolean holding, float[] hands) {
+    static void townHallFolk(DrawList d, Indoors in, float time, boolean holding, boolean sofia, float[] hands) {
         if (FolkPack.town == null || !Frida.ready() || in.folkAt == null) return;
         int n = FolkPack.town.count;
         float f = Indoors.FLOOR, l = -in.side;
@@ -510,10 +513,11 @@ final class Rooms {
         FolkPack.sitter(d, c, in.wx(cu, cv), y, in.wz(cu, cv), in.heading(-l, 0f) + (float) Math.PI, 1f, 0.02f, 0.3f * (float) Math.sin(time * 0.5f));
         // the one who gives out the folders, inside the door behind her little table, facing it;
         // the folders lie on the table, not in her hands (where one lies into hands)
-        int w = FolkPack.womanFrom(6);
-        float a = in.heading(-l, 0f) + (float) Math.PI;
-        float wx = in.wx(in.deskU, in.deskV), wz = in.wz(in.deskU, in.deskV);
-        FolkPack.walker(d, w, wx, f, wz, a, 1f, Stroll.way(0x5EC1L, true), 0f, 0f);
+        if (sofia) {
+            float a = in.heading(-l, 0f) + (float) Math.PI;
+            float wx = in.wx(in.deskU, in.deskV), wz = in.wz(in.deskU, in.deskV);
+            FolkPack.walker(d, DominoTable.SOFIA, wx, f, wz, a, 1f, Stroll.way(0x5EC1L, true), 0f, 0f);
+        }
         tableFolder(in, hands);
     }
 

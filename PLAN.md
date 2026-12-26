@@ -276,6 +276,7 @@ release, each seen on the stand before the phone.
 - 1.6.53 The opening's name out before the flash.
 - 1.6.54 Roofs that are not flat stood on where they are drawn.
 - 1.6.55 Draughts with David on the archive's counter, and on home's list; the archive's door open.
+- 1.6.56 Dominoes with Sofia on the town hall's upper floor; home's games on a screen of their own.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

@@ -15,7 +15,7 @@ import java.util.ArrayList;
  * game. The game stays on the board when she goes: whenever she comes back to it, there or from
  * home's list, it goes on.
  */
-final class DraughtsTable {
+final class DraughtsTable extends Tabletop {
     /** The board's middle on the counter (across, in), its top; a square's side; the frame round it. */
     static final float U = 0f, V = Rooms.AR_COUNTER_V, TOP = Indoors.FLOOR + 1.17f, SQ = 0.075f, RIM = 0.032f, THICK = 0.022f;
     private static final float PIECE = 0.0305f, TALL = 0.0165f, FACE = TOP + THICK + 0.001f;
@@ -27,26 +27,22 @@ final class DraughtsTable {
     /** What goes on: her turn; a man on its way; David thinking; his hand on the way to a man, back from it; over. */
     static final int HERS = 0, GOING = 1, THINKING = 2, REACHING = 3, BACK = 4, OVER = 5;
     int state = HERS;
-    /** What has happened since asked, for the sounds (bits). */
-    static final int SET = 1, TOOK = 2, CROWNED = 4, WRONG = 8, UP = 16;
-    private int heard;
-
     Draughts game = new Draughts();
     boolean herWhite = true;
-    /** Each of hers and his made so far, both counted; how the game ended for her: 1 won, -1 lost, 0 a draw. */
-    int made, ended;
-    /** Gone back from. */
-    boolean left;
-    /** How good he is: the place in PLAYS. */
-    int level;
+    /** The moves made so far, both sides' counted. */
+    int made;
     // how far he looks and how wide of it he judges, from the first games on
     private static final int[][] PLAYS = {{1, 70}, {2, 60}, {2, 30}, {3, 25}, {4, 16}, {5, 10}, {6, 4}, {8, 0}};
     static final int LEVELS = PLAYS.length;
 
+    @Override
+    int levels() {
+        return LEVELS;
+    }
+
     private final ArrayList<String> been = new ArrayList<String>();
     private ArrayList<Draughts.Move> can;
     private long seed;
-    float clock;
     private float t;
 
     // hers taken up: the square, or -1; the squares it has been over in this move so far
@@ -68,9 +64,6 @@ final class DraughtsTable {
     private volatile Draughts.Move thought;
     private float wrongAt = -9f;
     private boolean mustTake;
-    // the white flag touched once: again within so long, and the game is given up
-    private float flagAt = -9f;
-    static final float FLAG_WAIT = 3f;
 
     private static final float LEG = 0.26f, HIS_LEG = 0.34f, REACH = 0.5f, RETURN = 0.45f, THINK = 0.9f, OFF = 0.5f, END = 1.1f;
 
@@ -83,6 +76,7 @@ final class DraughtsTable {
     // ---- kept between games ----
 
     /** The position in so many whole numbers: what stands on the board, eight squares to each, then the rest. */
+    @Override
     int[] kept() {
         int[] k = new int[5];
         for (int s = 0; s < 32; s++) k[s >> 3] |= (game.at[s] + 2) << (s & 7) * 3;
@@ -91,6 +85,7 @@ final class DraughtsTable {
     }
 
     /** The game kept, to go on with; false if there is none, or it makes no sense. */
+    @Override
     boolean take(int[] k) {
         if ((k[4] & 1) == 0) return false;
         Draughts g = new Draughts();
@@ -110,6 +105,7 @@ final class DraughtsTable {
     }
 
     /** A new game, she white or not. */
+    @Override
     void fresh(boolean white) {
         game = new Draughts();
         herWhite = white;
@@ -162,17 +158,14 @@ final class DraughtsTable {
     }
 
     /** The game is over, and has been looked at a moment. */
+    @Override
     boolean done() {
         return state == OVER && t > END;
     }
 
     // ---- as it goes ----
 
-    /** Time gone by with no one at the board: only David breathes. */
-    void idle(float dt) {
-        clock += dt;
-    }
-
+    @Override
     void update(float dt) {
         clock += dt;
         t += dt;
@@ -275,13 +268,6 @@ final class DraughtsTable {
         return -1;
     }
 
-    /** The bits of what has happened since the last time asked. */
-    int heard() {
-        int h = heard;
-        heard = 0;
-        return h;
-    }
-
     // ---- her finger ----
 
     /** Where the squares were in the last frame (x, y), and how near one a finger counts. */
@@ -289,6 +275,7 @@ final class DraughtsTable {
     private float seenSize = 26f;
 
     /** A finger down on the frame. */
+    @Override
     void touch(float x, float y, int w, int h) {
         if (onLeave(x, y, h)) {
             left = true;
@@ -383,6 +370,7 @@ final class DraughtsTable {
     }
 
     /** For the desktop stand: a move of hers as one who looks so far would play it, made by touches; false if it is not her turn. */
+    @Override
     boolean standPlay(int ahead) {
         if (state != HERS) return false;
         if (trailN > 1) {
@@ -408,21 +396,21 @@ final class DraughtsTable {
         return true;
     }
 
-    // ---- the keys at the frame's foot: off, and the white flag ----
-    private static final int KEY = 34, KEY_IN = 10, KEY_UP = 56;
-
-    static boolean onLeave(float x, float y, int h) {
-        return x < KEY_IN + KEY + 8 && y > h - KEY_UP - 8 && y < h - KEY_UP + KEY + 8;
+    @Override
+    String stands() {
+        return "draughts: made " + made + ", state " + state + ", white " + game.count(true) + " black " + game.count(false) + ", ended " + ended + ", level " + level;
     }
 
-    static boolean onFlag(float x, float y, int w, int h) {
-        return x > w - KEY_IN - KEY - 8 && y > h - KEY_UP - 8 && y < h - KEY_UP + KEY + 8;
+    @Override
+    String[] report() {
+        return Lang.lines(ended > 0 ? "report.draughts.won" : ended < 0 ? "report.draughts.lost" : "report.draughts.drawn", (made + 1) / 2, "");
     }
 
     // ---- as it is seen ----
 
     /** Her eye over the board: where, the way it looks, how steep, into e; gives the lens. */
-    static float eye(Indoors in, float[] e, int w) {
+    @Override
+    float eye(Indoors in, float[] e, int w) {
         float v = V - 0.60f;
         e[0] = in.wx(U, v);
         e[1] = TOP + 1.06f;
@@ -433,7 +421,8 @@ final class DraughtsTable {
     }
 
     /** The light close over the board: a lamp's, its shadows fine enough for the men. */
-    static void light(DrawList d, Indoors in) {
+    @Override
+    void light(DrawList d, Indoors in) {
         float x = in.wx(U, V), z = in.wz(U, V);
         float ax = in.wx(1f, 0f) - in.wx(0f, 0f), az = in.wz(1f, 0f) - in.wz(0f, 0f), bx = in.wx(0f, 1f) - in.wx(0f, 0f), bz = in.wz(0f, 1f) - in.wz(0f, 0f);
         d.sun(-0.45f * ax - 0.35f * bx, 1f, -0.45f * az - 0.35f * bz, x, TOP + 0.1f, z, 2.8f, 2.8f, 2.2f);
@@ -492,6 +481,7 @@ final class DraughtsTable {
     private static final float[] ALL = new float[3], REST = new float[3];
 
     /** The board and all on it; playing, what is lit on it too, and where the squares are in the frame. */
+    @Override
     void draw(DrawList d, Indoors in, boolean playing) {
         side = right(in);
         float half = SQ * 4f, y = TOP + THICK * 0.5f;
@@ -562,7 +552,8 @@ final class DraughtsTable {
      * David on his stool behind the counter: his arms on its edge, his head over the board; his hand
      * out to a man of his, over the board with it, and back. Not playing, he sits a little further off.
      */
-    void david(DrawList d, Indoors in, boolean playing) {
+    @Override
+    void other(DrawList d, Indoors in, boolean playing) {
         if (FolkPack.town == null || !Frida.ready()) return;
         side = right(in);
         int m = Rooms.DAVID;
@@ -606,56 +597,18 @@ final class DraughtsTable {
     // ---- over the frame ----
 
     /** Whose turn it is, what each has taken, a word when one is wanted; the keys. */
-    void flat(Px f, int w, int h, String her, String his, String[] how, String must, String sure, boolean hint) {
-        int cream = 0xFFF4E8D2, ink = 0xFF1C1A20, dim = 0xFF9A9284, copper = 0xFFE0A060;
+    @Override
+    void flat(Px f, int w, int h, boolean hint) {
         int hisY = 16, herY = h - 92;
         boolean hers = state != OVER && game.white == herWhite;
-        name(f, his, 14, hisY, state != OVER && !hers, cream, dim, ink, copper);
-        name(f, her, 14, herY, hers, cream, dim, ink, copper);
+        name(f, words("draughts.his")[0], 14, hisY, state != OVER && !hers);
+        name(f, words("darts.her")[0], 14, herY, hers);
         tally(f, w - 14, hisY + 6, 12 - game.count(herWhite), herWhite);
         tally(f, w - 14, herY + 6, 12 - game.count(!herWhite), !herWhite);
-        String[] say = null;
-        if (clock - flagAt < FLAG_WAIT && state != OVER) say = new String[] {sure};
-        else if (clock - wrongAt < 2.2f && mustTake) say = new String[] {must};
-        else if (hint && state == HERS) say = how;
-        if (say != null) {
-            int lh = 12, y0 = h - 50 - lh * (say.length - 1) / 2;
-            for (int k = 0; k < say.length; k++) {
-                int x = w / 2 - PixelFont.width(say[k], 1) / 2;
-                PixelFont.draw(f, say[k], x + 1, y0 + k * lh + 1, 1, ink);
-                PixelFont.draw(f, say[k], x, y0 + k * lh, 1, cream);
-            }
-        }
-        // off: an arrow back; the flag: white, on its staff
-        int kx = KEY_IN, ky = h - KEY_UP, cy = ky + KEY / 2;
-        plate(f, kx, ky);
-        f.rect(kx + 11, cy - 1, kx + KEY - 9, cy + 2, cream);
-        for (int k = 0; k < 8; k++) {
-            f.rect(kx + 9 + k, cy - k, kx + 12 + k, cy + 1 - k, cream);
-            f.rect(kx + 9 + k, cy + k, kx + 12 + k, cy + 1 + k, cream);
-        }
-        int fx = w - KEY_IN - KEY;
-        plate(f, fx, ky);
-        int c = clock - flagAt < FLAG_WAIT ? copper : cream;
-        f.rect(fx + 10, ky + 8, fx + 12, ky + KEY - 7, c);
-        f.rect(fx + 13, ky + 9, fx + 19, ky + 18, c);
-        f.rect(fx + 19, ky + 10, fx + 25, ky + 19, c);
-    }
-
-    private static void plate(Px f, int x, int y) {
-        f.rect(x + 1, y + 2, x + KEY + 1, y + KEY + 2, 0x66000000);
-        f.rect(x + 1, y, x + KEY - 1, y + KEY, 0xC0262A30);
-        f.rect(x, y + 1, x + KEY, y + KEY - 1, 0xC0262A30);
-        f.rect(x + 1, y, x + KEY - 1, y + 1, 0xE0C98B51);
-    }
-
-    private static void name(Px f, String s, int x, int y, boolean on, int cream, int dim, int ink, int copper) {
-        PixelFont.draw(f, s, x + 13, y + 1, 2, ink);
-        PixelFont.draw(f, s, x + 12, y, 2, on ? cream : dim);
-        if (on) {
-            f.rect(x, y + 5, x + 7, y + 10, ink);
-            f.rect(x, y + 4, x + 6, y + 9, copper);
-        }
+        if (sure() && state != OVER) say(f, w, h, words("draughts.sure"));
+        else if (clock - wrongAt < 2.2f && mustTake) say(f, w, h, words("draughts.must"));
+        else if (hint && made < 4 && state == HERS) say(f, w, h, words("draughts.how"));
+        keys(f, w, h);
     }
 
     /** What one has taken: a row of small men from the right, those of the other's colour. */

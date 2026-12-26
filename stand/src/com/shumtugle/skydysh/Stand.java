@@ -602,8 +602,21 @@ public final class Stand implements World.Host {
             else System.out.println(String.format("%7.2fs  at the wheel at %.1f %.1f, %d crates on", time, q.x, q.z, q.load));
         } else if (c.equals("draughts")) {
             // draughts [LEVEL]: the board from home's list, David so good
-            world.standTable(p.length > 1 ? Integer.parseInt(p[1]) : -1);
+            world.standTable(World.DRAUGHTS, p.length > 1 ? Integer.parseInt(p[1]) : -1);
             step();
+        } else if (c.equals("dominoes")) {
+            // dominoes [LEVEL]: the dominoes from home's list, Sofia so good
+            world.standTable(World.DOMINOES, p.length > 1 ? Integer.parseInt(p[1]) : -1);
+            step();
+        } else if (c.equals("dominoesat")) {
+            // dominoesat both|none: played on till one of hers goes at both ends (and is taken up), or none does
+            int guard = 0;
+            while (world.table instanceof DominoTable && !world.table.done() && guard++ < 40000) {
+                if (((DominoTable) world.table).standAt(p[1].equals("both"), list.w, list.h)) break;
+                world.table.standPlay(0);
+                step();
+            }
+            System.out.println(String.format("%7.2fs  %s", time, world.table.stands()));
         } else if (c.equals("draughtsmove")) {
             // draughtsmove AHEAD: a move of hers, as one who looks so far would make it, by touches
             System.out.println(String.format("%7.2fs  %s", time, world.standTablePlay(Integer.parseInt(p[1]))));
@@ -620,7 +633,7 @@ public final class Stand implements World.Host {
             // draughtssquare NAME...: her finger on squares by their names (c3), each touched where it is in the frame
             for (int k = 1; k < p.length; k++) {
                 float[] xy = new float[2];
-                if (world.table != null && world.table.standWhere(p[k], xy)) {
+                if (world.table != null && ((DraughtsTable) world.table).standWhere(p[k], xy)) {
                     world.touch(World.DOWN, 0, xy[0], xy[1]);
                     world.touch(World.UP, 0, xy[0], xy[1]);
                 }

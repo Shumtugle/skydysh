@@ -48,7 +48,9 @@ final class Badges {
     static final int LIGHTS = 39;
     /** A game on a board: a square of squares, every other one filled, a man on it. */
     static final int BOARD = 40;
-    static final int COUNT = 41, CELLS = 7, SIZE = 160;
+    /** The dominoes: a bone, a line across its middle, a one and a three on it. */
+    static final int DOMINOES = 41;
+    static final int COUNT = 42, CELLS = 7, SIZE = 160;
     // the pane's edge, and how much of it the sign takes up, as parts of half a cell
     private static final float PANE = 0.8f, SIGN = 0.45f;
 
@@ -239,6 +241,13 @@ final class Badges {
                 float legs = Math.min(box(x, y, -0.6f, -0.5f, 0.07f, 0.12f), box(x, y, 0.6f, -0.5f, 0.07f, 0.12f));
                 float gap = box(x, y, 0f, -0.04f, 0.46f, 0.035f);
                 return Math.min(Math.max(min(back, arms, seat), -gap), legs);
+            }
+            case DOMINOES: {
+                float q = 0.819f, w = 0.574f, a = x * q + y * w, b = y * q - x * w;
+                float bone = rbox(a, b, 0f, 0f, 0.42f, 0.84f, 0.1f);
+                float marks = min(box(a, b, 0f, 0f, 0.34f, 0.035f), circle(a, b, 0f, 0.42f, 0.1f), circle(a, b, 0f, -0.42f, 0.1f));
+                marks = min(marks, circle(a, b, -0.21f, -0.21f, 0.1f), circle(a, b, 0.21f, -0.63f, 0.1f));
+                return Math.max(bone, -marks);
             }
             case BOARD: {
                 float edge = Math.max(rbox(x, y, 0f, 0f, 0.8f, 0.8f, 0.08f), -box(x, y, 0f, 0f, 0.69f, 0.69f)), dark = 9f;

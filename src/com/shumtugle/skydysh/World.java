@@ -13,7 +13,7 @@ package com.shumtugle.skydysh;
  */
 final class World {
     static final int W = 274;                // frame units across; the height follows the screen
-    static final String VERSION = "1.6.55";    // shown on screen; keep in step with versionName
+    static final String VERSION = "1.6.56";    // shown on screen; keep in step with versionName
     static final int DOWN = 0, MOVE = 1, UP = 2, BACK = 3, LEFT = 4;
 
     /** What the world may ask of the phone. */
@@ -1664,6 +1664,18 @@ final class World {
             }
             return;
         }
+        // on the way up to the dominoes: only the way past it, or the pause
+        if (invite != null && dispatch == null && !paused && type != LEFT) {
+            if (type == BACK || type == DOWN && id == 0 && Rink.onSkip(x, y, W)) {
+                host.sound(Synth.TOCK, 0.3f, 1.1f);
+                host.buzz(20);
+                upToTable();
+            } else if (type == DOWN && onButton(x, y, pauseX(), pauseY())) {
+                paused = true;
+                letGoAll();
+            }
+            return;
+        }
         // at the line: the fingers are the match's; the way back, or the key past it, off the line
         if (dartsOn() && type != LEFT) {
             if (type == BACK || type == DOWN && id == 0 && Rink.onSkip(x, y, W)) {
@@ -1848,7 +1860,11 @@ final class World {
                     makeBox();
                 } else if (c == Dispatch.DRAUGHTS) {
                     // the draughts: the board over the room once the walls have drawn back
-                    tableNext = true;
+                    tableNext = DRAUGHTS;
+                } else if (c == Dispatch.DOMINOES) {
+                    tableNext = DOMINOES;
+                } else if (c == Dispatch.GAMES) {
+                    dispatch.then(gamesChoice(), storyPicks);
                 } else if (c == Dispatch.STOCK) {
                     // the stock on its own: a new floor over the room once the walls have drawn back
                     stockNext = true;
@@ -2836,9 +2852,10 @@ final class World {
                 } else if (chuteNext) {
                     chuteNext = false;
                     openChute();
-                } else if (tableNext) {
-                    tableNext = false;
-                    openTable(true);
+                } else if (tableNext >= 0) {
+                    int k = tableNext;
+                    tableNext = -1;
+                    openTable(k, true);
                 } else if (yardNext) {
                     yardNext = false;
                     startCrane(true);
@@ -3040,7 +3057,7 @@ final class World {
         arcadeHall(dt);
         rinkHall(dt);
         storeHall(dt);
-        archiveHall(dt);
+        tableHall(dt);
         violetWatch(dt);
         if (violetT >= 0f && (violetT += dt) > VIOLET_FROM + VIOLET_FOR) violetT = -1f;
         // the arcade's broken machine: its screen's hiss, louder the nearer she is
@@ -3373,7 +3390,7 @@ final class World {
     static final float SWAP = 0.3f;          // the dark coming down at a door, and lifting again
     static final int TO_HALL = 1, TO_CABIN = 2, TO_ROOF = 3, TO_STREET = 4, TO_YARD = 5, TO_HOME = 6, TO_CONCERT = 7, TO_SECRET = 8, TO_LOBBY = 9, TO_TOWER = 10,
             TO_COLLIDER = 11, TO_LOBBY_UP = 12, TO_OLD = 13, TO_ARCHIVE = 14, TO_STOCK = 15, TO_SHOW = 16, TO_JUMP = 17,
-            TO_MACHINE = 18, TO_SECRET_BACK = 19, TO_ARCADE = 20, TO_RINK = 21, TO_STORE = 22, TO_STAIR_UP = 23, TO_STAIR_DOWN = 24;
+            TO_MACHINE = 18, TO_SECRET_BACK = 19, TO_ARCADE = 20, TO_RINK = 21, TO_STORE = 22, TO_STAIR_UP = 23, TO_STAIR_DOWN = 24, TO_DOMINO = 25;
     /** The place indoors she is in; null out of doors. */
     Indoors indoors;
     private float swapT = -1f;
@@ -4280,7 +4297,7 @@ final class World {
             if (city.liftNear(dx, dz, 0f, 10f, liftOf, houseOf, true) && City.townHall(houseOf[0], houseOf[1])) {
                 indoors = Rooms.townHall(houseOf);
                 indoors.enter(r, false);
-                float u = Rooms.TH_GALLERY_U, v = Rooms.STAIR_V0 - 1f;
+                float u = Rooms.TH_GALLERY_U, v = Rooms.STAIR_V0 + 2.6f;
                 r.put(indoors.wx(u, v), Indoors.FLOOR + Rooms.GALLERY, indoors.wz(u, v), indoors.heading(0f, -1f));
             } else {
                 r.put(dx, City.WALK_TOP, dz - 3f, (float) Math.PI);
@@ -5568,7 +5585,7 @@ final class World {
 
     // ---- errands: a sign touched, she goes where it says by herself ----
     static final int NO_ERRAND = 0, ERRAND_CLIMB = 1, ERRAND_UP = 2, ERRAND_DOWN = 3, ERRAND_DRIVE = 4, ERRAND_THROUGH = 5, ERRAND_SOFA = 6,
-            ERRAND_FLY = 8, ERRAND_SEAT = 9, ERRAND_PASSENGER = 10, ERRAND_BOX = 11, ERRAND_STAIR = 12, ERRAND_BOARD = 13;
+            ERRAND_FLY = 8, ERRAND_SEAT = 9, ERRAND_PASSENGER = 10, ERRAND_BOX = 11, ERRAND_STAIR = 12, ERRAND_BOARD = 13, ERRAND_SOFIA = 14;
     private boolean errandIn;                  // through a house: she has been inside
     static final int MARK_PICKUP = 4;          // a sign's kind beside the town's (see City.marks)
     static final int MARK_SOFA = 7;            // the sign over home's sofa
@@ -5659,6 +5676,7 @@ final class World {
     static final int MARK_BOOK = 9;            // the sign over the green brum's book
     static final int MARK_CHAIR = 10;          // the sign over her chair in the concert hall
     static final int MARK_STAIR = 16;          // the sign at the winding stair in the old flat and the hall over it
+    static final int MARK_SOFIA = 18;          // the sign over Sofia's little table, or the dominoes', no job on
     static final int MARK_BOARD = 17;          // the sign over the draughts on the archive's counter
     static final int MARK_HALL_LIFT = 11;      // the sign over the lift's doors in the town hall's hall
     static final int MARK_PASSENGER = 12;      // the sign over a helicopter someone else flies: a seat beside him
@@ -5708,14 +5726,27 @@ final class World {
             sz = stairAt[1];
             pic = in.oldFlat ? Badges.UP : Badges.DOWN;
             kind = MARK_STAIR;
-        } else if (in.archive && table != null && !tableOn) {
-            sx = in.wx(DraughtsTable.U, DraughtsTable.V);
-            sz = in.wz(DraughtsTable.U, DraughtsTable.V);
-            pic = Badges.BOARD;
-            kind = MARK_BOARD;
         } else return;
+        roomSign(d, sx, Indoors.FLOOR + ROOM_SIGN_Y, sz, pic, kind);
+    }
+
+    /** The sign of the room's table game: over the archive's board; over Sofia's little table, or, she up there, over the dominoes. */
+    private void tableSign(DrawList d) {
+        Indoors in = indoors;
+        if (in == null || table == null || tableOn || invite != null || swapT >= 0f || paused || d.badgeN >= DrawList.BADGE_MAX - 3 || shownN >= 16) return;
+        if (tableKind == DRAUGHTS) roomSign(d, in.wx(DraughtsTable.U, DraughtsTable.V), Indoors.FLOOR + ROOM_SIGN_Y, in.wz(DraughtsTable.U, DraughtsTable.V), Badges.BOARD, MARK_BOARD);
+        else if (sofiaUp) {
+            // (up there with it, not seen through the floor)
+            if (runner.y > Indoors.FLOOR + Rooms.GALLERY - 0.5f)
+                roomSign(d, in.wx(DominoTable.u(in), DominoTable.V), Indoors.FLOOR + Rooms.GALLERY + 1.9f, in.wz(DominoTable.u(in), DominoTable.V), Badges.DOMINOES, MARK_SOFIA);
+        } else if (runner.y < Indoors.FLOOR + 1f)
+            roomSign(d, in.wx(-in.side * Rooms.TABLE_U, in.deskV), Indoors.FLOOR + 2.1f, in.wz(-in.side * Rooms.TABLE_U, in.deskV), Badges.DOMINOES, MARK_SOFIA);
+    }
+
+    /** A sign in a room at (sx, sy, sz), and where it is kept for the finger. */
+    private void roomSign(DrawList d, float sx, float sy, float sz, int pic, int kind) {
         float bob = 0.08f * (float) Math.sin(time * 2.2f + 2f);
-        if (!d.project(sx, Indoors.FLOOR + ROOM_SIGN_Y + bob, sz, markAt) || markAt[2] < 0.5f) return;
+        if (!d.project(sx, sy + bob, sz, markAt) || markAt[2] < 0.5f) return;
         if (markAt[0] < -20f || markAt[0] > W + 20f || markAt[1] < -20f || markAt[1] > h + 20f) return;
         float size = Math.max(9f, Math.min(18f, W * 1.6f * 0.75f / markAt[2]));
         boolean mine = errand != NO_ERRAND && Math.abs(errandX - sx) < 0.1f && Math.abs(errandZ - sz) < 0.1f;
@@ -5753,7 +5784,7 @@ final class World {
         int sgn = signAt(x, y);
         if (sgn < 0 || indoors == null) return sgn;
         int kind = (int) shown[sgn * 10 + 9];
-        return kind == MARK_SOFA || kind == MARK_BOOK || kind == MARK_CHAIR || kind == MARK_HALL_LIFT || kind == MARK_CONSOLE || kind == MARK_STAIR || kind == MARK_BOARD ? sgn : -1;
+        return kind == MARK_SOFA || kind == MARK_BOOK || kind == MARK_CHAIR || kind == MARK_HALL_LIFT || kind == MARK_CONSOLE || kind == MARK_STAIR || kind == MARK_BOARD || kind == MARK_SOFIA ? sgn : -1;
     }
 
     /** For the desktop stand: a touch on the sign of a kind (see MARK_...), if it is there. */
@@ -5877,6 +5908,13 @@ final class World {
             Winder.before(indoors, indoors.oldFlat, 1.75f, stairAt);
             r.lead(stairAt[0], stairAt[1], stairAt[2]);
             errand = ERRAND_STAIR;
+        } else if (kind == MARK_SOFIA) {
+            Indoors in = indoors;
+            if (in == null || tableHere() != DOMINOES) return;
+            // up to the folders' table before Sofia, or, she up there, to the chair across from her
+            if (sofiaUp) r.lead(in.wx(DominoTable.u(in), DominoTable.V - DominoTable.HER_B + 0.7f), in.wz(DominoTable.u(in), DominoTable.V - DominoTable.HER_B + 0.7f), in.heading(0f, -1f));
+            else r.lead(in.wx(in.deskU + in.side * SOFIA_STAND, in.deskV), in.wz(in.deskU + in.side * SOFIA_STAND, in.deskV), in.heading(-in.side, 0f));
+            errand = ERRAND_SOFIA;
         } else if (kind == MARK_BOARD) {
             if (indoors == null || !indoors.archive || table == null) return;
             // up to the counter, before the board: the game begins once she is there
@@ -5980,7 +6018,20 @@ final class World {
                 } else if (arrived) {
                     errand = NO_ERRAND;
                     r.stopLead();
-                    openTable(false);
+                    openTable(DRAUGHTS, false);
+                } else if (!r.led()) errand = NO_ERRAND;
+                break;
+            case ERRAND_SOFIA:
+                if (tableHere() != DOMINOES) {
+                    errand = NO_ERRAND;
+                    r.stopLead();
+                } else if (arrived) {
+                    errand = NO_ERRAND;
+                    r.stopLead();
+                    letGo();
+                    // up there already, or having been asked once: only the dark between; else asked, and up together
+                    if (sofiaUp || host.loadInt(SAVE_ASKED) > 0) go(TO_DOMINO);
+                    else invite = new Invite();
                 } else if (!r.led()) errand = NO_ERRAND;
                 break;
             case ERRAND_STAIR:
@@ -6273,6 +6324,9 @@ final class World {
                 indoors.enter(r, false);
                 if (herd != null) herd.inHall();
                 foundSecret();
+                break;
+            case TO_DOMINO:
+                upToTable();
                 break;
             case TO_STAIR_UP:
                 // up out of the flat: out of the hall's floor
@@ -7277,80 +7331,136 @@ final class World {
         return true;
     }
 
-    // ---- the draughts on the archive's counter, played there or from home's list (see DraughtsTable) ----
+    // ---- the table games: the draughts on the archive's counter, the dominoes on the town hall's
+    // upper floor; played there or from home's list, the same game in both (see Tabletop) ----
+    static final int DRAUGHTS = 0, DOMINOES = 1;
+    /** Each one's name among what is kept, and in the words. */
+    private static final String[] TABLES = {"draughts", "dominoes"};
 
-    /** The board with the game on it: while she is in the archive, or plays from home; whether she is at it. */
-    DraughtsTable table;
+    /** The game on the table before her: while she is in its room, or plays from home; which; whether she is at it. */
+    Tabletop table;
+    int tableKind;
     boolean tableOn;
-    private boolean tableSolo, tableNext;
+    private boolean tableSolo;
+    private int tableNext = -1;
     private Indoors tableRoom;
-    static final String SAVE_TABLE = "draughts", SAVE_TABLE_LEVEL = "draughtslevel", SAVE_TABLE_GAMES = "draughtsgames";
-    /** Where she stands to it, so far before the board's middle. */
-    private static final float TABLE_STAND = 0.78f;
+    /** Where she stands to the archive's board, so far before its middle; to the folders' table, so far before Sofia. */
+    private static final float TABLE_STAND = 0.78f, SOFIA_STAND = 1.65f;
+    /** Sofia has asked her up once; Sofia is up there still, till she goes out of the hall; on their way up. */
+    static final String SAVE_ASKED = "dominoes.asked";
+    private boolean sofiaUp;
+    Invite invite;
 
-    /** The board as it was left: the game on it to go on with, or a new one. */
-    private DraughtsTable laidTable() {
-        int games = host.loadInt(SAVE_TABLE_GAMES);
-        DraughtsTable t = new DraughtsTable(0xD4A6L + games * 0x9E3779B97F4A7C15L, host.loadInt(SAVE_TABLE_LEVEL));
-        int[] k = new int[5];
-        for (int q = 0; q < k.length; q++) k[q] = host.loadInt(SAVE_TABLE + q);
+    /** A game as it was left: to go on with, or a new one. */
+    private Tabletop laidTable(int kind) {
+        String name = TABLES[kind];
+        int games = host.loadInt(name + "games"), level = host.loadInt(name + "level");
+        long seed = 0xD4A6L + kind * 977L + games * 0x9E3779B97F4A7C15L;
+        Tabletop t = kind == DOMINOES ? new DominoTable(seed, level) : new DraughtsTable(seed, level);
+        int[] k = new int[t.kept().length];
+        for (int q = 0; q < k.length; q++) k[q] = host.loadInt(name + q);
         if (!t.take(k)) t.fresh(games % 2 == 0);
         return t;
     }
 
     private void saveTable() {
         int[] k = table.kept();
-        for (int q = 0; q < k.length; q++) host.saveInt(SAVE_TABLE + q, k[q]);
+        for (int q = 0; q < k.length; q++) host.saveInt(TABLES[tableKind] + q, k[q]);
     }
 
-    /** A frame in the archive, no job there: the board on the counter, David at it. */
-    private void archiveHall(float dt) {
-        boolean there = indoors != null && indoors.archive && archive == null;
-        if (there && table == null) table = laidTable();
-        else if (!there && table != null && !tableOn) table = null;
+    /** Which game the room she is in has for her now, no job there: -1 none. */
+    private int tableHere() {
+        Indoors in = indoors;
+        if (in == null) return -1;
+        if (in.archive && archive == null) return DRAUGHTS;
+        return in.townHall && free && passed(2) ? DOMINOES : -1;
+    }
+
+    /** A frame in a room with a table game: it on its table; Sofia and she on their way up to theirs. */
+    private void tableHall(float dt) {
+        int here = tableHere();
+        if (indoors == null || !indoors.townHall) {
+            sofiaUp = false;
+            invite = null;
+        }
+        if (here >= 0 && (table == null || !tableOn && tableKind != here)) {
+            tableKind = here;
+            table = laidTable(here);
+        } else if (here < 0 && table != null && !tableOn) table = null;
         if (table != null && !tableOn && !paused && dispatch == null) table.idle(dt);
+        if (invite != null) {
+            runner.held = runner.hidden = true;
+            if (!paused && dispatch == null) invite.update(dt);
+            if (invite.gone) upToTable();
+        }
     }
 
-    /** She is at the board: from the counter, or (solo) from home's list, the archive's counter before her all the same. */
-    private void openTable(boolean solo) {
+    /** At the dominoes, she and Sofia, however they came: the game. */
+    private void upToTable() {
+        invite = null;
+        runner.held = runner.hidden = false;
+        sofiaUp = true;
+        host.saveInt(SAVE_ASKED, 1);
+        Indoors in = indoors;
+        float u = DominoTable.u(in), v = DominoTable.V - DominoTable.HER_B + 0.75f;
+        runner.put(in.wx(u, v), Indoors.FLOOR + Rooms.GALLERY, in.wz(u, v), in.heading(0f, -1f));
+        openTable(DOMINOES, false);
+    }
+
+    /** She is at the table: in its room, or (solo) from home's list, the same table before her all the same. */
+    private void openTable(int kind, boolean solo) {
         tableSolo = solo;
-        if (table == null) table = laidTable();
+        if (table == null || tableKind != kind) {
+            tableKind = kind;
+            table = laidTable(kind);
+        }
         table.left = false;
-        tableRoom = solo ? Rooms.archive(City.archiveDoorX(), City.archiveWallZ()) : indoors;
+        tableRoom = !solo ? indoors : kind == DOMINOES ? townHallRoom() : Rooms.archive(City.archiveDoorX(), City.archiveWallZ());
         tableOn = true;
+        swapT = -1f;
         letGo();
         host.sound(Synth.TOCK, 0.35f, 0.9f);
         host.buzz(20);
     }
 
+    /** The town hall's hall, she not in it. */
+    private Indoors townHallRoom() {
+        float dx = (City.TOWNHALL_I + 0.5f) * City.CELL, dz = City.TOWNHALL_J * City.CELL + City.FRONT - 1.5f;
+        float[] lift = new float[liftOf.length], house = new float[houseOf.length];
+        city.liftNear(dx, dz, 0f, 10f, lift, house, true);
+        return Rooms.townHall(house);
+    }
+
     /** The game a step on: its sounds; over, the report; gone back from, kept as it stands. */
     private void tableStep(float dt) {
-        DraughtsTable t = table;
+        Tabletop t = table;
         t.update(dt);
+        if (tableRoom.townHall) Rooms.townHallStep(tableRoom, dt, runner);
         int heard = t.heard();
-        if ((heard & DraughtsTable.UP) != 0) host.sound(Synth.TOCK, 0.14f, 1.9f);
-        if ((heard & DraughtsTable.SET) != 0) {
-            host.sound(Synth.TOCK, 0.5f, 1.25f);
+        if ((heard & Tabletop.UP) != 0) host.sound(Synth.TOCK, 0.14f, 1.9f);
+        if ((heard & Tabletop.SET) != 0) {
+            host.sound(Synth.TOCK, 0.5f, tableKind == DOMINOES ? 1.6f : 1.25f);
             host.buzz(12);
-            saveTable();
         }
-        if ((heard & DraughtsTable.TOOK) != 0) host.sound(Synth.TOCK, 0.4f, 0.75f);
-        if ((heard & DraughtsTable.CROWNED) != 0) host.sound(Synth.CHIME, 0.35f, 1.5f);
-        if ((heard & DraughtsTable.WRONG) != 0) {
+        if ((heard & (Tabletop.SET | Tabletop.UP)) != 0) saveTable();
+        if ((heard & Tabletop.TOOK) != 0) host.sound(Synth.TOCK, 0.4f, 0.75f);
+        if ((heard & Tabletop.CROWNED) != 0) host.sound(Synth.CHIME, 0.35f, 1.5f);
+        if ((heard & Tabletop.WRONG) != 0) {
             host.sound(Synth.TOCK, 0.3f, 0.5f);
             host.buzz(30);
         }
         if (t.done()) {
             saveTable();
-            host.saveInt(SAVE_TABLE_GAMES, host.loadInt(SAVE_TABLE_GAMES) + 1);
-            host.saveInt(SAVE_TABLE_LEVEL, Math.max(0, Math.min(DraughtsTable.LEVELS - 1, t.level + t.ended)));
+            String name = TABLES[tableKind];
+            host.saveInt(name + "games", host.loadInt(name + "games") + 1);
+            host.saveInt(name + "level", Math.max(0, Math.min(t.levels() - 1, t.level + t.ended)));
             letGo();
             host.sound(Synth.CHIME, 0.4f, t.ended > 0 ? 1.2f : 0.75f);
             if (t.ended > 0) {
                 like(Dispatch.CRATES_LIKES, WIN_HEARTS / 2);
                 saveLikes();
             }
-            encore = new Encore(Encore.DRAUGHTS, Dispatch.draughted(t.ended, (t.made + 1) / 2));
+            encore = new Encore(tableKind == DOMINOES ? Encore.DOMINOES : Encore.DRAUGHTS, t.report());
         } else if (t.left) {
             saveTable();
             boolean solo = tableSolo;
@@ -7368,7 +7478,7 @@ final class World {
         letGo();
     }
 
-    /** The frame while she is at the board: the archive's counter from her place at it, David across it. */
+    /** The frame while she is at the table, the one she plays across it. */
     private void drawTable(DrawList d) {
         java.util.Arrays.fill(d.flat, 0);
         if (flatPx == null || flatPx.a != d.flat) flatPx = new Px(d.w, d.h, d.flat);
@@ -7376,14 +7486,14 @@ final class World {
         d.hudRows = 0;
         Indoors in = tableRoom;
         in.light(d);
-        DraughtsTable.light(d, in);
-        float focal = DraughtsTable.eye(in, eyeNow, W);
+        table.light(d, in);
+        float focal = table.eye(in, eyeNow, W);
         camIn(d, eyeNow, focal, false);
         in.draw(d);
+        if (in.townHall) Rooms.townHallFolk(d, in, time + table.clock, false, false, handsAt);
         table.draw(d, in, true);
-        table.david(d, in, true);
-        table.flat(f, W, h, Lang.lines("darts.her", 0, null)[0], Lang.lines("draughts.his", 0, null)[0], Lang.lines("draughts.how", 0, null),
-                Lang.lines("draughts.must", 0, null)[0], Lang.lines("draughts.sure", 0, null)[0], host.loadInt(SAVE_TABLE_GAMES) == 0 && table.made < 4);
+        table.other(d, in, true);
+        table.flat(f, W, h, host.loadInt(TABLES[tableKind] + "games") == 0);
         if (encore != null) encore.draw(f, Lang.lines("encore.again", 0, null)[0], Lang.lines("encore.home", 0, null)[0]);
         hearts.draw(f, W, h, false);
         nightFlat(f);
@@ -7393,20 +7503,19 @@ final class World {
         d.tube[0] = d.tube[2] = 0f;
     }
 
-    /** For the desktop stand: the draughts on their own opened at once (level: David so good; less than nothing, as kept). */
-    void standTable(int level) {
+    /** For the desktop stand: a table game on its own opened at once (level: the other so good; less than nothing, as kept). */
+    void standTable(int kind, int level) {
         if (encore != null) encoreClear();
-        if (level >= 0) host.saveInt(SAVE_TABLE_LEVEL, level);
+        if (level >= 0) host.saveInt(TABLES[kind] + "level", level);
         dispatch = null;
-        openTable(true);
+        openTable(kind, true);
     }
 
-    /** For the desktop stand: a move of hers, as one who looks so far would make it; how the game stands. */
-    String standTablePlay(int ahead) {
-        if (table == null) return "no board";
-        boolean went = tableOn && table.standPlay(ahead);
-        return "draughts: " + (went ? "moved" : "not her turn") + ", made " + table.made + ", state " + table.state + ", white " + table.game.count(true) + " black "
-                + table.game.count(false) + ", ended " + table.ended + ", level " + table.level;
+    /** For the desktop stand: a move of hers, as one who plays so well would make it; how the game stands. */
+    String standTablePlay(int good) {
+        if (table == null) return "no table";
+        boolean went = tableOn && table.standPlay(good);
+        return (went ? "moved; " : "") + table.stands();
     }
 
     /** Whether a match of darts is on, she at the line. */
@@ -8728,8 +8837,9 @@ final class World {
         }
         // the stories won, each to be played again from its beginning: by name in the list while
         // the list has room for them all, the newest at the top; past that, on a screen of their own
-        int won = 0, rest = ((kindsWon & (1 << 7)) != 0 ? 1 : 0) + ((kindsWon & (1 << 3)) != 0 ? 1 : 0) + ((kindsWon & (1 << 4)) != 0 ? 1 : 0)
-                + ((kindsWon & (1 << 15)) != 0 ? 1 : 0) + ((kindsWon & (1 << 16)) != 0 ? 1 : 0) + ((kindsWon & (1 << 8)) != 0 ? 1 : 0);
+        java.util.ArrayList<String> played = new java.util.ArrayList<String>();
+        games(played, new java.util.ArrayList<Integer>(), true);
+        int won = 0, rest = played.size();
         for (int k = 1; k <= KINDS; k++) {
             if (!game(k) && (kindsWon & (1 << k)) != 0) won++;
             if (game(k) && ((kindsWon & (1 << k)) != 0 || k == next || (kindsSkipped & (1 << k)) != 0)) rest++;
@@ -8744,40 +8854,7 @@ final class World {
             l.add(Lang.lines("list.stories", 0, null)[0]);
             p.add(Dispatch.STORIES);
         }
-        if ((kindsWon & (1 << 7)) != 0) {
-            l.add(Lang.lines("kind.panel", 0, null)[0]);
-            p.add(Dispatch.SOLO);
-        }
-        // the night drive test again, once won
-        if (testWon) {
-            l.add(Lang.lines("kind.drivetest", 0, null)[0]);
-            p.add(Dispatch.DRIVETEST);
-        }
-        // the stock's crates, once the delivery is done: a new floor each time
-        if ((kindsWon & (1 << 3)) != 0) {
-            l.add(Lang.lines("kind.crates", 0, null)[0]);
-            p.add(Dispatch.STOCK);
-        }
-        // the charge's box, once the pass is opened: a new one each time
-        if ((kindsWon & (1 << 4)) != 0) {
-            l.add(Lang.lines("kind.box", 0, null)[0]);
-            p.add(Dispatch.BOX);
-        }
-        // the draughts on the archive's counter, once the archive's job is done: the same game, no way to go
-        if ((kindsWon & (1 << 8)) != 0) {
-            l.add(Lang.lines("kind.draughts", 0, null)[0]);
-            p.add(Dispatch.DRAUGHTS);
-        }
-        // the arcade's coin chute, once its machine is mended: a new one each time
-        if ((kindsWon & (1 << 15)) != 0) {
-            l.add(Lang.lines("kind.chute", 0, null)[0]);
-            p.add(Dispatch.CHUTE);
-        }
-        // a game on the rink, once its job is done or put by: the black brum a little other each time
-        if (passed(16)) {
-            l.add(Lang.lines("kind.hockey", 0, null)[0]);
-            p.add(Dispatch.HOCKEY);
-        }
+        games(l, p, true);
         for (int k = KINDS; k >= 1; k--) {
             boolean by = (kindsSkipped & (1 << k)) != 0;
             if (!game(k) || (kindsWon & (1 << k)) == 0 && k != next && !by) continue;
@@ -8790,6 +8867,61 @@ final class World {
         int[] out = new int[p.size()];
         for (int k = 0; k < out.length; k++) out[k] = p.get(k);
         return withFree(out);
+    }
+
+    /**
+     * The games there are no way to go to, each once it has been met with in the town: added to the
+     * list by name while they are few (short), or as one line, the games, with a screen of their own.
+     */
+    private void games(java.util.ArrayList<String> l, java.util.ArrayList<Integer> p, boolean small) {
+        java.util.ArrayList<String> name = new java.util.ArrayList<String>();
+        java.util.ArrayList<Integer> pick = new java.util.ArrayList<Integer>();
+        game(name, pick, (kindsWon & (1 << 7)) != 0, "kind.panel", Dispatch.SOLO);
+        // the night drive test again, once won
+        game(name, pick, testWon, "kind.drivetest", Dispatch.DRIVETEST);
+        // the stock's crates, once the delivery is done; the charge's box, once the pass is open; the
+        // arcade's coin chute, once its machine is mended: a new one each time
+        game(name, pick, (kindsWon & (1 << 3)) != 0, "kind.crates", Dispatch.STOCK);
+        game(name, pick, (kindsWon & (1 << 4)) != 0, "kind.box", Dispatch.BOX);
+        game(name, pick, (kindsWon & (1 << 15)) != 0, "kind.chute", Dispatch.CHUTE);
+        // the dominoes with Sofia, once the folder is back at the town hall; the draughts with David, once the archive's job is done
+        game(name, pick, (kindsWon & (1 << 2)) != 0, "kind.dominoes", Dispatch.DOMINOES);
+        game(name, pick, (kindsWon & (1 << 8)) != 0, "kind.draughts", Dispatch.DRAUGHTS);
+        // a game on the rink, once its job is done or put by: the black brum a little other each time
+        game(name, pick, passed(16), "kind.hockey", Dispatch.HOCKEY);
+        if (small && name.size() > GAMES_SHOWN) {
+            l.add(Lang.lines("list.games", 0, null)[0]);
+            p.add(Dispatch.GAMES);
+            return;
+        }
+        l.addAll(name);
+        p.addAll(pick);
+    }
+
+    /** So many games stand in the list by name; more have a screen of their own. */
+    private static final int GAMES_SHOWN = 2;
+
+    private static void game(java.util.ArrayList<String> name, java.util.ArrayList<Integer> pick, boolean met, String key, int which) {
+        if (!met) return;
+        name.add(Lang.lines(key, 0, null)[0]);
+        pick.add(which);
+    }
+
+    /** The games on a screen of their own, and the way back to the list; the picks as the stories' are. */
+    private String[] gamesChoice() {
+        java.util.ArrayList<String> l = new java.util.ArrayList<String>(java.util.Arrays.asList(Lang.lines("games.head", 0, null)));
+        java.util.ArrayList<Integer> p = new java.util.ArrayList<Integer>();
+        for (int k = 0; k < l.size(); k++) p.add(-1);
+        l.add("");
+        p.add(-1);
+        games(l, p, false);
+        l.add("");
+        p.add(-1);
+        l.add(Lang.lines("list.back", 0, null)[0]);
+        p.add(Dispatch.TO_LIST);
+        storyPicks = new int[p.size()];
+        for (int k = 0; k < storyPicks.length; k++) storyPicks[k] = p.get(k);
+        return l.toArray(new String[0]);
     }
 
     /**
@@ -9408,7 +9540,8 @@ final class World {
         else if (k == Encore.BOX) openBox();
         else if (k == Encore.STOCK) openStock();
         else if (k == Encore.PANEL) openSolo();
-        else if (k == Encore.DRAUGHTS) openTable(away);
+        else if (k == Encore.DRAUGHTS) openTable(DRAUGHTS, away);
+        else if (k == Encore.DOMINOES) openTable(DOMINOES, away);
     }
 
     /** Enough: the screen in her head, the list on it. */
@@ -11779,6 +11912,9 @@ final class World {
         else if (chuteOn()) {
             Arcade.eye(indoors, eyeNow);
             camIn(d, eyeNow, W * 1.2f, false);
+        } else if (invite != null) {
+            invite.eye(indoors, eyeNow);
+            camIn(d, eyeNow, W * invite.lens(), false);
         } else if (dartsOn()) {
             camIn(d, eyeNow, darts.eye(indoors, eyeNow, W, h), false);
         } else if (rinkOn()) {
@@ -11820,7 +11956,10 @@ final class World {
             if (indoors.townHall) {
                 // the hall's people; the red folder lies on the little table till she takes it up,
                 // and the one she brings is laid there; never in the people's hands
-                Rooms.townHallFolk(d, indoors, time, false, handsAt);
+                Rooms.townHallFolk(d, indoors, time, false, !sofiaUp && invite == null, handsAt);
+                if (table != null) table.draw(d, indoors, false);
+                if (table != null && sofiaUp) table.other(d, indoors, false);
+                if (invite != null) invite.draw(d, indoors, time);
                 float face = indoors.heading(indoors.side, 0f) + (float) Math.PI;
                 if (archive != null && archive.waiting()) Archive.folderFlat(d, handsAt[0], handsAt[1], handsAt[2], face);
                 else if (folder != null && folder.passing() >= 0f) {
@@ -11841,7 +11980,7 @@ final class World {
             Rooms.archiveFolk(d, indoors, time, archive != null && archive.dutyUp(), table == null, handsAt);
             if (table != null) {
                 table.draw(d, indoors, false);
-                table.david(d, indoors, false);
+                table.other(d, indoors, false);
             }
             float pass = archive != null ? archive.passing() : -1f;
             if (pass >= 0f) {
@@ -11950,6 +12089,11 @@ final class World {
         beatsFlat(f);
         speedFlat(f);
         hearts.draw(f, W, h, free && dispatch == null);
+        // asked up to the dominoes: the word, the way past it
+        if (dispatch == null && invite != null) {
+            if (invite.speaks()) caption(f, "dominoes.ask");
+            Rink.skipKey(f, W);
+        }
         // at the warehouse's line: the match's score, her sight, the way past it
         if (dispatch == null && dartsOn()) {
             String end = darts.winner == Darts.HER ? "darts.won" : darts.winner == Darts.ANNA ? "darts.lost" : "darts.drawn";
@@ -11968,6 +12112,7 @@ final class World {
             sofaSign(d);
             bookSign(d);
             roomSign(d);
+            tableSign(d);
             buttons(d);
         }
         // the arcade's machine played: the whole frame its, over everything of the game's own

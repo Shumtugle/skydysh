@@ -1,0 +1,41 @@
+# The dominoes on their own, from home's list: the table from her place, Sofia across it; moves of
+# hers, Sofia's hand; the line grown and wrapped; the game played out, the report
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+restart
+sofa
+wait 2
+dominoes 0
+wait 0.4
+shot d0
+draughtsmove 2
+wait 0.2
+shot d1
+wait 1.6
+shot d2
+wait 0.4
+shot d3
+wait 2
+draughtsmove 2
+wait 3
+draughtsmove 2
+wait 3
+draughtsmove 2
+wait 3
+draughtsmove 2
+wait 3
+shot d4
+draughtsmove 2
+wait 3
+draughtsmove 2
+wait 3
+draughtsmove 2
+wait 3
+draughtsmove 2
+wait 3
+shot d5
+draughtsgame 4
+wait 0.5
+shot d6

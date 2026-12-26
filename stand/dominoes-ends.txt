@@ -1,0 +1,41 @@
+# The dominoes: a bone that goes at both ends taken up, the two lights; none that goes, the stock
+# and one drawn from it; gone back from to home's list, its games on a screen of their own
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 131070
+restart
+sofa
+wait 2
+shot e0
+dominoes 0
+wait 0.4
+dominoesat both
+wait 0.4
+shot e1
+draughtsmove 0
+wait 3
+dominoesat none
+wait 0.6
+shot e2
+draughtsmove 0
+wait 0.2
+shot e3
+wait 0.4
+shot e4
+back
+wait 1.5
+shot e5
+wait 4
+shot e6
+pick 102
+wait 5
+shot e7
+pick 101
+wait 1.5
+shot e8
+back
+wait 1
+draughts
+wait 0.5
+shot e9

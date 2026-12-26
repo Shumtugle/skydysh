@@ -1,0 +1,70 @@
+# Sofia asking her up: the sign over the folders' little table, the word, the way up and along the
+# gallery, the two at the table; gone back from, Sofia still up there; and the next time straight
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 2046
+restart
+free
+at 32 135.2 0
+wait 2.5
+where
+shot a0
+inroom 2.5 6.5
+face 1.57
+wait 0.5
+shot a1
+sign 18
+wait 2.5
+shot a2
+wait 1.6
+shot a3
+wait 1.5
+shot a4
+wait 1.8
+shot a5
+wait 1.6
+shot a6
+wait 1.8
+shot a7
+wait 1.6
+shot a8
+wait 1.6
+shot a9
+wait 1.5
+where
+shot b0
+wait 1.5
+shot b00
+back
+wait 0.6
+where
+shot b1
+stick 0 60
+wait 0.6
+stick off
+wait 0.5
+wait 0.6
+shot b2
+sign 18
+wait 3
+where
+shot b3
+back
+wait 0.5
+inroom 0 3
+face 3.14
+stick 0 -60
+wait 1.5
+stick off
+wait 1
+where
+at 32 135.2 0
+wait 2.5
+inroom 3.4 6.8
+face 1.57
+wait 0.4
+sign 18
+wait 3.5
+where
+shot b4

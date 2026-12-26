@@ -26,7 +26,9 @@ wait 2.5
 shot h3
 listsign
 wait 2.5
-pick 10
+pick 102
+wait 3
+pick 98
 wait 2
 shot h4
 panel 25
