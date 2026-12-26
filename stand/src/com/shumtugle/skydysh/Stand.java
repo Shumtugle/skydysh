@@ -600,6 +600,32 @@ public final class Stand implements World.Host {
             Pickup q = world.driving;
             if (q == null) System.out.println(String.format("%7.2fs  out of the wheel at once, at %.1f %.1f", time, world.runner.x, world.runner.z));
             else System.out.println(String.format("%7.2fs  at the wheel at %.1f %.1f, %d crates on", time, q.x, q.z, q.load));
+        } else if (c.equals("draughts")) {
+            // draughts [LEVEL]: the board from home's list, David so good
+            world.standTable(p.length > 1 ? Integer.parseInt(p[1]) : -1);
+            step();
+        } else if (c.equals("draughtsmove")) {
+            // draughtsmove AHEAD: a move of hers, as one who looks so far would make it, by touches
+            System.out.println(String.format("%7.2fs  %s", time, world.standTablePlay(Integer.parseInt(p[1]))));
+            step();
+        } else if (c.equals("draughtsgame")) {
+            // draughtsgame AHEAD: the game played out so to its end
+            int guard = 0;
+            while (world.table != null && world.tableOn && !world.table.done() && guard++ < 40000) {
+                world.table.standPlay(Integer.parseInt(p[1]));
+                step();
+            }
+            System.out.println(String.format("%7.2fs  %s", time, world.standTablePlay(0)));
+        } else if (c.equals("draughtssquare")) {
+            // draughtssquare NAME...: her finger on squares by their names (c3), each touched where it is in the frame
+            for (int k = 1; k < p.length; k++) {
+                float[] xy = new float[2];
+                if (world.table != null && world.table.standWhere(p[k], xy)) {
+                    world.touch(World.DOWN, 0, xy[0], xy[1]);
+                    world.touch(World.UP, 0, xy[0], xy[1]);
+                }
+                step();
+            }
         } else if (c.equals("inroom")) {
             // inroom U V: her put down in the room she is in, at (u, v) of its frame (across, in from its door)
             world.standInRoom(f(p[1]), f(p[2]));

@@ -150,6 +150,7 @@ final class Lang {
         EN.put("kind.crates", "Crates in the stock");
         EN.put("kind.box", "The box of four bolts");
         EN.put("kind.chute", "The coin chute");
+        EN.put("kind.draughts", "Draughts");
         EN.put("encore.again", "MORE");
         EN.put("encore.home", "ENOUGH");
         EN.put("report.chute", "The coin chute||The token is in the counter.||Touches: {n}. It could be done in {time}.|Time: {clock}||Touch to go on");
@@ -217,6 +218,7 @@ final class Lang {
         EN.put("fault.works", "WORKING");
         EN.put("fault.fill", "WIRES THROUGH EVERY SOCKET");
         EN.put("story.8", "#Documents to the archive|=What happened|The town hall stands on the main street, north of home: pale stone, a clock over the door, a flag on the roof. The town's archive is far off, in the north-east, at the very end of the town: a low grey house with a garden behind it.||The secretariat has made up a folder of documents, and the archive wants it today. Across the whole town is a long drive, so the town's helicopter waits on the town hall's roof. Its pilot is a brum of black brick.|=The job|Go into the town hall by its middle door. The hall is busy. The secretariat is on the left, through a door in a gilt frame: just inside it is a clerk's table, a red folder lying on it. Go up to it and take the folder.||Across the hall to the lift, on the right. Go up to the roof and get into the helicopter beside the pilot; he does the rest: in an arc over the town, across the whole of it.||Behind the archive is a garden, and in the garden a round pad. When you are down, take the folder to the archive's back door.");
+        EN.put("story.8.then", "=Now|The archive's door on the garden is open. David, the clerk on duty, keeps a board on his counter: play him at draughts. They are on the list at home too, no way to go.");
         EN.put("kind.9", "Skid");
         EN.put("brief.mend", "{kind}||Nothing takes off on one skid.||There is a pickup by the archive.|At the brums' workshop take|a new skid.|Bring it and put it on.||Then take the controls:|the helicopter goes|to the town hall's roof.||Touch to begin");
         EN.put("report.mend", "{kind}||The helicopter is on the town hall's roof.|It is yours now.||Time: {time}||Touch to go on");
@@ -326,6 +328,13 @@ final class Lang {
         EN.put("darts.won", "FREEDIE WINS");
         EN.put("darts.lost", "ANNA WINS");
         EN.put("darts.drawn", "A DRAW");
+        EN.put("draughts.his", "DAVID");
+        EN.put("draughts.how", "Touch a man, then a square.|To take is a must, backward too.|A king goes the whole board across.");
+        EN.put("draughts.must", "To take is a must.");
+        EN.put("draughts.sure", "Give the game up? Touch again.");
+        EN.put("report.draughts.won", "Draughts||Freedie wins.||Moves: {n}.||Touch to go on");
+        EN.put("report.draughts.lost", "Draughts||David wins.||Moves: {n}.||Touch to go on");
+        EN.put("report.draughts.drawn", "Draughts||A draw.||Moves: {n}.||Touch to go on");
         EN.put("goal.rink", "THE RINK");
         EN.put("goal.rink.ice", "ONTO THE ICE");
         EN.put("now.goal.rink", "The rink is two blocks east of home, past the taxi stand. Glass doors in the middle of its south side.");

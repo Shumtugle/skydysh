@@ -46,7 +46,9 @@ final class Badges {
     static final int FOLDER = 38;
     /** A traffic light: its housing, upright, three lamps in it, a visor over each. */
     static final int LIGHTS = 39;
-    static final int COUNT = 40, CELLS = 7, SIZE = 160;
+    /** A game on a board: a square of squares, every other one filled, a man on it. */
+    static final int BOARD = 40;
+    static final int COUNT = 41, CELLS = 7, SIZE = 160;
     // the pane's edge, and how much of it the sign takes up, as parts of half a cell
     private static final float PANE = 0.8f, SIGN = 0.45f;
 
@@ -237,6 +239,14 @@ final class Badges {
                 float legs = Math.min(box(x, y, -0.6f, -0.5f, 0.07f, 0.12f), box(x, y, 0.6f, -0.5f, 0.07f, 0.12f));
                 float gap = box(x, y, 0f, -0.04f, 0.46f, 0.035f);
                 return Math.min(Math.max(min(back, arms, seat), -gap), legs);
+            }
+            case BOARD: {
+                float edge = Math.max(rbox(x, y, 0f, 0f, 0.8f, 0.8f, 0.08f), -box(x, y, 0f, 0f, 0.69f, 0.69f)), dark = 9f;
+                for (int a = 0; a < 3; a++)
+                    for (int b = 0; b < 3; b++)
+                        if ((a + b) % 2 == 0 && (a != 1 || b != 1)) dark = Math.min(dark, box(x, y, (a - 1) * 0.46f, (b - 1) * 0.46f, 0.23f, 0.23f));
+                float man = Math.min(Math.abs(circle(x, y, 0f, 0f, 0.27f)) - 0.05f, circle(x, y, 0f, 0f, 0.14f));
+                return min(edge, Math.max(dark, -circle(x, y, 0f, 0f, 0.36f)), man);
             }
             case LIGHTS: {
                 float body = rbox(x, y, 0f, 0f, 0.32f, 0.74f, 0.14f);

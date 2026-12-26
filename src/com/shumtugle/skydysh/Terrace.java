@@ -224,7 +224,7 @@ final class Terrace {
                 t++;
             }
         // the barista behind the bar, the cake seller behind her cart
-        int s = FolkPack.womanFrom(14 % n);
+        int s = FolkPack.womanFrom(17 % n);
         int bm = 2 % n;
         FolkPack.walker(d, bm, BAR_X + 0.6f, y0, BAR_Z - 0.75f, (float) Math.atan2(0f, 1f) + (float) Math.PI, 1f,
                 Stroll.way(0xBA51L, FolkPack.town.woman(bm)), time * 0.2f, 0f);

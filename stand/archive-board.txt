@@ -1,0 +1,43 @@
+# The archive open once its job is done: in at the door on the garden, down the corridor to the
+# counter, David at the board; the sign over it touched, she goes up to it, the game; the way back,
+# the game kept; and home's list with the draughts on it
+screen 1096 2560
+wait 0.4
+lang ru
+keep kinds 510
+restart
+free
+at 224 602.5 3.14159
+wait 0.3
+shot a0
+stick 0 -60
+wait 1.2
+stick off
+wait 1.5
+where
+inroom 0 30
+face 3.14159
+wait 0.6
+shot a1
+inroom 1.6 35
+face 3.14159
+wait 0.6
+shot a2
+sign 17
+wait 3.5
+where
+shot a3
+draughtsmove 3
+wait 3
+back
+wait 0.5
+where
+shot a4
+inroom 0 3
+face 0
+stick 0 -60
+wait 1
+stick off
+wait 1.5
+where
+shot a5

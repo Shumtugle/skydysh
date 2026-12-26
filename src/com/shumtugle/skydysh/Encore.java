@@ -7,7 +7,7 @@ package com.shumtugle.skydysh;
  */
 final class Encore {
     /** Which puzzle it was, so that the next of the same is opened. */
-    static final int PANEL = 1, STOCK = 2, BOX = 3, CHUTE = 4;
+    static final int PANEL = 1, STOCK = 2, BOX = 3, CHUTE = 4, DRAUGHTS = 5;
     /** What a touch did: nothing, one more, out to the list. */
     static final int NONE = 0, AGAIN = 1, HOME = 2;
     /** How long the plate takes to come up, and how long before a touch counts (not the last tap of the win). */

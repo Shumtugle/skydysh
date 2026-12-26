@@ -225,6 +225,8 @@ final class Dispatch {
     static final int CHUTE = 89;
     /** Home's list: a game on the rink, once its job is done. */
     static final int HOCKEY = 88;
+    /** Home's list: a game of draughts, as on the archive's counter, no way to go. */
+    static final int DRAUGHTS = 100;
     /** A pick that opens the stories done, each to be played again. */
     static final int STORIES = 96;
     /** Home's list: the night drive test on her scooter, once she has it. */
@@ -241,7 +243,7 @@ final class Dispatch {
 
     static {
         // every pick its own number: two picks sharing one take the same way (a walk once led back to the list)
-        int[] all = {SOLO, YARD, STOCK, BOX, CHUTE, HOCKEY, STORIES, DRIVETEST, WALK, FLIGHT, TO_LIST, REST};
+        int[] all = {SOLO, YARD, STOCK, BOX, CHUTE, HOCKEY, DRAUGHTS, STORIES, DRIVETEST, WALK, FLIGHT, TO_LIST, REST};
         for (int a = 0; a < all.length; a++) {
             if (all[a] < JUMP + 8 || all[a] <= World.KINDS) throw new IllegalStateException("pick " + all[a] + " among the jobs or the places");
             for (int b = a + 1; b < all.length; b++)
@@ -464,6 +466,11 @@ final class Dispatch {
         String[] r = Lang.lines(moves <= fewest ? "report.box.clean" : "report.box", moves, String.valueOf(fewest));
         for (int k = 0; k < r.length; k++) r[k] = r[k].replace("{clock}", time);
         return r;
+    }
+
+    /** A game of draughts over: how it ended for her (1 won, -1 lost, 0 a draw), in how many moves of hers. */
+    static String[] draughted(int how, int moves) {
+        return Lang.lines(how > 0 ? "report.draughts.won" : how < 0 ? "report.draughts.lost" : "report.draughts.drawn", moves, "");
     }
 
     /** The stock cleared from home's screen: in how many moves, and the fewest it could take. */

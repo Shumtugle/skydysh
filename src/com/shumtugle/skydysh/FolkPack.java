@@ -147,6 +147,21 @@ final class FolkPack {
         put(d, m, x, y, z, yaw, scale, mv);
     }
 
+    /**
+     * Person m seated at a table over a board (see Stroll.board); y is the figure's foot, not the
+     * seat; the left hand and the right where they are to be in the town (x, y, z each).
+     */
+    static void player(DrawList d, int m, float x, float y, float z, float yaw, float scale, float lean, float bend, float look, float[] left, float[] right) {
+        Moves mv = Frida.moves();
+        if (town == null || mv == null || mv.bone.length != BONES) return;
+        ready();
+        float size = town.size[m] * scale, c = (float) Math.cos(yaw), s = (float) Math.sin(yaw);
+        float ax = left[0] - x, az = left[2] - z, bx = right[0] - x, bz = right[2] - z;
+        Stroll.board(mv, lean, bend, look, (c * ax - s * az) / size, (left[1] - y) / size, (s * ax + c * az) / size,
+                (c * bx - s * bz) / size, (right[1] - y) / size, (s * bx + c * bz) / size, pq, pp);
+        put(d, m, x, y, z, yaw, scale, mv);
+    }
+
     /** Person m at the line with a dart in the right hand, aiming (k 0) to thrown (k 1; see Stroll.dart). */
     static void thrower(DrawList d, int m, float x, float y, float z, float yaw, float scale, float k) {
         Moves mv = Frida.moves();

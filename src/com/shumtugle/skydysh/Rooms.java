@@ -1494,6 +1494,10 @@ final class Rooms {
     static final float AR_DUTY_HALF = 6f, AR_COUNTER_V = 37.6f, AR_COUNTER_HALF = 3.2f, AR_CLERK_V = 39f;
     // which rooms have someone at the desk (left side, then right), and which way their doors are
     private static final boolean[] AR_MANNED = {true, false, true, true, false, true, true, false};
+    /** Who they are, of the town's people: none of them anyone with a name of their own elsewhere. */
+    private static final int[] AR_WHO = {2, 0, 19, 21, 0, 26, 33, 0};
+    /** David, the clerk on duty: grey at the temples, a moustache. */
+    static final int DAVID = 31;
 
     // the stock: half its width, its depth, its height; the racks across it, how far in, how thick;
     // where the console's room begins, half its doorway; the console, so far in
@@ -1982,8 +1986,15 @@ final class Rooms {
         for (int e = -1; e <= 1; e += 2) in.box(d, 3.6f + e * 0.25f, f + 2.1f, bv - 0.45f, 0.03f, 2.1f, 0.03f, wood, DrawList.WOOD);
         for (int k = 0; k < 8; k++) in.box(d, 3.6f, f + 0.35f + k * 0.5f, bv - 0.45f, 0.25f, 0.02f, 0.02f, wood, DrawList.WOOD);
         // the clerk's chair behind the counter
-        in.box(d, 0f, f + 0.25f, AR_CLERK_V + 0.15f, 0.26f, 0.25f, 0.26f, dark, DrawList.WOOD);
-        in.box(d, 0f, f + 0.85f, AR_CLERK_V + 0.42f, 0.26f, 0.35f, 0.03f, dark, DrawList.WOOD);
+        // (a high one, so that he sits over the counter)
+        float sv = DraughtsTable.SEAT_V + 0.06f, seat = DraughtsTable.SEAT;
+        in.box(d, 0f, f + seat - 0.03f, sv, 0.22f, 0.03f, 0.2f, dark, DrawList.WOOD);
+        in.box(d, 0f, f + seat + 0.3f, sv + 0.21f, 0.22f, 0.16f, 0.02f, dark, DrawList.WOOD);
+        for (int e = -1; e <= 1; e += 2) {
+            for (int g = -1; g <= 1; g += 2) in.box(d, e * 0.18f, f + seat * 0.5f, sv + g * 0.17f, 0.02f, seat * 0.5f, 0.02f, dark, DrawList.WOOD);
+            in.box(d, e * 0.18f, f + seat + 0.1f, sv + 0.21f, 0.02f, 0.2f, 0.02f, dark, DrawList.WOOD);
+            in.box(d, 0f, f + 0.24f, sv + e * 0.17f, 0.18f, 0.015f, 0.015f, dark, DrawList.WOOD);
+        }
         in.deskU = 0f;
         in.deskV = AR_CLERK_V;
         in.done();
@@ -1992,28 +2003,28 @@ final class Rooms {
 
     /**
      * The archive's people: a clerk at work at the desk of most rooms, and the clerk on duty behind
-     * the counter at his ledger (up: she is at the counter, his head going quicker); where what she
-     * brings is laid on the counter into hands.
+     * the counter at his ledger (duty; up: she is at the counter, his head going quicker), unless he
+     * is at the board (see DraughtsTable); where what she brings is laid on the counter into hands.
      */
-    static void archiveFolk(DrawList d, Indoors in, float time, boolean up, float[] hands) {
+    static void archiveFolk(DrawList d, Indoors in, float time, boolean up, boolean duty, float[] hands) {
         if (FolkPack.town == null || !Frida.ready()) return;
         int n = FolkPack.town.count;
         float f = Indoors.FLOOR;
         for (int e = -1, q = 0; e <= 1; e += 2)
             for (int k = 0; k < 4; k++, q++) {
                 if (!AR_MANNED[q]) continue;
-                int m = (q * 5 + 3) % n;
+                int m = AR_WHO[q] % n;
                 float m0 = AR_FOYER + AR_ROOM * (k + 0.5f), cu = e * (5.6f + 1.05f);
                 float y = f + 0.5f - Walkers.HIPS * FolkPack.town.size[m];
                 FolkPack.sitter(d, m, in.wx(cu, m0), y, in.wz(cu, m0), in.heading(-e, 0f) + (float) Math.PI, 1f, 0.12f,
                         0.25f * (float) Math.sin(time * (0.4f + q * 0.07f) + q));
             }
-        int c = FolkPack.womanFrom(9);
-        float a = in.heading(0f, -1f) + (float) Math.PI;
-        float x = in.wx(0f, AR_CLERK_V), z = in.wz(0f, AR_CLERK_V);
-        // at his ledger; what is handed over is laid on the counter before him, not in his hands
-        float y = f + 0.5f - Walkers.HIPS * FolkPack.town.size[c];
-        FolkPack.sitter(d, c, x, y, z, a, 1f, 0.05f, 0.3f * (float) Math.sin(time * (up ? 0.9f : 0.5f)));
+        if (duty) {
+            // at his ledger; what is handed over is laid on the counter before him, not in his hands
+            float a = in.heading(0f, -1f) + (float) Math.PI, size = FolkPack.town.size[DAVID];
+            FolkPack.sitter(d, DAVID, in.wx(0f, DraughtsTable.SEAT_V), f + DraughtsTable.SEAT - Walkers.HIPS * size, in.wz(0f, DraughtsTable.SEAT_V), a, 1f, 0.05f,
+                    0.3f * (float) Math.sin(time * (up ? 0.9f : 0.5f)));
+        }
         counterFolder(in, hands);
     }
 

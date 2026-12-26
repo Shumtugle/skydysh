@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.55
+
+- Draughts on the archive's counter, with David, the clerk on duty. Russian rules, eight by eight: men
+  take backward too, a king goes the whole board, to take is a must. Touch a man, then a square; the
+  squares it can go to are lit, and the men that must take have a ring round them. David thinks, leans
+  over and moves his men by hand.
+- He is no match at first; each game won, he looks a little further, each lost, a little less far. White
+  goes first, and the colours change hands each game. The game stays on the board when she goes, and
+  the white flag, touched twice, gives it up.
+- The archive's door on its garden is open once its job is done. The same game is on home's list, no
+  way to go.
+- The clerk on duty is a man now, as his sign has always said; the town hall's and the warehouse's
+  women are no longer met a second time at the archive's desks or behind the cakes.
+
 ## 1.6.54
 
 - Roofs hold where they are drawn. The palaces, churches, castles, the opera and the glass garden had
