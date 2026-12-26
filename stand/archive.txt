@@ -11,7 +11,7 @@ close
 at 32 124 0
 wait 0.5
 shot a0
-at 32 135.6 0
+at 32 135.2 0
 wait 2.5
 where
 shot a1

@@ -17,7 +17,7 @@ shot r1
 at 32 124 0
 wait 0.6
 shot r2
-at 32 135.6 0
+at 32 135.2 0
 wait 2.5
 where
 shot r3

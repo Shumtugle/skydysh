@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.54
+
+- Roofs hold where they are drawn. The palaces, churches, castles, the opera and the glass garden had
+  a flat floor under their pitched roofs, and one who stood there was in the roof to the shoulders,
+  or wholly; now the slope itself is stood on and run up and over. A dome or a spire is slid off
+  where it is steep.
+- The same for the slabs on the towers' tops, the warehouse's barrel roof, the factory's teeth, the
+  town hall's domes and the market's tiles; the round towers are round to stand on too; the plinths
+  and porticoes of the landmarks are steps, not a thing to wade in.
+- The dark bands across the pitched roofs are gone: the attic's steps no longer show through.
+- A check of every roof in the town, as drawn against as stood on (`RoofCheck`).
+
 ## 1.6.53
 
 - The opening: the name goes out just before the mallet lands, so no striped box is left of it in the

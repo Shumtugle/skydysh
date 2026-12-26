@@ -574,6 +574,58 @@ final class City implements Ground {
             walls[o + 5] = bottom;
             wallN++;
         }
+
+        // the roofs that are not flat: kind, middle x, z, half sizes x, z, the height of its foot,
+        // how high it rises over it; stood on where they are drawn, slid off where they are steep
+        static final int ROOF = 7, RIDGE_X = 0, RIDGE_Z = 1, DOME = 2, CONE = 3;
+        float[] roofs = new float[0];
+        int roofN;
+
+        void roof(int kind, float x, float z, float hx, float hz, float foot, float rise) {
+            if ((roofN + 1) * ROOF > roofs.length) roofs = java.util.Arrays.copyOf(roofs, (roofN * 2 + 4) * ROOF);
+            float[] r = {kind, x, z, hx, hz, foot, rise};
+            System.arraycopy(r, 0, roofs, roofN * ROOF, ROOF);
+            roofN++;
+        }
+
+        /** How high the roof k is over (x, z); far down where it is not over it. */
+        float roofAt(int k, float x, float z) {
+            int o = k * ROOF, kind = (int) roofs[o];
+            float ax = Math.abs(x - roofs[o + 1]) / roofs[o + 3], az = Math.abs(z - roofs[o + 2]) / roofs[o + 4];
+            if (ax > 1f || az > 1f) return -TALL;
+            if (kind == RIDGE_X) return roofs[o + 5] + roofs[o + 6] * (1f - az);
+            if (kind == RIDGE_Z) return roofs[o + 5] + roofs[o + 6] * (1f - ax);
+            float q = ax * ax + az * az;
+            if (q > 1f) return -TALL;
+            return roofs[o + 5] + roofs[o + 6] * (kind == DOME ? (float) Math.sqrt(1f - q) : 1f - (float) Math.sqrt(q));
+        }
+
+        /** Out of the round roof k, for a body of radius r with its feet at feet: where the roof is over a step under them. */
+        boolean roofPush(int k, float[] p, float r, float feet) {
+            int o = k * ROOF, kind = (int) roofs[o];
+            if (kind != DOME && kind != CONE) return false;
+            float t = (feet + LOW - roofs[o + 5]) / roofs[o + 6];
+            if (t < 0f || t >= 1f) return false;
+            float q = kind == DOME ? (float) Math.sqrt(1f - t * t) : 1f - t;
+            float dx = p[0] - roofs[o + 1], dz = p[1] - roofs[o + 2], rx = roofs[o + 3] * q + r, rz = roofs[o + 4] * q + r;
+            float e = dx * dx / (rx * rx) + dz * dz / (rz * rz);
+            if (e >= 1f) return false;
+            if (e < 1e-6f) {
+                p[0] = roofs[o + 1] + rx;
+                return true;
+            }
+            e = (float) Math.sqrt(e);
+            p[0] = roofs[o + 1] + dx / e;
+            p[1] = roofs[o + 2] + dz / e;
+            return true;
+        }
+
+        /** The flat top of a tower whose walls end at top, now so much higher: the slab drawn on it is what is stood on. */
+        void raise(float x0, float z0, float x1, float z1, float top, float by) {
+            for (int o = 0; o < wallN * WALL; o += WALL)
+                if (walls[o + 4] == top && Math.abs(walls[o] - x0) < 0.05f && Math.abs(walls[o + 1] - z0) < 0.05f
+                        && Math.abs(walls[o + 2] - x1) < 0.05f && Math.abs(walls[o + 3] - z1) < 0.05f) walls[o + 4] = top + by;
+        }
     }
 
     private int frame;
@@ -794,6 +846,10 @@ final class City implements Ground {
                     if (top <= g || top > feet + reach) continue;
                     if (x >= c.walls[o] && x <= c.walls[o + 2] && z >= c.walls[o + 1] && z <= c.walls[o + 3]) g = top;
                 }
+                for (int k = 0; k < c.roofN; k++) {
+                    float top = c.roofAt(k, x, z);
+                    if (top > g && top <= feet + reach) g = top;
+                }
             }
         // the drive test's boards, while they stand
         if (Course.up) g = Course.ground(x, z, feet, reach, g);
@@ -909,6 +965,7 @@ final class City implements Ground {
                         else p[1] = z1 + r;
                     }
                 }
+                for (int k = 0; k < c.roofN; k++) hit |= c.roofPush(k, p, r, feet);
             }
         return hit;
     }
@@ -1115,6 +1172,9 @@ final class City implements Ground {
             float[] r = {1f, 0f, 0f, 0f, ct, -st, 0f, st, ct};
             d.box(mx, top + 0.6f, mz + e * hz * 0.5f, hx + 0.5f, 0.1f, hz * 0.6f, r, 0xB24A36, DrawList.TILES);
         }
+        // (the two boards' slope, from their eaves to where they meet)
+        float eaves = hz * 0.5f + hz * 0.6f * (float) Math.cos(0.42f), slope = (float) Math.tan(0.42f);
+        c.roof(Cell.RIDGE_X, mx, mz, hx + 0.5f, eaves, top + 0.6f + 0.1f / (float) Math.cos(0.42f) - (eaves - hz * 0.5f) * slope, eaves * slope);
         // the stalls under it: awnings of coral and teal, crates of fruit
         for (int k = 0; k < 3; k++) {
             float sx = mx + (k - 1) * 3.4f;
@@ -1134,6 +1194,7 @@ final class City implements Ground {
         }
         d.box(tx, WALK_TOP + th + 3.1f, tz, 1.4f, 0.7f, 1.4f, null, 0xB24A36, DrawList.TILES);
         c.wall(tx - 1.6f, tz - 1.6f, tx + 1.6f, tz + 1.6f, WALK_TOP + th + 2.4f);
+        c.wall(tx - 1.4f, tz - 1.4f, tx + 1.4f, tz + 1.4f, WALK_TOP + th + 3.8f, WALK_TOP + th + 2.4f);
     }
 
     /** The café's terrace: its middle, off the market's middle (south of the market roof). */
@@ -2540,7 +2601,7 @@ final class City implements Ground {
         d.box(cx, b1 + 0.2f, tcz, thx, 0.2f, thz, null, band, DrawList.STONE);
         small.box(cx, b0 + 1.9f, tcz, 0.5f, 0.6f, 0.5f, null, 0xA8823A, DrawList.GOLD);
         small.box(cx, b0 + 2.6f, tcz, 0.08f, 0.25f, 0.08f, null, 0x3A3A3A, DrawList.PLAIN);
-        dome(d, small, cx, b1 + 0.4f, tcz, thx - 0.1f, copper, gold);
+        dome(c, cx, b1 + 0.4f, tcz, thx - 0.1f, copper, gold);
         // solid, up from the roof to the belfry's top: no walking through it
         c.wall(cx - thx, tz0, cx + thx, tz1, b1 + 0.4f);
         // the round towers at the two ends, a storey over the roof
@@ -2550,7 +2611,7 @@ final class City implements Ground {
             octagon(d, rx, rt + 0.15f, rz, rr + 0.2f, 0.15f, band, DrawList.STONE);
             for (int fl = 0; fl < 4; fl++)
                 small.box(rx, 7f + fl * 2.9f, rz - rr - 0.03f, 0.5f, 0.85f, 0.04f, null, glass, DrawList.GLASS);
-            dome(d, small, rx, rt + 0.3f, rz, rr - 0.1f, copper, gold);
+            dome(c, rx, rt + 0.3f, rz, rr - 0.1f, copper, gold);
             c.wall(rx - rr * 0.95f, rz - rr * 0.95f, rx + rr * 0.95f, rz + rr * 0.95f, rt + 0.3f);
         }
         // the lift: its door in the front, the hut on the roof
@@ -2574,12 +2635,20 @@ final class City implements Ground {
     }
 
     /** A dome of copper from y on (x, z), so wide at its foot: tiers of eight sides, a lantern, a spike. */
-    private static void dome(DrawList d, DrawList small, float x, float y, float z, float r, int copper, int gold) {
+    private static void dome(Cell c, float x, float y, float z, float r, int copper, int gold) {
+        DrawList d = c.boxes, small = c.detail;
         float[] k = {1f, 0.92f, 0.78f, 0.58f, 0.32f};
         float tier = r * 0.32f;
-        for (int i = 0; i < k.length; i++)
+        for (int i = 0; i < k.length; i++) {
             octagon(d, x, y + tier * (i + 0.5f), z, r * k[i], tier * 0.5f, copper, DrawList.POLISHED);
+            // (each tier a floor and a wall: a square across, one turned narrow either way)
+            float w = r * k[i] * 0.98f, n = w * 0.42f, m = w * 0.72f, top = y + tier * (i + 1);
+            c.wall(x - w, z - n, x + w, z + n, top, y);
+            c.wall(x - n, z - w, x + n, z + w, top, y);
+            c.wall(x - m, z - m, x + m, z + m, top, y);
+        }
         float ly = y + tier * k.length;
+        c.wall(x - r * 0.22f, z - r * 0.22f, x + r * 0.22f, z + r * 0.22f, ly + 1.2f, ly);
         octagon(small, x, ly + 0.5f, z, r * 0.2f, 0.5f, 0xE8D8BC, DrawList.STONE);
         octagon(small, x, ly + 1.1f, z, r * 0.24f, 0.1f, copper, DrawList.POLISHED);
         small.box(x, ly + 1.7f, z, 0.06f, 0.5f, 0.06f, null, gold, DrawList.GOLD);
@@ -2776,6 +2845,7 @@ final class City implements Ground {
                 float h = 0.7f * (st + 1), zz = tz0 + tooth * (st / 3f);
                 d.box(cx, high + h * 0.5f, zz + tooth * 0.5f / 3f + tooth * (2 - st) / 6f, hx, h * 0.5f, tooth * (3 - st) / 6f,
                         null, 0x6D6A66, DrawList.PLAIN);
+                c.wall(x0, zz, x1, tz0 + tooth, high + h, high);
             }
             d.box(cx, high + 1.05f, tz0 + tooth - 0.05f, hx - 0.3f, 1.05f, 0.05f, null, glassC, DrawList.GLASS);
         }
@@ -2786,8 +2856,7 @@ final class City implements Ground {
         d.box(chx, top - 1.5f, chz, 1.42f, 0.25f, 1.42f, null, 0xE9765B, DrawList.PAINT);
         d.box(chx, top + 0.2f, chz, 1.55f, 0.2f, 1.55f, null, dark, DrawList.STONE);
         c.wall(chx - 1.3f, chz - 1.3f, chx + 1.3f, chz + 1.3f, top + 0.4f);
-        c.wall(x0, z0, x1, z1, high + 0.5f);
-        c.wall(x0 + 0.5f, z0 + 0.5f, x1 - 0.5f, z1 - 0.5f, high + 2.1f, high);
+        c.wall(x0, z0, x1, z1, high);
         c.house(cx, cz, hx, hz, high + 0.5f, 0f, -1f, 0f);
         bay(d, cx, SHORE * CELL);
     }
@@ -2810,6 +2879,7 @@ final class City implements Ground {
             float a = (k + 1f) / steps * (float) Math.PI * 0.5f;
             float half = hz * (float) Math.cos(a - (float) Math.PI * 0.5f / steps * 0.5f), y = high + 3.2f * (float) Math.sin(a);
             d.box(cx, y - 0.35f, cz, hx + 0.3f, 0.35f, Math.max(0.6f, half), null, 0x7F9A9A, DrawList.PLAIN);
+            c.wall(x0, cz - Math.max(0.6f, half), x1, cz + Math.max(0.6f, half), y, high);
         }
         // the three doors, the middle one the gate
         for (int k = -1; k <= 1; k++) {
@@ -2836,8 +2906,7 @@ final class City implements Ground {
             if (Math.abs(u - cx) < 4.5f || Math.abs(u - cx - 15f) < 3.5f || Math.abs(u - cx + 15f) < 3.5f) continue;
             d.box(u, 4.6f, fz - 0.04f, 0.6f, 0.6f, 0.04f, null, 0x2A3A44, DrawList.GLASS);
         }
-        c.wall(x0, z0, x1, z1, high + 0.5f);
-        c.wall(x0 + 0.5f, cz - hz * 0.4f, x1 - 0.5f, cz + hz * 0.4f, high + 3.2f, high);
+        c.wall(x0, z0, x1, z1, high);
         c.house(cx, cz, hx, hz, high + 0.5f, 0f, -1f, 0f);
         bay(d, cx, SHORE * CELL);
     }
@@ -3078,7 +3147,7 @@ final class City implements Ground {
             small.box(cx + co * 0.95f, ry + si * 0.95f, fz - 0.07f, 0.62f, 0.2f, 0.02f, turn, 0xF0A23A, DrawList.GLOW);
         }
         small.box(cx, ry, fz - 0.09f, 0.3f, 0.3f, 0.02f, null, 0xFFC864, DrawList.GLOW);
-        c.wall(x0, pf, x1, z1, high + 0.6f);
+        c.wall(cx - mid, pf, cx + mid, z1, high + 0.6f);
         c.house(cx, cz, hx, hz, high + 0.6f, 0f, -1f, 0f);
     }
 
@@ -3216,6 +3285,8 @@ final class City implements Ground {
         c.wall(x0, z0, x1, z1, height + 0.5f);
         c.wall(x0 + 1.3f, cz - Math.max(0.4f, hz - 1.3f), x1 - 1.3f, cz + Math.max(0.4f, hz - 1.3f), height + 0.75f, height);
         c.wall(cx - tw, tz - td, cx + tw, tz + td, cap + 0.7f, height);
+        c.wall(cx - tw + 1.2f, tz - td + 1.2f, cx + tw - 1.2f, tz + td - 1.2f, cap + 1.7f, cap);
+        c.wall(cx - tw + 2.6f, tz - td + 2.6f, cx + tw - 2.6f, tz + td - 2.6f, cap + 2.3f, cap);
         c.house(cx, cz, hx, hz, height + 0.5f, 0f, -1f, DOOR);
     }
 

@@ -7,7 +7,7 @@ wait 0.4
 lang ru
 mission 8
 close
-at 32 135.6 0
+at 32 135.2 0
 wait 2.5
 inroom 0 2.5
 wait 1.5

@@ -14,7 +14,7 @@ shot g0
 at 32 126.5 0
 wait 1
 shot g1
-at 32 135.6 0
+at 32 135.2 0
 wait 2.5
 inroom 0 1.2
 face 0

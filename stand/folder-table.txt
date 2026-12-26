@@ -6,7 +6,7 @@ wait 0.4
 lang ru
 mission 8
 close
-at 32 135.6 0
+at 32 135.2 0
 wait 2.5
 inroom 2.6 6.4
 face 1.57
@@ -33,7 +33,7 @@ stick off
 wait 0.3
 close
 wait 0.6
-at 32 135.6 0
+at 32 135.2 0
 wait 2.5
 inroom 4.3 6.4
 face 1.57

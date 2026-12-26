@@ -7,7 +7,7 @@ keep kinds 2046
 keep where 0
 restart
 free
-at 32 135.6 0
+at 32 135.2 0
 wait 2.5
 where
 inroom 0 2.6

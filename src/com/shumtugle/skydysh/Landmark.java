@@ -108,6 +108,7 @@ final class Landmark {
     /** A dome: a ball half sunk at y, so wide, so high, drawn out in z so much; a gilt lantern on it. */
     private void dome(float x, float y, float z, float r, float h, int col, float deep) {
         d.ellipsoid(wx(x), wy(y), wz(z), r * s, h * s, r * deep * s, null, col, DrawList.MATTE);
+        roof(City.Cell.DOME, x, y, z, r, r * deep, h);
         column(x, y + h * 0.88f, z, h * 0.22f, Math.max(0.2f, r * 0.08f), GOLD);
         small.ball(wx(x), wy(y + h * 1.13f), wz(z), Math.max(0.16f, r * 0.06f) * s, null, GOLD, DrawList.MATTE);
     }
@@ -136,14 +137,21 @@ final class Landmark {
         to.box(wx((fx + hx) * 0.5f), wy((fy + hy) * 0.5f), wz((fz + hz) * 0.5f), half * s, len * 0.5f * s, thick * 0.5f * s, tilt.clone(), col, stuff(col));
     }
 
-    /** A pitched roof from y, its ridge along z: so wide, so high, so long; a stepped attic under the two boards. */
+    /** A roof that is not flat, from y up, to be stood on: its kind as the cell keeps it, its half sizes, its rise. */
+    private void roof(int kind, float x, float y, float z, float hx, float hz, float rise) {
+        if (cell == null || Math.min(hx, hz) * s < 0.8f) return;
+        cell.roof(kind, wx(x), wz(z), hx * s, hz * s, wy(y), rise * s);
+    }
+
+    /** A pitched roof from y, its ridge along z: so wide, so high, so long; under the two boards an attic in steps too low to show through them. */
     private void gable(float x, float y, float z, float w, float h, float dd, int col) {
-        for (int k = 0; k < 3; k++) {
-            float f = (k + 0.5f) / 3f;
-            box(x, y + h * k / 3f, z, w * (1f - f), h / 3f, dd - 0.2f, col == GLASS ? IVORY : col);
-        }
+        float half = w * 0.5f, thick = 0.22f, over = thick * 0.5f * (float) Math.sqrt(1f + h * h / (half * half));
+        int n = Math.max(3, Math.min(24, (int) Math.ceil(h * 0.5f / (over * 0.8f))));
+        for (int k = 0; k < n; k++)
+            box(x, y + h * k / n, z, w * (1f - (k + 0.5f) / n), h / n, dd - 0.2f, col == GLASS ? IVORY : col);
         for (int e = -1; e <= 1; e += 2)
-            board(d, x + e * w * 0.5f, y, z, x, y + h, z, 0f, 1f, dd * 0.5f, 0.22f, col);
+            board(d, x + e * half, y, z, x, y + h, z, 0f, 1f, dd * 0.5f, thick, col);
+        roof(City.Cell.RIDGE_Z, x, y + over, z, half, dd * 0.5f, h);
     }
 
     /** A cone: from a ring at y so wide up to its point so high, in gores; a gilt finial. */
@@ -157,6 +165,7 @@ final class Landmark {
                 board(d, x + co * r0, y + h * t0, z + si * r0, x + co * r1, y + h * t1, z + si * r1, -si, co, half, 0.12f, col);
             }
         }
+        roof(City.Cell.CONE, x, y, z, r, r, h);
         column(x, y + h * 0.95f, z, h * 0.18f, Math.max(0.06f, r * 0.05f), GOLD);
     }
 
@@ -183,7 +192,9 @@ final class Landmark {
     /** A portico of so many columns: so wide, its front at z, from y, so high; a pediment on it. */
     private void portico(float w, float z, float y, float h, int cols, int trim) {
         box(0f, y - 0.2f, z, w + 0.6f, 0.2f, 3.8f, trim);
+        plinth(0f, z, w + 0.6f, 3.8f, y);
         box(0f, y + h, z, w, 0.4f, 3.5f, trim);
+        if (cell != null) slab(-w * 0.5f, z - 1.75f, w * 0.5f, z + 1.75f, wy(y + h + 0.4f), wy(y + h));
         for (int i = 0; i < cols; i++) {
             float x = (w - 1.1f) * (i / (float) (cols - 1) - 0.5f);
             box(x, y, z + 1.25f, 0.72f, 0.24f, 0.72f, trim);
@@ -209,6 +220,18 @@ final class Landmark {
         cell.wall(Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz), wy(top) + City.WALK_TOP);
     }
 
+    /** The low base a building stands on, drawn wider than its walls: a step up, not a thing to wade in. */
+    private void plinth(float x, float z, float w, float dd, float top) {
+        if (cell != null) slab(x - w * 0.5f, z - dd * 0.5f, x + w * 0.5f, z + dd * 0.5f, Math.max(City.WALK_TOP, wy(top)), 0f);
+    }
+
+    /** The same, round: a square across it and one turned narrow either way. */
+    private void round(float x, float z, float rx, float rz, float top) {
+        wall(x - rx * 0.98f, z - rz * 0.42f, x + rx * 0.98f, z + rz * 0.42f, top);
+        wall(x - rx * 0.42f, z - rz * 0.98f, x + rx * 0.42f, z + rz * 0.98f, top);
+        wall(x - rx * 0.72f, z - rz * 0.72f, x + rx * 0.72f, z + rz * 0.72f, top);
+    }
+
     /** A body she may stand on top of: its footprint and its roof, registered as the town's houses are. */
     private void house(float x, float z, float w, float dd, float top) {
         wall(x - w * 0.5f, z - dd * 0.5f, x + w * 0.5f, z + dd * 0.5f, top);
@@ -220,6 +243,7 @@ final class Landmark {
     /** A palace: a plinth, a body with bands of the trim, two rows of windows front and back, a pitched roof; a portico or a balcony. */
     private void palace(float w, float dd, float h, int wall, int trim, int roof, int bays, boolean porch, boolean balcony) {
         box(0f, 0f, 0f, w + 0.8f, 0.55f, dd + 0.8f, trim);
+        plinth(0f, 0f, w + 0.8f, dd + 0.8f, 0.55f);
         box(0f, 0.55f, 0f, w, h - 0.55f, dd, wall);
         for (float y : new float[]{h * 0.39f, h * 0.69f, h})
             box(0f, y, 0f, w + 0.42f, 0.26f, dd + 0.42f, trim);
@@ -340,7 +364,8 @@ final class Landmark {
         house(wx, wz, ww, wd, wh + 0.06f);
         house(hx, 0f, hw, hd, hh + 0.06f);
         house(tx, tz, 5.6f, 5.6f, th);
-        wall(hx - Museum.DRUM_R * 0.8f, -Museum.DRUM_R * 0.8f, hx + Museum.DRUM_R * 0.8f, Museum.DRUM_R * 0.8f, hh + Museum.DRUM_HIGH + Museum.DOME_HIGH);
+        round(hx, 0f, Museum.DRUM_R, Museum.DRUM_R, hh + Museum.DRUM_HIGH);
+        roof(City.Cell.DOME, hx, hh + Museum.DRUM_HIGH, 0f, Museum.DOME_R, Museum.DOME_R, Museum.DOME_HIGH);
         if (cell != null) {
             float up = City.WALK_TOP;
             slab(b0, z1, b1, z1 + bo, by + up, by - 0.4f + up);
@@ -412,6 +437,7 @@ final class Landmark {
         wall(x - 4.2f, z - 0.1f, x + 4.2f, z + 1.6f, y);
         // the wall of the front, proud of the hall's
         box(x, y, z + 0.1f, 9.4f, 7.4f, 0.5f, IVORY);
+        wall(x - 4.7f, z - 0.15f, x + 4.7f, z + 0.35f, y + 7.4f);
         // the door: two leaves of studded wood under a fan, a ring of stones round the arch
         for (int e = -1; e <= 1; e += 2) {
             box(x + e * half * 0.5f, y, z + 0.4f, half - 0.03f, high, 0.12f, WOOD);
@@ -581,6 +607,7 @@ final class Landmark {
         }
         drum(x, ly + 2.15f, 0f, 0.22f, 1.45f, 1f, IVORY);
         dome(x, ly + 2.35f, 0f, 1.25f, 1.1f, TILE, 1f);
+        round(x, 0f, 1.45f, 1.45f, ly + 2.35f);
     }
 
     /** A hall: round under a dome with a portico, or a palace with a dome and two pavilions. */
@@ -601,13 +628,14 @@ final class Landmark {
                 column(x * 1.03f, h * 0.2f, z * 1.03f, h * 0.57f, 0.14f, trim);
             }
             portico(r * 0.98f, r * 0.76f, 0.6f, h * 0.5f, 4, trim);
-            wall(-r, -r * deep, r, r * deep, h);
+            round(0f, 0f, r, r * deep, h);
             if (cell != null) cell.house(wx(0f), wz(0f), r * 0.8f * s, r * deep * 0.8f * s, wy(h) + City.WALK_TOP, 0f, -1f, 0f);
         } else {
             palace(2f * r, 1.34f * r, h, wall, trim, roof, 9, true, true);
             dome(0f, h * 0.94f, -r * 0.1f, r * 0.57f, h * 0.65f, roof, 0.84f);
             for (float x : new float[]{-r * 0.76f, r * 0.76f}) {
                 box(x, 0f, r * 0.42f, r * 0.35f, h * 0.74f, r * 0.43f, wall);
+                wall(x - r * 0.175f, r * 0.42f - r * 0.215f, x + r * 0.175f, r * 0.42f + r * 0.215f, h * 0.74f);
                 gable(x, h * 0.74f, r * 0.42f, r * 0.38f, h * 0.19f, r * 0.46f, roof);
             }
         }
@@ -616,10 +644,12 @@ final class Landmark {
     /** A glass hall: walls of tall arched windows, a glass roof with a lantern ridge, ribs along it. */
     private void winterGarden(float w, float dd, int wall, int trim, int roof) {
         box(0f, 0f, 0f, w + 0.35f, 0.35f, dd + 0.35f, trim);
+        plinth(0f, 0f, w + 0.35f, dd + 0.35f, 0.35f);
         box(0f, 0.35f, 0f, w, 5.7f, dd, wall);
         for (int i = 0; i < 7; i++) window(w * 0.83f * (i / 6f - 0.5f), 0.63f, dd * 0.5f, w * 0.105f, 4f, trim, true);
         gable(0f, 6.05f, 0f, w + 0.5f, 3.25f, dd + 0.45f, GLASS);
         box(0f, 8.35f, 0f, w * 0.32f, 0.75f, dd + 0.52f, trim);
+        wall(-w * 0.16f, -dd * 0.5f, w * 0.16f, dd * 0.5f, 9.1f);
         gable(0f, 9.1f, 0f, w * 0.35f, 1f, dd + 0.55f, roof);
         for (int i = 0; i < 9; i++) {
             float z = dd * 0.9f * (i / 8f - 0.5f);
@@ -636,16 +666,19 @@ final class Landmark {
     private void church(float w, float dd, int wall, int trim, int roof, boolean domes) {
         float h = w * 0.49f;
         box(0f, 0f, 0f, w + 0.8f, 0.6f, dd + 0.8f, trim);
+        plinth(0f, 0f, w + 0.8f, dd + 0.8f, 0.6f);
         box(0f, 0.6f, -dd * 0.08f, w * 0.68f, h, dd, wall);
         gable(0f, h + 0.6f, -dd * 0.08f, w * 0.72f, w * 0.18f, dd + 0.4f, roof);
         box(0f, 0.6f, -dd * 0.17f, w, h * 0.75f, dd * 0.37f, wall);
         board(d, -w * 0.5f - 0.15f, h * 0.75f + 0.6f, -dd * 0.17f, w * 0.5f + 0.15f, h * 0.75f + 0.6f, -dd * 0.17f, 0f, 1f, dd * 0.2f, 0.2f, roof);
         if (domes) {
             drum(0f, h * 0.94f, -dd * 0.11f, 0.19f * w, w * 0.265f, 1f, trim);
+            round(0f, -dd * 0.11f, w * 0.265f, w * 0.265f, h * 0.94f + 0.19f * w);
             dome(0f, h * 0.94f + w * 0.19f, -dd * 0.11f, w * 0.27f, w * 0.27f, roof, 1f);
             for (float x : new float[]{-w * 0.34f, w * 0.34f})
                 for (float z : new float[]{-dd * 0.29f, dd * 0.16f}) {
                     drum(x, h * 0.7f, z, 0.22f * w, w * 0.09f, 1f, wall);
+                    round(x, z, w * 0.09f, w * 0.09f, h * 0.7f + 0.22f * w);
                     dome(x, h * 0.7f + w * 0.22f, z, w * 0.104f, w * 0.12f, roof, 1f);
                 }
             for (int i = -2; i <= 2; i++) if (i != 0) window(i * w * 0.12f, h * 0.35f, dd * 0.42f - dd * 0.08f + dd * 0.5f - dd * 0.42f, 1.1f, h * 0.3f, trim, true);
@@ -653,6 +686,7 @@ final class Landmark {
             for (float x : new float[]{-w * 0.28f, w * 0.28f}) {
                 float z = dd * 0.3f;
                 box(x, 0.6f, z, w * 0.19f, w * 0.81f, w * 0.19f, wall);
+                wall(x - w * 0.095f, z - w * 0.095f, x + w * 0.095f, z + w * 0.095f, w * 0.81f + 0.6f);
                 box(x, w * 0.72f, z, w * 0.213f, 0.28f, w * 0.213f, trim);
                 cone(x, w * 0.81f + 0.6f, z, w * 0.135f, w * 0.24f, roof, 8);
                 window(x, w * 0.61f, z + w * 0.097f, w * 0.095f, w * 0.105f, trim, true);
@@ -668,6 +702,7 @@ final class Landmark {
     /** A castle: a hall under a pitched roof, four round towers at its corners (crenellated or capped), a gatehouse at the front. */
     private void castle(float w, float dd, float h, int wall, int accent, int roof, boolean crenels) {
         box(0f, 0f, 0f, w, 0.62f, dd, SAND);
+        plinth(0f, 0f, w, dd, 0.62f);
         box(0f, 0.62f, 0f, w * 0.82f, h * 0.65f, dd * 0.76f, wall);
         gable(0f, h * 0.65f + 0.62f, 0f, w * 0.86f, h * 0.24f, dd * 0.8f, roof);
         float[][] at = {{-0.38f, 0.34f}, {0.38f, 0.34f}, {-0.38f, -0.34f}, {0.38f, -0.34f}};
@@ -687,7 +722,7 @@ final class Landmark {
                 cone(x, top + h * 0.05f, z, r * 1.05f, h * 0.3f, roof, 10);
             }
             for (float dy : new float[]{0.37f, 0.65f}) window(x, top * dy, z + r * 0.98f, 0.57f, 1.18f, IVORY, true);
-            wall(x - r, z - r, x + r, z + r, top);
+            round(x, z, r, r, top);
         }
         box(0f, 0f, dd * 0.21f, w * 0.23f, h * 0.71f, dd * 0.35f, accent);
         gable(0f, h * 0.71f, dd * 0.21f, w * 0.25f, h * 0.23f, dd * 0.37f, roof);
@@ -722,7 +757,9 @@ final class Landmark {
             small.box(wx(px * 1.002f), wy(cy), wz(pz * 1.002f), (fz != 0f ? rr * 1.13f : 0.02f) * s, rr * 1.13f * s, (fx != 0f ? rr * 1.13f : 0.02f) * s, null, GOLD, DrawList.GOLD);
             if (cell != null) cell.clock(wx(px * 1.02f), wy(cy), wz(pz * 1.02f), f * fx, f * fz, rr * s, Clocks.HANDS);
         }
-        wall(-w * 0.64f, -w * 0.64f, w * 0.64f, w * 0.64f, h * 0.82f);
+        wall(-w * 0.64f, -w * 0.64f, w * 0.64f, w * 0.64f, 0.6f);
+        wall(-w * 0.54f, -w * 0.54f, w * 0.54f, w * 0.54f, h * 0.74f + 0.24f);
+        wall(-w * 0.39f, -w * 0.39f, w * 0.39f, w * 0.39f, h * 0.82f);
     }
 
     /** A window on one of a square tower's four faces (0 front, 1 its right, 2 back, 3 its left). */
@@ -920,7 +957,7 @@ final class Landmark {
         for (int k = 0; k < 2; k++) {
             float tw = w + 6f + (1 - k) * 4f, tz = 2f + (1 - k) * 1.5f;
             box(0f, k * 0.6f, tz * 0.5f, tw, 0.6f, dd + 4f + tz + (1 - k) * 3f, WHITE);
-            wall(-tw * 0.5f, -dd * 0.5f, tw * 0.5f, dd * 0.5f + tz + (1 - k) * 3f, (k + 1) * 0.6f);
+            plinth(0f, tz * 0.5f, tw, dd + 4f + tz + (1 - k) * 3f, (k + 1) * 0.6f);
         }
         lift = 1.2f;
         palace(w, dd, 11f, IVORY, WHITE, COPPER, 11, true, false);

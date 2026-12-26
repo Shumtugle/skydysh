@@ -352,7 +352,7 @@ final class Stacks {
             d.box(x, lower + 0.15f, z, hx + 0.1f, 0.15f, hz + 0.1f, null, Street.scale(wall, 0.85f), DrawList.STONE);
             neonRing(small, x, lower + 0.42f, z, hx + 0.12f, hz + 0.12f, NEON[r.nextInt(NEON.length)]);
         }
-        dress(small, d, t, o, r, ux, uz, PODIUM);
+        dress(c, small, d, t, o, r, ux, uz, PODIUM);
     }
 
     /**
@@ -361,10 +361,11 @@ final class Stacks {
      * walls come out of the street or the podium): the roof's edge, the crown, air-conditioners
      * and lit windows up its faces, a blade sign up a corner now and then.
      */
-    private static void dress(DrawList small, DrawList d, float[] t, int o, Random r, float ux, float uz, float base) {
+    private static void dress(City.Cell c, DrawList small, DrawList d, float[] t, int o, Random r, float ux, float uz, float base) {
         float x = t[o], z = t[o + 1], hx = t[o + 2], hz = t[o + 3], lower = t[o + 4], top = t[o + 5];
         int wall = (int) t[o + 6], crown = (int) t[o + 7];
-        // the roof's edge
+        // the roof's edge, a slab over the whole of it: that is what is stood on
+        c.raise(x - ux, z - uz, x + ux, z + uz, top, 0.5f);
         d.box(x, top + 0.25f, z, ux + 0.15f, 0.25f, uz + 0.15f, null, Street.scale(wall, 0.8f), DrawList.STONE);
         // the crown
         int neon = NEON[r.nextInt(NEON.length)];
@@ -513,7 +514,7 @@ final class Stacks {
         if (!tall) return;
         float[] t = new float[9 * MOST];
         for (int k = 0, m = geneTowers(i, j, t); k < m; k++)
-            dress(small, d, t, k * 9, new Random((long) t[k * 9 + 8]), t[k * 9 + 2], t[k * 9 + 3], 4.5f);
+            dress(c, small, d, t, k * 9, new Random((long) t[k * 9 + 8]), t[k * 9 + 2], t[k * 9 + 3], 4.5f);
         if (in(i + 1, j)) wires(small, r, true, bx1, (i + 1) * City.CELL + City.FRONT, bz0, bz1);
         if (in(i, j + 1)) wires(small, r, false, bz1, (j + 1) * City.CELL + City.FRONT, bx0, bx1);
     }

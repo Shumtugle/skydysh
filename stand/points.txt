@@ -32,7 +32,7 @@ tap 137 462
 wait 0.5
 where
 shot p3
-at 32 135.6 0
+at 32 135.2 0
 wait 2.5
 inroom 4.3 6.4
 face -1.57

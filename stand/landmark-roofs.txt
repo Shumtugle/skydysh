@@ -1,0 +1,46 @@
+# the roofs of the landmarks and of other houses that are not flat: stood on where they are drawn
+screen 1096 2560
+wait 0.4
+lang ru
+restart
+free
+hour 40
+at 151 220 30
+face 0.6
+wait 2.5
+where
+shot palace
+stick 0 -60
+wait 1.4
+where
+shot ridge
+stick off
+at -466 346 60
+wait 2
+where
+shot dome
+wait 3
+where
+at -462 349 60
+wait 1.5
+where
+wait 0.3
+where
+wait 0.3
+where
+shot domeside
+wait 3
+where
+at -160 552 40
+wait 3
+where
+shot terrace
+at 32 138 60
+wait 4
+where
+shot lantern
+at 352 11 30
+face 0
+wait 3
+where
+shot barrel
