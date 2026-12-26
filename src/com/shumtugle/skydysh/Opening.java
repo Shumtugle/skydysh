@@ -15,7 +15,7 @@ import java.util.Random;
  * a white cursor before them; a high chime. Out of the road before her rises a pedestal, orange,
  * a speaker's stand, as tall as a speaker's is to the speaker, a golden button on its top, and at
  * once he swings the mallet back over his head and brings it down on the button: a clang, the
- * boom of the ground, a flash. The frame goes white, and at its whitest the game begins, in the
+ * boom of the ground, a flash, the name gone out just before it. The frame goes white, and at its whitest the game begins, in the
  * same town, before home, hers. Over the last three seconds before the blow, up in the frame's corner,
  * small, an old film's count down: three, two, one, a ring and a ring in it in the name's gold,
  * the cross of its lines, the hand sweeping round, the numeral in the name's cream; nothing waits
@@ -32,6 +32,9 @@ final class Opening {
     // waits for the count down: it is laid over the last three seconds before the blow
     static final float LAND = 4.6f, EYES = 4.6f, DARK = 5.1f, NAME = 5.3f, RISE = 5.2f, RISEN = 6f;
     static final float SWING = 6.1f, STRIKE = 6.72f, HIT = 7f, COUNT = HIT - 3f;
+    // the name goes out a few frames before the blow: the tube's dark rows lie over any white, and
+    // in the flash they would be left as a striped box
+    static final float NAME_OFF = HIT - 0.06f;
     static final float WHITE_AT = HIT + 0.4f, LENGTH = WHITE_AT + 0.25f;
     static final float SIZE = Runner.SIZE * 2.5f, MALLET = Toss.SCALE / Runner.SIZE * SIZE;
     static final float FLOOR = 0f;                    // the shore road
@@ -478,7 +481,7 @@ final class Opening {
 
     /** Over the frame: the name, the count down, the flash of the blow, the white at the end. */
     private void flat(DrawList d, Px f, int h) {
-        if (t >= NAME) name(d, f, h);
+        if (t >= NAME && t < NAME_OFF) name(d, f, h);
         if (t >= COUNT && t < HIT) leader(f, h);
         float white = 0f;
         if (t >= HIT) white = Math.max(white, 1f - (t - HIT) / 0.15f) * 0.85f;

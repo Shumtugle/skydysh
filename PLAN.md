@@ -273,6 +273,7 @@ release, each seen on the stand before the phone.
 - 1.6.50 The way to the museum, in the trials: the town after the blasts, the roofs, the balcony, the door left shut.
 - 1.6.51 Inside the museum: the winding stair, the Portal, the hall that smoulders, the watch, the painting.
 - 1.6.52 Smoke of half clear painted puffs in place of balls.
+- 1.6.53 The opening's name out before the flash.
 - 0.95 The opening: nothing waits for the count down, laid over the last three seconds.
 - 0.94 The opening: the count down small in the corner, the stand a speaker's, the button bigger.
 - 0.93 The opening: the pedestal, the old film's count down, the mallet on the button at nought.

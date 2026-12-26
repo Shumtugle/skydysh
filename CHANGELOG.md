@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.53
+
+- The opening: the name goes out just before the mallet lands, so no striped box is left of it in the
+  white flash.
+
 ## 1.6.52
 
 - Smoke is smoke: half clear puffs with torn edges, sixteen painted shapes, in place of clusters of
