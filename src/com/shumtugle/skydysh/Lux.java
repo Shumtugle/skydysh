@@ -22,6 +22,12 @@ final class Lux {
     private final Gfx g;
     private final HashMap<Long, Integer> at = new HashMap<Long, Integer>();
     final int boxP, ballP, meshP;
+    private final int carP, carShadowP;
+    private int carVao, carInst;
+    // each kind of car, near and far: its first corner and how many; how many of it stand about now, and where in the buffer
+    private final int[] carFirst = new int[CarBody.kinds() * 2], carCount = new int[CarBody.kinds() * 2], carHere = new int[CarBody.kinds() * 2];
+    private float[] carData = new float[7 * 64];
+    private java.nio.FloatBuffer carBuf;
     private final int skyP, backP, paintP, reliefP, rippleP, glowP, raysP, finalP;
     private int tNoise, tStuff, tRelief, tSky, tRipple, fSky, fRipple, vNone;
     private int W, H, fDraw, fScene, tScene, rColor, rDepth, tRays, fRays, samples;
@@ -44,7 +50,11 @@ final class Lux {
         glowP = made(full, f.read("lux/glow.frag"));
         raysP = made(full, noise + f.read("lux/rays.frag"));
         finalP = made(full, noise + f.read("lux/final.frag"));
+        String cv = "#version 300 es\n" + f.read("lux/car.vert"), cf = "#version 300 es\n" + f.read("lux/car.frag").replace("//LUX\n", lux);
+        carP = Gfx.program(word(cv, "LUX"), word(cf, "LUX"));
+        carShadowP = Gfx.program(word(cv, "SHADOW"), "#version 300 es\nprecision mediump float;\nvoid main() {}\n");
         vNone = one(4);
+        bodies();
         chance();
         for (int p : new int[]{boxP, ballP, meshP, skyP, backP, paintP, raysP, finalP}) {
             glUseProgram(p);
@@ -112,6 +122,87 @@ final class Lux {
     private void full() {
         glBindVertexArray(vNone);
         glDrawArrays(GL_TRIANGLES, 0, 3);
+    }
+
+    /** The cars' bodies into a buffer, once. */
+    private void bodies() {
+        CarBody b = new CarBody();
+        for (int k = 0; k < carFirst.length; k++) {
+            carFirst[k] = b.n;
+            b.build(k / 2, k % 2 == 0);
+            carCount[k] = b.n - carFirst[k];
+        }
+        int n = b.n * CarBody.SIZE;
+        java.nio.FloatBuffer fb = ByteBuffer.allocateDirect(n * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        fb.put(b.v, 0, n).position(0);
+        int[] ids = new int[2];
+        glGenBuffers(2, ids, 0);
+        carInst = ids[1];
+        carVao = one(4);
+        glBindVertexArray(carVao);
+        glBindBuffer(GL_ARRAY_BUFFER, ids[0]);
+        glBufferData(GL_ARRAY_BUFFER, n * 4, fb, GL_STATIC_DRAW);
+        for (int a = 0; a < 3; a++) {
+            glEnableVertexAttribArray(a);
+            glVertexAttribPointer(a, a == 2 ? 1 : 3, GL_FLOAT, false, CarBody.SIZE * 4, a * 12);
+        }
+        for (int a = 3; a < 5; a++) {
+            glEnableVertexAttribArray(a);
+            glVertexAttribDivisor(a, 1);
+        }
+        glBindVertexArray(0);
+    }
+
+    /** The cars standing about now, sorted by kind and by how near they are, into the buffer. */
+    private void sortCars(DrawList d) {
+        java.util.Arrays.fill(carHere, 0);
+        if (d.modelN == 0) return;
+        if (carData.length < d.modelN * 7) carData = new float[d.modelN * 14];
+        int o = 0;
+        for (int k = 0; k < carHere.length; k++) for (int i = 0, m = 0; i < d.modelN; i++, m += DrawList.MODEL) {
+            float x = d.models[m] - d.eye[0], z = d.models[m + 2] - d.eye[2], r = x * x + z * z;
+            if ((int) d.models[m + 4] * 2 + (r > 26f * 26f ? 1 : 0) != k || r > 260f * 260f) continue;
+            System.arraycopy(d.models, m, carData, o, 4);
+            int c = (int) d.models[m + 5];
+            carData[o + 4] = (c >> 16 & 255) / 255f;
+            carData[o + 5] = (c >> 8 & 255) / 255f;
+            carData[o + 6] = (c & 255) / 255f;
+            o += 7;
+            carHere[k]++;
+        }
+        if (carBuf == null || carBuf.capacity() < o) carBuf = ByteBuffer.allocateDirect(Math.max(o, 7 * 64) * 8).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        carBuf.clear();
+        carBuf.put(carData, 0, o).position(0);
+        glBindBuffer(GL_ARRAY_BUFFER, carInst);
+        glBufferData(GL_ARRAY_BUFFER, o * 4, carBuf, GL_DYNAMIC_DRAW);
+    }
+
+    private void cars(int p, boolean plain) {
+        glBindVertexArray(carVao);
+        glBindBuffer(GL_ARRAY_BUFFER, carInst);
+        for (int k = 0, at = 0; k < carHere.length; at += carHere[k++]) {
+            if (carHere[k] == 0) continue;
+            glVertexAttribPointer(3, 4, GL_FLOAT, false, 28, at * 28);
+            glVertexAttribPointer(4, 3, GL_FLOAT, false, 28, at * 28 + 16);
+            if (!plain) {
+                float[] m = CarBody.dims(k / 2), c = CarBody.cab(k / 2);
+                glUniform4f(u(p, "uSize"), m[0], m[1], m[2], m[3]);
+                glUniform4f(u(p, "uCab"), c[0], c[1], c[2], c[3]);
+                glUniform4f(u(p, "uMore"), m[4], m[5], k / 2, 0f);
+            }
+            int g = plain ? k | 1 : k;
+            glDrawArraysInstanced(GL_TRIANGLES, carFirst[g], carCount[g], carHere[k]);
+        }
+        glBindVertexArray(0);
+    }
+
+    /** What stands here whole, into the sun's depth map (bound, and the rest in it already). */
+    void shadows(DrawList d) {
+        sortCars(d);
+        if (d.modelN == 0) return;
+        glUseProgram(carShadowP);
+        glUniformMatrix4fv(u(carShadowP, "uLight"), 1, false, d.lightProj, 0);
+        cars(carShadowP, true);
     }
 
     /** A block of chance numbers, once. */
@@ -322,7 +413,7 @@ final class Lux {
             lampAt[k * 4] = x;
             lampAt[k * 4 + 1] = y;
             lampAt[k * 4 + 2] = z;
-            lampAt[k * 4 + 3] = LAMP * Math.min(1.6f, 0.75f + 0.5f * a) * Math.min(1f, d.night / 0.45f) * Math.max(0f, 1f - far / 3600f);
+            lampAt[k * 4 + 3] = LAMP * (d.night < 0.6f ? 1.9f : 1f) * Math.min(1.6f, 0.75f + 0.5f * a) * Math.min(1f, d.night / 0.45f) * Math.max(0f, 1f - far / 3600f);
             // the paler a lamp's own glass, the warmer the light that is thought of
             lampHue[k * 3] = hue(b[o + 15]);
             lampHue[k * 3 + 1] = hue(b[o + 16]) * 0.82f;
@@ -371,6 +462,11 @@ final class Lux {
         lit(boxP, d);
         glBindVertexArray(g.vao);
         glDrawArraysInstanced(GL_TRIANGLES, 0, 36, boxes);
+        if (d.modelN > 0) {
+            lit(carP, d);
+            glUniform1i(u(carP, "uNoise"), 9);
+            cars(carP, false);
+        }
         if (g.meshFirst != null && d.folkN > 0) {
             lit(meshP, d);
             bind(1, GL_TEXTURE_2D, g.pictureTex);

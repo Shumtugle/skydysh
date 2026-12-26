@@ -44,6 +44,6 @@ void main() {
     c = pow(max(c, 0.0), vec3(1.0 / 2.2));
     c = mix(c, c * c * (3.0 - 2.0 * c), 0.16);
     float g = hash3(ivec3(ivec2(gl_FragCoord.xy), int(uTime * 24.0))) - 0.5;
-    c += g * 0.028 * (1.0 - 0.6 * l);
+    c += g * 0.010 * (1.0 - 0.6 * l);
     o = vec4(c, 1.0);
 }

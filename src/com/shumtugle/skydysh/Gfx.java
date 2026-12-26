@@ -193,6 +193,9 @@ final class Gfx {
         q = Math.max(1f, Math.min(q, screenScale));
         int sceneW = Math.max(1, Math.round(d.w * q)), sceneH = Math.max(1, Math.round(d.h * q));
         float scale = sceneW / (float) d.w;
+        // in the true light the cars are whole; everywhere else, boxes among the rest
+        boolean truly = d.outdoors && lux != null && d.spot[4] < 0.97f;
+        if (!truly) d.boxCars();
         size(d.w, d.h, sceneW, sceneH);
         int n = d.count;
         if (inst == null || inst.capacity() < n * DrawList.STRIDE) inst = floats(Math.max(n, 256) * DrawList.STRIDE * 2);
@@ -288,7 +291,8 @@ final class Gfx {
             people(meshShadowP, d);
         }
 
-        if (d.outdoors && lux != null && d.spot[4] < 0.97f) {
+        if (truly) {
+            lux.shadows(d);
             lux.draw(d, sceneW, sceneH, scale, n, nb);
             screen(d, screenW, screenH, screenScale);
             return;

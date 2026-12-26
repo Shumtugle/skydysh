@@ -236,7 +236,44 @@ final class DrawList {
         badgeN++;
     }
 
+    // the cars, whole: where each stands (x, y, z), its turn, its kind and its paint; and the same
+    // cars as boxes, apart, for where they are drawn so
+    static final int MODEL = 6;
+    float[] models = new float[MODEL * 16];
+    int modelN;
+    private DrawList carBoxes;
+
+    /** A car standing at (x, y, z), its nose along yaw; its boxes are to go into the list given back. */
+    DrawList car(float x, float y, float z, float yaw, int kind, int paint) {
+        if ((modelN + 1) * MODEL > models.length) models = java.util.Arrays.copyOf(models, models.length * 2);
+        int o = modelN++ * MODEL;
+        models[o] = x;
+        models[o + 1] = y;
+        models[o + 2] = z;
+        models[o + 3] = yaw;
+        models[o + 4] = kind;
+        models[o + 5] = paint & 0xFFFFFF;
+        if (carBoxes == null) carBoxes = new DrawList();
+        return carBoxes;
+    }
+
+    /** The cars' boxes, kept apart; null when it has none. */
+    DrawList carsApart() { return carBoxes; }
+
+    /** The cars as boxes among the rest, in place of the whole ones. */
+    void boxCars() {
+        modelN = 0;
+        if (carBoxes == null) return;
+        DrawList b = carBoxes;
+        carBoxes = null;
+        append(b);
+        b.count = b.ballCount = 0;
+        carBoxes = b;
+    }
+
     void begin(int w, int h) {
+        modelN = 0;
+        if (carBoxes != null) carBoxes.count = carBoxes.ballCount = 0;
         if (flat == null || flat.length != w * h) flat = new int[w * h];
         this.w = w;
         this.h = h;
@@ -330,6 +367,16 @@ final class DrawList {
         }
         System.arraycopy(o.balls, 0, balls, ballCount * STRIDE, n);
         ballCount += o.ballCount;
+        if (o.modelN > 0) {
+            n = o.modelN * MODEL;
+            while (modelN * MODEL + n > models.length) models = java.util.Arrays.copyOf(models, models.length * 2);
+            System.arraycopy(o.models, 0, models, modelN * MODEL, n);
+            modelN += o.modelN;
+        }
+        if (o.carBoxes != null && o.carBoxes.count > 0) {
+            if (carBoxes == null) carBoxes = new DrawList();
+            carBoxes.append(o.carBoxes);
+        }
     }
 
     /** Where a point lands in the frame, in frame pixels; false behind the eye. */
@@ -476,6 +523,7 @@ final class DrawList {
 
     /** The whole list as text, for the desktop stand's renderer. The flat layer is written apart. */
     String json() {
+        boxCars();
         StringBuilder s = new StringBuilder(64 + count * STRIDE * 10);
         s.append("{\"w\":").append(w).append(",\"h\":").append(h).append(",\"focal\":").append(focal);
         s.append(",\"hudRows\":").append(hudRows);

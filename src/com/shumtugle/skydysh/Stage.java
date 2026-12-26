@@ -24,7 +24,7 @@ final class Stage extends GLSurfaceView implements GLSurfaceView.Renderer {
     // how many drawn pixels make a frame pixel: starts at two, steps down while frames come
     // slow, back up while they come quick, so the phone draws as finely as it keeps up with
     private float q = 2f;
-    private float slowFor, quickFor;
+    private float slowFor, quickFor, since = 10f, top = 9f, topFor = 30f;
 
     // touches waiting for the GL thread: kind, which finger, x, y in frame pixels
     private static final int Q = 4;
@@ -150,14 +150,20 @@ final class Stage extends GLSurfaceView implements GLSurfaceView.Renderer {
         }
         // how long a frame takes, frame to frame, shown in the corner while the engine is young
         world.frameMs = world.frameMs * 0.95f + dt * 1000f * 0.05f;
-        slowFor = world.frameMs > 20f ? slowFor + dt : 0f;
-        quickFor = world.frameMs < 13f ? quickFor + dt : 0f;
-        if (slowFor > 1f && q > 1.25f) {
+        // the picture as fine as goes at the screen's own pace: a step up when it has kept up for a
+        // while, a step down as soon as it does not, and that step not tried again for a time
+        slowFor = world.frameMs > 18.6f ? slowFor + dt : 0f;
+        quickFor = world.frameMs < 17.5f ? quickFor + dt : 0f;
+        since += dt;
+        if (slowFor > 0.7f && q > 1.25f && since > 1.2f) {
+            top = q - 0.25f;
+            topFor = since < 6f ? Math.min(topFor * 2f, 240f) : 30f;
             q = Math.max(1.25f, q - 0.25f);
-            slowFor = 0f;
-        } else if (quickFor > 4f && q < 3f) {
-            q = Math.min(3f, q + 0.25f);
-            quickFor = 0f;
+            slowFor = quickFor = since = 0f;
+        } else if (quickFor > 2.5f && q < Math.min(4f, screenW / (float) World.W) && (q < top || since > topFor)) {
+            if (q >= top) top = 9f;
+            q += 0.25f;
+            slowFor = quickFor = since = 0f;
         }
     }
 }

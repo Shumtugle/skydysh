@@ -49,8 +49,18 @@ const float POLISHED = 20.0, RUBBER = 21.0, LEAVES = 22.0, GRASS = 23.0, GRAVEL 
 const float ROD = 28.0, HEAD = 29.0, FIRE = 30.0, TILES = 31.0, CAR = 32.0, TYRE = 25.0, DIRT = 33.0, OLD_FRONT = 34.0, CANVAS = 35.0;
 
 const vec3 INK = vec3(0.137, 0.165, 0.290);
+// how many of the windows are lit by now
+#ifdef LUX
+#define LIT min(uNight * 1.8, 1.0)
+#else
+#define LIT uNight
+#endif
 #ifdef LUX
 flat in vec3 vAx0, vAx1, vAx2;
+// the room behind the pane asked for: where on its opening, how big that is; its number
+vec2 gPane = vec2(0.0), gRoom = vec2(1.0, 2.0);
+int gWhose = 0;
+bool gShop = false;
 // what a front tells of the spot it was asked for: how open to the sky, whether the sun gets in
 float gOpen = 1.0, gSun = 1.0;
 vec3 gEye = vec3(0.0, 0.0, 1.0), gLight = vec3(0.0, 0.0, 1.0);   // the way to the eye and to the sun, along the front, up it, out of it
@@ -225,8 +235,14 @@ vec3 facade(float u, float v, vec3 base, int seed, bool old, out float glass) {
             }
 #endif
             if (fu < 0.42 || fu > 2.48 || fv > 2.62 || fv < 0.14) return vec3(0.25, 0.22, 0.2);
+#ifdef LUX
+            gPane = vec2(fu - 0.3, fv);
+            gRoom = vec2(2.3, 2.75);
+            gWhose = nz(bay, 31, seed);
+            gShop = true;
+#endif
             glass = 1.0;
-            if (uNight > 0.0 && float(nz(bay, 77, seed)) < 255.0 * 0.7 * uNight) glass = 2.0;
+            if (uNight > 0.0 && float(nz(bay, 77, seed)) < 255.0 * 0.7 * LIT) glass = 2.0;
             // a striped blind half down over some of the shop windows
             if (nz(bay, 99, seed) > 150 && fv > 1.7) {
 #ifdef LUX
@@ -261,8 +277,13 @@ vec3 facade(float u, float v, vec3 base, int seed, bool old, out float glass) {
 #endif
             if (fu < 1.04 || fu > 1.86 || fv < 0.45 || fv > 2.61) return frame;   // the frame
             if (closed) return shutter * (fract(fv / 0.12) < 0.2 ? 0.8 : 1.0);
+#ifdef LUX
+            gPane = vec2(fu - 0.95 + 0.6, fv);
+            gRoom = vec2(2.2, 2.9);
+            gWhose = nz(bay, storey + 11, seed);
+#endif
             glass = 1.0;
-            if (uNight > 0.0 && float(nz(bay, storey + 50, seed)) < 255.0 * 0.38 * uNight) glass = 2.0;
+            if (uNight > 0.0 && float(nz(bay, storey + 50, seed)) < 255.0 * 0.38 * LIT) glass = 2.0;
             if (abs(fu - 1.45) < 0.03 || abs(fv - 1.9) < 0.03) return frame;      // the bars of the window
             // the pane: the sky in it, brighter toward the top, a soft sheen across
             float s = fu - 1.04 + (2.61 - fv) * 0.6;
@@ -296,6 +317,32 @@ vec3 road(float across, float along, float hw, vec3 base) {
     else if (ax >= hw - 0.17) c = base * 0.82;
     return c;
 }
+
+#ifdef LUX
+/** A room looked into through its window: its walls, floor and ceiling where the look falls, a few things along the back. */
+vec3 room() {
+    vec3 d = vec3(-gEye.xy, max(gEye.z, 0.05)), p = vec3(gPane, 0.0), s = vec3(gRoom, gShop ? 3.2 : 2.6);
+    vec3 t = vec3(d.x > 0.0 ? s.x - p.x : p.x, d.y > 0.0 ? s.y - p.y : p.y, s.z) / max(abs(d), vec3(1e-3));
+    float k = min(t.x, min(t.y, t.z)), h = float(gWhose) / 255.0;
+    vec3 q = p + d * k, wall = mix(vec3(0.62, 0.50, 0.36), mix(vec3(0.40, 0.52, 0.50), vec3(0.62, 0.40, 0.32), step(0.6, h)), step(0.35, h)), c = wall;
+    if (k == t.y) c = d.y > 0.0 ? vec3(0.75) : vec3(0.26, 0.17, 0.10) * (0.85 + 0.15 * step(0.08, fract(q.x * 4.0)));
+    else if (gShop) {
+        // shelves along the walls, and what stands on them
+        float along = k == t.z ? q.x : q.z, row = q.y / 0.52;
+        int cell = int(floor(along / 0.17));
+        float id = float(nz(cell, int(floor(row)), gWhose)) / 255.0, tall = 0.35 + 0.5 * id;
+        c = wall * 0.45;
+        if (fract(row) < 0.07) c = vec3(0.30, 0.20, 0.12);
+        else if (row < 4.0 && fract(row) < tall && fract(along / 0.17) > 0.12) c = mix(vec3(0.65, 0.22, 0.14), mix(vec3(0.20, 0.42, 0.44), vec3(0.80, 0.64, 0.30), step(0.66, id)), step(0.33, id)) * (0.6 + 0.6 * id);
+    } else if (k == t.z) {
+        vec2 f = abs(q.xy - vec2(1.1 + 0.4 * (h - 0.5), 1.6)) - vec2(0.32, 0.24);
+        if (max(f.x, f.y) < 0.0) c = max(f.x, f.y) > -0.04 ? vec3(0.22, 0.14, 0.07) : vec3(0.35, 0.48, 0.52) * (0.7 + 0.6 * h);
+        if (q.y < 0.85 && abs(q.x - 1.2) < 0.75) c = vec3(0.24, 0.15, 0.09);
+    }
+    vec3 l = vec3(s.x * 0.5, s.y - 0.15, s.z * 0.5) - q;
+    return c * (0.25 + 1.5 / (0.7 + dot(l, l)));
+}
+#endif
 
 /**
  * A car's skin, painted on its five flat views (from the left, the right, the front, the back,
@@ -560,7 +607,7 @@ void main() {
     if (mat == LEAVES || mat == FROND) {
         // a mass of leaves has no straight edge: torn along its rims
         vec2 e = ext - abs(uv);
-        float rag = 0.34 * vnoise(vWorld * 5.5) + 0.16 * vnoise(vWorld * 15.0);
+        float rag = 0.22 * vnoise(vWorld * 5.5) + 0.20 * vnoise(vWorld * 17.0) + 0.10 * vnoise(vWorld * 37.0);
         if (mat == LEAVES && min(e.x, e.y) < rag * min(1.0, min(ext.x, ext.y))) discard;
     }
     if (mat == GLOW) {
@@ -721,41 +768,62 @@ void main() {
                 : mat == GRASS ? 5 : mat == WOOD ? 6 : mat == TRUNK ? 8 : mat == GRAVEL || mat == DIRT ? 0 : mat == SQUARE || mat == GRAIN ? 9 : mat == TILES ? 9 : -1;
         vec3 n = aN, b = lin(clamp(base, 0.0, 1.0)), f0 = vec3(0.04);
         float r = 0.72, ao = gOpen, sun = sunAt(vLightPos) * gSun;
+        // no edge in the world is a knife's: each face turns a little to the next along its rims
+        if (mat != FACADE && mat != OLD_FRONT && mat != ROAD && mat != LANE && mat != LEAVES && mat != FROND && mat != PROMENADE && mat != GRASS) {
+            float w = min(0.035, 0.30 * min(vHalf.x, min(vHalf.y, vHalf.z)) + 0.004);
+            vec2 e = ext - abs(uv), g = smoothstep(vec2(w), vec2(0.0), e) * sign(uv);
+            if (max(ext.x, ext.y) < 12.0) aN = normalize(aN + (aT * g.x + aB * g.y) * 0.75 * smoothstep(30.0, 12.0, far));
+        }
+        if (mat == TRUNK && abs(vFace.y) < 0.5) {
+            // a trunk is round, whatever it is cut from
+            vec3 side = vAx0 * vLocal.x / vHalf.x + vAx2 * vLocal.z / vHalf.z;
+            aN = normalize(side);
+            n = aN;
+        }
         if (mat == PAVING || mat == PROMENADE) k = 0.97;
         if (mat == GRASS || mat == LANE || mat == ROAD) k = mix(k, 1.0, 0.6);
         b *= k * k;
         // (read for the whole face, panes too: neighbours in a dot's square must go the same way)
         if (layer >= 0) {
+            bool small = max(vHalf.x, max(vHalf.y, vHalf.z)) < 0.75;
             bool own = mat == WOOD || mat == GRAIN || mat == TRUNK;
             vec2 q = own ? uv + vec2(vMaterial) : abs(aN.y) > 0.7 ? vWorld.xz : vec2(dot(vWorld, aT), dot(vWorld, aB));
             vec2 gx = own ? ux : abs(aN.y) > 0.7 ? wx.xz : vec2(dot(wx, aT), dot(wx, aB)), gy = own ? uy : abs(aN.y) > 0.7 ? wy.xz : vec2(dot(wy, aT), dot(wy, aB));
             if (mat == WOOD && ext.y > ext.x) { q = q.yx; gx = gx.yx; gy = gy.yx; }
-            float tile = layer == 1 ? 6.0 : layer == 2 ? 2.8 : layer == 3 ? 3.0 : layer == 4 ? 2.2 : layer == 5 ? 2.4 : layer == 6 ? 1.5 : layer == 8 ? 0.9 : layer == 9 ? (mat == GRAIN ? 0.33 : 1.1) : 2.4;
+            float tile = layer == 1 ? 6.0 : layer == 2 ? 2.8 : layer == 3 ? 3.0 : layer == 4 ? 1.5 : layer == 5 ? 2.4 : layer == 6 ? 1.5 : layer == 8 ? 0.9 : layer == 9 ? (mat == GRAIN ? 0.33 : 1.1) : 2.4;
             gx /= tile;
             gy /= tile;
             vec4 a = textureGrad(uStuff, vec3(q / tile, float(layer)), gx, gy), e = textureGrad(uRelief, vec3(q / tile, float(layer)), gx, gy);
             if (glass > 0.0) { a = vec4(0.8, 0.8, 0.8, 0.5); e = vec4(0.5, 0.5, 1.0, 0.5); }
             vec2 lean = e.xy * 2.0 - 1.0;
             if (mat == WOOD && ext.y > ext.x) lean = lean.yx;
-            n = leaned(aN, aT, aB, lean * (mat == GRAIN ? 0.25 : layer == 2 ? 0.5 : layer == 8 ? 0.6 : 0.8));
+            n = leaned(aN, aT, aB, lean * (small ? 0.12 : mat == GRAIN ? 0.25 : layer == 2 ? 0.5 : layer == 8 ? 0.6 : layer == 4 ? 0.45 : layer == 1 && min(vHalf.x, min(vHalf.y, vHalf.z)) < 0.3 ? 0.15 : layer == 1 ? 0.42 : 0.8));
             vec3 t = lin(a.rgb);
             // the painted stuff gives its unevenness; its own colour only a little
             float lum = dot(t, vec3(0.3, 0.6, 0.1)), mean = layer == 1 ? 0.34 : layer == 4 ? 0.095 : layer == 5 ? 0.13 : layer == 8 ? 0.30 : layer == 0 ? 0.62 : 0.60;
-            float much = mat == GRAIN ? 0.3 : mat == WOOD ? 0.6 : layer == 1 ? 0.6 : layer == 2 || layer == 3 ? 0.75 : 1.0;
+            float much = small ? (mat == WOOD ? 0.42 : 0.10) : mat == GRAIN ? 0.3 : mat == WOOD ? 0.6 : layer == 1 ? (min(vHalf.x, min(vHalf.y, vHalf.z)) < 0.3 ? 0.15 : 0.34) : layer == 2 || layer == 3 ? 0.75 : 1.0;
             if (layer == 4) b = mix(b, vec3(dot(b, vec3(0.3, 0.6, 0.1))), 0.85);
             b *= mix(vec3(lum), t, 0.35) / mean * much + 1.0 - much;
+            if (layer == 4) b *= 1.0 + 1.1 * smoothstep(0.1, 0.45, uNight);
+            if (layer == 2) b *= 0.84;
             r = clamp(a.a, 0.2, 1.0);
             ao *= mix(1.0, e.z, 0.8);
         } else if (leaf > 0.0) {
-            vec3 e = vec3(vnoise(vWorld * 7.0), vnoise(vWorld * 7.0 + 11.0), vnoise(vWorld * 7.0 + 23.0)) - 0.5;
-            n = normalize(aN + e * (mat == LEAVES ? 2.2 : 0.4));
-            ao = mat == LEAVES ? 0.45 + 0.55 * smoothstep(0.7, 1.15, k) : 0.8;
+            vec3 e = vec3(vnoise(vWorld * 19.0), vnoise(vWorld * 19.0 + 11.0), vnoise(vWorld * 19.0 + 23.0)) - 0.5;
+            n = normalize(aN + e * (mat == LEAVES ? 1.9 : 0.4));
+            ao = 0.8;
+            if (mat == LEAVES) {
+                // tufts, and the dark between them; each leaf a little its own green
+                float tuft = vnoise(vWorld * 4.6) * 0.55 + vnoise(vWorld * 11.0) * 0.45, one = vnoise(vWorld * 33.0);
+                ao = 0.30 + 0.75 * smoothstep(0.30, 0.68, tuft);
+                b = lin(vColor) * (0.55 + 0.75 * one) * mix(vec3(1.0), vec3(1.25, 1.1, 0.6), 0.5 * vnoise(vWorld * 1.7));
+            }
         } else {
             vec3 e = vec3(vnoise(vLocal * 21.0), vnoise(vLocal * 21.0 + 9.0), vnoise(vLocal * 21.0 + 21.0)) - 0.5;
             n = normalize(aN + e * 0.05);
         }
         // grime and sun, in broad stains, on what stands
-        if (layer >= 0 && layer < 6 && layer != 0) b *= 0.80 + 0.34 * vnoise(vWorld * vec3(0.31, 0.2, 0.31) + 3.0);
+        if (layer >= 0 && layer < 6 && layer != 0) b *= 0.93 + 0.12 * vnoise(vWorld * vec3(0.31, 0.2, 0.31) + 3.0);
         // darker toward the ground and in under what stands over it
         if (abs(aN.y) < 0.5 && (mat == FACADE || mat == OLD_FRONT)) ao *= 0.72 + 0.28 * smoothstep(0.0, 1.8, uv.y + ext.y);
         // the sand by the sea: wet to where the waves run up
@@ -771,11 +839,12 @@ void main() {
             // a pane: the sky in it, a dim room or a lamp behind
             vec3 w = vec3(vnoise(vWorld * 1.3), vnoise(vWorld * 1.3 + 9.0), 0.0) - 0.5;
             n = normalize(aN + w * 0.012);
-            float nv = max(dot(n, v), 0.0), f = max(0.05 + 0.95 * pow(1.0 - nv, 5.0), 0.30);
+            float nv = max(dot(n, v), 0.0), f = max(0.05 + 0.95 * pow(1.0 - nv, 5.0), mix(0.26, 0.09, smoothstep(0.05, 0.42, uNight)));
             vec3 rd = reflect(-v, n);
-            c = vec3(0.05, 0.066, 0.072) * around(aN) * ao + skyAt(normalize(vec3(rd.x, abs(rd.y) + 0.02, rd.z)), 1.5) * f * 0.85;
+            vec3 in0 = mat == FACADE || mat == OLD_FRONT ? room() : vec3(0.5, 0.6, 0.65);
+            c = in0 * 0.10 * around(aN) * ao + skyAt(normalize(vec3(rd.x, abs(rd.y) + 0.02, rd.z)), 1.5) * f * 0.85;
             c += uSunLux * pow(max(dot(n, normalize(uSun + v)), 0.0), 900.0) * 14.0 * sun;
-            if (glass > 1.5) c += vec3(1.0, 0.48, 0.16) * uLamp * smoothstep(0.05, 0.42, uNight) * (0.35 + 0.8 * float(nz(seed, int(vWorld.y / 3.3), int(vWorld.x + vWorld.z) / 3)) / 255.0);
+            if (glass > 1.5) c += in0 * vec3(1.0, 0.62, 0.30) * uLamp * smoothstep(0.05, 0.42, uNight) * (0.7 + 0.9 * float(nz(seed, int(vWorld.y / 3.3), int(vWorld.x + vWorld.z) / 3)) / 255.0);
         } else if (mat == CAR) {
             float nv = max(dot(n, v), 0.02), f = 0.04 + 0.96 * min(pow(1.0 - nv, 5.0), 0.30);
             c = shine(b, n, v, 0.4, f0, 0.85, sun) * (1.0 - f) + skyAt(reflect(-v, n), 1.2) * f * 0.8;

@@ -398,6 +398,14 @@ final class Canal {
         carve(c.boxes);
         carve(c.detail);
         carve(c.parked);
+        if (c.parked.carsApart() != null) carve(c.parked.carsApart());
+        int m = 0;
+        for (int k = 0; k < c.parked.modelN; k++) {
+            int o = k * DrawList.MODEL;
+            if (near(c.parked.models[o], c.parked.models[o + 2], CUT_SMALL - HALF + 1f)) continue;
+            System.arraycopy(c.parked.models, o, c.parked.models, m++ * DrawList.MODEL, DrawList.MODEL);
+        }
+        c.parked.modelN = m;
         carveWalls(c);
         c.crownN = keepAway(c.crowns, c.crownN, 4);
         c.benchN = keepAway(c.benches, c.benchN, 3);

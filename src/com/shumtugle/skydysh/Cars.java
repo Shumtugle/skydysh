@@ -1271,6 +1271,8 @@ final class Cars {
         frame[6] = -sy; frame[7] = 0f; frame[8] = cy;
         skinKind = kind;
         skinPaint = paint;
+        DrawList all = d;
+        d = all.car(x, 0f, z, yaw, kind, paint);
         if (kind == HATCH) hatch(d, paint, lean);
         else if (kind == SMALL) small(d, paint, lean);
         else if (kind == VAN) van(d, paint, lean);
@@ -1280,7 +1282,7 @@ final class Cars {
                 // the doors yellow, a green lamp on the roof
                 for (int side = -1; side <= 1; side += 2)
                     part(d, side * 0.905f, 0.6f, -0.05f, 0.01f, 0.2f, 0.95f, 0f, TAXI_YELLOW, DrawList.PLAIN);
-                part(d, 0f, 1.39f, -0.25f, 0.2f, 0.065f, 0.09f, 0f, 0x7CF29A, DrawList.GLOW);
+                part(all, 0f, 1.39f, -0.25f, 0.2f, 0.065f, 0.09f, 0f, 0x7CF29A, DrawList.GLOW);
             }
         }
     }

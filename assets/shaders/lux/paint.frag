@@ -89,9 +89,9 @@ void main() {
         float d = min(e.x, e.y) + (sum(uv, 48, 3, 9) - 0.5) * 0.012;
         float joint = smoothstep(0.004, 0.016, d);
         float g = sum(uv, 24, 5, 11), pits = smoothstep(0.7, 0.85, sum(uv, 60, 2, 15));
-        h = 0.45 * joint + 0.18 * id * 0.5 + 0.1 * g - 0.1 * pits * joint + 0.2;
-        c = mix(vec3(0.42, 0.37, 0.31), mix(vec3(0.80, 0.74, 0.65), vec3(0.95, 0.90, 0.82), id) * (0.76 + 0.34 * g), joint);
-        c *= 1.0 - 0.25 * pits;
+        h = 0.45 * joint + 0.18 * id * 0.5 + 0.05 * g - 0.012 * pits * joint + 0.2;
+        c = mix(vec3(0.42, 0.37, 0.31), mix(vec3(0.80, 0.74, 0.65), vec3(0.95, 0.90, 0.82), id) * (0.88 + 0.17 * g), joint);
+        c *= 1.0 - 0.06 * pits;
         r = mix(0.95, 0.62 + 0.25 * g, joint);
     } else if (uLayer == 3) {
         // old plaster: trowelled, blotched, here and there cracked
@@ -99,8 +99,8 @@ void main() {
         float cr = abs(sum(uv + wob * 0.05, 5, 5, 19) - 0.5);
         float crack = smoothstep(0.0, 0.006, cr) + smoothstep(0.55, 0.45, a);
         crack = min(crack, 1.0);
-        h = 0.5 + 0.13 * a + 0.12 * f - 0.12 * (1.0 - crack);
-        c = vec3(0.98) * (0.80 + 0.24 * a) * (0.94 + 0.08 * f) * (0.8 + 0.2 * crack);
+        h = 0.5 + 0.13 * a + 0.07 * f - 0.02 * (1.0 - crack);
+        c = vec3(0.98) * (0.90 + 0.12 * a) * (0.96 + 0.06 * f) * (0.97 + 0.03 * crack);
         r = 0.9;
     } else if (uLayer == 4) {
         // asphalt: small stones in tar
